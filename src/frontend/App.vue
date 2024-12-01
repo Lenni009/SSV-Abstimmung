@@ -1,25 +1,12 @@
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue';
-
-const boxes = ref([]);
-
-watchEffect(() => console.log(boxes.value));
+import Dashboard from './pages/Dashboard.vue';
+import PersonVote from './pages/PersonVote.vue';
+import Vote from './pages/Vote.vue';
 </script>
 
 <template>
-  <input
-    v-model="boxes"
-    value="1"
-    type="checkbox"
-  />
-  <input
-    v-model="boxes"
-    value="2"
-    type="checkbox"
-  />
-  <input
-    v-model="boxes"
-    value="3"
-    type="checkbox"
-  />
+  <h1>SSV-Wahl</h1>
+  <Vote />
+  <!-- <PersonVote /> -->
+  <!-- <Dashboard /> -->
 </template>
