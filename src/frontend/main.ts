@@ -3,7 +3,12 @@ import '@/styles/styles.css';
 import App from './App.vue';
 import { createApp } from 'vue';
 
-const app = createApp(App);
+const appElementId = 'app';
+const appElement = document.getElementById(appElementId);
 
-// css selector where the app should be mounted
-app.mount('#app');
+if (appElement) {
+  const app = createApp(App);
+
+  // css selector where the app should be mounted
+  app.mount(appElement);
+}
