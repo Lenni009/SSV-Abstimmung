@@ -6,7 +6,10 @@ import Vote from './pages/Vote.vue';
 
 <template>
   <h1>SSV-Wahl</h1>
+  <p>DASHBOARD</p>
+  <Dashboard />
+  <p>ABSTIMMUNG</p>
   <Vote />
-  <!-- <PersonVote /> -->
-  <!-- <Dashboard /> -->
+  <p>PERSONENWAHL</p>
+  <PersonVote />
 </template>
