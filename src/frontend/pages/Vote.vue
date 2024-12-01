@@ -57,6 +57,10 @@ const voteTitle = ref('Ist Gras grün?');
     flex-direction: column;
     gap: 0.5rem;
     align-items: center;
+
+    input {
+      margin: 0;
+    }
   }
 }
 </style>
