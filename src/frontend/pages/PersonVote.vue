@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ref } from 'vue';
+
+// TODO: this comes from the backend
+const voteTitle = ref('Wer soll das Amt übernehmen?');
 
 const boxes = ref<string[]>([]);
 
-// get this data from backend
-const candidates = ref(['test', 'baum']);
+// TODO: get this data from backend
+const candidates = ref(['Person1', 'Person2']);
 
 const amounfOfValidVotes = 3;
-watchEffect(() => console.log(boxes.value));
 
 const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 
@@ -18,20 +20,25 @@ function submitVote() {
 </script>
 
 <template>
-  <article
-    v-for="candidate in candidates"
-    class="person-vote-card"
-  >
-    <div>{{ candidate }}</div>
-    <input
-      v-for="n in amounfOfValidVotes"
-      v-model="boxes"
-      :value="`${candidate}-${n}`"
-      :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-      type="checkbox"
-    />
+  <article>
+    <h2>Abstimmung</h2>
+    <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen</p>
+    <p class="text-bold">{{ voteTitle }}</p>
+    <article
+      v-for="candidate in candidates"
+      class="person-vote-card"
+    >
+      <div>{{ candidate }}</div>
+      <input
+        v-for="n in amounfOfValidVotes"
+        v-model="boxes"
+        :value="`${candidate}-${n}`"
+        :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+        type="checkbox"
+      />
+    </article>
+    <button @click="submitVote">Abschicken</button>
   </article>
-  <button @click="submitVote">Abschicken</button>
 </template>
 
 <style scoped>
