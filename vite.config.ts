@@ -6,6 +6,11 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig({
   // base: '/incorrect-system-names/',
   plugins: [vue()],
+  build: {
+    rollupOptions: {
+      input: ['index.html', 'impressum.html', 'datenschutz.html'],
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src/frontend', import.meta.url)),
