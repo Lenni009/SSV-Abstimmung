@@ -5,24 +5,73 @@ const voteTitle = ref('');
 
 // TODO: this comes from the backend
 const voteId = Math.random();
+
+const isPersonVote = ref(false);
+const isSecret = ref(false);
+
+const personToAdd = ref('');
+const peopleToVote = ref<string[]>([]);
+
+function addPerson() {
+  peopleToVote.value.push(personToAdd.value);
+  personToAdd.value = '';
+}
+
+function removePerson(personIndex: number) {
+  peopleToVote.value.splice(personIndex, 1);
+}
 </script>
 
 <template>
   <article>
     <h2>Wahl erstellen</h2>
-    <p>Titel:</p>
+    <label for="titleInput">Titel:</label>
     <input
       v-model="voteTitle"
+      id="titleInput"
       type="text"
     />
-    <div class="action-buttons">
-      <button>Abstimmung erstellen</button>
-      <button>Wahl erstellen (3 Stimmen)</button>
-      <label>
-        <input type="checkbox" />
-        <span>Geheime Wahl</span>
-      </label>
+    <label>
+      <input
+        type="checkbox"
+        v-model="isPersonVote"
+      />
+      <span>Personenwahl (3 Stimmen)</span>
+    </label>
+    <div v-if="isPersonVote">
+      <div v-if="peopleToVote.length">Personen zur Wahl:</div>
+      <div
+        v-for="(person, index) in peopleToVote"
+        class="ballot-list"
+      >
+        <span>{{ person }}</span>
+        <button @click="removePerson(index)">x</button>
+      </div>
+      <article>
+        <label for="personAddInput">Person aufstellen:</label>
+        <div class="person-add-field">
+          <input
+            v-model="personToAdd"
+            id="personAddInput"
+            type="text"
+          />
+          <button
+            :disabled="!personToAdd"
+            @click="addPerson"
+          >
+            +
+          </button>
+        </div>
+      </article>
     </div>
+    <label>
+      <input
+        v-model="isSecret"
+        type="checkbox"
+      />
+      <span>Geheime Wahl</span>
+    </label>
+    <button>Abstimmung erstellen</button>
   </article>
 
   <article>
@@ -41,5 +90,20 @@ const voteId = Math.random();
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.person-add-field {
+  display: flex;
+  gap: 1rem;
+
+  input {
+    margin: 0;
+  }
+}
+
+.ballot-list {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
 }
 </style>
