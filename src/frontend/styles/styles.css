@@ -5,3 +5,7 @@ html {
 .container {
   margin-block: 1rem;
 }
+
+.text-bold {
+  font-weight: bold;
+}
