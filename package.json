@@ -1,5 +1,5 @@
 {
-  "name": "ssv-wahl",
+  "name": "ssv-abstimmung",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,9 +12,9 @@
   "devDependencies": {
     "@types/node": "^22.10.1",
     "@vitejs/plugin-vue": "^5.2.1",
-    "prettier": "^3.4.1",
+    "prettier": "^3.4.2",
     "typescript": "^5.7.2",
-    "vite": "^6.0.2",
+    "vite": "^6.0.3",
     "vue": "^3.5.13",
     "vue-chartjs": "^5.3.2",
     "vue-tsc": "^2.1.10"

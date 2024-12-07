@@ -5,7 +5,7 @@ import Vote from './pages/Vote.vue';
 </script>
 
 <template>
-  <h1 class="text-center">SSV-Wahl</h1>
+  <h1 class="text-center">SSV-Abstimmung</h1>
   <p>DASHBOARD</p>
   <Dashboard />
   <p>ABSTIMMUNG</p>
