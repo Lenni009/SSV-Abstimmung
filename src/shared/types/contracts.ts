@@ -32,14 +32,14 @@ export interface VoteResultsResponse {
   votes: Record<string, number>;
 }
 
-type PersonVote = {
+interface PersonVote {
   isPersonVote: true;
   options: string[];
-};
+}
 
-type NormalVote = {
+interface NormalVote {
   isPersonVote: false;
-};
+}
 
 export interface BasicVoteRequest {
   title: string;
