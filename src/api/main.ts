@@ -1,7 +1,6 @@
 import { Application } from 'jsr:@oak/oak/application';
 import { Router } from 'jsr:@oak/oak/router';
 import { oakCors } from 'https://deno.land/x/cors@v1.2.2/mod.ts';
-// import data from './data.json' with { type: 'json' };
 
 const router = new Router();
 router.post('/create', async (context) => {
