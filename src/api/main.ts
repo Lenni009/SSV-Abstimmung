@@ -1,12 +1,15 @@
 import { Application } from 'jsr:@oak/oak/application';
 import { Router } from 'jsr:@oak/oak/router';
 import { oakCors } from 'https://deno.land/x/cors@v1.2.2/mod.ts';
+import { createVote } from './db.ts';
+import { VoteCreationRequest } from '../shared/types/contracts.ts';
 
 const router = new Router();
 router.post('/create', async (context) => {
-  const parsedBody = await context.request.body.json();
+  const parsedBody: VoteCreationRequest = await context.request.body.json();
   console.log(parsedBody);
-  context.response.body = { voteId: Math.random() };
+  const voteId = await createVote(parsedBody);
+  context.response.body = { voteId };
 });
 
 const app = new Application();
