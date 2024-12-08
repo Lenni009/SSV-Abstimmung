@@ -70,7 +70,8 @@ export async function getVoteStatus(voteId: string, userId: string) {
 // results of vote x
 export async function getVoteResults(voteId: string) {
   const isOpen = await getVoteOpenStatus(voteId);
-  const isSecret = await db.select({ field: voteData.isSecret }).from(voteData).where(eq(voteData.voteId, voteId));
+  const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.voteId, voteId));
+  const { isSecret } = result[0];
   if (isOpen && isSecret) return false;
   const tableToSearch = await getVoteTable(voteId);
 
@@ -90,14 +91,19 @@ export async function closeVote(voteId: string) {
 }
 
 async function getVoteOpenStatus(voteId: string) {
-  const isVoteOpen = await db.select(voteData.isClosed).from(voteData).where(eq(voteData.voteId, voteId));
+  const result = await db.select({ isVoteOpen: voteData.isClosed }).from(voteData).where(eq(voteData.voteId, voteId));
+  const { isVoteOpen } = result[0];
   console.log(`Vote ${voteId} is currently ${isVoteOpen ? 'open' : 'closed'}`);
   return isVoteOpen;
 }
 
 // find out in which table a specific vote is
 async function getVoteTable(voteId: string) {
-  const isPersonVote = await db.select(voteData.isPersonVote).from(voteData).where(eq(voteData.voteId, voteId));
+  const result = await db
+    .select({ isPersonVote: voteData.isPersonVote })
+    .from(voteData)
+    .where(eq(voteData.voteId, voteId));
+  const { isPersonVote } = result[0];
   console.log(`Vote ${voteId} is${isPersonVote ? '' : ' not'} a person vote!`);
 
   const tableToSearch = isPersonVote ? personVotes : normalVotes;
