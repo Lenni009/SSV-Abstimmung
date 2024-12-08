@@ -9,9 +9,9 @@ export async function createVote(data: VoteCreationRequest) {
   const vote: typeof voteData.$inferInsert = {
     voteId: Math.random().toString(),
     title: data.title,
-    isPersonVote: data.isPersonVote,
-    isSecret: data.isSecret,
-    isClosed: false,
+    isPersonVote: Number(data.isPersonVote),
+    isSecret: Number(data.isSecret),
+    isClosed: Number(false),
     creationDate: Date.now(),
   };
 
@@ -28,9 +28,9 @@ export async function addBallot(data: VoteSubmission) {
   const vote: typeof normalVotes.$inferInsert = {
     userId: data.userId,
     voteId: data.voteId,
-    agree: data.isAgree,
-    disagree: data.isDisagree,
-    abstain: data.isAbstinence,
+    agree: Number(data.isAgree),
+    disagree: Number(data.isDisagree),
+    abstain: Number(data.isAbstinence),
   };
 
   await db.insert(normalVotes).values(vote);
@@ -70,7 +70,7 @@ export async function getVoteStatus(voteId: string, userId: string) {
 // results of vote x
 export async function getVoteResults(voteId: string) {
   const isOpen = await getVoteOpenStatus(voteId);
-  const isSecret = await db.select(voteData.isSecret).from(voteData).where(eq(voteData.voteId, voteId));
+  const isSecret = await db.select({ field: voteData.isSecret }).from(voteData).where(eq(voteData.voteId, voteId));
   if (isOpen && isSecret) return false;
   const tableToSearch = await getVoteTable(voteId);
 
@@ -83,7 +83,7 @@ export async function closeVote(voteId: string) {
   await db
     .update(voteData)
     .set({
-      isClosed: true,
+      isClosed: Number(true),
     })
     .where(eq(voteData.voteId, voteId));
   console.log('Vote closed!');
