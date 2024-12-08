@@ -3,7 +3,7 @@ import process from "node:process";
 
 export default defineConfig({
   out: './drizzle',
-  schema: './src/backend/db/schema.ts',
+  schema: './src/api/db/schema.ts',
   dialect: 'sqlite',
   casing: 'snake_case',
   dbCredentials: {
