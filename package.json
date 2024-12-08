@@ -4,9 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others \"deno --allow-env --allow-net --env-file=.env.local --watch src/api/main.ts\" \"vite\"",
+    "dev-front": "vite",
+    "dev-back": "deno --allow-env --allow-net --env-file=.env.local --node-modules-dir --watch src/api/main.ts",
+    "dev": "concurrently --kill-others \"npm run dev-front\" \"npm run dev-back\"",
     "build-front": "vue-tsc && vite build",
     "build-back": "deno compile src/api/main.ts",
+    "build": "npm run build-front && npm run build-back",
     "preview": "vite preview",
     "generate": "npx drizzle-kit push",
     "db": "deno --allow-env --allow-ffi --env-file=.env.local ./src/api/db.ts",
