@@ -2,18 +2,18 @@ import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const voteData = sqliteTable('vote_data', {
   id: int().primaryKey({ autoIncrement: true }),
-  vote_id: text().notNull().unique(),
+  voteId: text().notNull().unique(),
   title: text().notNull(),
-  is_person_vote: int().notNull(),
-  is_secret: int().notNull(),
-  is_closed: int().notNull(),
-  creation_date: int().notNull(),
+  isPersonVote: int().notNull(),
+  isSecret: int().notNull(),
+  isClosed: int().notNull(),
+  creationDate: int().notNull(),
 });
 
 export const normalVotes = sqliteTable('normal_votes', {
   id: int().primaryKey({ autoIncrement: true }),
-  user_id: text().notNull(),
-  vote_id: text().notNull(),
+  userId: text().notNull(),
+  voteId: text().notNull(),
   agree: int().notNull(),
   disagree: int().notNull(),
   abstain: int().notNull(),
@@ -21,9 +21,9 @@ export const normalVotes = sqliteTable('normal_votes', {
 
 export const personVotes = sqliteTable('person_votes', {
   id: int().primaryKey({ autoIncrement: true }),
-  user_id: text().notNull(),
-  vote_id: text().notNull(),
-  vote_0: text(),
-  vote_1: text(),
-  vote_2: text(),
+  userId: text().notNull(),
+  voteId: text().notNull(),
+  vote0: text(),
+  vote1: text(),
+  vote2: text(),
 });
