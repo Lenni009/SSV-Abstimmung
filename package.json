@@ -4,16 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "dev": "concurrently --kill-others \"deno --allow-env --allow-net --env-file=.env.local --watch src/backend/main.ts\" \"vite\"",
+    "build-front": "vue-tsc && vite build",
+    "build-back": "deno compile src/backend/main.ts",
     "preview": "vite preview",
     "generate": "npx drizzle-kit push",
-    "db": "deno --allow-env --allow-ffi --env-file ./src/backend/db.ts",
+    "db": "deno --allow-env --allow-ffi --env-file=.env.local ./src/backend/db.ts",
     "format": "prettier --write src/"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
     "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.0",
     "drizzle-kit": "^0.29.1",
     "prettier": "^3.4.2",
     "typescript": "^5.7.2",
