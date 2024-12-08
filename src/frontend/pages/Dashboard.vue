@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { createVote } from '@/helpers/api';
 
+const listOfVotes = ref<string[]>([]);
 const voteTitle = ref('');
 
 // TODO: this comes from the backend
-const voteId = Math.random();
+const voteId = ref(0);
 
 const isPersonVote = ref(false);
 const isSecret = ref(false);
@@ -19,6 +21,17 @@ function addPerson() {
 
 function removePerson(personIndex: number) {
   peopleToVote.value.splice(personIndex, 1);
+}
+
+async function requestVoteCreation() {
+  const voteData = {
+    isPersonVote: isPersonVote.value,
+    title: voteTitle.value,
+    isSecret: isSecret.value,
+  };
+  if (isPersonVote.value) voteData.options = peopleToVote.value;
+  const generatedVoteId = await createVote(voteData);
+  voteId.value = generatedVoteId;
 }
 </script>
 
@@ -71,7 +84,7 @@ function removePerson(personIndex: number) {
       />
       <span>Geheime Wahl</span>
     </label>
-    <button>Abstimmung erstellen</button>
+    <button @click="requestVoteCreation">Abstimmung erstellen</button>
   </article>
 
   <article>

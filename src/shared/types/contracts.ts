@@ -32,6 +32,8 @@ export interface VoteResultsResponse {
   votes: Record<string, number>;
 }
 
+
+// data to create a new vote on the server
 interface PersonVote {
   isPersonVote: true;
   options: string[];
