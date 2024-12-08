@@ -1,40 +1,105 @@
 import { drizzle } from 'npm:drizzle-orm/libsql/node';
-import { eq } from 'npm:drizzle-orm';
-import { usersTable } from './db/schema.ts';
+import { and, eq } from 'npm:drizzle-orm';
+import { voteData, normalVotes, personVotes } from './db/schema.ts';
+import { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts.ts';
 
 const db = drizzle(Deno.env.get('DB_FILE_NAME') ?? '');
 
-async function main() {
-  const user: typeof usersTable.$inferInsert = {
-    name: 'John',
-    age: 30,
-    email: 'john@example.com',
+export async function createVote(data: VoteCreationRequest) {
+  const vote: typeof voteData.$inferInsert = {
+    voteId: Math.random().toString(),
+    title: data.title,
+    isPersonVote: data.isPersonVote,
+    isSecret: data.isSecret,
+    isClosed: false,
+    creationDate: Date.now(),
   };
 
-  await db.insert(usersTable).values(user);
-  console.log('New user created!');
-
-  const users = await db.select().from(usersTable);
-  console.log('Getting all users from the database: ', users);
-  /*
-  const users: {
-    id: number;
-    name: string;
-    age: number;
-    email: string;
-  }[]
-  */
-
-  await db
-    .update(usersTable)
-    .set({
-      age: 31,
-    })
-    .where(eq(usersTable.email, user.email));
-  console.log('User info updated!');
-
-  await db.delete(usersTable).where(eq(usersTable.email, user.email));
-  console.log('User deleted!');
+  await db.insert(voteData).values(vote);
+  const { voteId } = vote;
+  console.log('New vote created! The id is: ', voteId);
+  return voteId;
 }
 
-main();
+// yes/no/abstain
+export async function addBallot(data: VoteSubmission) {
+  const isOpen = await getVoteOpenStatus(data.voteId);
+  if (!isOpen) return false;
+  const vote: typeof normalVotes.$inferInsert = {
+    userId: data.userId,
+    voteId: data.voteId,
+    agree: data.isAgree,
+    disagree: data.isDisagree,
+    abstain: data.isAbstinence,
+  };
+
+  await db.insert(normalVotes).values(vote);
+  console.log('New ballot cast!');
+  return true;
+}
+
+// person1,person1,person2
+export async function addPersonBallot(data: PersonVoteSubmission) {
+  const isOpen = await getVoteOpenStatus(data.voteId);
+  if (!isOpen) return false;
+  const vote: typeof personVotes.$inferInsert = {
+    userId: data.userId,
+    voteId: data.voteId,
+    vote0: data.votes[0],
+    vote1: data.votes[1],
+    vote2: data.votes[2],
+  };
+
+  await db.insert(personVotes).values(vote);
+  console.log('New ballot cast!');
+  return true;
+}
+
+// has person x voted?
+export async function getVoteStatus(voteId: string, userId: string) {
+  const tableToSearch = await getVoteTable(voteId);
+
+  const personBallot = await db
+    .select()
+    .from(tableToSearch)
+    .where(and(eq(tableToSearch.voteId, voteId), eq(tableToSearch.userId, userId)));
+  console.log('The person has voted as follows:', personBallot);
+  return personBallot;
+}
+
+// results of vote x
+export async function getVoteResults(voteId: string) {
+  const isOpen = await getVoteOpenStatus(voteId);
+  const isSecret = await db.select(voteData.isSecret).from(voteData).where(eq(voteData.voteId, voteId));
+  if (isOpen && isSecret) return false;
+  const tableToSearch = await getVoteTable(voteId);
+
+  const voteResults = await db.select().from(tableToSearch).where(eq(tableToSearch.voteId, voteId));
+  console.log('The results are:', voteResults);
+  return voteResults;
+}
+
+export async function closeVote(voteId: string) {
+  await db
+    .update(voteData)
+    .set({
+      isClosed: true,
+    })
+    .where(eq(voteData.voteId, voteId));
+  console.log('Vote closed!');
+}
+
+async function getVoteOpenStatus(voteId: string) {
+  const isVoteOpen = await db.select(voteData.isClosed).from(voteData).where(eq(voteData.voteId, voteId));
+  console.log(`Vote ${voteId} is currently ${isVoteOpen ? 'open' : 'closed'}`);
+  return isVoteOpen;
+}
+
+// find out in which table a specific vote is
+async function getVoteTable(voteId: string) {
+  const isPersonVote = await db.select(voteData.isPersonVote).from(voteData).where(eq(voteData.voteId, voteId));
+  console.log(`Vote ${voteId} is${isPersonVote ? '' : ' not'} a person vote!`);
+
+  const tableToSearch = isPersonVote ? personVotes : normalVotes;
+  return tableToSearch;
+}
