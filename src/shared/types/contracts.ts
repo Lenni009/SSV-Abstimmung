@@ -1,15 +1,17 @@
-// submits a ballot for a person
-export interface PersonVoteSubmission {
-  voteId: string;
-  votes: Record<string, number>;
-}
-
 // submits a normal vote with yes/no/abstention
 export interface VoteSubmission {
+  userId: string;
   voteId: string;
   isAgree: boolean;
   isDisagree: boolean;
   isAbstinence: boolean;
+}
+
+// submits a ballot for a person
+export interface PersonVoteSubmission {
+  userId: string;
+  voteId: string;
+  votes: string[];
 }
 
 // requests whether someone has already voted
@@ -31,7 +33,6 @@ export interface VoteResultRequest {
 export interface VoteResultsResponse {
   votes: Record<string, number>;
 }
-
 
 // data to create a new vote on the server
 interface PersonVote {
