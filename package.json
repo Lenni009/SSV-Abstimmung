@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev-front": "vite",
-    "dev-back": "deno --allow-net --allow-ffi --allow-read --allow-sys --allow-env --env-file=.env.local --node-modules-dir --watch src/api/main.ts",
-    "dev": "concurrently --kill-others \"npm run dev-front\" \"npm run dev-back\"",
+    "dev-back": "bun --watch src/api/main.ts",
+    "dev": "concurrently --kill-others \"bun run dev-front\" \"bun run dev-back\"",
     "build-front": "vue-tsc && vite build",
-    "build-back": "deno compile --allow-env --allow-read --allow-sys --allow-ffi src/api/main.ts",
-    "build": "npm run build-front && npm run build-back",
+    "build-back": "bun compile src/api/main.ts --compile",
+    "build": "bun run build-front && bun run build-back",
     "preview": "vite preview",
-    "generate": "npx drizzle-kit push",
+    "generate": "bunx drizzle-kit push",
+    "view-db": "bunx drizzle-kit studio",
     "format": "prettier --write src/"
   },
   "devDependencies": {
@@ -28,7 +29,9 @@
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
+    "@oak/oak": "npm:@jsr/oak__oak",
     "@picocss/pico": "^2.0.6",
+    "@tajpouria/cors": "npm:@jsr/tajpouria__cors",
     "chart.js": "^4.4.7",
     "drizzle-orm": "^0.37.0"
   }

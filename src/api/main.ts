@@ -1,8 +1,8 @@
-import { Application } from 'jsr:@oak/oak/application';
-import { Router } from 'jsr:@oak/oak/router';
-import { oakCors } from 'https://deno.land/x/cors@v1.2.2/mod.ts';
-import { createVote } from './db.ts';
-import type { VoteCreationRequest } from '../shared/types/contracts.ts';
+import { Application } from '@oak/oak/application';
+import { Router } from '@oak/oak/router';
+import { oakCors } from '@tajpouria/cors';
+import { createVote } from './db';
+import type { VoteCreationRequest } from '../shared/types/contracts';
 
 const router = new Router();
 router.post('/create', async (context) => {
@@ -14,7 +14,7 @@ router.post('/create', async (context) => {
 
 const app = new Application();
 // TODO: Set up CI/CD to generate env file with "ENV=prod"
-if (Deno.env.get('ENV') !== 'prod') app.use(oakCors()); // Enable CORS for All Routes while not in prod
+if (process.env.ENV !== 'prod') app.use(oakCors()); // Enable CORS for All Routes while not in prod
 app.use(router.routes());
 app.use(router.allowedMethods());
 
