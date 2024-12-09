@@ -1,7 +1,7 @@
 import { drizzle } from 'npm:drizzle-orm/libsql/node';
 import { and, eq } from 'npm:drizzle-orm';
 import { voteData, normalVotes, personVotes } from './db/schema.ts';
-import { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts.ts';
+import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts.ts';
 
 const db = drizzle({ connection: Deno.env.get('DB_FILE_NAME') ?? '', casing: 'snake_case' });
 
