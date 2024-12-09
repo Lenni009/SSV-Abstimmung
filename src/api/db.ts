@@ -1,9 +1,10 @@
-import { drizzle } from 'npm:drizzle-orm/libsql/node';
-import { and, eq } from 'npm:drizzle-orm';
-import { voteData, normalVotes, personVotes } from './db/schema.ts';
-import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts.ts';
+import path from 'node:path';
+import { drizzle } from 'drizzle-orm/bun-sqlite';
+import { and, eq } from 'drizzle-orm';
+import { voteData, normalVotes, personVotes } from './db/schema';
+import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
 
-const db = drizzle({ connection: Deno.env.get('DB_FILE_NAME') ?? '', casing: 'snake_case' });
+const db = drizzle({ connection: path.join(process.cwd(), process.env.DB_FILE_NAME ?? ''), casing: 'snake_case' });
 
 export async function createVote(data: VoteCreationRequest) {
   const vote: typeof voteData.$inferInsert = {

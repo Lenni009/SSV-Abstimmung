@@ -5,17 +5,18 @@
   "type": "module",
   "scripts": {
     "dev-front": "vite",
-    "dev-back": "deno --allow-net --allow-ffi --allow-read --allow-sys --allow-env --env-file=.env.local --node-modules-dir --watch src/api/main.ts",
-    "dev": "concurrently --kill-others \"npm run dev-front\" \"npm run dev-back\"",
+    "dev-back": "bun --watch src/api/main.ts",
+    "dev": "concurrently --kill-others \"bun run dev-front\" \"bun run dev-back\"",
     "build-front": "vue-tsc && vite build",
-    "build-back": "deno compile --allow-env --allow-read --allow-sys --allow-ffi src/api/main.ts",
-    "build": "npm run build-front && npm run build-back",
+    "build-back": "bun build src/api/main.ts --compile",
+    "build": "bun run build-front && bun run build-back",
     "preview": "vite preview",
-    "generate": "npx drizzle-kit push",
+    "generate": "bunx drizzle-kit push",
+    "view-db": "bunx drizzle-kit studio",
     "format": "prettier --write src/"
   },
   "devDependencies": {
-    "@types/node": "^22.10.1",
+    "@types/bun": "^1.1.14",
     "@vitejs/plugin-vue": "^5.2.1",
     "concurrently": "^9.1.0",
     "drizzle-kit": "^0.29.1",
@@ -27,9 +28,10 @@
     "vue-tsc": "^2.1.10"
   },
   "dependencies": {
-    "@libsql/client": "^0.14.0",
+    "@elysiajs/cors": "^1.1.1",
     "@picocss/pico": "^2.0.6",
     "chart.js": "^4.4.7",
-    "drizzle-orm": "^0.37.0"
+    "drizzle-orm": "^0.37.0",
+    "elysia": "^1.1.26"
   }
 }
