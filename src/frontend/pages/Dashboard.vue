@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { createVote } from '@/helpers/api';
+import { createVote } from '@/frontend/helpers/api';
+import type { VoteCreationRequest } from '@/shared/types/contracts';
 
 const listOfVotes = ref<string[]>([]);
 const voteTitle = ref('');
@@ -24,7 +25,7 @@ function removePerson(personIndex: number) {
 }
 
 async function requestVoteCreation() {
-  const voteData = {
+  const voteData: VoteCreationRequest = {
     isPersonVote: isPersonVote.value,
     title: voteTitle.value,
     isSecret: isSecret.value,
