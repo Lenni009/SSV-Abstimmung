@@ -16,7 +16,7 @@
     "format": "prettier --write src/"
   },
   "devDependencies": {
-    "@types/node": "^22.10.1",
+    "@types/bun": "^1.1.14",
     "@vitejs/plugin-vue": "^5.2.1",
     "concurrently": "^9.1.0",
     "drizzle-kit": "^0.29.1",
@@ -28,11 +28,10 @@
     "vue-tsc": "^2.1.10"
   },
   "dependencies": {
-    "@libsql/client": "^0.14.0",
-    "@oak/oak": "npm:@jsr/oak__oak",
+    "@elysiajs/cors": "^1.1.1",
     "@picocss/pico": "^2.0.6",
-    "@tajpouria/cors": "npm:@jsr/tajpouria__cors",
     "chart.js": "^4.4.7",
-    "drizzle-orm": "^0.37.0"
+    "drizzle-orm": "^0.37.0",
+    "elysia": "^1.1.26"
   }
 }
