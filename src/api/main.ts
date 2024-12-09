@@ -5,12 +5,21 @@ import { createVote } from './db';
 import type { VoteCreationRequest } from '../shared/types/contracts';
 
 const router = new Router();
-router.post('/create', async (context) => {
-  const parsedBody: VoteCreationRequest = await context.request.body.json();
-  console.log(parsedBody);
-  const voteId = await createVote(parsedBody);
-  context.response.body = { voteId };
-});
+router
+  .post('/create', async (context) => {
+    const parsedBody: VoteCreationRequest = await context.request.body.json();
+    console.log(parsedBody);
+    const voteId = await createVote(parsedBody);
+    context.response.body = { voteId };
+  })
+  .get('/wss', (ctx) => {
+    if (!ctx.isUpgradable) {
+      console.log('cannot upgrade');
+      ctx.throw(501);
+    }
+    const ws = ctx.upgrade();
+    // Define ws callbacks
+  });
 
 const app = new Application();
 // TODO: Set up CI/CD to generate env file with "ENV=prod"
