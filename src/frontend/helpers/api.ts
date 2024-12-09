@@ -10,5 +10,4 @@ export async function createVote(voteData: VoteCreationRequest) {
   const { voteId } = await voteRequest.json();
   console.log(voteId);
   return voteId;
-  // return Math.random();
 }
