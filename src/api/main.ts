@@ -1,23 +1,29 @@
 import { Elysia } from 'elysia';
-import { cors } from '@elysiajs/cors';
-import { createVote } from './db';
+import { createVote, getVoteResults } from './db';
 import type { VoteCreationRequest } from '../shared/types/contracts';
 
-const app = new Elysia()
+const app = new Elysia({ prefix: '/api' })
   .post('/create', async ({ body }) => {
     if (typeof body !== 'string') return;
     const parsedBody: VoteCreationRequest = JSON.parse(body);
     const voteId = await createVote(parsedBody);
     return { voteId };
   })
-  .ws('/wss', {
+  .get('/result/:id', async ({ params: { id }, error }) => {
+    const voteIdNumber = parseInt(id);
+    if (isNaN(voteIdNumber) || voteIdNumber < 1) {
+      return error(400); // NoSonar 400 = Bad Request
+    }
+    const voteResult = getVoteResults(voteIdNumber);
+    return { voteResult };
+  })
+  .ws('/ws', {
+    open(ws) {
+      ws.send('Hi');
+    },
     message(ws, message) {
       console.log('works', ws, message);
       ws.send(message);
     },
-  });
-
-// TODO: Set up CI/CD to generate env file with "ENV=prod"
-if (process.env.ENV !== 'prod') app.use(cors()); // Enable CORS for All Routes while not in prod
-
-app.listen(8000);
+  })
+  .listen(8000);
