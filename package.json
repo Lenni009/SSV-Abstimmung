@@ -11,8 +11,9 @@
     "build-back": "bun build src/api/main.ts --compile",
     "build": "bun run build-front && bun run build-back",
     "preview": "vite preview",
-    "generate": "bunx drizzle-kit push",
-    "view-db": "bunx drizzle-kit studio",
+    "generate": "bun --env-file=.env.development drizzle-kit push",
+    "generate-prod": "bun --env-file=.env.production drizzle-kit push",
+    "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "format": "prettier --write src/"
   },
   "devDependencies": {
