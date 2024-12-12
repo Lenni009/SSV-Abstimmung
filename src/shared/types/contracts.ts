@@ -35,18 +35,9 @@ export interface VoteResultsResponse {
 }
 
 // data to create a new vote on the server
-interface PersonVote {
-  isPersonVote: true;
-  options: string[];
-}
-
-interface NormalVote {
-  isPersonVote: false;
-}
-
-export interface BasicVoteRequest {
+export interface VoteCreationRequest {
   title: string;
   isSecret: boolean;
+  isPersonVote: boolean;
+  options?: string[]; // expected to be present if isPersonVote is `true`
 }
-
-export type VoteCreationRequest = BasicVoteRequest & (PersonVote | NormalVote);
