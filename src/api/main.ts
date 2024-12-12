@@ -2,7 +2,7 @@ import { Elysia } from 'elysia';
 import { createVote, getVoteResults } from './db';
 import type { VoteCreationRequest } from '../shared/types/contracts';
 
-const app = new Elysia({ prefix: '/api' })
+new Elysia({ prefix: '/api' })
   .post('/create', async ({ body }) => {
     if (typeof body !== 'string') return;
     const parsedBody: VoteCreationRequest = JSON.parse(body);
