@@ -1,7 +1,7 @@
 // submits a normal vote with yes/no/abstention
 export interface VoteSubmission {
   userId: string;
-  voteId: string;
+  voteId: number;
   isAgree: boolean;
   isDisagree: boolean;
   isAbstinence: boolean;
@@ -10,14 +10,14 @@ export interface VoteSubmission {
 // submits a ballot for a person
 export interface PersonVoteSubmission {
   userId: string;
-  voteId: string;
+  voteId: number;
   votes: string[];
 }
 
 // requests whether someone has already voted
 export interface VoteRequest {
   userId: string;
-  voteId: string;
+  voteId: number;
 }
 
 export interface VoteResponse {
@@ -26,7 +26,7 @@ export interface VoteResponse {
 
 // requests the results of the vote
 export interface VoteResultRequest {
-  voteId: string;
+  voteId: number;
 }
 
 // TODO: public votes should also display who voted for what
