@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { createVote } from '@/frontend/helpers/api';
+import { createVote, establishWebSocket } from '@/frontend/helpers/api';
 import type { VoteCreationRequest } from '@/shared/types/contracts';
 
 const listOfVotes = ref<string[]>([]);
 const voteTitle = ref('');
 
-// TODO: this comes from the backend
 const voteId = ref(0);
 
 const isPersonVote = ref(false);
@@ -31,8 +30,16 @@ async function requestVoteCreation() {
     isSecret: isSecret.value,
   };
   if (isPersonVote.value) voteData.options = peopleToVote.value;
+  // handshake with the server
   const generatedVoteId = await createVote(voteData);
   voteId.value = generatedVoteId;
+
+  // establish websocket connection
+  const wsCon = establishWebSocket();
+  wsCon.addEventListener('message', (e) => {
+    // do stuff I guess
+    voteId.value = e.data;
+  });
 }
 </script>
 
