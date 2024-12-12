@@ -1,19 +1,33 @@
+import { sql } from 'drizzle-orm';
 import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const voteData = sqliteTable('vote_data', {
   id: int().primaryKey({ autoIncrement: true }),
-  voteId: text().notNull().unique(),
   title: text().notNull(),
   isPersonVote: int().notNull(),
   isSecret: int().notNull(),
-  isClosed: int().notNull(),
-  creationDate: int().notNull(),
+  hasStarted: int().notNull().default(0),
+  isClosed: int().notNull().default(0),
+  creationDate: int()
+    .notNull()
+    .default(sql`(unixepoch())`),
+});
+
+export const users = sqliteTable('users', {
+  userId: text().primaryKey(),
+  voteId: int()
+    .notNull()
+    .references(() => voteData.id),
 });
 
 export const normalVotes = sqliteTable('normal_votes', {
   id: int().primaryKey({ autoIncrement: true }),
-  userId: text().notNull(),
-  voteId: text().notNull(),
+  userId: text()
+    .notNull()
+    .references(() => users.userId),
+  voteId: int()
+    .notNull()
+    .references(() => voteData.id),
   agree: int().notNull(),
   disagree: int().notNull(),
   abstain: int().notNull(),
@@ -21,8 +35,12 @@ export const normalVotes = sqliteTable('normal_votes', {
 
 export const personVotes = sqliteTable('person_votes', {
   id: int().primaryKey({ autoIncrement: true }),
-  userId: text().notNull(),
-  voteId: text().notNull(),
+  userId: text()
+    .notNull()
+    .references(() => users.userId),
+  voteId: int()
+    .notNull()
+    .references(() => voteData.id),
   vote0: text(),
   vote1: text(),
   vote2: text(),
