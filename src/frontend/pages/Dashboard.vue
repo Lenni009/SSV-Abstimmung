@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { createVote, establishWebSocket } from '@/frontend/helpers/api';
+import { ref, watch } from 'vue';
+import { createVote } from '@/frontend/helpers/api';
 import type { VoteCreationRequest } from '@/shared/types/contracts';
+import { useWebSocket } from '@vueuse/core';
 
 const listOfVotes = ref<string[]>([]);
 const voteTitle = ref('');
@@ -35,10 +36,14 @@ async function requestVoteCreation() {
   voteId.value = generatedVoteId;
 
   // establish websocket connection
-  const wsCon = establishWebSocket();
-  wsCon.addEventListener('message', (e) => {
+  const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`, {
+    heartbeat: true,
+  });
+
+  watch(data, (message: unknown) => {
     // do stuff I guess
-    voteId.value = e.data;
+    // voteId.value = e.data;
+    console.log(message);
   });
 }
 </script>
