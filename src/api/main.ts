@@ -22,8 +22,8 @@ new Elysia({ prefix: '/api' })
       ws.send('Hi');
     },
     message(ws, message) {
-      console.log('works', ws, message);
-      ws.send(message);
+      console.log(message);
+      ws.send(Math.random());
     },
   })
   .listen(8000);
