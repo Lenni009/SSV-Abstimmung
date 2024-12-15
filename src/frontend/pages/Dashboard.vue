@@ -23,26 +23,3 @@ const updateVoteId = (id: number) => (voteId.value = id);
     <!-- chart.js chart -->
   </article>
 </template>
-
-<style scoped>
-.action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.person-add-field {
-  display: flex;
-  gap: 1rem;
-
-  input {
-    margin: 0;
-  }
-}
-
-.ballot-list {
-  display: flex;
-  gap: 1rem;
-  align-items: baseline;
-}
-</style>

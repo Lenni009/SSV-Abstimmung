@@ -100,3 +100,26 @@ async function requestVoteCreation() {
     <button @click="requestVoteCreation">Abstimmung erstellen</button>
   </article>
 </template>
+
+<style scoped>
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.person-add-field {
+  display: flex;
+  gap: 1rem;
+
+  input {
+    margin: 0;
+  }
+}
+
+.ballot-list {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+</style>
