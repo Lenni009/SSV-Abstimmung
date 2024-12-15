@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { createVote } from '@/frontend/helpers/api';
 import type { VoteCreationRequest } from '@/shared/types/contracts';
-import { useWebSocket } from '@vueuse/core';
+import QrcodeVue from 'qrcode.vue';
 
 const listOfVotes = ref<string[]>([]);
 const voteTitle = ref('');
 
 const voteId = ref(0);
+const voteUrl = computed(() => `${window.location.origin}/vote?id=${voteId.value}`);
 
 const isPersonVote = ref(false);
 const isSecret = ref(false);
@@ -36,21 +37,21 @@ async function requestVoteCreation() {
   voteId.value = generatedVoteId;
 
   // establish websocket connection
-  const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`, {
-    heartbeat: true,
-  });
+  // const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`, {
+  //   heartbeat: true,
+  // });
 
-  watch(data, (message: unknown) => {
-    // do stuff I guess
-    // voteId.value = e.data;
-    console.log(message);
-  });
+  // watch(data, (message: unknown) => {
+  //   // do stuff I guess
+  //   // voteId.value = e.data;
+  //   console.log(message);
+  // });
 }
 </script>
 
 <template>
   <article>
-    <h2>Wahl erstellen</h2>
+    <h2>Abstimmung erstellen</h2>
     <label for="titleInput">Titel:</label>
     <input
       v-model="voteTitle"
@@ -95,14 +96,29 @@ async function requestVoteCreation() {
         v-model="isSecret"
         type="checkbox"
       />
-      <span>Geheime Wahl</span>
+      <span>Geheime Abstimmung</span>
     </label>
     <button @click="requestVoteCreation">Abstimmung erstellen</button>
   </article>
 
-  <article>
-    <h2>Wahl-ID:</h2>
-    <div>{{ voteId }}</div>
+  <article v-if="voteId">
+    <h2>Abstimmung:</h2>
+    <p>{{ voteTitle }}</p>
+    <div>ID: {{ voteId }}</div>
+    <div>
+      <a
+        :href="voteUrl"
+        target="_blank"
+        >{{ voteUrl }}</a
+      >
+      <button>Kopieren</button>
+    </div>
+    <div>
+      <QrcodeVue
+        :size="400"
+        :value="voteUrl"
+      />
+    </div>
   </article>
 
   <article>
