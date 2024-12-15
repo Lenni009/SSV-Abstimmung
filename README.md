@@ -1,6 +1,6 @@
-# SSV-Wahlen
+# SSV-Abstimmung
 
-Web App um Online-Wahlen in den SSV Gremien (StuRa, Fachschaftsräte) zu ermöglichen.
+Web App um Online-Abstimmungen in den SSV Gremien (StuRa, Fachschaftsräte) zu ermöglichen.
 
 Die Software erfüllt die Voraussetzungen des StuRa für Online Wahlen:
 
