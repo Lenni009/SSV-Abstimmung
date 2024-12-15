@@ -40,6 +40,11 @@ bun run generate
 ```sh
 bun run dev
 ```
+### Graphically view Database
+
+```sh
+bun run view-db
+```
 
 ### Type-Check, Compile and Minify for Production
 
