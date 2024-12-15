@@ -75,19 +75,17 @@ async function requestVoteCreation() {
       </div>
       <article>
         <label for="personAddInput">Person aufstellen:</label>
-        <div class="person-add-field">
+        <form
+          class="person-add-field"
+          @submit.prevent="addPerson"
+        >
           <input
             v-model="personToAdd"
             id="personAddInput"
             type="text"
           />
-          <button
-            :disabled="!personToAdd"
-            @click="addPerson"
-          >
-            +
-          </button>
-        </div>
+          <button :disabled="!personToAdd">+</button>
+        </form>
       </article>
     </div>
     <label>
