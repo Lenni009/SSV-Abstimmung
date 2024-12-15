@@ -9,8 +9,3 @@ export async function createVote(voteData: VoteCreationRequest): Promise<number>
   const { voteId } = await voteRequest.json();
   return voteId;
 }
-
-export function establishWebSocket() {
-  const ws = new WebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`);
-  return ws;
-}
