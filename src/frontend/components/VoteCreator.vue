@@ -11,9 +11,19 @@ const emit = defineEmits<{
 
 const board = ref('');
 
+const availableBoards = ref(new Set(['StuRa', 'FSR AS', 'FSR Bau', 'FSR DIT', 'FSR IM', 'FSR ING', 'FSR WW']));
+
+// TODO: implement a DB query in the backend so we can get a list of previously used boards
+// onMounted(async () => {
+//   const boardsInDb: string[] = await getStoredBoards();
+//   const boardSet = new Set(boardsInDb);
+//   const unionBoard = availableBoards.value.union(boardSet);
+//   availableBoards.value = unionBoard;
+// });
+
 const boards = computed(() =>
   board.value
-    ? ['StuRa', 'FSR IM', 'FSR AS', 'FSR DIT', 'FSR ING', 'FSR Bau', 'FSR WW'].filter(
+    ? Array.from(availableBoards.value).filter(
         (item) => item.toLowerCase().includes(board.value.toLowerCase()) && board.value !== item
       )
     : []
