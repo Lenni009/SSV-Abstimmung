@@ -4,6 +4,7 @@ import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 export const voteData = sqliteTable('vote_data', {
   id: int().primaryKey({ autoIncrement: true }),
   title: text().notNull(),
+  board: text().notNull(),
   isPersonVote: int().notNull(),
   isSecret: int().notNull(),
   hasStarted: int().notNull().default(0),
