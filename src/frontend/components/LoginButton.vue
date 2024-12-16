@@ -12,7 +12,6 @@ const userName = 'user.name'; // TODO: use proper dynamic user name
     :data-tooltip="isLoggedIn ? userName : undefined"
     class="outline login-button"
     data-placement="bottom"
-    role="button"
   >
     <UserIcon />
     <span>{{ loginText }}</span>
