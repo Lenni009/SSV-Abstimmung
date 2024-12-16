@@ -1,0 +1,58 @@
+<template>
+  <h2>Impressum</h2>
+  <main>
+    <section>
+      <h3>Postanschrift</h3>
+
+      <div>HTWK Leipzig</div>
+      <div>Fachschaftsrat Informatik & Medien</div>
+      <div>Postfach 30 11 66</div>
+      <div>04251 Leipzig</div>
+    </section>
+
+    <section>
+      <h3>Verantwortlicher der Webseite</h3>
+
+      <p>Lennart Yaguboglu</p>
+
+      <ul>
+        <li>
+          Email: <a href="mailto:lennart.yaguboglu@stud.htwk-leipzig.de">lennart.yaguboglu@stud.htwk-leipzig.de</a>
+        </li>
+        <li>Discord: <a href="https://discord.gg/Z3gcuy7ZB5">HTWK Software Discord Server (Lenni)</a></li>
+        <li>
+          GitLab: <a href="https://gitlab.dit.htwk-leipzig.de/lennart.yaguboglu/ssv-abstimmung">GitLab Repository</a>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Haftungsausschluss</h3>
+
+      <p>
+        Die Funktionen der SSV-Abstimmungs App wurden mit größter Sorgfalt getestet. Es können dennoch Bugs und Fehler
+        auftreten. Diese können an die oben angegebenen Kontaktdaten gemeldet werden.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a
+      href="https://fsrim.htwk-leipzig.de/der-fachschaftsrat"
+      target="_blank"
+    >
+      <img
+        alt="Fachschaftsrat Informatik und Medien Logo"
+        src="../assets/Logo_FSRIM_Transparent.png"
+      />
+    </a>
+  </footer>
+</template>
+
+<style scoped>
+.footer {
+  margin-inline: auto;
+  width: 500px;
+  margin-block: 3rem;
+}
+</style>
