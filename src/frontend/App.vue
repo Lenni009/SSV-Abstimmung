@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import Dashboard from './pages/Dashboard.vue';
-import PersonVote from './pages/PersonVote.vue';
-import Vote from './pages/Vote.vue';
+import PageHeader from './components/PageHeader.vue';
 </script>
 
 <template>
-  <h1 class="text-center">SSV-Abstimmung</h1>
-  <p>DASHBOARD</p>
+  <PageHeader />
+  <!-- <p>DASHBOARD</p> -->
   <Dashboard />
-  <p>ABSTIMMUNG</p>
+  <!-- <p>ABSTIMMUNG</p>
   <Vote />
   <p>PERSONENWAHL</p>
-  <PersonVote />
+  <PersonVote /> -->
   <footer class="footer">
     <a href="./impressum.html">Impressum</a>
     <span>|</span>
