@@ -22,10 +22,8 @@ const availableBoards = ref(new Set(['StuRa', 'FSR AS', 'FSR Bau', 'FSR DIT', 'F
 // });
 
 const boards = computed(() =>
-  board.value
-    ? Array.from(availableBoards.value).filter(
-        (item) => item.toLowerCase().includes(board.value.toLowerCase()) && board.value !== item
-      )
+  board.value && !availableBoards.value.has(board.value)
+    ? Array.from(availableBoards.value).filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
     : []
 );
 
