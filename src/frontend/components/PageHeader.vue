@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import LoginButton from './LoginButton.vue';
+import { computed } from 'vue';
+
+const route = useRoute();
+
+const isLegalPage = computed(() => route.meta.isLegalPage);
 </script>
 
 <template>
@@ -8,7 +14,7 @@ import LoginButton from './LoginButton.vue';
       <ul>
         <li><h1>SSV-Abstimmung</h1></li>
       </ul>
-      <ul>
+      <ul v-if="!isLegalPage">
         <li>
           <LoginButton />
         </li>
