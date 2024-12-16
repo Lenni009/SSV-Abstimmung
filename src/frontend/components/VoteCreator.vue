@@ -163,7 +163,12 @@ const highlightedItem = ref(0);
       />
       <span>Geheime Abstimmung</span>
     </label>
-    <button @click="requestVoteCreation">Abstimmung erstellen</button>
+    <button
+      :disabled="!board || !voteTitle"
+      @click="requestVoteCreation"
+    >
+      Abstimmung erstellen
+    </button>
   </article>
 </template>
 
