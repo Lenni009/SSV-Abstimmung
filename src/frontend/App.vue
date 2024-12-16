@@ -1,20 +1,30 @@
 <script setup lang="ts">
-import Dashboard from './pages/Dashboard.vue';
+import { computed } from 'vue';
 import PageHeader from './components/PageHeader.vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const isLegalPage = computed(() => route.meta.isLegalPage);
 </script>
 
 <template>
   <PageHeader />
+  <RouterView />
+
   <!-- <p>DASHBOARD</p> -->
-  <Dashboard />
+  <!-- <Dashboard /> -->
   <!-- <p>ABSTIMMUNG</p>
   <Vote />
   <p>PERSONENWAHL</p>
   <PersonVote /> -->
-  <footer class="footer">
-    <a href="./impressum.html">Impressum</a>
+  <footer
+    class="footer"
+    v-if="!isLegalPage"
+  >
+    <RouterLink to="/imprint">Impressum</RouterLink>
     <span>|</span>
-    <a href="./datenschutz.html">Datenschutz</a>
+    <RouterLink to="/privacy">Datenschutz</RouterLink>
   </footer>
 </template>
 
