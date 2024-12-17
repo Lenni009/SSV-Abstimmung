@@ -7,7 +7,7 @@ const props = defineProps<{
   voteTitle: string;
 }>();
 
-const voteUrl = computed(() => `${window.location.origin}/vote?id=${props.voteId}`);
+const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`);
 </script>
 
 <template>

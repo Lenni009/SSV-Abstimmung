@@ -18,8 +18,4 @@ const updateVoteId = (id: number) => (voteId.value = id);
     :vote-title
   />
 
-  <article>
-    <h2>Ergebnisse</h2>
-    <!-- chart.js chart -->
-  </article>
 </template>
