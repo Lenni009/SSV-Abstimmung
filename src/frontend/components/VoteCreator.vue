@@ -2,6 +2,7 @@
 import type { VoteCreationRequest } from '@/shared/types/contracts';
 import { computed, ref } from 'vue';
 import { createVote } from '../helpers/api';
+import { useFocus } from '@vueuse/core';
 
 const voteTitle = ref('');
 
@@ -21,8 +22,11 @@ const availableBoards = ref(new Set(['StuRa', 'FSR AS', 'FSR Bau', 'FSR DIT', 'F
 //   availableBoards.value = unionBoard;
 // });
 
+const boardInput = ref<HTMLInputElement | null>(null);
+const { focused: isBoardInputFocused } = useFocus(boardInput);
+
 const boards = computed(() =>
-  board.value && !availableBoards.value.has(board.value)
+  !availableBoards.value.has(board.value) && isBoardInputFocused.value
     ? Array.from(availableBoards.value).filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
     : []
 );
@@ -88,7 +92,7 @@ const highlightedItem = ref(0);
 </script>
 
 <template>
-  <article>
+  <article class="vote-creator-wrapper">
     <h2>Abstimmung erstellen</h2>
     <label for="titleInput">Titel:</label>
     <input
@@ -103,27 +107,33 @@ const highlightedItem = ref(0);
       class="board-input"
       id="board"
       placeholder="StuRa, FSR <fak>"
+      ref="boardInput"
       type="text"
       @blur="highlightedItem = 0"
       @keydown.down.up="(e) => highlightItem(e)"
       @keydown.enter="selectItem"
     />
 
-    <table class="striped">
-      <tbody>
-        <tr
-          v-for="(board, index) in boards"
-          @click="selectBoard(board)"
-        >
-          <td
-            :class="{ 'active-option': index === highlightedItem - 1 }"
-            class="board-option"
+    <Transition>
+      <table
+        v-if="boards.length"
+        class="combobox-suggestions striped"
+      >
+        <tbody>
+          <tr
+            v-for="(board, index) in boards"
+            @click="selectBoard(board)"
           >
-            {{ board }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            <td
+              :class="{ 'active-option': index === highlightedItem - 1 }"
+              class="board-option"
+            >
+              {{ board }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Transition>
 
     <label>
       <input
@@ -173,6 +183,10 @@ const highlightedItem = ref(0);
 </template>
 
 <style scoped>
+.vote-creator-wrapper {
+  container-type: inline-size;
+}
+
 .action-buttons {
   display: flex;
   align-items: center;
@@ -195,16 +209,46 @@ const highlightedItem = ref(0);
 }
 
 .board-input {
+  position: relative;
+  z-index: 5;
   margin-block-end: 0;
 }
 
-.board-option {
-  cursor: pointer;
+.combobox-suggestions {
+  position: absolute;
+  display: grid;
+  overflow: hidden;
+  background-color: var(--pico-background-color) !important;
+  z-index: 2;
+  margin: 0;
 
-  &.active-option,
-  &:hover,
-  &:active {
-    background-color: rgba(from var(--pico-table-row-stripped-background-color) r g b / 0.25);
+  .board-option {
+    width: 100cqw;
+    cursor: pointer;
+
+    &.active-option,
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: rgba(from var(--pico-table-row-stripped-background-color) r g b / 0.25);
+    }
   }
+}
+
+.v-enter-active,
+.v-leave-active {
+  transition: all var(--pico-transition);
+}
+
+.v-enter-from,
+.v-leave-to {
+  grid-template-rows: 0fr !important;
+  opacity: 0;
+  scale: 1 0.9;
+  translate: 0 -30px;
+}
+
+.v-enter-from {
+  margin-block-end: calc(var(--pico-block-spacing-vertical) * -2);
 }
 </style>
