@@ -15,11 +15,30 @@ export const voteData = sqliteTable('vote_data', {
     .default(sql`(unixepoch())`),
 });
 
-export const users = sqliteTable('users', {
-  userId: text().primaryKey(),
+export const userVotes = sqliteTable('user_votes', {
+  id: int().primaryKey({ autoIncrement: true }),
+  userId: text()
+    .notNull()
+    .references(() => users.userId),
   voteId: int()
     .notNull()
     .references(() => voteData.id),
+  hasVoted: int().notNull(),
+});
+
+export const users = sqliteTable('users', {
+  userId: text().primaryKey(),
+  token: text().notNull().unique(),
+});
+
+export const allowedUsers = sqliteTable('allowed_users', {
+  id: int().primaryKey({ autoIncrement: true }),
+  voteId: int()
+    .notNull()
+    .references(() => voteData.id),
+  userId: text()
+    .notNull()
+    .references(() => users.userId),
 });
 
 export const normalVotes = sqliteTable('normal_votes', {
@@ -37,9 +56,6 @@ export const normalVotes = sqliteTable('normal_votes', {
 
 export const personVotes = sqliteTable('person_votes', {
   id: int().primaryKey({ autoIncrement: true }),
-  userId: text()
-    .notNull()
-    .references(() => users.userId),
   voteId: int()
     .notNull()
     .references(() => voteData.id),
