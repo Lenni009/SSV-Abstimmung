@@ -74,7 +74,7 @@ function selectItem() {
       <tbody>
         <tr
           v-for="(board, index) in boards"
-          @click="selectBoard(board)"
+          @mousedown="selectBoard(board)"
         >
           <td
             :class="{ 'active-option': index === highlightedItem - 1 }"
@@ -102,6 +102,9 @@ function selectItem() {
   background-color: var(--pico-background-color) !important;
   z-index: 2;
   margin: 0;
+  width: 100cqw;
+  border-bottom-left-radius: var(--pico-border-radius);
+  border-bottom-right-radius: var(--pico-border-radius);
 
   .board-option {
     width: 100cqw;
