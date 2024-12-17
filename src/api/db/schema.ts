@@ -15,6 +15,7 @@ export const voteData = sqliteTable('vote_data', {
     .default(sql`(unixepoch())`),
 });
 
+// which users are allowed for which vote
 export const userVotes = sqliteTable('user_votes', {
   id: int().primaryKey({ autoIncrement: true }),
   userId: text()
@@ -23,24 +24,14 @@ export const userVotes = sqliteTable('user_votes', {
   voteId: int()
     .notNull()
     .references(() => voteData.id),
-  hasVoted: int().notNull(),
+  hasVoted: int().notNull().default(0),
+  isBlocked: int().notNull().default(0),
 });
 
 // usernames and their auth tokens
 export const users = sqliteTable('users', {
   userId: text().primaryKey(),
   token: text().notNull().unique(),
-});
-
-// which users are allowed for which vote
-export const allowedUsers = sqliteTable('allowed_users', {
-  id: int().primaryKey({ autoIncrement: true }),
-  voteId: int()
-    .notNull()
-    .references(() => voteData.id),
-  userId: text()
-    .notNull()
-    .references(() => users.userId),
 });
 
 // ballots for normal votes
