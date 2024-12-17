@@ -3,8 +3,7 @@ import QrcodeVue from 'qrcode.vue';
 import { computed } from 'vue';
 
 const props = defineProps<{
-  voteId: number;
-  voteTitle: string;
+  voteId: number | string;
 }>();
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`);
@@ -12,8 +11,6 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`)
 
 <template>
   <article>
-    <h2>Abstimmung:</h2>
-    <p>{{ voteTitle }}</p>
     <div>ID: {{ voteId }}</div>
     <div>
       <a
