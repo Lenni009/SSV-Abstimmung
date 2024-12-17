@@ -19,9 +19,21 @@
         <li>
           Email: <a href="mailto:lennart.yaguboglu@stud.htwk-leipzig.de">lennart.yaguboglu@stud.htwk-leipzig.de</a>
         </li>
-        <li>Discord: <a href="https://discord.gg/Z3gcuy7ZB5">HTWK Software Discord Server (Lenni)</a></li>
         <li>
-          GitLab: <a href="https://gitlab.dit.htwk-leipzig.de/lennart.yaguboglu/ssv-abstimmung">GitLab Repository</a>
+          Discord:
+          <a
+            href="https://discord.gg/Z3gcuy7ZB5"
+            target="_blank"
+            >HTWK Software Discord Server (Lenni)</a
+          >
+        </li>
+        <li>
+          GitLab:
+          <a
+            href="https://gitlab.dit.htwk-leipzig.de/lennart.yaguboglu/ssv-abstimmung"
+            target="_blank"
+            >GitLab Repository</a
+          >
         </li>
       </ul>
     </section>
