@@ -23,10 +23,10 @@ const availableBoards = ref(new Set(['StuRa', 'FSR AS', 'FSR Bau', 'FSR DIT', 'F
 const boardInput = ref<HTMLInputElement | null>(null);
 const { focused: isBoardInputFocused } = useFocus(boardInput);
 
+const isBoardTableVisible = computed(() => isBoardInputFocused.value && !availableBoards.value.has(board.value));
+
 const boards = computed(() =>
-  !availableBoards.value.has(board.value) && isBoardInputFocused.value
-    ? Array.from(availableBoards.value).filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
-    : []
+  Array.from(availableBoards.value).filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
 );
 
 const selectBoard = (selectedBoard: string) => (board.value = selectedBoard);
@@ -68,7 +68,7 @@ function selectItem() {
 
   <Transition>
     <table
-      v-if="boards.length"
+      v-if="isBoardTableVisible && boards.length"
       class="combobox-suggestions striped"
     >
       <tbody>
