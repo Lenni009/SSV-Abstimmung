@@ -108,7 +108,7 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
 .page-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
 
   h2 {
     margin: 0;
