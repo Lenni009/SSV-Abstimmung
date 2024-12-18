@@ -16,6 +16,41 @@ const voteTitle = ref('Ist Gras grün?');
 // onMounted(async () => {
 // TODO: get vote title from server
 // })
+
+interface UserObject {
+  userName: string;
+  userId: string;
+  isBlocked: boolean;
+}
+
+const users = ref<UserObject[]>([
+  {
+    userId: 'user1',
+    userName: 'User1',
+    isBlocked: false,
+  },
+  {
+    userId: 'user2',
+    userName: 'User2',
+    isBlocked: false,
+  },
+  {
+    userId: 'user3',
+    userName: 'User3',
+    isBlocked: false,
+  },
+  {
+    userId: 'user4',
+    userName: 'User4',
+    isBlocked: true,
+  },
+]);
+
+const validUsers = computed(() => users.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked));
+
+const blockUser = (user: UserObject) => (user.isBlocked = true);
+const unblockUser = (user: UserObject) => (user.isBlocked = false);
 </script>
 
 <template>
@@ -27,10 +62,41 @@ const voteTitle = ref('Ist Gras grün?');
   <div class="main-content">
     <div class="user-sections">
       <article>
-        <h3>Aktive Nutzer:innen</h3>
+        <h3>Aktiv</h3>
+        <div class="user-list">
+          <div
+            v-for="user in validUsers"
+            :key="user.userId"
+            class="user-item"
+          >
+            <span> {{ user.userName }}</span>
+            <button
+              class="outline block-button"
+              @click="blockUser(user)"
+            >
+              x
+            </button>
+          </div>
+        </div>
       </article>
+
       <article>
-        <h3>Blockierte Nutzer:innen</h3>
+        <h3>Blockiert</h3>
+        <div class="user-list">
+          <div
+            v-for="user in blockedUsers"
+            :key="user.userId"
+            class="user-item"
+          >
+            <span>{{ user.userName }}</span>
+            <button
+              class="outline"
+              @click="unblockUser(user)"
+            >
+              Unblock
+            </button>
+          </div>
+        </div>
       </article>
     </div>
 
@@ -63,6 +129,24 @@ const voteTitle = ref('Ist Gras grün?');
     flex-direction: column;
     gap: 1rem;
     flex: 1;
+  }
+
+  .user-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+
+    .user-item {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+
+      .block-button {
+        aspect-ratio: 1;
+        display: inline-flex;
+        place-items: center;
+      }
+    }
   }
 }
 </style>

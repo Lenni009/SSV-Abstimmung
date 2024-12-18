@@ -10,7 +10,7 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`)
 </script>
 
 <template>
-  <article>
+  <article class="sharing-wrapper">
     <div>ID: {{ voteId }}</div>
     <div>
       <a
@@ -20,11 +20,23 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`)
       >
       <button>Kopieren</button>
     </div>
-    <div>
-      <QrcodeVue
-        :size="400"
-        :value="voteUrl"
-      />
-    </div>
+    <QrcodeVue
+      :size="1000"
+      :value="voteUrl"
+      class="qr-code"
+    />
   </article>
 </template>
+
+<style scoped>
+.sharing-wrapper {
+  flex: 1;
+}
+
+:deep(.qr-code) {
+  display: block;
+  margin-inline: auto;
+  width: min(80%, 100svh) !important;
+  height: auto !important;
+}
+</style>
