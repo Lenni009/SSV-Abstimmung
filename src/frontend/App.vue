@@ -18,6 +18,7 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
   <Vote />
   <p>PERSONENWAHL</p>
   <PersonVote /> -->
+  <hr />
   <footer
     class="footer"
     v-if="!isLegalPage"
@@ -30,6 +31,7 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
 
 <style scoped>
 .footer {
+  margin-block: 3rem 2rem;
   display: flex;
   gap: 0.5rem;
   justify-content: center;
