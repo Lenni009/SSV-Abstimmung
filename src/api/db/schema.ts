@@ -40,7 +40,7 @@ export const voteCandidates = sqliteTable('vote_candidates', {
   voteId: int()
     .notNull()
     .references(() => voteData.id),
-  person: text().notNull(),
+  candidate: text().notNull(),
 });
 
 // ballots for normal votes
@@ -62,7 +62,7 @@ export const personVotes = sqliteTable('person_votes', {
   voteId: int()
     .notNull()
     .references(() => voteData.id),
-  vote0: text().references(() => voteCandidates.person),
-  vote1: text().references(() => voteCandidates.person),
-  vote2: text().references(() => voteCandidates.person),
+  vote0: text().references(() => voteCandidates.candidate),
+  vote1: text().references(() => voteCandidates.candidate),
+  vote2: text().references(() => voteCandidates.candidate),
 });

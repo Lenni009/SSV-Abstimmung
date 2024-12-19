@@ -52,5 +52,5 @@ export interface VoteCreationRequest {
   board: string;
   isSecret: boolean;
   isPersonVote: boolean;
-  options?: string[]; // expected to be present if isPersonVote is `true`
+  candidates?: string[]; // expected to be present if isPersonVote is `true`
 }

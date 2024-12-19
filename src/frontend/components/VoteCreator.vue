@@ -35,7 +35,7 @@ async function requestVoteCreation() {
     title: voteTitle.value,
     isSecret: isSecret.value,
   };
-  if (isPersonVote.value) voteData.options = peopleToVote.value;
+  if (isPersonVote.value) voteData.candidates = peopleToVote.value;
   // handshake with the server
   const generatedVoteId = await createVote(voteData);
   emit('create', generatedVoteId);
