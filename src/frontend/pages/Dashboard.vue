@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import VoteSharing from '../components/VoteSharing.vue';
 import VoteCreator from '../components/VoteCreator.vue';
+import { useRouter } from 'vue-router';
 
-const voteId = ref(0);
-const voteTitle = ref('');
+const router = useRouter();
 
-const updateVoteId = (id: number) => (voteId.value = id);
+function goToVoteCreationScreen(id: number) {
+  router.push(`/create/${id}`);
+}
 </script>
 
 <template>
-  <VoteCreator @create="(id) => updateVoteId(id)" />
-
-  <VoteSharing
-    v-if="voteId"
-    :vote-id
-    :vote-title
-  />
-
+  <VoteCreator @create="(id) => goToVoteCreationScreen(id)" />
 </template>
