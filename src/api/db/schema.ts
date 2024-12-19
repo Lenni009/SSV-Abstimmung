@@ -9,7 +9,9 @@ export const voteData = sqliteTable('vote_data', {
   isSecret: int().notNull(),
   hasStarted: int().notNull().default(0),
   isClosed: int().notNull().default(0),
-  createdBy: text().notNull(),
+  createdBy: text()
+    .notNull()
+    .references(() => users.userId),
   createdAt: int()
     .notNull()
     .default(sql`(unixepoch())`),
