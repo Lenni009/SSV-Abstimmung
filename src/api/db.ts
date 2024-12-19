@@ -8,8 +8,10 @@ const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_
 export async function createVote(data: VoteCreationRequest) {
   const vote: typeof voteData.$inferInsert = {
     title: data.title,
+    board: data.board,
     isPersonVote: Number(data.isPersonVote),
     isSecret: Number(data.isSecret),
+    createdBy: data.userId,
   };
 
   const { voteId } = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id }))[0];
@@ -25,7 +27,7 @@ export async function addBallot(data: VoteSubmission) {
     voteId: data.voteId,
     agree: Number(data.isAgree),
     disagree: Number(data.isDisagree),
-    abstain: Number(data.isAbstinence),
+    abstain: Number(data.isAbstention),
   };
 
   await db.insert(normalVotes).values(vote);
