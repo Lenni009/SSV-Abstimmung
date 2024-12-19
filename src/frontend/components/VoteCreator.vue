@@ -29,7 +29,6 @@ function removePerson(personIndex: number) {
 
 async function requestVoteCreation() {
   const voteData: VoteCreationRequest = {
-    userId: Math.random().toString(), // TODO: use proper user id
     isPersonVote: isPersonVote.value,
     board: board.value,
     title: voteTitle.value,

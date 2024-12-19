@@ -1,17 +1,18 @@
+import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, eq } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates } from './db/schema';
+import { voteData, normalVotes, personVotes, voteCandidates, users } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
 
-const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case' });
+const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
-async function enterVoteCreationData(data: VoteCreationRequest) {
+async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {
     title: data.title,
     board: data.board,
     isPersonVote: Number(data.isPersonVote),
     isSecret: Number(data.isSecret),
-    createdBy: data.userId,
+    createdBy: userId,
   };
 
   const { voteId } = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id }))[0];
@@ -31,8 +32,8 @@ async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
   await Promise.all(enteredEntries);
 }
 
-export async function createVote(data: VoteCreationRequest) {
-  const voteId = await enterVoteCreationData(data);
+export async function createVote(data: VoteCreationRequest, userId: string) {
+  const voteId = await enterVoteCreationData(data, userId);
   if (Array.isArray(data.candidates)) {
     enterPersonVoteCandidates(voteId, data.candidates);
   }
@@ -40,11 +41,11 @@ export async function createVote(data: VoteCreationRequest) {
 }
 
 // yes/no/abstain
-export async function addBallot(data: VoteSubmission) {
+export async function addBallot(data: VoteSubmission, userId: string) {
   const isOpen = await getVoteOpenStatus(data.voteId);
   if (!isOpen) return false;
   const vote: typeof normalVotes.$inferInsert = {
-    userId: data.userId,
+    userId: userId,
     voteId: data.voteId,
     agree: Number(data.isAgree),
     disagree: Number(data.isDisagree),
@@ -57,11 +58,11 @@ export async function addBallot(data: VoteSubmission) {
 }
 
 // person1,person1,person2
-export async function addPersonBallot(data: PersonVoteSubmission) {
+export async function addPersonBallot(data: PersonVoteSubmission, userId: string) {
   const isOpen = await getVoteOpenStatus(data.voteId);
   if (!isOpen) return false;
   const vote: typeof personVotes.$inferInsert = {
-    userId: data.userId,
+    userId: userId,
     voteId: data.voteId,
     vote0: data.votes[0],
     vote1: data.votes[1],
@@ -123,4 +124,20 @@ async function getVoteTable(voteId: number) {
 
   const tableToSearch = isPersonVote ? personVotes : normalVotes;
   return tableToSearch;
+}
+
+export async function storeToken(userNameHash: string, token: string) {
+  const userObj = {
+    userId: userNameHash,
+    token,
+  };
+  await db.insert(users).values(userObj).onConflictDoUpdate({
+    target: users.userId,
+    set: { token },
+  });
+}
+
+export async function getAuthorisationStatus(token: string) {
+  const result = (await db.select().from(users).where(eq(users.token, token)))[0];
+  return result?.userId;
 }

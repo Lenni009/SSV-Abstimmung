@@ -1,6 +1,5 @@
 // submits a normal vote with yes/no/abstention
 export interface VoteSubmission {
-  userId: string;
   voteId: number;
   isAgree: boolean;
   isDisagree: boolean;
@@ -9,14 +8,12 @@ export interface VoteSubmission {
 
 // submits a ballot for a person
 export interface PersonVoteSubmission {
-  userId: string;
   voteId: number;
   votes: string[];
 }
 
-// requests whether someone has already voted
+// requests whether the user has already voted
 export interface VoteRequest {
-  userId: string;
   voteId: number;
 }
 
@@ -47,10 +44,13 @@ export type VoteResultsResponse = PersonVoteResults | NormalVoteResults;
 
 // data to create a new vote on the server
 export interface VoteCreationRequest {
-  userId: string;
   title: string;
   board: string;
   isSecret: boolean;
   isPersonVote: boolean;
   candidates?: string[]; // expected to be present if isPersonVote is `true`
+}
+
+export interface LoginRequest {
+  userName: string;
 }
