@@ -29,11 +29,13 @@ function removePerson(personIndex: number) {
 
 async function requestVoteCreation() {
   const voteData: VoteCreationRequest = {
+    userId: Math.random().toString(), // TODO: use proper user id
     isPersonVote: isPersonVote.value,
+    board: board.value,
     title: voteTitle.value,
     isSecret: isSecret.value,
   };
-  if (isPersonVote.value) voteData.options = peopleToVote.value;
+  if (isPersonVote.value) voteData.candidates = peopleToVote.value;
   // handshake with the server
   const generatedVoteId = await createVote(voteData);
   emit('create', generatedVoteId);

@@ -1,18 +1,39 @@
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, eq } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes } from './db/schema';
+import { voteData, normalVotes, personVotes, voteCandidates } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case' });
 
-export async function createVote(data: VoteCreationRequest) {
+async function enterVoteCreationData(data: VoteCreationRequest) {
   const vote: typeof voteData.$inferInsert = {
     title: data.title,
+    board: data.board,
     isPersonVote: Number(data.isPersonVote),
     isSecret: Number(data.isSecret),
+    createdBy: data.userId,
   };
 
   const { voteId } = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id }))[0];
+  return voteId;
+}
+
+async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
+  const allEnteredEntries = candidates.map((candidate) => {
+    const row = {
+      voteId,
+      candidate,
+    };
+    return db.insert(voteCandidates).values(row);
+  });
+  await Promise.all(allEnteredEntries);
+}
+
+export async function createVote(data: VoteCreationRequest) {
+  const voteId = await enterVoteCreationData(data);
+  if (data.candidates) {
+    enterPersonVoteCandidates(voteId, data.candidates);
+  }
   return voteId;
 }
 
@@ -25,7 +46,7 @@ export async function addBallot(data: VoteSubmission) {
     voteId: data.voteId,
     agree: Number(data.isAgree),
     disagree: Number(data.isDisagree),
-    abstain: Number(data.isAbstinence),
+    abstain: Number(data.isAbstention),
   };
 
   await db.insert(normalVotes).values(vote);

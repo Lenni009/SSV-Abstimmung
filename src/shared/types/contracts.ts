@@ -4,7 +4,7 @@ export interface VoteSubmission {
   voteId: number;
   isAgree: boolean;
   isDisagree: boolean;
-  isAbstinence: boolean;
+  isAbstention: boolean;
 }
 
 // submits a ballot for a person
@@ -29,15 +29,28 @@ export interface VoteResultRequest {
   voteId: number;
 }
 
-// TODO: public votes should also display who voted for what
-export interface VoteResultsResponse {
-  votes: Record<string, number>;
+// who voted for who (Person1 voted for Person3)
+// if secret: <random string>, Person3
+type PersonVoteResults = Record<string, string>;
+
+// who voted how (Person1, agree)
+// if secret: <random string>, {...}
+interface NormalVoteResults {
+  [name: string]: {
+    isAgree: boolean;
+    isDisgree: boolean;
+    isAbstention: boolean;
+  };
 }
+
+export type VoteResultsResponse = PersonVoteResults | NormalVoteResults;
 
 // data to create a new vote on the server
 export interface VoteCreationRequest {
+  userId: string;
   title: string;
+  board: string;
   isSecret: boolean;
   isPersonVote: boolean;
-  options?: string[]; // expected to be present if isPersonVote is `true`
+  candidates?: string[]; // expected to be present if isPersonVote is `true`
 }
