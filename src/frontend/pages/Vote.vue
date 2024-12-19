@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
-const voteId = ref('');
+const route = useRoute();
+
+const voteId = computed(() => route.params.id);
 
 onMounted(() => {
-  // TODO: google how to get the search params
-  const searchParams = new URLSearchParams();
-  const voteIdParam = searchParams.get('id') ?? '';
-  voteId.value = voteIdParam;
   /*
    const voteDataResponse = await fetch(); // get vote data from backend
    const voteData = await voteData.json();
@@ -54,7 +53,7 @@ function submitVote() {
           v-model="selectedOption"
           name="vote"
           type="radio"
-          value="abstinence"
+          value="abstention"
         />
       </label>
     </div>
