@@ -138,6 +138,7 @@ export async function storeToken(userNameHash: string, token: string) {
 }
 
 export async function getAuthorisationStatus(token: string) {
-  const result = (await db.select().from(users).where(eq(users.token, token)))[0];
-  return result?.userId;
+  const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
+  const { userId } = result[0];
+  return userId;
 }
