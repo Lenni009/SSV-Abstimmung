@@ -1,12 +1,13 @@
 import { Elysia } from 'elysia';
-import { createVote, getVoteResults, storeToken } from './db';
+import { createVote, getAuthorisationStatus, getVoteResults, storeToken } from './db';
 import type { LoginRequest, VoteCreationRequest } from '../shared/types/contracts';
 
 new Elysia({ prefix: '/api' })
-  .post('/create', async ({ body }) => {
+  .post('/create', async ({ body, cookie: { token } }) => {
     if (typeof body !== 'string') return;
+    const userId = getAuthorisationStatus(token.value ?? '');
     const parsedBody: VoteCreationRequest = JSON.parse(body);
-    const voteId = await createVote(parsedBody);
+    const voteId = await createVote(parsedBody, await userId);
     return { voteId };
   })
   .post('/login', async ({ body }) => {
