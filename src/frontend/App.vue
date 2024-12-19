@@ -11,13 +11,6 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
 <template>
   <PageHeader />
   <RouterView />
-
-  <!-- <p>DASHBOARD</p> -->
-  <!-- <Dashboard /> -->
-  <!-- <p>ABSTIMMUNG</p>
-  <Vote />
-  <p>PERSONENWAHL</p>
-  <PersonVote /> -->
   <hr />
   <footer
     class="footer"
