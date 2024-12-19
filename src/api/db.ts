@@ -19,19 +19,21 @@ async function enterVoteCreationData(data: VoteCreationRequest) {
 }
 
 async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
-  const allEnteredEntries = candidates.map((candidate) => {
-    const row = {
+  const uniqueCandidatesSet = new Set(candidates);
+  const uniqueCandidates = Array.from(uniqueCandidatesSet);
+  const enteredEntries = uniqueCandidates.map((candidate) => {
+    const entry = {
       voteId,
       candidate,
     };
-    return db.insert(voteCandidates).values(row);
+    return db.insert(voteCandidates).values(entry);
   });
-  await Promise.all(allEnteredEntries);
+  await Promise.all(enteredEntries);
 }
 
 export async function createVote(data: VoteCreationRequest) {
   const voteId = await enterVoteCreationData(data);
-  if (data.candidates) {
+  if (Array.isArray(data.candidates)) {
     enterPersonVoteCandidates(voteId, data.candidates);
   }
   return voteId;
