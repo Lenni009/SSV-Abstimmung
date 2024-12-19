@@ -7,6 +7,7 @@ export async function createVote(voteData: VoteCreationRequest): Promise<number>
   const voteRequest = await fetch(buildApiPath('/create'), {
     method: 'POST',
     body: JSON.stringify(voteData),
+    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
   });
 
   const { voteId } = await voteRequest.json();
