@@ -22,6 +22,8 @@ function endVote() {
   // TODO: Do some API magic to end the vote here
   router.push(`/results/${voteId.value}`);
 }
+
+const isVoteCreator = computed(() => true);
 </script>
 
 <template>
@@ -42,7 +44,12 @@ function endVote() {
         nicht abgestimmt.
       </p>
 
-      <button @click="openModal">Abstimmung beenden</button>
+      <button
+        v-if="isVoteCreator"
+        @click="openModal"
+      >
+        Abstimmung beenden
+      </button>
 
       <dialog
         ref="customLinkModal"
@@ -80,6 +87,7 @@ function endVote() {
     </article>
 
     <VoteSharing
+      v-if="isVoteCreator"
       :url="currentRoute"
       :vote-id
       title="Abstimmung verfolgen"
