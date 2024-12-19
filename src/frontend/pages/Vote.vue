@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { onMounted, ref } from 'vue';
+import { useVoteId } from '../composables/useVoteId';
 
-const route = useRoute();
-
-const voteId = computed(() => route.params.id);
+const { voteId } = useVoteId();
 
 onMounted(() => {
   /*
