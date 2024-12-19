@@ -34,6 +34,15 @@ export const users = sqliteTable('users', {
   token: text().notNull().unique(),
 });
 
+// people that can be voted for
+export const voteCandidates = sqliteTable('vote_candidates', {
+  id: int().primaryKey({ autoIncrement: true }),
+  voteId: int()
+    .notNull()
+    .references(() => voteData.id),
+  person: text().notNull(),
+});
+
 // ballots for normal votes
 export const normalVotes = sqliteTable('normal_votes', {
   id: int().primaryKey({ autoIncrement: true }),
@@ -53,7 +62,7 @@ export const personVotes = sqliteTable('person_votes', {
   voteId: int()
     .notNull()
     .references(() => voteData.id),
-  vote0: text(),
-  vote1: text(),
-  vote2: text(),
+  vote0: text().references(() => voteCandidates.person),
+  vote1: text().references(() => voteCandidates.person),
+  vote2: text().references(() => voteCandidates.person),
 });

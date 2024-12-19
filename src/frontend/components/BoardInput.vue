@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFocus } from '@vueuse/core';
 import { computed, ref, watchEffect } from 'vue';
+import { availableBoards } from '../variables/boards';
 
 const emit = defineEmits<{
   input: [board: string];
@@ -10,23 +11,13 @@ const board = ref('');
 
 watchEffect(() => emit('input', board.value));
 
-const availableBoards = ref(new Set(['StuRa', 'FSR AS', 'FSR Bau', 'FSR DIT', 'FSR IM', 'FSR ING', 'FSR WW']));
-
-// TODO: implement a DB query in the backend so we can get a list of previously used boards
-// onMounted(async () => {
-//   const boardsInDb: string[] = await getStoredBoards();
-//   const boardSet = new Set(boardsInDb);
-//   const unionBoard = availableBoards.value.union(boardSet);
-//   availableBoards.value = unionBoard;
-// });
-
 const boardInput = ref<HTMLInputElement | null>(null);
 const { focused: isBoardInputFocused } = useFocus(boardInput);
 
-const isBoardTableVisible = computed(() => isBoardInputFocused.value && !availableBoards.value.has(board.value));
+const isBoardTableVisible = computed(() => isBoardInputFocused.value && !availableBoards.includes(board.value));
 
-const boards = computed(() =>
-  Array.from(availableBoards.value).filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
+const filteredBoards = computed(() =>
+  availableBoards.filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
 );
 
 const selectBoard = (selectedBoard: string) => (board.value = selectedBoard);
@@ -39,14 +30,14 @@ function highlightItem(e: KeyboardEvent) {
   const directionToMove = pressedKey === 'ArrowUp' ? -1 : 1;
   highlightedItem.value += directionToMove;
   if (highlightedItem.value < 1) {
-    highlightedItem.value = boards.value.length;
-  } else if (highlightedItem.value > boards.value.length) {
+    highlightedItem.value = filteredBoards.value.length;
+  } else if (highlightedItem.value > filteredBoards.value.length) {
     highlightedItem.value = 1;
   }
 }
 
 function selectItem() {
-  const activeBoard = boards.value[highlightedItem.value - 1];
+  const activeBoard = filteredBoards.value[highlightedItem.value - 1];
   selectBoard(activeBoard);
 }
 </script>
@@ -68,12 +59,12 @@ function selectItem() {
 
   <Transition>
     <table
-      v-if="isBoardTableVisible && boards.length"
+      v-if="isBoardTableVisible && filteredBoards.length"
       class="combobox-suggestions striped"
     >
       <tbody>
         <tr
-          v-for="(board, index) in boards"
+          v-for="(board, index) in filteredBoards"
           @mousedown="selectBoard(board)"
         >
           <td

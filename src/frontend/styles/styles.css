@@ -2,10 +2,6 @@ html {
   scrollbar-gutter: stable;
 }
 
-.container {
-  margin-block: 1rem;
-}
-
 .text-center {
   text-align: center;
 }
