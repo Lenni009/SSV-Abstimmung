@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const { voteId } = useVoteId();
 
 onMounted(() => {
@@ -18,7 +20,8 @@ const selectedOption = ref('');
 const voteTitle = ref('Ist Gras grün?');
 
 function submitVote() {
-  // send selectedOption to backend
+  // TODO: send selectedOption to backend
+  router.push(`/view/${voteId.value}`);
 }
 </script>
 

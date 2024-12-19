@@ -2,7 +2,9 @@
 import VoteSharing from '../components/VoteSharing.vue';
 import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const { voteId } = useVoteId();
 
 const voteTitle = ref('Ist Gras grün?');
@@ -17,6 +19,8 @@ interface UserObject {
   isBlocked: boolean;
 }
 
+// this is just dummy data
+// TODO: get this data from the backend
 const users = ref<UserObject[]>([
   {
     userId: 'user1',
@@ -46,13 +50,19 @@ const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked)
 const blockUser = (user: UserObject) => (user.isBlocked = true);
 const unblockUser = (user: UserObject) => (user.isBlocked = false);
 
-const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
+const voteUrlPath = computed(() => `/vote/${voteId.value}`);
+const voteUrl = computed(() => `${window.location.origin}${voteUrlPath.value}`);
+
+function startVote() {
+  // TODO: do some API magic to start the vote
+  router.push(voteUrlPath.value);
+}
 </script>
 
 <template>
   <article class="page-header">
     <h2>{{ voteTitle }}</h2>
-    <button>Start</button>
+    <button @click="startVote">Start</button>
   </article>
 
   <div class="main-content">
