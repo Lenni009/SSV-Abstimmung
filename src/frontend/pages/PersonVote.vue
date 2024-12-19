@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useVoteId } from '../composables/useVoteId';
+
+const router = useRouter();
+const { voteId } = useVoteId();
 
 // TODO: this comes from the backend
 const voteTitle = ref('Wer soll das Amt übernehmen?');
@@ -15,7 +20,8 @@ const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 
 function submitVote() {
   const validVotes = boxes.value.slice(0, amounfOfValidVotes);
-  // send this to the backend
+  // TODO: send this to the backend
+  router.push(`/view/${voteId.value}`);
 }
 </script>
 
