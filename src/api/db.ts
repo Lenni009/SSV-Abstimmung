@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, eq } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates } from './db/schema';
+import { voteData, normalVotes, personVotes, voteCandidates, users } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case' });
@@ -123,4 +123,15 @@ async function getVoteTable(voteId: number) {
 
   const tableToSearch = isPersonVote ? personVotes : normalVotes;
   return tableToSearch;
+}
+
+export async function storeToken(userNameHash: string, token: string) {
+  const userObj = {
+    userId: userNameHash,
+    token,
+  };
+  await db.insert(users).values(userObj).onConflictDoUpdate({
+    target: users.userId,
+    set: { token },
+  });
 }
