@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refAutoReset } from '@vueuse/core';
 import QrcodeVue from 'qrcode.vue';
 import { computed } from 'vue';
 
@@ -7,6 +8,13 @@ const props = defineProps<{
 }>();
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`);
+
+const copyBtnText = refAutoReset('Kopieren', 1500); // NoSonar reset message after 1.5s
+
+function copyUrl() {
+  navigator.clipboard.writeText(voteUrl.value);
+  copyBtnText.value = 'Kopiert!';
+}
 </script>
 
 <template>
@@ -18,7 +26,12 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`)
         target="_blank"
         >{{ voteUrl }}</a
       >
-      <button>Kopieren</button>
+      <button
+        class="copy-btn"
+        @click="copyUrl"
+      >
+        {{ copyBtnText }}
+      </button>
     </div>
     <QrcodeVue
       :size="1000"
@@ -31,6 +44,11 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`)
 <style scoped>
 .sharing-wrapper {
   flex: 1;
+
+  .copy-btn {
+    margin-block-end: 1rem;
+    margin-inline-start: 1rem;
+  }
 }
 
 :deep(.qr-code) {
