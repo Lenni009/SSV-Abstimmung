@@ -54,3 +54,7 @@ export interface VoteCreationRequest {
   isPersonVote: boolean;
   candidates?: string[]; // expected to be present if isPersonVote is `true`
 }
+
+export interface LoginRequest {
+  userName: string;
+}
