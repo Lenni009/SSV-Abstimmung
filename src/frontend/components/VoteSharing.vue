@@ -21,9 +21,9 @@ function copyUrl() {
 </script>
 
 <template>
-  <article class="sharing-wrapper">
-    <div>ID: {{ voteId }}</div>
-    <div class="vote-link text-center">
+  <article class="sharing-wrapper text-center">
+    <div>Abstimmungs-ID: {{ voteId }}</div>
+    <div class="vote-link ">
       <a
         :href="voteUrl"
         target="_blank"
