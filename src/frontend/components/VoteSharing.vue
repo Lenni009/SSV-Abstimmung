@@ -2,6 +2,7 @@
 import { refAutoReset } from '@vueuse/core';
 import QrcodeVue from 'qrcode.vue';
 import { computed } from 'vue';
+import { Icon } from '@iconify/vue';
 
 const props = defineProps<{
   voteId: number | string;
@@ -9,28 +10,36 @@ const props = defineProps<{
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${props.voteId}`);
 
-const copyBtnText = refAutoReset('Kopieren', 1500); // NoSonar reset message after 1.5s
+const isCopied = refAutoReset(false, 1500); // NoSonar reset message after 1.5s
+const copyBtnText = computed(() => (isCopied.value ? 'Kopiert!' : 'Kopieren'));
+const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 'ic:baseline-content-copy'));
 
 function copyUrl() {
   navigator.clipboard.writeText(voteUrl.value);
-  copyBtnText.value = 'Kopiert!';
+  isCopied.value = true;
 }
 </script>
 
 <template>
   <article class="sharing-wrapper">
     <div>ID: {{ voteId }}</div>
-    <div>
+    <div class="vote-link text-center">
       <a
         :href="voteUrl"
         target="_blank"
         >{{ voteUrl }}</a
       >
       <button
+        :class="{ outline: !isCopied }"
+        :title="copyBtnText"
         class="copy-btn"
         @click="copyUrl"
       >
-        {{ copyBtnText }}
+        <Icon
+          :icon="copyBtnIcon"
+          width="24"
+          height="24"
+        />
       </button>
     </div>
     <QrcodeVue
@@ -44,6 +53,11 @@ function copyUrl() {
 <style scoped>
 .sharing-wrapper {
   flex: 1;
+  font-size: larger;
+
+  .vote-link {
+    margin-block-end: 0.5rem;
+  }
 
   .copy-btn {
     margin-block-end: 1rem;

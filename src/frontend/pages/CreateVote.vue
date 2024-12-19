@@ -74,7 +74,7 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
               class="outline block-button"
               @click="blockUser(user)"
             >
-              x
+              ✖
             </button>
           </div>
         </div>
@@ -93,7 +93,7 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
               class="outline"
               @click="unblockUser(user)"
             >
-              Unblock
+              Entblocken
             </button>
           </div>
         </div>
@@ -134,7 +134,7 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
   .user-list {
     display: flex;
     flex-direction: column;
-    gap: .5rem;
+    gap: 0.5rem;
 
     .user-item {
       display: flex;
@@ -145,6 +145,8 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
         aspect-ratio: 1;
         display: inline-flex;
         place-items: center;
+        font-family: sans-serif;
+        color: red;
       }
     }
   }
