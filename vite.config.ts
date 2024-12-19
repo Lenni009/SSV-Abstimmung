@@ -10,4 +10,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  test: {
+    // options for vitest
+    globals: true,
+    environment: 'happy-dom',
+    coverage: {
+      include: ['src/**.{ts,vue}', 'src/**/**.{ts,vue}'],
+      exclude: ['src/api/**/**.ts', 'src/**/**.d.ts'],
+      clean: true,
+      all: true,
+    },
+  },
 });
