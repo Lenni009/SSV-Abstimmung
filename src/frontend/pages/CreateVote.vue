@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { computed, ref } from 'vue';
+import { useVoteId } from '../composables/useVoteId';
 
-const route = useRoute();
-
-const voteId = computed(() => {
-  const id = route.params.id;
-  if (typeof id === 'string') return id;
-  throw new Error('route id is not a valid string/number');
-});
+const { voteId } = useVoteId();
 
 const voteTitle = ref('Ist Gras grün?');
 
@@ -51,6 +45,8 @@ const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked)
 
 const blockUser = (user: UserObject) => (user.isBlocked = true);
 const unblockUser = (user: UserObject) => (user.isBlocked = false);
+
+const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 </script>
 
 <template>
@@ -100,7 +96,12 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
       </article>
     </div>
 
-    <VoteSharing :vote-id />
+    <VoteSharing
+      :url="voteUrl"
+      :vote-id
+      title="An Abstimmung teilnehmen"
+      title-tag="h3"
+    />
   </div>
 </template>
 
