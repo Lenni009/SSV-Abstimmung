@@ -13,8 +13,8 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
   <RouterView />
   <hr />
   <footer
-    class="footer"
     v-if="!isLegalPage"
+    class="footer"
   >
     <RouterLink to="/imprint">Impressum</RouterLink>
     <span>|</span>

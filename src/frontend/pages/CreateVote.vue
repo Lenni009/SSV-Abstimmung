@@ -50,12 +50,11 @@ const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked)
 const blockUser = (user: UserObject) => (user.isBlocked = true);
 const unblockUser = (user: UserObject) => (user.isBlocked = false);
 
-const voteUrlPath = computed(() => `/vote/${voteId.value}`);
-const voteUrl = computed(() => `${window.location.origin}${voteUrlPath.value}`);
+const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 function startVote() {
   // TODO: do some API magic to start the vote
-  router.push(voteUrlPath.value);
+  router.push(`/view/${voteId.value}`);
 }
 </script>
 

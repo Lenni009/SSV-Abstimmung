@@ -3,13 +3,11 @@ import type { VoteCreationRequest } from '@/shared/types/contracts';
 import { ref } from 'vue';
 import { createVote } from '../helpers/api';
 import BoardInput from './BoardInput.vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const voteTitle = ref('');
-
-const emit = defineEmits<{
-  create: [id: number];
-}>();
-
 const board = ref('');
 
 const isPersonVote = ref(false);
@@ -37,7 +35,7 @@ async function requestVoteCreation() {
   if (isPersonVote.value) voteData.candidates = peopleToVote.value;
   // handshake with the server
   const generatedVoteId = await createVote(voteData);
-  emit('create', generatedVoteId);
+  router.push(`/create/${generatedVoteId}`);
 
   // establish websocket connection
   // const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`, {
