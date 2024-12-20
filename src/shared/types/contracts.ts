@@ -21,11 +21,6 @@ export interface VoteResponse {
   hasVoted: boolean;
 }
 
-// requests the results of the vote
-export interface VoteResultRequest {
-  voteId: number;
-}
-
 // who voted for who (Person3 was voted for by [Person1, Person2, Person3])
 // if secret: Person3, 3
 type PersonVoteResults = {
