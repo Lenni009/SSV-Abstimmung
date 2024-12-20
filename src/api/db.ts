@@ -102,11 +102,8 @@ export async function getVoteResults(voteId: number) {
 export async function closeVote(voteId: number) {
   await db
     .update(voteData)
-    .set({
-      isClosed: Number(true),
-    })
+    .set({ isClosed: Number(true) })
     .where(eq(voteData.id, voteId));
-  console.log('Vote closed!');
 }
 
 async function getVoteOpenStatus(voteId: number) {
@@ -139,6 +136,26 @@ export async function storeToken(userNameHash: string, token: string) {
 
 export async function getAuthorisationStatus(token: string) {
   const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
+  const { userId } = result[0];
+  return userId;
+}
+
+export async function getClosedVotes() {
+  const result = await db
+    .select({
+      id: voteData.id,
+      title: voteData.title,
+      board: voteData.board,
+      date: voteData.createdAt,
+      user: voteData.createdBy,
+    })
+    .from(voteData)
+    .where(eq(voteData.isClosed, Number(true)));
+  return result;
+}
+
+export async function getVoteCreator(voteId: number) {
+  const result = await db.select({ userId: voteData.createdBy }).from(voteData).where(eq(voteData.id, voteId));
   const { userId } = result[0];
   return userId;
 }

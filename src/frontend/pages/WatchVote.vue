@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
+import { buildApiPath } from '../helpers/api';
 
 const router = useRouter();
 
@@ -13,13 +14,24 @@ const currentRoute = computed(() => window.location.href);
 const amountOfPeopleNotVoted = ref(0);
 const amountOfPeopleVoted = ref(0);
 
+// must not be watchEffect! initial state is 0, but watch doesn't trigger immediately. Next update is > 0, so if statement is false. Eventually counter goes to 0 -> if statement is true
+watch(amountOfPeopleNotVoted, (newVal) => {
+  if (!newVal) endVote();
+});
+
 const customLinkModal = ref<HTMLDialogElement | null>(null);
 
 const openModal = () => customLinkModal.value?.showModal();
 const closeModal = () => customLinkModal.value?.close();
 
-function endVote() {
-  // TODO: Do some API magic to end the vote here
+async function endVote() {
+  await fetch(buildApiPath('/close'), {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify({
+      voteId: voteId.value,
+    }),
+  });
   router.push(`/results/${voteId.value}`);
 }
 

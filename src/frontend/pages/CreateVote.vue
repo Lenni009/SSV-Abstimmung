@@ -54,7 +54,7 @@ const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`)
 
 function startVote() {
   // TODO: do some API magic to start the vote
-  router.push(`/view/${voteId.value}`);
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 

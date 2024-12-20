@@ -20,9 +20,9 @@ const router = createRouter({
       component: () => import('../pages/CreateVote.vue'),
     },
     {
-      path: '/view/:id',
-      name: 'view',
-      component: () => import('../pages/ViewVote.vue'),
+      path: '/watch/:id',
+      name: 'watch',
+      component: () => import('../pages/WatchVote.vue'),
     },
     {
       path: '/vote/:id',

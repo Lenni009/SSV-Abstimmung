@@ -21,7 +21,7 @@ const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 function submitVote() {
   const validVotes = boxes.value.slice(0, amounfOfValidVotes);
   // TODO: send this to the backend
-  router.push(`/view/${voteId.value}`);
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 
