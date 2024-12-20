@@ -21,7 +21,7 @@ const voteTitle = ref('Ist Gras grün?');
 
 function submitVote() {
   // TODO: send selectedOption to backend
-  router.push(`/view/${voteId.value}`);
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 
