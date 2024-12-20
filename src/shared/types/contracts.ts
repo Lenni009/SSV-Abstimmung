@@ -26,17 +26,21 @@ export interface VoteResultRequest {
   voteId: number;
 }
 
-// who voted for who (Person1 voted for Person3)
-// if secret: <random string>, Person3
-type PersonVoteResults = Record<string, string>;
+// who voted for who (Person3 was voted for by [Person1, Person2, Person3])
+// if secret: Person3, 3
+type PersonVoteResults = {
+  isSecret: boolean;
+  results: Record<string, string[] | number>;
+};
 
-// who voted how (Person1, agree)
-// if secret: <random string>, {...}
+// who voted how (agree, [Person1, Person2])
+// if secret: isAgree: 4, isDisagree...
 interface NormalVoteResults {
-  [name: string]: {
-    isAgree: boolean;
-    isDisgree: boolean;
-    isAbstention: boolean;
+  isSecret: boolean;
+  results: {
+    isAgree: string[] | number;
+    isDisgree: string[] | number;
+    isAbstention: string[] | number;
   };
 }
 
