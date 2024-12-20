@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { availableBoards } from '../variables/boards';
+import { buildApiPath } from '../helpers/api';
 
 interface VoteObject {
   id: number;
@@ -12,7 +13,9 @@ interface VoteObject {
 const votes = ref<VoteObject[]>([]);
 
 onMounted(async () => {
-  // TODO: do some API magic to get the votes data from the backend
+  const pastVoteResponse = await fetch(buildApiPath('/results'));
+  const pastVotes = await pastVoteResponse.json();
+  votes.value = pastVotes;
 });
 </script>
 
