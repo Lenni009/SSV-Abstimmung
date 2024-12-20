@@ -1,9 +1,20 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import ResultsTitle from '../components/ResultsTitle.vue';
+import GeneralResults from '../components/GeneralResults.vue';
+import ResultsCharts from '../components/ResultsCharts.vue';
+import VoteDetails from '../components/VoteDetails.vue';
 
 const title = ref('Ist Gras grün?');
 const voteCreator = ref('user.name');
-const voteCreationDate = ref(new Date().toLocaleDateString());
+const voteCreationTimestamp = ref(0);
+
+const isSecret = ref(false);
+const results = {
+  Person1: ['Person1', 'Person2', 'Person3'],
+  Person2: ['Person1'],
+  Person3: [],
+};
 
 // onMounted(async () => {});
 </script>
@@ -11,25 +22,22 @@ const voteCreationDate = ref(new Date().toLocaleDateString());
 <template>
   <article>
     <h2>Ergebnisse</h2>
-    <section class="title-section">
-      <h3>{{ title }}</h3>
-      <div class="vote-meta">
-        <p>Erstellt von: {{ voteCreator }}</p>
-        <p>Erstellt am: {{ voteCreationDate }}</p>
-      </div>
-    </section>
+    <ResultsTitle
+      :title
+      :vote-creation-timestamp
+      :vote-creator
+    />
     <hr />
-    <section>
-      <!-- general results (agree: 4, disagree: 2, abstain: 1) -->
-    </section>
+    <GeneralResults
+      :is-secret
+      :results
+    />
+
+    <ResultsCharts />
+
+    <VoteDetails />
+
     <hr />
-    <section>
-      <!-- chart.js chart -->
-    </section>
-    <hr />
-    <section>
-      <!-- Who has voted for what -->
-    </section>
 
     <RouterLink
       role="button"
@@ -38,26 +46,3 @@ const voteCreationDate = ref(new Date().toLocaleDateString());
     >
   </article>
 </template>
-
-<style scoped>
-.title-section {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-
-  h3 {
-    margin: 0;
-  }
-
-  .vote-meta {
-    display: flex;
-    flex-direction: column;
-
-    p {
-      margin: 0;
-    }
-  }
-}
-</style>
