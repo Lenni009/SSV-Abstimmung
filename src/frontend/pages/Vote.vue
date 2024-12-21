@@ -54,7 +54,7 @@ function submitVote() {
           v-model="selectedOption"
           name="vote"
           type="radio"
-          value="abstention"
+          value="abstain"
         />
       </label>
     </div>
