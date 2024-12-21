@@ -4,16 +4,65 @@ import ResultsTitle from '../components/ResultsTitle.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
+import type { VoteResultsResponse } from '@/shared/types/contracts';
 
 const title = ref('Ist Gras grün?');
 const voteCreator = ref('user.name');
 const voteCreationTimestamp = ref(0);
 
 const isSecret = ref(false);
-const results = {
-  Person1: ['Person1', 'Person2', 'Person3'],
-  Person2: ['Person1'],
-  Person3: [],
+// const results: VoteResultsResponse = {
+//   isSecret: false,
+//   voteType: 'person',
+//   voteNumbers: {
+//     Person1: 3,
+//     Person2: 1,
+//     Person3: 0,
+//   },
+//   results: [
+//     {
+//       userId: 'Person1',
+//       hasVoted: false,
+//       votes: ['Person1', 'Person3', 'Person3'],
+//     },
+//     {
+//       userId: 'Person2',
+//       hasVoted: true,
+//       votes: ['Person1', null, null],
+//     },
+//     {
+//       userId: 'Person3',
+//       hasVoted: true,
+//       votes: ['Person3', 'Person1', 'Person1'],
+//     },
+//   ],
+// };
+const results: VoteResultsResponse = {
+  isSecret: false,
+  voteType: 'normal',
+  voteNumbers: {
+    Ja: 2,
+    Nein: 1,
+    Enthaltung: 0,
+  },
+  results: [
+    {
+      userId: 'Person1',
+      vote: 'Enthaltung',
+    },
+    {
+      userId: 'Person2',
+      vote: 'Ja',
+    },
+    {
+      userId: 'Person3',
+      vote: 'Ja',
+    },
+    {
+      userId: 'Person4',
+      vote: 'Nein',
+    },
+  ],
 };
 
 // onMounted(async () => {});
@@ -28,14 +77,14 @@ const results = {
       :vote-creator
     />
     <hr />
-    <GeneralResults
-      :is-secret
-      :results
-    />
+    <GeneralResults v-bind="results" />
 
     <ResultsCharts />
 
-    <VoteDetails />
+    <VoteDetails
+      v-if="!isSecret"
+      v-bind="results"
+    />
 
     <hr />
 
