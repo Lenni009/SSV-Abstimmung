@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { formatTimestamp } from '../helpers/time';
 
 const props = defineProps<{
   title: string;
@@ -7,7 +8,7 @@ const props = defineProps<{
   voteCreationTimestamp: number;
 }>();
 
-const formattedDate = computed(() => new Date(props.voteCreationTimestamp).toLocaleDateString());
+const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp));
 </script>
 
 <template>
