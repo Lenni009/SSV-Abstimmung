@@ -1,9 +1,9 @@
-// submits a normal vote with yes/no/abstention
+// submits a normal vote with yes/no/abstain
 export interface VoteSubmission {
   voteId: number;
   isAgree: boolean;
   isDisagree: boolean;
-  isAbstention: boolean;
+  isAbstain: boolean;
 }
 
 // submits a ballot for a person
@@ -21,22 +21,33 @@ export interface VoteResponse {
   hasVoted: boolean;
 }
 
-// who voted for who (Person3 was voted for by [Person1, Person2, Person3])
-// if secret: Person3, 3
-type PersonVoteResults = {
+interface PersonVoteResults {
   isSecret: boolean;
-  results: Record<string, string[] | number>;
-};
+  voteType: 'person';
+  // how many voted for which candidate
+  voteNumbers: Record<string, number>;
+  // what each voter voted for
+  results: {
+    // if secret: userId is null
+    userId: string | null;
+    // whether they couldn't vote due to early vote closing or whether they just abstained
+    hasVoted: boolean;
+    votes: (string | null)[];
+  }[];
+}
 
-// who voted how (agree, [Person1, Person2])
-// if secret: isAgree: 4, isDisagree...
 interface NormalVoteResults {
   isSecret: boolean;
+  voteType: 'normal';
+  // how many voted for which option
+  voteNumbers: Record<string, number>;
+  // what each voter voted for
   results: {
-    isAgree: string[] | number;
-    isDisgree: string[] | number;
-    isAbstention: string[] | number;
-  };
+    // if secret: userId is null
+    userId: string | null;
+    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung", "Enthaltung (nicht abgestimmt)"
+    vote: string;
+  }[];
 }
 
 export type VoteResultsResponse = PersonVoteResults | NormalVoteResults;
