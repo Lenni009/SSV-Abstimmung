@@ -146,7 +146,7 @@ export async function getClosedVotes() {
       id: voteData.id,
       title: voteData.title,
       board: voteData.board,
-      date: voteData.createdAt,
+      timestamp: voteData.createdAt,
       user: voteData.createdBy,
     })
     .from(voteData)
