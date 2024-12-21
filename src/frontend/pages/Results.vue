@@ -79,7 +79,7 @@ const results: VoteResultsResponse = {
     <hr />
     <GeneralResults v-bind="results" />
 
-    <ResultsCharts />
+    <ResultsCharts v-bind="results" />
 
     <VoteDetails
       v-if="!isSecret"
