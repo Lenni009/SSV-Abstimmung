@@ -4,11 +4,25 @@ import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
 import { buildApiPath } from '../helpers/api';
+import { useWebSocket } from '@vueuse/core';
+import { heartBeatMessage } from '../variables/websocket';
 
 const router = useRouter();
 const { voteId } = useVoteId();
 
 const voteTitle = ref('Ist Gras grün?');
+
+const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+  autoReconnect: true,
+  heartbeat: {
+    message: heartBeatMessage,
+  },
+  // TODO: here come the notifications about new people
+  // onMessage: (_ws, { data }) => {
+  //   if (data === 'start') assignVoteData();
+  //   if (data === 'block') assignBlockStatus();
+  // },
+});
 
 // onMounted(async () => {
 // TODO: get vote title from server
@@ -48,6 +62,7 @@ const users = ref<UserObject[]>([
 const validUsers = computed(() => users.value.filter((item) => !item.isBlocked));
 const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked));
 
+// TODO: use API to block people
 const blockUser = (user: UserObject) => (user.isBlocked = true);
 const unblockUser = (user: UserObject) => (user.isBlocked = false);
 
@@ -58,6 +73,7 @@ function startVote() {
     method: 'PATCH',
     credentials: 'include',
   });
+  send('start');
   router.push(`/watch/${voteId.value}`);
 }
 </script>

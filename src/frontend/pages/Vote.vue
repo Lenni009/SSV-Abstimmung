@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, shallowRef, type Component } from 'vue';
+import { ref, shallowRef, type Component } from 'vue';
 import { getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
@@ -27,15 +27,14 @@ useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
   heartbeat: {
     message: heartBeatMessage,
   },
+  onConnected: () => {
+    assignBlockStatus();
+    assignVoteData();
+  },
   onMessage: (_ws, { data }) => {
     if (data === 'start') assignVoteData();
     if (data === 'block') assignBlockStatus();
   },
-});
-
-onMounted(async () => {
-  assignBlockStatus();
-  assignVoteData();
 });
 </script>
 
