@@ -171,7 +171,7 @@ export async function getVoteData(voteId: number) {
   const result = await db
     .select({ title: voteData.title, isPersonVote: voteData.isPersonVote, candidate: voteCandidates.candidate })
     .from(voteData)
-    .fullJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
+    .innerJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
     .where(eq(voteData.id, voteId));
   return result;
 }
@@ -181,9 +181,29 @@ export async function getUserBlockStatus(voteId: number, token: string) {
   const result = await db
     .select({ isBlocked: userVotes.isBlocked })
     .from(userVotes)
-    .fullJoin(users, eq(userVotes.userId, users.userId))
+    .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
 
   const isBlocked = Boolean(result[0]?.isBlocked);
   return isBlocked;
+}
+
+// starts a vote by setting `hasStarted` to 1
+export async function startVote(voteId: number) {
+  const result = await db
+    .update(voteData)
+    .set({ hasStarted: Number(true) })
+    .where(eq(voteData.id, voteId));
+  return result;
+}
+
+// whether a user has created a vote and is therefore authorised to edit it
+// checks whether the vote with the given voteId was created by the user the given token belongs to
+export async function getUserVoteCreatorStatus(voteId: number, token: string) {
+  const result = await db
+    .select()
+    .from(voteData)
+    .innerJoin(users, eq(voteData.createdBy, users.userId))
+    .where(and(eq(users.token, token), eq(voteData.id, voteId)));
+  return Boolean(result.length);
 }
