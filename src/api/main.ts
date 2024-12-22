@@ -19,14 +19,18 @@ new Elysia({ prefix: '/api' })
     const voteId = await createVote(parsedBody, await userId);
     return { voteId };
   })
-  .post('/login', async ({ body, error }) => {
+  .post('/login', async ({ body, cookie: { token }, error }) => {
     if (typeof body !== 'string') return error(400); // NoSonar 400 = Bad Request;
     const parsedBody: LoginRequest = JSON.parse(body);
     const { userName } = parsedBody;
     const hashedUserName = await Bun.password.hash(userName);
-    const token = btoa(hashedUserName);
-    storeToken(userName, token);
-    return { token };
+    const userToken = btoa(hashedUserName);
+    storeToken(userName, userToken);
+    token.set({
+      value: userToken,
+      maxAge: 60 * 60 * 24,
+    });
+    return error(200); // NoSonar 200 = OK; this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteIdNumber = parseInt(id);
