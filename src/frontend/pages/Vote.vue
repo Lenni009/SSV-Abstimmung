@@ -46,10 +46,21 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
 
 <template>
   <main>
-    <div
+    <article
       v-if="componentToUse === undefined"
       aria-busy="true"
-    ></div>
+    ></article>
+
+    <article v-else-if="isBlocked">
+      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
+      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
+      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        >Zuschauen</RouterLink
+      >
+    </article>
 
     <article v-else-if="!voteData?.hasStarted">
       <p>Die Abstimmung startet bald.</p>
@@ -61,17 +72,6 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
         :to="`/results/${voteId}`"
         role="button"
         >Ergebnisse Ansehen</RouterLink
-      >
-    </article>
-
-    <article v-else-if="isBlocked">
-      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
-      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
-      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        >Zuschauen</RouterLink
       >
     </article>
 
