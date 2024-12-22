@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, type Component } from 'vue';
-import { getBlockStatus, getVoteData } from '../helpers/api';
+import { connectToVote, disconnectFromVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
 import { useWebSocket } from '@vueuse/core';
@@ -22,18 +22,24 @@ async function assignBlockStatus() {
   isBlocked.value = await getBlockStatus(voteId.value);
 }
 
-useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
   autoReconnect: true,
   heartbeat: {
     message: heartBeatMessage,
   },
-  onConnected: () => {
+  onConnected: async () => {
     assignBlockStatus();
     assignVoteData();
+    await connectToVote(voteId.value);
+    send('user');
   },
   onMessage: (_ws, { data }) => {
     if (data === 'start') assignVoteData();
     if (data === 'block') assignBlockStatus();
+  },
+  onDisconnected: async () => {
+    await disconnectFromVote(voteId.value);
+    send('user');
   },
 });
 </script>
