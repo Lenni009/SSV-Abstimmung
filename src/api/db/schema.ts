@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { int, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 
 export const voteData = sqliteTable('vote_data', {
   id: int().primaryKey({ autoIncrement: true }),
@@ -18,22 +18,29 @@ export const voteData = sqliteTable('vote_data', {
 });
 
 // which users are allowed for which vote
-export const userVotes = sqliteTable('user_votes', {
-  id: int().primaryKey({ autoIncrement: true }),
-  userId: text()
-    .notNull()
-    .references(() => users.userId),
-  voteId: int()
-    .notNull()
-    .references(() => voteData.id),
-  hasVoted: int().notNull().default(0),
-  isBlocked: int().notNull().default(0),
-});
+export const userVotes = sqliteTable(
+  'user_votes',
+  {
+    id: int().primaryKey({ autoIncrement: true }),
+    userId: text()
+      .notNull()
+      .references(() => users.userId),
+    voteId: int()
+      .notNull()
+      .references(() => voteData.id),
+    isConnected: int().notNull().default(1),
+    hasVoted: int().notNull().default(0),
+    isBlocked: int().notNull().default(0),
+  },
+  (t) => ({
+    unq: unique().on(t.userId, t.voteId),
+  })
+);
 
 // usernames and their auth tokens
 export const users = sqliteTable('users', {
   userId: text().primaryKey(),
-  token: text().notNull().unique(),
+  token: text().unique(),
 });
 
 // people that can be voted for
