@@ -36,7 +36,7 @@ const isVoteCreator = computed(() => true);
 </script>
 
 <template>
-  <div class="page-wrapper">
+  <main class="page-wrapper">
     <article>
       <h2>Abstimmung läuft</h2>
 
@@ -101,7 +101,7 @@ const isVoteCreator = computed(() => true);
       :vote-id
       title="Abstimmung verfolgen"
     />
-  </div>
+  </main>
 </template>
 
 <style scoped>

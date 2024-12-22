@@ -26,45 +26,47 @@ function submitVote() {
 </script>
 
 <template>
-  <article>
-    <h2>Abstimmung</h2>
-    <p class="text-bold">{{ voteTitle }}</p>
-    <div class="vote-wrapper">
-      <label class="option-wrapper">
-        <span>Ja</span>
-        <input
-          v-model="selectedOption"
-          name="vote"
-          type="radio"
-          value="agree"
-        />
-      </label>
-      <label class="option-wrapper">
-        <span>Nein</span>
-        <input
-          v-model="selectedOption"
-          name="vote"
-          type="radio"
-          value="disagree"
-        />
-      </label>
-      <label class="option-wrapper">
-        <span>Enthaltung</span>
-        <input
-          v-model="selectedOption"
-          name="vote"
-          type="radio"
-          value="abstain"
-        />
-      </label>
-    </div>
-    <button
-      :disabled="!selectedOption"
-      @click="submitVote"
-    >
-      Abschicken
-    </button>
-  </article>
+  <main>
+    <article>
+      <h2>Abstimmung</h2>
+      <p class="text-bold">{{ voteTitle }}</p>
+      <div class="vote-wrapper">
+        <label class="option-wrapper">
+          <span>Ja</span>
+          <input
+            v-model="selectedOption"
+            name="vote"
+            type="radio"
+            value="agree"
+          />
+        </label>
+        <label class="option-wrapper">
+          <span>Nein</span>
+          <input
+            v-model="selectedOption"
+            name="vote"
+            type="radio"
+            value="disagree"
+          />
+        </label>
+        <label class="option-wrapper">
+          <span>Enthaltung</span>
+          <input
+            v-model="selectedOption"
+            name="vote"
+            type="radio"
+            value="abstain"
+          />
+        </label>
+      </div>
+      <button
+        :disabled="!selectedOption"
+        @click="submitVote"
+      >
+        Abschicken
+      </button>
+    </article>
+  </main>
 </template>
 
 <style scoped>

@@ -5,7 +5,9 @@ import VoteJoin from '../components/VoteJoin.vue';
 </script>
 
 <template>
-  <VoteCreator />
-  <VoteJoin />
-  <VoteTable />
+  <main>
+    <VoteCreator />
+    <VoteJoin />
+    <VoteTable />
+  </main>
 </template>

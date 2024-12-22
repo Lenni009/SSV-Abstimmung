@@ -73,29 +73,31 @@ const results: VoteResultsResponse = {
 </script>
 
 <template>
-  <article>
-    <h2>Ergebnisse</h2>
-    <ResultsTitle
-      :title
-      :vote-creation-timestamp
-      :vote-creator
-    />
-    <hr />
-    <GeneralResults v-bind="results" />
+  <main>
+    <article>
+      <h2>Ergebnisse</h2>
+      <ResultsTitle
+        :title
+        :vote-creation-timestamp
+        :vote-creator
+      />
+      <hr />
+      <GeneralResults v-bind="results" />
 
-    <ResultsCharts v-bind="results" />
+      <ResultsCharts v-bind="results" />
 
-    <VoteDetails
-      v-if="!isSecret"
-      v-bind="results"
-    />
+      <VoteDetails
+        v-if="!isSecret"
+        v-bind="results"
+      />
 
-    <hr />
+      <hr />
 
-    <RouterLink
-      role="button"
-      to="/"
-      >Zurück zur Hauptseite</RouterLink
-    >
-  </article>
+      <RouterLink
+        role="button"
+        to="/"
+        >Zurück zur Hauptseite</RouterLink
+      >
+    </article>
+  </main>
 </template>

@@ -59,59 +59,61 @@ function startVote() {
 </script>
 
 <template>
-  <article class="page-header">
-    <h2>{{ voteTitle }}</h2>
-    <button @click="startVote">Start</button>
-  </article>
+  <main>
+    <article class="page-header">
+      <h2>{{ voteTitle }}</h2>
+      <button @click="startVote">Start</button>
+    </article>
 
-  <div class="main-content">
-    <div class="user-sections">
-      <article>
-        <h3>Aktiv</h3>
-        <div class="user-list">
-          <div
-            v-for="user in validUsers"
-            :key="user.userId"
-            class="user-item"
-          >
-            <span> {{ user.userName }}</span>
-            <button
-              class="outline block-button"
-              @click="blockUser(user)"
+    <div class="main-content">
+      <div class="user-sections">
+        <article>
+          <h3>Aktiv</h3>
+          <div class="user-list">
+            <div
+              v-for="user in validUsers"
+              :key="user.userId"
+              class="user-item"
             >
-              ✖
-            </button>
+              <span> {{ user.userName }}</span>
+              <button
+                class="outline block-button"
+                @click="blockUser(user)"
+              >
+                ✖
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
 
-      <article>
-        <h3>Blockiert</h3>
-        <div class="user-list">
-          <div
-            v-for="user in blockedUsers"
-            :key="user.userId"
-            class="user-item"
-          >
-            <span>{{ user.userName }}</span>
-            <button
-              class="outline"
-              @click="unblockUser(user)"
+        <article>
+          <h3>Blockiert</h3>
+          <div class="user-list">
+            <div
+              v-for="user in blockedUsers"
+              :key="user.userId"
+              class="user-item"
             >
-              Entblocken
-            </button>
+              <span>{{ user.userName }}</span>
+              <button
+                class="outline"
+                @click="unblockUser(user)"
+              >
+                Entblocken
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
+
+      <VoteSharing
+        :url="voteUrl"
+        :vote-id
+        title="An Abstimmung teilnehmen"
+        title-tag="h3"
+      />
     </div>
-
-    <VoteSharing
-      :url="voteUrl"
-      :vote-id
-      title="An Abstimmung teilnehmen"
-      title-tag="h3"
-    />
-  </div>
+  </main>
 </template>
 
 <style scoped>
