@@ -5,6 +5,8 @@ import { computed } from 'vue';
 const props = defineProps<VoteResultsResponse>();
 
 const isPersonVote = computed(() => props.voteType === 'person');
+
+const autoAbstainAmount = computed(() => props.results.filter((voter) => !voter.hasVoted).length);
 </script>
 
 <template>
@@ -31,14 +33,15 @@ const isPersonVote = computed(() => props.voteType === 'person');
     </table>
 
     <template v-else>
+      <!-- TODO: When exactly has something won? It would be nice to mark the winner somehow -->
       <div class="result-list">
-        <!-- TODO: When exactly has something won? It would be nice to mark the winner somehow -->
         <p
           v-for="(votes, option) in voteNumbers"
           :key="option"
         >
           {{ option }}: {{ votes }}
         </p>
+        <p>Davon automatische Enthaltungen (nicht abgestimmt): {{ autoAbstainAmount }}</p>
       </div>
     </template>
   </section>

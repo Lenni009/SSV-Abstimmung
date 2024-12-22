@@ -48,18 +48,22 @@ const results: VoteResultsResponse = {
   results: [
     {
       userId: 'Person1',
+      hasVoted: true,
       vote: 'Enthaltung',
     },
     {
       userId: 'Person2',
+      hasVoted: true,
       vote: 'Ja',
     },
     {
       userId: 'Person3',
+      hasVoted: true,
       vote: 'Ja',
     },
     {
       userId: 'Person4',
+      hasVoted: false,
       vote: 'Nein',
     },
   ],
