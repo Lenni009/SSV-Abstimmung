@@ -2,8 +2,6 @@
 import { onMounted, ref, watchEffect } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { useWebSocket } from '@vueuse/core';
-import { heartBeatMessage } from '../variables/websocket';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -14,22 +12,7 @@ defineProps<{
 
 const selectedOption = ref('');
 
-const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
-  heartbeat: {
-    message: heartBeatMessage,
-  },
-});
-
-watchEffect(() => {
-  console.log('received:', data.value);
-});
-
-watchEffect(() => {
-  console.log('status:', status.value);
-});
-
 function submitVote() {
-  send('new vote!');
   // TODO: send selectedOption to backend
   router.push(`/watch/${voteId.value}`);
 }
