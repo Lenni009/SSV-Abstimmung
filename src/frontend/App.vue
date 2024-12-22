@@ -11,15 +11,14 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
 <template>
   <PageHeader />
   <RouterView />
-  <hr />
-  <footer
-    v-if="!isLegalPage"
-    class="footer"
-  >
-    <RouterLink to="/imprint">Impressum</RouterLink>
-    <span>|</span>
-    <RouterLink to="/privacy">Datenschutz</RouterLink>
-  </footer>
+  <template v-if="!isLegalPage">
+    <hr />
+    <footer class="footer">
+      <RouterLink to="/imprint">Impressum</RouterLink>
+      <span>|</span>
+      <RouterLink to="/privacy">Datenschutz</RouterLink>
+    </footer>
+  </template>
 </template>
 
 <style scoped>
