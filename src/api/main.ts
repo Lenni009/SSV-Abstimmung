@@ -12,7 +12,7 @@ import {
   storeToken,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
-import { heartBeatMessage } from '@/frontend/variables/websocket';
+import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -110,11 +110,10 @@ new Elysia({ prefix: '/api' })
       ws.subscribe(ws.data.params.id);
     },
     message(ws, message) {
-      console.log(message);
       if (message === heartBeatMessage) {
-        ws.send('pong');
+        ws.send(heartBeatResponse);
       } else {
-        ws.publish(ws.data.params.id, Math.random());
+        ws.publish(ws.data.params.id, message);
       }
     },
     close(ws) {
