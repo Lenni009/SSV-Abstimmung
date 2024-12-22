@@ -3,6 +3,20 @@ export const chartOptions = {
   maintainAspectRatio: true,
 };
 
+export const barChartOptions = {
+  ...chartOptions,
+  scales: {
+    y: {
+      ticks: {
+        stepSize: 1,
+      },
+    },
+  },
+  plugins: {
+    legend: false,
+  },
+};
+
 export const chartColours = {
   blue: '#1095C1',
   red: '#e85123',

@@ -2,7 +2,7 @@
 import { Bar } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 import { computed } from 'vue';
-import { chartColours, chartOptions } from '@/frontend/variables/chart';
+import { chartColours, barChartOptions } from '@/frontend/variables/chart';
 import ChartWrapper from './ChartWrapper.vue';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -37,7 +37,7 @@ const chartData = computed(() => ({
   <ChartWrapper>
     <Bar
       :data="chartData"
-      :options="chartOptions"
+      :options="barChartOptions"
     />
   </ChartWrapper>
 </template>
