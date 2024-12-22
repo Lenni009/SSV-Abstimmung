@@ -8,7 +8,7 @@
     "dev-back": "bun --watch src/api/main.ts",
     "dev": "concurrently --kill-others \"bun run dev-front\" \"bun run dev-back\"",
     "build-front": "vue-tsc && vite build",
-    "build-back": "bun build src/api/main.ts --compile",
+    "build-back": "bun build --compile --minify --sourcemap --bytecode src/api/main.ts",
     "build": "bun run build-front && bun run build-back",
     "preview": "vite preview",
     "generate": "bun --env-file=.env.development drizzle-kit push",
