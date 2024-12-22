@@ -138,7 +138,12 @@ export async function storeToken(userNameHash: string, token: string) {
   });
 }
 
-export async function getAuthorisationStatus(token: string) {
+// revoke user access token
+export async function revokeToken(token: string) {
+  await db.update(users).set({ token: null }).where(eq(users.token, token));
+}
+
+export async function getUserIdFromToken(token: string) {
   const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
   const { userId } = result[0];
   return userId;
@@ -212,4 +217,47 @@ export async function getUserVoteCreatorStatus(voteId: number, token: string) {
     .innerJoin(users, eq(voteData.createdBy, users.userId))
     .where(and(eq(users.token, token), eq(voteData.id, voteId)));
   return Boolean(result.length);
+}
+
+// when user enters vote lobby
+export async function connectUser(voteId: number, token: string) {
+  const userId = await getUserIdFromToken(token);
+  const user: typeof userVotes.$inferInsert = {
+    userId,
+    voteId,
+  };
+
+  await db
+    .insert(userVotes)
+    .values(user)
+    .onConflictDoUpdate({
+      target: [userVotes.userId, userVotes.voteId],
+      set: { isConnected: Number(true) },
+    });
+}
+
+// when user leaves vote lobby
+export async function disconnectUser(voteId: number, token: string) {
+  const userId = await getUserIdFromToken(token);
+  await db
+    .update(userVotes)
+    .set({ isConnected: Number(false) })
+    .where(and(eq(userVotes.id, voteId), eq(userVotes.userId, userId)));
+}
+
+// get connected userIds
+export async function getConnectedUsers(voteId: number) {
+  const result = await db
+    .select({ userId: userVotes.userId })
+    .from(userVotes)
+    .where(and(eq(userVotes.isConnected, Number(true)), eq(userVotes.voteId, voteId)));
+  return result;
+}
+
+// block a user from a vote
+export async function blockUser(voteId: number, userId: string) {
+  await db
+    .update(userVotes)
+    .set({ isBlocked: Number(true) })
+    .where(and(eq(userVotes.id, voteId), eq(userVotes.userId, userId)));
 }
