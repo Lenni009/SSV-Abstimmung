@@ -1,23 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const { voteId } = useVoteId();
 
-onMounted(() => {
-  /*
-   const voteDataResponse = await fetch(); // get vote data from backend
-   const voteData = await voteData.json();
-   voteTitle.value = voteData.voteTitle;
-   */
-});
+defineProps<{
+  title: string;
+}>();
 
 const selectedOption = ref('');
-
-// TODO: this comes from the backend
-const voteTitle = ref('Ist Gras grün?');
 
 function submitVote() {
   // TODO: send selectedOption to backend
@@ -28,7 +21,7 @@ function submitVote() {
 <template>
   <article>
     <h2>Abstimmung</h2>
-    <p class="text-bold">{{ voteTitle }}</p>
+    <p class="text-bold">{{ title }}</p>
     <div class="vote-wrapper">
       <label class="option-wrapper">
         <span>Ja</span>

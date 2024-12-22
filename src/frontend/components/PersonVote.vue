@@ -6,20 +6,19 @@ import { useVoteId } from '../composables/useVoteId';
 const router = useRouter();
 const { voteId } = useVoteId();
 
-// TODO: this comes from the backend
-const voteTitle = ref('Wer soll das Amt übernehmen?');
+defineProps<{
+  title: string;
+  candidates: string[];
+}>();
 
 const boxes = ref<string[]>([]);
-
-// TODO: get this data from backend
-const candidates = ref(['Person1', 'Person2']);
 
 const amounfOfValidVotes = 3;
 
 const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 
 function submitVote() {
-  const validVotes = boxes.value.slice(0, amounfOfValidVotes);
+  const validVotes = boxes.value.slice(0, amounfOfValidVotes).map((item) => item.split('-').slice(0, -1).join('-'));
   // TODO: send this to the backend
   router.push(`/watch/${voteId.value}`);
 }
@@ -29,7 +28,7 @@ function submitVote() {
   <article>
     <h2>Abstimmung</h2>
     <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen</p>
-    <p class="text-bold">{{ voteTitle }}</p>
+    <p class="text-bold">{{ title }}</p>
     <article
       v-for="candidate in candidates"
       class="person-vote-card"
