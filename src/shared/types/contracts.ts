@@ -85,3 +85,8 @@ export interface VoteDataResponse {
 export interface UserBlockStatusResponse {
   isBlocked: boolean;
 }
+
+export interface UserObj {
+  userId: string;
+  isBlocked: boolean;
+}
