@@ -94,6 +94,7 @@ export async function getVoteResults(voteId: number) {
   if (isOpen && isSecret) return false;
   const tableToSearch = await getVoteTable(voteId);
 
+  // TODO: this is probably better done using JOIN
   const voteResults = await db.select().from(tableToSearch).where(eq(tableToSearch.voteId, voteId));
   console.log('The results are:', voteResults);
   return voteResults;
