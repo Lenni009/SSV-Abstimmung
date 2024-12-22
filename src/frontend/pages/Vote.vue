@@ -11,8 +11,6 @@ const blockDialog = ref<HTMLDialogElement | null>(null);
 
 const openModal = () => blockDialog.value?.showModal();
 
-const hasVoteStarted = ref(false);
-
 const { voteId } = useVoteId();
 
 onMounted(async () => {
@@ -39,8 +37,6 @@ onMounted(async () => {
   );
   componentToUse.value = loadedComponent;
 });
-
-// TODO: websocket to know when the vote has started and when user is blocked
 </script>
 
 <template>
@@ -50,8 +46,17 @@ onMounted(async () => {
       aria-busy="true"
     ></div>
 
-    <article v-else-if="!hasVoteStarted">
+    <article v-else-if="!voteData?.hasStarted">
       <p>Die Abstimmung startet bald.</p>
+    </article>
+
+    <article v-else-if="voteData?.isClosed">
+      <p>Die Abstimmung ist schon beendet.</p>
+      <RouterLink
+        :to="`/results/${voteId}`"
+        role="button"
+        >Ergebnisse Ansehen</RouterLink
+      >
     </article>
 
     <component
