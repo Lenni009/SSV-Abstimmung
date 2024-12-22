@@ -3,6 +3,7 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
+import { buildApiPath } from '../helpers/api';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -53,7 +54,10 @@ const unblockUser = (user: UserObject) => (user.isBlocked = false);
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 function startVote() {
-  // TODO: do some API magic to start the vote
+  fetch(buildApiPath(`/start/${voteId.value}`), {
+    method: 'PATCH',
+    credentials: 'include',
+  });
   router.push(`/watch/${voteId.value}`);
 }
 </script>
