@@ -6,7 +6,7 @@ export function useVoteId() {
 
   const voteId = computed(() => {
     const id = route.params.id;
-    if (typeof id === 'string') return id;
+    if (typeof id === 'string' && !isNaN(parseInt(id)) && parseInt(id) > 0) return id;
     throw new Error('route id is not a valid string/number');
   });
 
