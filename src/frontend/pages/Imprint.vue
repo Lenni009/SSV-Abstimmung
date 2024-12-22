@@ -54,6 +54,8 @@ const isDark = useDark();
     </section>
   </main>
 
+  <hr />
+
   <footer class="footer">
     <a
       href="https://fsrim.htwk-leipzig.de/der-fachschaftsrat"
