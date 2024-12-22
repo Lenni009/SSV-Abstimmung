@@ -12,7 +12,7 @@ import {
   storeToken,
   disconnectUser,
   connectUser,
-  blockUser,
+  setBlockStatus,
   getConnectedUsers,
   revokeToken,
 } from './db';
@@ -141,14 +141,14 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Unauthorized');
-    const { userId } = JSON.parse(body);
-    blockUser(voteId, userId);
+    const { userId, blockStatus } = JSON.parse(body);
+    setBlockStatus(voteId, userId, blockStatus);
     return error('OK');
   })
   .get('/users/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const connectedUsers = getConnectedUsers(voteId);
+    const connectedUsers = await getConnectedUsers(voteId);
     return connectedUsers;
   })
   .ws('/ws/:id', {
