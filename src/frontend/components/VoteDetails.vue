@@ -25,9 +25,16 @@ const voteMapping = computed(() => props.results.map((item) => Object.values(ite
       <tbody>
         <tr
           v-if="!isPersonVote"
-          v-for="[userId, vote] in voteMapping"
+          v-for="[userId, hasVoted, vote] in voteMapping"
         >
-          <td>{{ userId }}</td>
+          <td>
+            <span>{{ userId }}</span>
+            <span
+              v-if="!hasVoted"
+              class="text-italic not-voted"
+              >(nicht abgestimmt)</span
+            >
+          </td>
           <td>{{ vote }}</td>
         </tr>
         <tr

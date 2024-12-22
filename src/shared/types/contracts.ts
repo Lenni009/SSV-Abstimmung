@@ -21,8 +21,15 @@ export interface VoteResponse {
   hasVoted: boolean;
 }
 
-interface PersonVoteResults {
+interface BaseVoteResultsResponse {
+  title: string;
   isSecret: boolean;
+  board: string;
+  voteCreator: string;
+  voteCreationTimestamp: number;
+}
+
+interface PersonVoteResults extends BaseVoteResultsResponse {
   voteType: 'person';
   // how many voted for which candidate
   voteNumbers: Record<string, number>;
@@ -36,8 +43,7 @@ interface PersonVoteResults {
   }[];
 }
 
-interface NormalVoteResults {
-  isSecret: boolean;
+interface NormalVoteResults extends BaseVoteResultsResponse {
   voteType: 'normal';
   // how many voted for which option
   voteNumbers: Record<string, number>;
@@ -47,7 +53,7 @@ interface NormalVoteResults {
     userId: string | null;
     // whether they couldn't vote due to early vote closing or whether they just abstained. This is important for the counting on the frontend
     hasVoted: boolean;
-    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung", "Enthaltung (nicht abgestimmt)"
+    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung"
     vote: string;
   }[];
 }
@@ -60,7 +66,7 @@ export interface VoteCreationRequest {
   board: string;
   isSecret: boolean;
   isPersonVote: boolean;
-  candidates?: string[]; // expected to be present if isPersonVote is `true`
+  candidates: string[]; // expected to be present if isPersonVote is `true`
 }
 
 export interface LoginRequest {
