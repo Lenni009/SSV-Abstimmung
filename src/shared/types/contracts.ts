@@ -53,7 +53,7 @@ interface NormalVoteResults extends BaseVoteResultsResponse {
     userId: string | null;
     // whether they couldn't vote due to early vote closing or whether they just abstained. This is important for the counting on the frontend
     hasVoted: boolean;
-    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung", "Enthaltung (nicht abgestimmt)"
+    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung"
     vote: string;
   }[];
 }
