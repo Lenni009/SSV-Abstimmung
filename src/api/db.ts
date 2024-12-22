@@ -107,6 +107,7 @@ export async function closeVote(voteId: number) {
     .where(eq(voteData.id, voteId));
 }
 
+// whether a vote is open or closed
 async function getVoteOpenStatus(voteId: number) {
   const result = await db.select({ isVoteOpen: voteData.isClosed }).from(voteData).where(eq(voteData.id, voteId));
   const { isVoteOpen } = result[0];
@@ -115,6 +116,7 @@ async function getVoteOpenStatus(voteId: number) {
 }
 
 // find out in which table a specific vote is
+// TODO: replace this with JOIN functions in the respective queries
 async function getVoteTable(voteId: number) {
   const result = await db.select({ isPersonVote: voteData.isPersonVote }).from(voteData).where(eq(voteData.id, voteId));
   const { isPersonVote } = result[0];
@@ -124,6 +126,7 @@ async function getVoteTable(voteId: number) {
   return tableToSearch;
 }
 
+// store user access token
 export async function storeToken(userNameHash: string, token: string) {
   const userObj = {
     userId: userNameHash,
@@ -141,6 +144,7 @@ export async function getAuthorisationStatus(token: string) {
   return userId;
 }
 
+// get metadata for closed votes
 export async function getClosedVotes() {
   const result = await db
     .select({
@@ -155,8 +159,20 @@ export async function getClosedVotes() {
   return result;
 }
 
+// get the userId of the person who created a vote
 export async function getVoteCreator(voteId: number) {
   const result = await db.select({ userId: voteData.createdBy }).from(voteData).where(eq(voteData.id, voteId));
   const { userId } = result[0];
   return userId;
+}
+
+// data necessary for voting (title, people to vote for, etc.)
+export async function getVoteData(voteId: number) {
+  const result = await db
+    .select({ title: voteData.title, isPersonVote: voteData.isPersonVote, candidate: voteCandidates.candidate })
+    .from(voteData)
+    .fullJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
+    .where(eq(voteData.id, voteId));
+  console.log(result);
+  return result;
 }
