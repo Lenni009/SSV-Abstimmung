@@ -8,5 +8,6 @@
 .chart-wrapper {
   position: relative;
   flex: 1;
+  max-width: 100%;
 }
 </style>

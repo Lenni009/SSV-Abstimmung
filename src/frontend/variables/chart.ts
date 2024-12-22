@@ -1,6 +1,7 @@
 export const chartOptions = {
   responsive: true,
   maintainAspectRatio: true,
+  aspectRatio: 2,
 };
 
 export const barChartOptions = {

@@ -47,5 +47,6 @@ const chartData = computed(() => ({
 <style scoped>
 .pie-chart {
   margin-inline: auto;
+  width: 100%;
 }
 </style>
