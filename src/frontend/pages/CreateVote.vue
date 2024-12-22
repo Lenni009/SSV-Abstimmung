@@ -1,70 +1,52 @@
 <script setup lang="ts">
 import VoteSharing from '../components/VoteSharing.vue';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { buildApiPath } from '../helpers/api';
+import { buildApiPath, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { heartBeatMessage } from '../variables/websocket';
+import type { UserObj } from '@/shared/types/contracts';
 
 const router = useRouter();
 const { voteId } = useVoteId();
 
-const voteTitle = ref('Ist Gras grün?');
+const voteTitle = ref('');
+
+const connectedUsers = ref<UserObj[]>([]);
+
+async function updateConnectedUsers() {
+  const connectedUsersResponse = await getUsers(voteId.value);
+  connectedUsers.value = connectedUsersResponse;
+}
 
 const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
   autoReconnect: true,
   heartbeat: {
     message: heartBeatMessage,
   },
-  // TODO: here come the notifications about new people
-  // onMessage: (_ws, { data }) => {
-  //   if (data === 'start') assignVoteData();
-  //   if (data === 'block') assignBlockStatus();
-  // },
+  onConnected: updateConnectedUsers,
+  onMessage: (_ws, { data }) => {
+    if (data === 'user') updateConnectedUsers();
+  },
 });
 
-// onMounted(async () => {
-// TODO: get vote title from server
-// })
+onMounted(async () => {
+  const { voteData } = await getVoteData(voteId.value);
+  voteTitle.value = voteData.title;
+});
 
-interface UserObject {
-  userName: string;
-  userId: string;
-  isBlocked: boolean;
-}
+const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
 
-// this is just dummy data
-// TODO: get this data from the backend
-const users = ref<UserObject[]>([
-  {
-    userId: 'user1',
-    userName: 'User1',
-    isBlocked: false,
-  },
-  {
-    userId: 'user2',
-    userName: 'User2',
-    isBlocked: false,
-  },
-  {
-    userId: 'user3',
-    userName: 'User3',
-    isBlocked: false,
-  },
-  {
-    userId: 'user4',
-    userName: 'User4',
-    isBlocked: true,
-  },
-]);
-
-const validUsers = computed(() => users.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => users.value.filter((item) => item.isBlocked));
-
-// TODO: use API to block people
-const blockUser = (user: UserObject) => (user.isBlocked = true);
-const unblockUser = (user: UserObject) => (user.isBlocked = false);
+// optimistic rendering
+const changeBlockStatus = async (user: UserObj) => {
+  const blockRequestAnswer = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
+  user.isBlocked = true;
+  send('block');
+  const isBlockSuccessful = (await blockRequestAnswer) === 200;
+  if (!isBlockSuccessful) user.isBlocked = !user.isBlocked;
+};
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
@@ -95,10 +77,10 @@ function startVote() {
               :key="user.userId"
               class="user-item"
             >
-              <span> {{ user.userName }}</span>
+              <span> {{ user.userId }}</span>
               <button
                 class="outline block-button"
-                @click="blockUser(user)"
+                @click="changeBlockStatus(user)"
               >
                 ✖
               </button>
@@ -114,10 +96,10 @@ function startVote() {
               :key="user.userId"
               class="user-item"
             >
-              <span>{{ user.userName }}</span>
+              <span>{{ user.userId }}</span>
               <button
                 class="outline"
-                @click="unblockUser(user)"
+                @click="changeBlockStatus(user)"
               >
                 Entblocken
               </button>
