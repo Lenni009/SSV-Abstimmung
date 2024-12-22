@@ -42,10 +42,10 @@ const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.i
 // optimistic rendering
 const changeBlockStatus = async (user: UserObj) => {
   const blockRequestAnswer = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
-  user.isBlocked = true;
+  user.isBlocked = !user.isBlocked;
   send('block');
-  const isBlockSuccessful = (await blockRequestAnswer) === 200; // NoSonar 200 = OK
-  if (!isBlockSuccessful) user.isBlocked = !user.isBlocked;
+  const isStatusChangeSuccessful = (await blockRequestAnswer) === 200; // NoSonar 200 = OK
+  if (!isStatusChangeSuccessful) user.isBlocked = !user.isBlocked;
 };
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
