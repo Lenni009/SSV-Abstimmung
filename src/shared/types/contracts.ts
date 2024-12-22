@@ -78,6 +78,8 @@ export interface VoteDataResponse {
   title: string;
   isPersonVote: boolean;
   candidates: string[];
+  hasStarted: boolean;
+  isClosed: boolean;
 }
 
 export interface UserBlockStatusResponse {
