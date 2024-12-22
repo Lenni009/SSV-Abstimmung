@@ -73,3 +73,7 @@ export interface VoteDataResponse {
   isPersonVote: boolean;
   candidates: string[];
 }
+
+export interface UserBlockStatusResponse {
+  isBlocked: boolean;
+}
