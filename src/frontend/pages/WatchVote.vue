@@ -11,7 +11,6 @@ const { voteId } = useVoteId();
 const currentRoute = computed(() => window.location.href);
 
 // TODO: get this data from the API on pageload
-const isBlocked = ref(false);
 const isVoteRecorded = ref(false);
 
 // onMounted(async () => {
@@ -45,18 +44,10 @@ const isVoteCreator = computed(() => true);
 
 <template>
   <main class="page-wrapper">
-    <article v-if="isBlocked || isVoteRecorded">
+    <article v-if="isVoteRecorded">
       <h2>Hinweis</h2>
-      <template v-if="isBlocked">
-        <p>Du wurdest aus der Abstimmung entfernt.</p>
-        <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
-        <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      </template>
-
-      <template v-if="isVoteRecorded">
-        <p>Deine Stimme wurde erfolgreich eingetragen!</p>
-        <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
-      </template>
+      <p>Deine Stimme wurde erfolgreich eingetragen!</p>
+      <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
     <div class="vote-controls">
