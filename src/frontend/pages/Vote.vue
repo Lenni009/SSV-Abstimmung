@@ -2,18 +2,35 @@
 import { defineAsyncComponent, onMounted, ref, shallowRef, type Component } from 'vue';
 import { buildApiPath } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
-import type { VoteDataResponse } from '@/shared/types/contracts';
+import type { UserBlockStatusResponse, VoteDataResponse } from '@/shared/types/contracts';
 
 const componentToUse = shallowRef<Component>(); // Vue error message suggested to use shallowRef
 const voteData = ref<VoteDataResponse>();
 
+const blockDialog = ref<HTMLDialogElement | null>(null);
+
+const openModal = () => blockDialog.value?.showModal();
+
+const hasVoteStarted = ref(false);
+
 const { voteId } = useVoteId();
 
 onMounted(async () => {
-  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId.value}`), {
+  const voteDataRaw = fetch(buildApiPath(`/vote/${voteId.value}`), {
     credentials: 'include',
   });
-  const voteDataResponse: VoteDataResponse = await voteDataRaw.json();
+
+  const isBlockedRaw = await fetch(buildApiPath(`/block/${voteId.value}`), {
+    credentials: 'include',
+  });
+
+  const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
+  if (isBlocked) {
+    openModal();
+    return;
+  }
+
+  const voteDataResponse: VoteDataResponse = await (await voteDataRaw).json();
   const { isPersonVote } = voteDataResponse;
   voteData.value = voteDataResponse;
 
@@ -23,7 +40,7 @@ onMounted(async () => {
   componentToUse.value = loadedComponent;
 });
 
-// TODO: websocket to know when the vote has started
+// TODO: websocket to know when the vote has started and when user is blocked
 </script>
 
 <template>
@@ -33,10 +50,33 @@ onMounted(async () => {
       aria-busy="true"
     ></div>
 
+    <article v-else-if="!hasVoteStarted">
+      <p>Die Abstimmung startet bald.</p>
+    </article>
+
     <component
       v-else
       :is="componentToUse"
       v-bind="voteData"
     />
+
+    <dialog
+      ref="blockDialog"
+      @cancel.prevent
+      @close.prevent
+    >
+      <article>
+        <header>
+          <p class="text-bold">Du wurdest aus der Abstimmung entfernt</p>
+        </header>
+        <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
+        <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
+        <RouterLink
+          :to="`/watch/${voteId}`"
+          role="button"
+          >Zuschauen</RouterLink
+        >
+      </article>
+    </dialog>
   </main>
 </template>

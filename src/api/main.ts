@@ -4,6 +4,7 @@ import {
   createVote,
   getAuthorisationStatus,
   getClosedVotes,
+  getUserBlockStatus,
   getVoteCreator,
   getVoteData,
   getVoteResults,
@@ -11,17 +12,19 @@ import {
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
 
+// TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
+
 new Elysia({ prefix: '/api' })
   .post('/create', async ({ body, cookie: { token }, error }) => {
-    if (typeof body !== 'string') return error(400); // NoSonar 400 = Bad Request
-    if (!token.value) return error(401); // NoSonar 401 = Not Authorized
+    if (typeof body !== 'string') return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
     const userId = getAuthorisationStatus(token.value);
     const parsedBody: VoteCreationRequest = JSON.parse(body);
     const voteId = await createVote(parsedBody, await userId);
     return { voteId };
   })
   .post('/login', async ({ body, cookie: { token }, error }) => {
-    if (typeof body !== 'string') return error(400); // NoSonar 400 = Bad Request;
+    if (typeof body !== 'string') return error('Bad Request');
     const parsedBody: LoginRequest = JSON.parse(body);
     const { userName } = parsedBody;
     const hashedUserName = await Bun.password.hash(userName);
@@ -31,12 +34,12 @@ new Elysia({ prefix: '/api' })
       value: userToken,
       maxAge: 60 * 60 * 24, // 24h,
     });
-    return error(200); // NoSonar 200 = OK; this is here because otherwise the cookie wouldn't be sent for some reason I guess
+    return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteIdNumber = parseInt(id);
     if (isNaN(voteIdNumber) || voteIdNumber < 1) {
-      return error(400); // NoSonar 400 = Bad Request
+      return error('Bad Request');
     }
     const voteResult = getVoteResults(voteIdNumber);
     return { voteResult };
@@ -47,18 +50,18 @@ new Elysia({ prefix: '/api' })
   })
   .patch('/close/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error(400); // NoSonar 400 = Bad Request
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const userIdPromise = getAuthorisationStatus(token.value ?? '');
     const voteCreatorPromise = getVoteCreator(voteId);
     const [userId, voteCreator] = await Promise.all([userIdPromise, voteCreatorPromise]);
     const isAuthorised = voteCreator === userId;
-    if (!isAuthorised) return error(401); // NoSonar 401 = Not Authorized
+    if (!isAuthorised) return error('Unauthorized');
     closeVote(voteId);
-    return error(200); // NoSonar 200 = OK; this is here so SonarQube doesn't complain
+    return error('OK'); // this is here so SonarQube doesn't complain
   })
   .get('/vote/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error(400); // NoSonar 400 = Bad Request
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     // TODO: add authorisation verification
     const voteData = await getVoteData(voteId);
 
@@ -79,6 +82,13 @@ new Elysia({ prefix: '/api' })
       { title: '', isPersonVote: false, candidates: [] }
     );
     return result;
+  })
+  .get('/block/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const isBlocked = await getUserBlockStatus(voteId, token.value);
+    return { isBlocked };
   })
   .ws('/ws', {
     open(ws) {

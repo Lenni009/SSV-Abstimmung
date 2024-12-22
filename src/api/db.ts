@@ -1,7 +1,7 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, eq } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates, users } from './db/schema';
+import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
@@ -174,4 +174,16 @@ export async function getVoteData(voteId: number) {
     .fullJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
     .where(eq(voteData.id, voteId));
   return result;
+}
+
+// get block status for a user on a specific vote
+export async function getUserBlockStatus(voteId: number, token: string) {
+  const result = await db
+    .select({ isBlocked: userVotes.isBlocked })
+    .from(userVotes)
+    .fullJoin(users, eq(userVotes.userId, users.userId))
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
+
+  const isBlocked = Boolean(result[0]?.isBlocked);
+  return isBlocked;
 }
