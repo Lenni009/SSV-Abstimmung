@@ -173,6 +173,5 @@ export async function getVoteData(voteId: number) {
     .from(voteData)
     .fullJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
     .where(eq(voteData.id, voteId));
-  console.log(result);
   return result;
 }
