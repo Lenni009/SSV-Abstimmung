@@ -26,27 +26,25 @@ function submitVote() {
 </script>
 
 <template>
-  <main>
-    <article>
-      <h2>Abstimmung</h2>
-      <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen</p>
-      <p class="text-bold">{{ voteTitle }}</p>
-      <article
-        v-for="candidate in candidates"
-        class="person-vote-card"
-      >
-        <div>{{ candidate }}</div>
-        <input
-          v-for="n in amounfOfValidVotes"
-          v-model="boxes"
-          :value="`${candidate}-${n}`"
-          :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-          type="checkbox"
-        />
-      </article>
-      <button @click="submitVote">Abschicken</button>
+  <article>
+    <h2>Abstimmung</h2>
+    <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen</p>
+    <p class="text-bold">{{ voteTitle }}</p>
+    <article
+      v-for="candidate in candidates"
+      class="person-vote-card"
+    >
+      <div>{{ candidate }}</div>
+      <input
+        v-for="n in amounfOfValidVotes"
+        v-model="boxes"
+        :value="`${candidate}-${n}`"
+        :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+        type="checkbox"
+      />
     </article>
-  </main>
+    <button @click="submitVote">Abschicken</button>
+  </article>
 </template>
 
 <style scoped>
