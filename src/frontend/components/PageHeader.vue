@@ -11,11 +11,14 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
 <template>
   <header>
     <nav>
+      <ul v-if="isLegalPage">
+        <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
+      </ul>
       <ul>
         <li><h1>SSV-Abstimmung</h1></li>
       </ul>
-      <ul v-if="!isLegalPage">
-        <li>
+      <ul>
+        <li v-if="!isLegalPage">
           <LoginButton />
         </li>
       </ul>

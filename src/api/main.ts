@@ -28,7 +28,7 @@ new Elysia({ prefix: '/api' })
     storeToken(userName, userToken);
     token.set({
       value: userToken,
-      maxAge: 60 * 60 * 24,
+      maxAge: 60 * 60 * 24 // 24h,
     });
     return error(200); // NoSonar 200 = OK; this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
