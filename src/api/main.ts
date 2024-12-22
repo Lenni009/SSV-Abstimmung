@@ -5,9 +5,10 @@ import {
   getAuthorisationStatus,
   getClosedVotes,
   getUserBlockStatus,
-  getVoteCreator,
+  getUserVoteCreatorStatus,
   getVoteData,
   getVoteResults,
+  startVote,
   storeToken,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
@@ -44,24 +45,26 @@ new Elysia({ prefix: '/api' })
     const voteResult = getVoteResults(voteIdNumber);
     return { voteResult };
   })
+  // get all closed votes (for dashboard table)
   .get('/results', async () => {
     const closedVotes = getClosedVotes();
     return closedVotes;
   })
+  // close vote
   .patch('/close/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const userIdPromise = getAuthorisationStatus(token.value ?? '');
-    const voteCreatorPromise = getVoteCreator(voteId);
-    const [userId, voteCreator] = await Promise.all([userIdPromise, voteCreatorPromise]);
-    const isAuthorised = voteCreator === userId;
-    if (!isAuthorised) return error('Unauthorized');
+    if (!token.value) return error('Unauthorized');
+    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+    if (!isVoteCreator) return error('Unauthorized');
     closeVote(voteId);
     return error('OK'); // this is here so SonarQube doesn't complain
   })
+  // get vote data for voting
   .get('/vote/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
     // TODO: add authorisation verification
     const voteData = await getVoteData(voteId);
 
@@ -89,6 +92,15 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isBlocked = await getUserBlockStatus(voteId, token.value);
     return { isBlocked };
+  })
+  .patch('/start/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+    if (!isVoteCreator) return error('Unauthorized');
+    startVote(voteId);
+    return error('OK');
   })
   .ws('/ws', {
     open(ws) {
