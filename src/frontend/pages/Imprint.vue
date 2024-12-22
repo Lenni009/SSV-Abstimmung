@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { useDark } from '@vueuse/core';
+
+const isDark = useDark();
+</script>
+
 <template>
   <h2>Impressum</h2>
   <main>
@@ -54,6 +60,7 @@
       target="_blank"
     >
       <img
+        :class="{ invert: isDark }"
         alt="Fachschaftsrat Informatik und Medien Logo"
         src="../assets/Logo_FSRIM_Transparent.png"
       />
@@ -66,5 +73,9 @@
   margin-inline: auto;
   width: 500px;
   margin-block: 3rem;
+}
+
+.invert {
+  filter: invert(1);
 }
 </style>
