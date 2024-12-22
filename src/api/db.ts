@@ -248,16 +248,16 @@ export async function disconnectUser(voteId: number, token: string) {
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result = await db
-    .select({ userId: userVotes.userId })
+    .select({ userId: userVotes.userId, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .where(and(eq(userVotes.isConnected, Number(true)), eq(userVotes.voteId, voteId)));
   return result;
 }
 
-// block a user from a vote
-export async function blockUser(voteId: number, userId: string) {
+// block/unblock a user from a vote
+export async function setBlockStatus(voteId: number, userId: string, blockStatus: boolean) {
   await db
     .update(userVotes)
-    .set({ isBlocked: Number(true) })
-    .where(and(eq(userVotes.id, voteId), eq(userVotes.userId, userId)));
+    .set({ isBlocked: Number(blockStatus) })
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
