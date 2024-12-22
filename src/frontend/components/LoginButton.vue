@@ -18,12 +18,11 @@ async function login() {
     userName: userName.value,
   };
 
-  const loginAnswer = await fetch(buildApiPath('/login'), {
+  await fetch(buildApiPath('/login'), {
     method: 'POST',
     body: JSON.stringify(loginRequestBody),
+    credentials: 'include',
   });
-  const { token }: { token: string } = await loginAnswer.json();
-  document.cookie = `token=${token}`;
 }
 </script>
 
