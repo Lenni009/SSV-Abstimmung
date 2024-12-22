@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { Bar } from 'vue-chartjs';
-import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 import { computed } from 'vue';
-import { chartColours, barChartOptions } from '@/frontend/variables/chart';
+import { chartColours, barChartOptions, normalVoteChartColours } from '@/frontend/variables/chart';
 import ChartWrapper from './ChartWrapper.vue';
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const props = defineProps<{
   voteNumbers: Record<string, number>;
@@ -14,11 +11,8 @@ const props = defineProps<{
 
 const votingOptions = computed(() => Object.keys(props.voteNumbers));
 const colouredOptions = computed(() => {
-  if (!props.isPersonVote) {
-    return [chartColours.green, chartColours.red, chartColours.grey];
-  } else {
-    return chartColours.blue;
-  }
+  if (props.isPersonVote) return chartColours.blue;
+  return normalVoteChartColours;
 });
 
 const chartData = computed(() => ({

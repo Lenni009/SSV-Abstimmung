@@ -14,7 +14,9 @@ export const barChartOptions = {
     },
   },
   plugins: {
-    legend: false,
+    legend: {
+      display: false,
+    },
   },
 };
 
@@ -24,3 +26,5 @@ export const chartColours = {
   green: '#1A8F1A',
   grey: '#888',
 } as const;
+
+export const normalVoteChartColours = [chartColours.green, chartColours.red, chartColours.grey];

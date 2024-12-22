@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Pie } from 'vue-chartjs';
-import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js';
+import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js';
 import { computed } from 'vue';
-import { chartColours, chartOptions } from '@/frontend/variables/chart';
+import { chartOptions, normalVoteChartColours } from '@/frontend/variables/chart';
 import { getRandomColour } from '../helpers/colours';
 import ChartWrapper from './ChartWrapper.vue';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);
 
 const props = defineProps<{
   voteNumbers: Record<string, number>;
@@ -15,11 +15,8 @@ const props = defineProps<{
 
 const votingOptions = computed(() => Object.keys(props.voteNumbers));
 const colouredOptions = computed(() => {
-  if (!props.isPersonVote) {
-    return [chartColours.green, chartColours.red, chartColours.grey];
-  } else {
-    return votingOptions.value.map(() => getRandomColour());
-  }
+  if (props.isPersonVote) return votingOptions.value.map(getRandomColour);
+  return normalVoteChartColours;
 });
 
 const chartData = computed(() => ({
