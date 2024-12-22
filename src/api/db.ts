@@ -169,9 +169,15 @@ export async function getVoteCreator(voteId: number) {
 // data necessary for voting (title, people to vote for, etc.)
 export async function getVoteData(voteId: number) {
   const result = await db
-    .select({ title: voteData.title, isPersonVote: voteData.isPersonVote, candidate: voteCandidates.candidate })
+    .select({
+      title: voteData.title,
+      isPersonVote: voteData.isPersonVote,
+      candidate: voteCandidates.candidate,
+      hasStarted: voteData.hasStarted,
+      isClosed: voteData.isClosed,
+    })
     .from(voteData)
-    .innerJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
+    .leftJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
     .where(eq(voteData.id, voteId));
   return result;
 }

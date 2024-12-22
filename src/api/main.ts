@@ -12,6 +12,7 @@ import {
   storeToken,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
+import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -75,6 +76,8 @@ new Elysia({ prefix: '/api' })
           acc.title = item.title ?? '';
           acc.isPersonVote = Boolean(item.isPersonVote);
           acc.candidates = [];
+          acc.hasStarted = Boolean(item.hasStarted);
+          acc.isClosed = Boolean(item.isClosed);
         }
 
         // Push the candidate to the candidates array
@@ -82,7 +85,7 @@ new Elysia({ prefix: '/api' })
 
         return acc;
       },
-      { title: '', isPersonVote: false, candidates: [] }
+      { title: '', isPersonVote: false, candidates: [], hasStarted: false, isClosed: false }
     );
     return result;
   })
@@ -102,13 +105,19 @@ new Elysia({ prefix: '/api' })
     startVote(voteId);
     return error('OK');
   })
-  .ws('/ws', {
+  .ws('/ws/:id', {
     open(ws) {
-      ws.send('Hi');
+      ws.subscribe(ws.data.params.id);
     },
     message(ws, message) {
-      console.log(message);
-      ws.send(Math.random());
+      if (message === heartBeatMessage) {
+        ws.send(heartBeatResponse);
+      } else {
+        ws.publish(ws.data.params.id, message);
+      }
+    },
+    close(ws) {
+      ws.unsubscribe(ws.data.params.id);
     },
   })
   .listen(8000);
