@@ -1,4 +1,5 @@
-import type { VoteCreationRequest } from '@/shared/types/contracts';
+import type { UserBlockStatusResponse, VoteCreationRequest, VoteDataResponse } from '@/shared/types/contracts';
+import { defineAsyncComponent } from 'vue';
 
 export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
 
@@ -12,4 +13,31 @@ export async function createVote(voteData: VoteCreationRequest): Promise<number>
 
   const { voteId } = await voteRequest.json();
   return voteId;
+}
+
+export async function getVoteData(voteId: string) {
+  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`), {
+    credentials: 'include',
+  });
+
+  const voteData: VoteDataResponse = await voteDataRaw.json();
+  const { isPersonVote } = voteData;
+
+  const componentToUse = defineAsyncComponent(
+    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+  );
+
+  return {
+    voteData,
+    componentToUse,
+  };
+}
+
+export async function getBlockStatus(voteId: string) {
+  const isBlockedRaw = await fetch(buildApiPath(`/block/${voteId}`), {
+    credentials: 'include',
+  });
+
+  const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
+  return isBlocked;
 }
