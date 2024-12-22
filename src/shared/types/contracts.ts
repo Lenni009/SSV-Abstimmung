@@ -66,3 +66,10 @@ export interface VoteCreationRequest {
 export interface LoginRequest {
   userName: string;
 }
+
+// data that is needed for voting
+export interface VoteDataResponse {
+  title: string;
+  isPersonVote: boolean;
+  candidates: string[];
+}

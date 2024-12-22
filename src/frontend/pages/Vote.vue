@@ -1,89 +1,42 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { defineAsyncComponent, onMounted, ref, shallowRef, type Component } from 'vue';
+import { buildApiPath } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
-import { useRouter } from 'vue-router';
+import type { VoteDataResponse } from '@/shared/types/contracts';
 
-const router = useRouter();
+const componentToUse = shallowRef<Component>(); // Vue error message suggested to use shallowRef
+const voteData = ref<VoteDataResponse>();
+
 const { voteId } = useVoteId();
 
-onMounted(() => {
-  /*
-   const voteDataResponse = await fetch(); // get vote data from backend
-   const voteData = await voteData.json();
-   voteTitle.value = voteData.voteTitle;
-   */
+onMounted(async () => {
+  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId.value}`), {
+    credentials: 'include',
+  });
+  const voteDataResponse: VoteDataResponse = await voteDataRaw.json();
+  const { isPersonVote } = voteDataResponse;
+  voteData.value = voteDataResponse;
+
+  const loadedComponent = defineAsyncComponent(
+    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+  );
+  componentToUse.value = loadedComponent;
 });
 
-const selectedOption = ref('');
-
-// TODO: this comes from the backend
-const voteTitle = ref('Ist Gras grün?');
-
-function submitVote() {
-  // TODO: send selectedOption to backend
-  router.push(`/watch/${voteId.value}`);
-}
+// TODO: websocket to know when the vote has started
 </script>
 
 <template>
   <main>
-    <article>
-      <h2>Abstimmung</h2>
-      <p class="text-bold">{{ voteTitle }}</p>
-      <div class="vote-wrapper">
-        <label class="option-wrapper">
-          <span>Ja</span>
-          <input
-            v-model="selectedOption"
-            name="vote"
-            type="radio"
-            value="agree"
-          />
-        </label>
-        <label class="option-wrapper">
-          <span>Nein</span>
-          <input
-            v-model="selectedOption"
-            name="vote"
-            type="radio"
-            value="disagree"
-          />
-        </label>
-        <label class="option-wrapper">
-          <span>Enthaltung</span>
-          <input
-            v-model="selectedOption"
-            name="vote"
-            type="radio"
-            value="abstain"
-          />
-        </label>
-      </div>
-      <button
-        :disabled="!selectedOption"
-        @click="submitVote"
-      >
-        Abschicken
-      </button>
-    </article>
+    <div
+      v-if="componentToUse === undefined"
+      aria-busy="true"
+    ></div>
+
+    <component
+      v-else
+      :is="componentToUse"
+      v-bind="voteData"
+    />
   </main>
 </template>
-
-<style scoped>
-.vote-wrapper {
-  display: flex;
-  gap: 3rem;
-  margin-block-end: 1rem;
-
-  .option-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-
-    input {
-      margin: 0;
-    }
-  }
-}
-</style>
