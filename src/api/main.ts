@@ -12,15 +12,15 @@ import type { LoginRequest, VoteCreationRequest } from '../shared/types/contract
 
 new Elysia({ prefix: '/api' })
   .post('/create', async ({ body, cookie: { token }, error }) => {
-    if (typeof body !== 'string') return;
-    if (!token.value) return error(401); // 401 = Not Authorized
+    if (typeof body !== 'string') return error(400); // NoSonar 400 = Bad Request
+    if (!token.value) return error(401); // NoSonar 401 = Not Authorized
     const userId = getAuthorisationStatus(token.value);
     const parsedBody: VoteCreationRequest = JSON.parse(body);
     const voteId = await createVote(parsedBody, await userId);
     return { voteId };
   })
-  .post('/login', async ({ body }) => {
-    if (typeof body !== 'string') return;
+  .post('/login', async ({ body, error }) => {
+    if (typeof body !== 'string') return error(400); // NoSonar 400 = Bad Request;
     const parsedBody: LoginRequest = JSON.parse(body);
     const { userName } = parsedBody;
     const hashedUserName = await Bun.password.hash(userName);
@@ -40,16 +40,16 @@ new Elysia({ prefix: '/api' })
     const closedVotes = getClosedVotes();
     return closedVotes;
   })
-  .post('/close', async ({ body, cookie: { token } }) => {
-    if (typeof body !== 'string') return;
-    // TODO: parsedBody is `any`
-    const parsedBody = JSON.parse(body);
-    const voteId = parsedBody.voteId;
+  .patch('/close/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error(400); // NoSonar 400 = Bad Request
     const userIdPromise = getAuthorisationStatus(token.value ?? '');
     const voteCreatorPromise = getVoteCreator(voteId);
     const [userId, voteCreator] = await Promise.all([userIdPromise, voteCreatorPromise]);
     const isAuthorised = voteCreator === userId;
-    if (isAuthorised) closeVote(voteId);
+    if (!isAuthorised) return error(401); // NoSonar 401 = Not Authorized
+    closeVote(voteId);
+    return error(200); // NoSonar 200 = OK; this is here so SonarQube doesn't complain
   })
   .ws('/ws', {
     open(ws) {
