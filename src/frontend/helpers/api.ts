@@ -42,6 +42,15 @@ export async function getBlockStatus(voteId: string) {
   return isBlocked;
 }
 
+export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
+  const res = await fetch(buildApiPath(`/block/${voteId}`), {
+    method: 'PATCH',
+    body: JSON.stringify({ userId, blockStatus }),
+    credentials: 'include',
+  });
+  return res.status;
+}
+
 export async function connectToVote(voteId: string) {
   await fetch(buildApiPath(`/checkin/${voteId}`), {
     method: 'POST',
