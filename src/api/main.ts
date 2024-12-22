@@ -5,10 +5,11 @@ import {
   getAuthorisationStatus,
   getClosedVotes,
   getVoteCreator,
+  getVoteData,
   getVoteResults,
   storeToken,
 } from './db';
-import type { LoginRequest, VoteCreationRequest } from '../shared/types/contracts';
+import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
 
 new Elysia({ prefix: '/api' })
   .post('/create', async ({ body, cookie: { token }, error }) => {
@@ -28,7 +29,7 @@ new Elysia({ prefix: '/api' })
     storeToken(userName, userToken);
     token.set({
       value: userToken,
-      maxAge: 60 * 60 * 24 // 24h,
+      maxAge: 60 * 60 * 24, // 24h,
     });
     return error(200); // NoSonar 200 = OK; this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
@@ -54,6 +55,30 @@ new Elysia({ prefix: '/api' })
     if (!isAuthorised) return error(401); // NoSonar 401 = Not Authorized
     closeVote(voteId);
     return error(200); // NoSonar 200 = OK; this is here so SonarQube doesn't complain
+  })
+  .get('/vote/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error(400); // NoSonar 400 = Bad Request
+    // TODO: add authorisation verification
+    const voteData = await getVoteData(voteId);
+
+    const result = voteData.reduce<VoteDataResponse>(
+      (acc, item) => {
+        // Initialize the accumulated result if it's empty
+        if (!acc.title) {
+          acc.title = item.title ?? '';
+          acc.isPersonVote = Boolean(item.isPersonVote);
+          acc.candidates = [];
+        }
+
+        // Push the candidate to the candidates array
+        if (item.candidate) acc.candidates.push(item.candidate);
+
+        return acc;
+      },
+      { title: '', isPersonVote: false, candidates: [] }
+    );
+    return result;
   })
   .ws('/ws', {
     open(ws) {
