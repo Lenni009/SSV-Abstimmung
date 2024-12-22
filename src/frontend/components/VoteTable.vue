@@ -2,12 +2,13 @@
 import { onMounted, ref } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
+import { formatTimestamp } from '../helpers/time';
 
 interface VoteObject {
   id: number;
   title: string;
   board: string;
-  date: string;
+  timestamp: number;
 }
 
 const votes = ref<VoteObject[]>([]);
@@ -71,7 +72,7 @@ onMounted(async () => {
             <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
           </td>
           <td>{{ vote.board }}</td>
-          <td>{{ vote.date }}</td>
+          <td>{{ formatTimestamp(vote.timestamp) }}</td>
         </tr>
       </tbody>
     </table>

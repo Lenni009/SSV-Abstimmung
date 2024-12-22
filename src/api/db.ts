@@ -49,7 +49,7 @@ export async function addBallot(data: VoteSubmission, userId: string) {
     voteId: data.voteId,
     agree: Number(data.isAgree),
     disagree: Number(data.isDisagree),
-    abstain: Number(data.isAbstention),
+    abstain: Number(data.isAbstain),
   };
 
   await db.insert(normalVotes).values(vote);
@@ -146,7 +146,7 @@ export async function getClosedVotes() {
       id: voteData.id,
       title: voteData.title,
       board: voteData.board,
-      date: voteData.createdAt,
+      timestamp: voteData.createdAt,
       user: voteData.createdBy,
     })
     .from(voteData)
