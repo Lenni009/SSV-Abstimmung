@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import ResultsTitle from '../components/ResultsTitle.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
 import type { VoteResultsResponse } from '@/shared/types/contracts';
+import ExportButton from '../components/ExportButton.vue';
 
-const title = ref('Ist Gras grün?');
-const voteCreator = ref('user.name');
-const voteCreationTimestamp = ref(0);
-
-const isSecret = ref(false);
 // const results: VoteResultsResponse = {
 //   isSecret: false,
 //   voteType: 'person',
@@ -39,6 +34,10 @@ const isSecret = ref(false);
 // };
 const results: VoteResultsResponse = {
   isSecret: false,
+  board: 'FSR IM',
+  title: 'Hello?',
+  voteCreator: 'Ich',
+  voteCreationTimestamp: Date.now() / 1000,
   voteType: 'normal',
   voteNumbers: {
     Ja: 2,
@@ -75,19 +74,18 @@ const results: VoteResultsResponse = {
 <template>
   <main>
     <article>
-      <h2>Ergebnisse</h2>
-      <ResultsTitle
-        :title
-        :vote-creation-timestamp
-        :vote-creator
-      />
+      <div class="results-header">
+        <h2>Ergebnisse</h2>
+        <ExportButton :vote-data="results" />
+      </div>
+      <ResultsTitle v-bind="results" />
       <hr />
       <GeneralResults v-bind="results" />
 
       <ResultsCharts v-bind="results" />
 
       <VoteDetails
-        v-if="!isSecret"
+        v-if="!results.isSecret"
         v-bind="results"
       />
 
@@ -101,3 +99,18 @@ const results: VoteResultsResponse = {
     </article>
   </main>
 </template>
+
+<style scoped>
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-block-end: 1rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+</style>
