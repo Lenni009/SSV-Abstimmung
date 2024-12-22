@@ -25,12 +25,9 @@ const openModal = () => customLinkModal.value?.showModal();
 const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
-  await fetch(buildApiPath('/close'), {
-    method: 'POST',
+  await fetch(buildApiPath(`/close/${voteId.value}`), {
+    method: 'PATCH',
     credentials: 'include',
-    body: JSON.stringify({
-      voteId: voteId.value,
-    }),
   });
   router.push(`/results/${voteId.value}`);
 }
