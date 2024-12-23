@@ -75,7 +75,7 @@ export async function addPersonBallot(data: PersonVoteSubmission, userId: string
 }
 
 // has person x voted?
-export async function getVoteStatus(voteId: number, userId: string) {
+export async function getUserVoteStatus(voteId: number, userId: string) {
   const result = await db
     .select({ hasVoted: userVotes.hasVoted })
     .from(userVotes)
