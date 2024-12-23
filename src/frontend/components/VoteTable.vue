@@ -30,7 +30,7 @@ async function getPastVotes(offset: number) {
   totalAmountOfVotes.value = pastVotes.totalVotes;
 }
 
-const offset = computed(() => (currentPage.value - 1) * 10);
+const offset = computed(() => (currentPage.value - 1) * pageSize);
 
 watchEffect(() => getPastVotes(offset.value));
 
@@ -124,10 +124,10 @@ onMounted(async () => {});
         &gt;
       </button>
     </div>
-    <div class="stats">
-      <p>Entries: {{ totalAmountOfVotes }}</p>
-      <p>Pages: {{ pageCount }}</p>
-    </div>
+    <p class="text-center">
+      Ergebnisse {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalAmountOfVotes) }} von
+      {{ totalAmountOfVotes }}
+    </p>
   </article>
 </template>
 
@@ -155,11 +155,5 @@ onMounted(async () => {});
     color: var(--pico-primary-inverse);
     border: 1px solid transparent;
   }
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
 }
 </style>
