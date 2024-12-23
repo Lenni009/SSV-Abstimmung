@@ -76,28 +76,22 @@ export async function addPersonBallot(data: PersonVoteSubmission, userId: string
 
 // has person x voted?
 export async function getVoteStatus(voteId: number, userId: string) {
-  const tableToSearch = await getVoteTable(voteId);
-
-  const personBallot = await db
-    .select()
-    .from(tableToSearch)
-    .where(and(eq(tableToSearch.voteId, voteId), eq(tableToSearch.userId, userId)));
-  console.log('The person has voted as follows:', personBallot);
-  return personBallot;
+  const result = await db
+    .select({ hasVoted: userVotes.hasVoted })
+    .from(userVotes)
+    .where(and(eq(userVotes.userId, userId), eq(userVotes.voteId, voteId)));
+  return Boolean(result[0]);
 }
 
 // results of vote x
 export async function getVoteResults(voteId: number) {
-  const isOpen = await getVoteOpenStatus(voteId);
-  const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
-  const { isSecret } = result[0];
-  if (isOpen && isSecret) return false;
-  const tableToSearch = await getVoteTable(voteId);
-
-  // TODO: this is probably better done using JOIN
-  const voteResults = await db.select().from(tableToSearch).where(eq(tableToSearch.voteId, voteId));
-  console.log('The results are:', voteResults);
-  return voteResults;
+  const result = await db
+    .select()
+    .from(voteData)
+    .rightJoin(personVotes, eq(voteData.id, personVotes.voteId))
+    .fullJoin(normalVotes, eq(voteData.id, normalVotes.voteId))
+    .where(eq(voteData.id, voteId));
+  return result;
 }
 
 export async function closeVote(voteId: number) {
@@ -108,22 +102,13 @@ export async function closeVote(voteId: number) {
 }
 
 // whether a vote is open or closed
-async function getVoteOpenStatus(voteId: number) {
-  const result = await db.select({ isVoteOpen: voteData.isClosed }).from(voteData).where(eq(voteData.id, voteId));
-  const { isVoteOpen } = result[0];
-  console.log(`Vote ${voteId} is currently ${isVoteOpen ? 'open' : 'closed'}`);
-  return isVoteOpen;
-}
-
-// find out in which table a specific vote is
-// TODO: replace this with JOIN functions in the respective queries
-async function getVoteTable(voteId: number) {
-  const result = await db.select({ isPersonVote: voteData.isPersonVote }).from(voteData).where(eq(voteData.id, voteId));
-  const { isPersonVote } = result[0];
-  console.log(`Vote ${voteId} is${isPersonVote ? '' : ' not'} a person vote!`);
-
-  const tableToSearch = isPersonVote ? personVotes : normalVotes;
-  return tableToSearch;
+export async function getVoteOpenStatus(voteId: number) {
+  const result = await db
+    .select({ isClosed: voteData.isClosed })
+    .from(voteData)
+    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, Number(true))));
+  const { isClosed } = result[0];
+  return !isClosed;
 }
 
 // store user access token
@@ -260,4 +245,14 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
     .update(userVotes)
     .set({ isBlocked: Number(blockStatus) })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+}
+
+// whether a user is allowed to participate in a vote
+export async function getVoteParticipantStatus(voteId: number, token: string) {
+  const result = await db
+    .select()
+    .from(userVotes)
+    .innerJoin(users, eq(userVotes.userId, users.userId))
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId), eq(userVotes.isBlocked, Number(false))));
+  return Boolean(result.length);
 }
