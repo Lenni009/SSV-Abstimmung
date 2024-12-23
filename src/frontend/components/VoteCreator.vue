@@ -31,22 +31,10 @@ async function requestVoteCreation() {
     board: board.value,
     title: voteTitle.value,
     isSecret: isSecret.value,
+    candidates: isPersonVote.value ? peopleToVote.value : [],
   };
-  if (isPersonVote.value) voteData.candidates = peopleToVote.value;
-  // handshake with the server
   const generatedVoteId = await createVote(voteData);
   router.push(`/create/${generatedVoteId}`);
-
-  // establish websocket connection
-  // const { status, data, send, open, close } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws`, {
-  //   heartbeat: true,
-  // });
-
-  // watch(data, (message: unknown) => {
-  //   // do stuff I guess
-  //   // voteId.value = e.data;
-  //   console.log(message);
-  // });
 }
 </script>
 
