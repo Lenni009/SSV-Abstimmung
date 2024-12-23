@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue';
+import { computed, reactive, ref, watch, watchEffect } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
-import { useOffsetPagination } from '@vueuse/core';
+import { refDebounced, useOffsetPagination } from '@vueuse/core';
 import { pageSize } from '../variables/pagination';
-
-interface VoteObject {
-  id: number;
-  title: string;
-  board: string;
-  timestamp: number;
-  user: string;
-}
+import type { VoteObject } from '@/shared/types/contracts';
 
 const votes = ref<VoteObject[]>([]);
 const totalAmountOfVotes = ref(0);
@@ -23,16 +16,33 @@ const { currentPage, isFirstPage, isLastPage, prev, next } = useOffsetPagination
   pageSize: pageSize,
 });
 
-async function getPastVotes(offset: number) {
-  const pastVoteResponse = await fetch(buildApiPath(`/results/${offset}`));
+const offset = computed(() => (currentPage.value - 1) * pageSize);
+
+const rawSearchText = ref('');
+const debouncedSearchText = refDebounced(rawSearchText, 500); // NoSonar 500ms debounce time
+
+const filter = reactive({
+  searchText: debouncedSearchText,
+  board: '',
+  date: '',
+  myVotes: false,
+});
+
+async function getPastVotes() {
+  const pastVoteResponse = await fetch(
+    buildApiPath(
+      `/results?offset=${offset.value}&searchText=${filter.searchText}&board=${filter.board}&date=${filter.date ? new Date(filter.date).getTime() : ''}&myVotes=${filter.myVotes || ''}`
+    ),
+    {
+      credentials: 'include',
+    }
+  );
   const pastVotes = await pastVoteResponse.json();
   votes.value = pastVotes.votes;
   totalAmountOfVotes.value = pastVotes.totalVotes;
 }
 
-const offset = computed(() => (currentPage.value - 1) * pageSize);
-
-watchEffect(() => getPastVotes(offset.value));
+watch([offset, filter], getPastVotes, { immediate: true });
 </script>
 
 <template>
@@ -41,12 +51,13 @@ watchEffect(() => getPastVotes(offset.value));
     <div class="filter">
       <search>
         <input
+          v-model="rawSearchText"
           placeholder="Durchsuchen"
           type="search"
         />
       </search>
       <div class="board-select">
-        <select>
+        <select v-model="filter.board">
           <option
             value=""
             class="text-italic"
@@ -62,10 +73,16 @@ watchEffect(() => getPastVotes(offset.value));
         </select>
       </div>
       <div>
-        <input type="date" />
+        <input
+          v-model="filter.date"
+          type="date"
+        />
       </div>
       <label>
-        <input type="checkbox" />
+        <input
+          v-model="filter.myVotes"
+          type="checkbox"
+        />
         <span>Meine Abstimmungen</span>
       </label>
     </div>
