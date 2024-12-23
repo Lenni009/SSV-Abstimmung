@@ -34,7 +34,7 @@ async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
 
 export async function createVote(data: VoteCreationRequest, userId: string) {
   const voteId = await enterVoteCreationData(data, userId);
-  if (Array.isArray(data.candidates)) {
+  if (data.candidates.length) {
     enterPersonVoteCandidates(voteId, data.candidates);
   }
   return voteId;
