@@ -66,13 +66,15 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   return true;
 }
 
-// has person x voted?
-export async function getUserVoteStatus(voteId: number, userId: string) {
+// has person x voted and has user x created the given vote?
+export async function getUserVoteStatus(voteId: number, token: string) {
   const result = await db
-    .select({ hasVoted: userVotes.hasVoted })
+    .select({ hasVoted: userVotes.hasVoted, createdBy: voteData.createdBy, userId: users.userId })
     .from(userVotes)
-    .where(and(eq(userVotes.userId, userId), eq(userVotes.voteId, voteId)));
-  return Boolean(result[0]);
+    .innerJoin(users, eq(userVotes.userId, users.userId))
+    .leftJoin(voteData, eq(userVotes.userId, voteData.createdBy))
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
+  return result[0];
 }
 
 // results of vote x
@@ -269,4 +271,10 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
     .update(userVotes)
     .set({ hasVoted: Number(true) })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+}
+
+// vote states for all users in a vote (anonymously)
+export async function getUsersWhoVoted(voteId: number) {
+  const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
+  return result;
 }
