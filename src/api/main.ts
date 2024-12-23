@@ -2,7 +2,7 @@ import { Elysia } from 'elysia';
 import {
   closeVote,
   createVote,
-  getAuthorisationStatus,
+  getUserIdFromToken,
   getClosedVotes,
   getUserBlockStatus,
   getUserVoteCreatorStatus,
@@ -10,6 +10,11 @@ import {
   getVoteResults,
   startVote,
   storeToken,
+  disconnectUser,
+  connectUser,
+  setBlockStatus,
+  getConnectedUsers,
+  revokeToken,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
@@ -20,7 +25,7 @@ new Elysia({ prefix: '/api' })
   .post('/create', async ({ body, cookie: { token }, error }) => {
     if (typeof body !== 'string') return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    const userId = getAuthorisationStatus(token.value);
+    const userId = getUserIdFromToken(token.value);
     const parsedBody: VoteCreationRequest = JSON.parse(body);
     const voteId = await createVote(parsedBody, await userId);
     return { voteId };
@@ -37,6 +42,17 @@ new Elysia({ prefix: '/api' })
       maxAge: 60 * 60 * 24, // 24h,
     });
     return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
+  })
+  .post('/logout', async ({ cookie: { token }, error }) => {
+    if (!token.value) return error('Bad Request');
+    revokeToken(token.value);
+    token.remove();
+    return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
+  })
+  .get('/auth', async ({ cookie: { token }, error }) => {
+    if (!token.value) return error('Bad Request');
+    const userId = await getUserIdFromToken(token.value);
+    return { isAuthenticated: Boolean(userId) };
   })
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteIdNumber = parseInt(id);
@@ -104,6 +120,36 @@ new Elysia({ prefix: '/api' })
     if (!isVoteCreator) return error('Unauthorized');
     startVote(voteId);
     return error('OK');
+  })
+  .post('/checkin/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    connectUser(voteId, token.value);
+    return error('OK');
+  })
+  .patch('/checkout/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    disconnectUser(voteId, token.value);
+    return error('OK');
+  })
+  .patch('/block/:id', async ({ params: { id }, body, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+    if (!isVoteCreator) return error('Unauthorized');
+    const { userId, blockStatus } = JSON.parse(body);
+    setBlockStatus(voteId, userId, blockStatus);
+    return error('OK');
+  })
+  .get('/users/:id', async ({ params: { id }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    const connectedUsers = await getConnectedUsers(voteId);
+    return connectedUsers;
   })
   .ws('/ws/:id', {
     open(ws) {

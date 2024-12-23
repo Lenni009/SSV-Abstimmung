@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, type Component } from 'vue';
-import { getBlockStatus, getVoteData } from '../helpers/api';
+import { connectToVote, disconnectFromVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
 import { useWebSocket } from '@vueuse/core';
@@ -22,28 +22,45 @@ async function assignBlockStatus() {
   isBlocked.value = await getBlockStatus(voteId.value);
 }
 
-useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
   autoReconnect: true,
   heartbeat: {
     message: heartBeatMessage,
   },
-  onConnected: () => {
+  onConnected: async () => {
     assignBlockStatus();
     assignVoteData();
+    await connectToVote(voteId.value);
+    send('user');
   },
   onMessage: (_ws, { data }) => {
     if (data === 'start') assignVoteData();
     if (data === 'block') assignBlockStatus();
+  },
+  onDisconnected: async () => {
+    await disconnectFromVote(voteId.value);
+    send('user');
   },
 });
 </script>
 
 <template>
   <main>
-    <div
+    <article
       v-if="componentToUse === undefined"
       aria-busy="true"
-    ></div>
+    ></article>
+
+    <article v-else-if="isBlocked">
+      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
+      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
+      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        >Zuschauen</RouterLink
+      >
+    </article>
 
     <article v-else-if="!voteData?.hasStarted">
       <p>Die Abstimmung startet bald.</p>
@@ -55,17 +72,6 @@ useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
         :to="`/results/${voteId}`"
         role="button"
         >Ergebnisse Ansehen</RouterLink
-      >
-    </article>
-
-    <article v-else-if="isBlocked">
-      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
-      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
-      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        >Zuschauen</RouterLink
       >
     </article>
 

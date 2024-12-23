@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { LoginRequest } from '@/shared/types/contracts';
 import { buildApiPath } from '../helpers/api';
@@ -10,20 +10,34 @@ const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
 const isDevEnv = import.meta.env.DEV;
 
-async function login() {
-  if (!isDevEnv || (!isLoggedIn.value && !userName.value)) return;
+async function changeLoginStatus() {
+  if (!isDevEnv) return;
   isLoggedIn.value = !isLoggedIn.value;
-  if (!isLoggedIn.value) return;
-  const loginRequestBody: LoginRequest = {
-    userName: userName.value,
-  };
+  if (isLoggedIn.value) {
+    const loginRequestBody: LoginRequest = {
+      userName: userName.value,
+    };
 
-  await fetch(buildApiPath('/login'), {
-    method: 'POST',
-    body: JSON.stringify(loginRequestBody),
+    await fetch(buildApiPath('/login'), {
+      method: 'POST',
+      body: JSON.stringify(loginRequestBody),
+      credentials: 'include',
+    });
+  } else {
+    await fetch(buildApiPath('/logout'), {
+      method: 'POST',
+      credentials: 'include',
+    });
+  }
+}
+
+onMounted(async () => {
+  const authResponse = await fetch(buildApiPath('/auth'), {
     credentials: 'include',
   });
-}
+  const { isAuthenticated } = await authResponse.json();
+  isLoggedIn.value = isAuthenticated;
+});
 </script>
 
 <template>
@@ -32,7 +46,7 @@ async function login() {
       :data-tooltip="isLoggedIn ? userName : undefined"
       class="outline login-button"
       data-placement="bottom"
-      @click="login"
+      @click="changeLoginStatus"
     >
       <Icon icon="codicon:account" />
       <span>{{ loginText }}</span>

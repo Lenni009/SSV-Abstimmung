@@ -41,3 +41,34 @@ export async function getBlockStatus(voteId: string) {
   const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
   return isBlocked;
 }
+
+export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
+  const res = await fetch(buildApiPath(`/block/${voteId}`), {
+    method: 'PATCH',
+    body: JSON.stringify({ userId, blockStatus }),
+    credentials: 'include',
+  });
+  return res.status;
+}
+
+export async function connectToVote(voteId: string) {
+  await fetch(buildApiPath(`/checkin/${voteId}`), {
+    method: 'POST',
+    credentials: 'include',
+  });
+}
+
+export async function disconnectFromVote(voteId: string) {
+  await fetch(buildApiPath(`/checkout/${voteId}`), {
+    method: 'PATCH',
+    credentials: 'include',
+  });
+}
+
+export async function getUsers(voteId: string) {
+  const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`), {
+    credentials: 'include',
+  });
+  const connectedUsers = await connectedUsersResponse.json();
+  return connectedUsers;
+}
