@@ -1,29 +1,48 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
-import { buildApiPath } from '../helpers/api';
+import { buildApiPath, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
+import { useWebSocket } from '@vueuse/core';
+import { heartBeatMessage } from '../variables/websocket';
 
 const router = useRouter();
 
 const { voteId } = useVoteId();
 const currentRoute = computed(() => window.location.href);
 
-// TODO: get this data from the API on pageload
+const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 
-// onMounted(async () => {
+onMounted(async () => {
+  const { hasVoted, isCreator } = await requestUserVoteData(voteId.value);
+  isVoteCreator.value = isCreator;
+  isVoteRecorded.value = hasVoted;
+});
 
-// })
+const amountOfPeopleNotVoted = ref<number>();
+const amountOfPeopleVoted = ref<number>();
 
-// TODO: this should be updated dynamically with a websocket connection
-const amountOfPeopleNotVoted = ref(0);
-const amountOfPeopleVoted = ref(0);
+async function assignVoteNumbers() {
+  const userVoteNumbers = await requestVoteNumbers(voteId.value);
+  amountOfPeopleVoted.value = userVoteNumbers.filter(({ hasVoted }) => hasVoted).length;
+  amountOfPeopleNotVoted.value = userVoteNumbers.filter(({ hasVoted }) => !hasVoted).length;
+}
 
-// must not be watchEffect! initial state is 0, but watch doesn't trigger immediately. Next update is > 0, so if statement is false. Eventually counter goes to 0 -> if statement is true
-watch(amountOfPeopleNotVoted, (newVal) => {
-  if (!newVal) endVote();
+const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+  autoReconnect: true,
+  heartbeat: {
+    message: heartBeatMessage,
+  },
+  onConnected: assignVoteNumbers,
+  onMessage: (_ws, { data }) => {
+    if (data === 'vote') assignVoteNumbers();
+  },
+});
+
+watchEffect(() => {
+  if (amountOfPeopleNotVoted.value === 0) endVote(); // is initially undefined, so this must be compared to 0
 });
 
 const customLinkModal = ref<HTMLDialogElement | null>(null);
@@ -36,10 +55,9 @@ async function endVote() {
     method: 'PATCH',
     credentials: 'include',
   });
+  send('end');
   router.push(`/results/${voteId.value}`);
 }
-
-const isVoteCreator = computed(() => true);
 </script>
 
 <template>
@@ -55,13 +73,13 @@ const isVoteCreator = computed(() => true);
         <h2>Abstimmung läuft</h2>
 
         <p>
-          <span class="text-bold">{{ amountOfPeopleVoted }}</span> Person{{
+          <span class="text-bold">{{ amountOfPeopleVoted ?? '?' }}</span> Person{{
             amountOfPeopleVoted === 1 ? ' hat' : 'en haben'
           }}
           abgestimmt.
         </p>
         <p>
-          <span class="text-bold">{{ amountOfPeopleNotVoted }}</span> Person{{
+          <span class="text-bold">{{ amountOfPeopleNotVoted ?? '?' }}</span> Person{{
             amountOfPeopleNotVoted === 1 ? ' hat' : 'en haben'
           }}
           nicht abgestimmt.
