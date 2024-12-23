@@ -1,24 +1,40 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch, watchEffect } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
+import { useOffsetPagination } from '@vueuse/core';
+import { pageSize } from '../variables/pagination';
 
 interface VoteObject {
   id: number;
   title: string;
   board: string;
   timestamp: number;
+  user: string;
 }
 
 const votes = ref<VoteObject[]>([]);
-const offset = ref(0);
+const totalAmountOfVotes = ref(0);
 
-onMounted(async () => {
-  const pastVoteResponse = await fetch(buildApiPath(`/results/${offset.value}`));
-  const pastVotes = await pastVoteResponse.json();
-  votes.value = pastVotes;
+const { currentPage, pageCount, isFirstPage, isLastPage, prev, next } = useOffsetPagination({
+  total: totalAmountOfVotes,
+  page: 1,
+  pageSize: pageSize,
 });
+
+async function getPastVotes(offset: number) {
+  const pastVoteResponse = await fetch(buildApiPath(`/results/${offset}`));
+  const pastVotes = await pastVoteResponse.json();
+  votes.value = pastVotes.votes;
+  totalAmountOfVotes.value = pastVotes.totalVotes;
+}
+
+const offset = computed(() => (currentPage.value - 1) * pageSize);
+
+watchEffect(() => getPastVotes(offset.value));
+
+onMounted(async () => {});
 </script>
 
 <template>
@@ -77,6 +93,41 @@ onMounted(async () => {
         </tr>
       </tbody>
     </table>
+    <div class="pagination">
+      <button
+        :disabled="isFirstPage"
+        class="outline"
+        @click="prev"
+      >
+        &lt;
+      </button>
+      <button
+        v-if="!isFirstPage"
+        class="outline"
+        @click="prev"
+      >
+        {{ currentPage - 1 }}
+      </button>
+      <button>{{ currentPage }}</button>
+      <button
+        v-if="!isLastPage"
+        class="outline"
+        @click="next"
+      >
+        {{ currentPage + 1 }}
+      </button>
+      <button
+        :disabled="isLastPage"
+        class="outline"
+        @click="next"
+      >
+        &gt;
+      </button>
+    </div>
+    <p class="text-center">
+      Ergebnisse {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalAmountOfVotes) }} von
+      {{ totalAmountOfVotes }}
+    </p>
   </article>
 </template>
 
@@ -90,6 +141,19 @@ onMounted(async () => {
   .board-select {
     display: flex;
     flex-direction: column;
+  }
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+
+  .outline:hover {
+    background-color: var(--pico-primary-hover-background);
+    color: var(--pico-primary-inverse);
+    border: 1px solid transparent;
   }
 }
 </style>

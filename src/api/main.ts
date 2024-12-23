@@ -26,6 +26,7 @@ import {
   getPersonVoteResults,
   getNormalVoteResults,
   getCandidates,
+  getAmountOfClosedVotes,
 } from './db';
 import type {
   BaseVoteResultsResponse,
@@ -177,7 +178,9 @@ new Elysia({ prefix: '/api' })
     const offsetNumber = parseInt(offset);
     if (isNaN(offsetNumber)) return error('Bad Request');
     const closedVotes = getClosedVotes(offsetNumber);
-    return closedVotes;
+    const totalAmountOfClosedVotes = getAmountOfClosedVotes();
+    const [totalVotes, votes] = await Promise.all([totalAmountOfClosedVotes, closedVotes]);
+    return { totalVotes, votes };
   })
   // close vote
   .patch('/close/:id', async ({ params: { id }, cookie: { token }, error }) => {
