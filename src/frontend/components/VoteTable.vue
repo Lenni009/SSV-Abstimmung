@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
@@ -17,7 +17,7 @@ interface VoteObject {
 const votes = ref<VoteObject[]>([]);
 const totalAmountOfVotes = ref(0);
 
-const { currentPage, pageCount, isFirstPage, isLastPage, prev, next } = useOffsetPagination({
+const { currentPage, isFirstPage, isLastPage, prev, next } = useOffsetPagination({
   total: totalAmountOfVotes,
   page: 1,
   pageSize: pageSize,
@@ -33,8 +33,6 @@ async function getPastVotes(offset: number) {
 const offset = computed(() => (currentPage.value - 1) * pageSize);
 
 watchEffect(() => getPastVotes(offset.value));
-
-onMounted(async () => {});
 </script>
 
 <template>
