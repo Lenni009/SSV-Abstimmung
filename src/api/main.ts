@@ -317,5 +317,5 @@ new Elysia({ prefix: '/api' })
       ws.unsubscribe(ws.data.params.id);
     },
   })
-  .use(cors({ origin: import.meta.env.DEV })) // only allow CORS while in dev
+  .use(cors({ origin: process.env.NODE_ENV === 'development' })) // only allow CORS while in dev
   .listen(8000);
