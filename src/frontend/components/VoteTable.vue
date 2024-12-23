@@ -12,9 +12,10 @@ interface VoteObject {
 }
 
 const votes = ref<VoteObject[]>([]);
+const offset = ref(0);
 
 onMounted(async () => {
-  const pastVoteResponse = await fetch(buildApiPath('/results'));
+  const pastVoteResponse = await fetch(buildApiPath(`/results/${offset.value}`));
   const pastVotes = await pastVoteResponse.json();
   votes.value = pastVotes;
 });
