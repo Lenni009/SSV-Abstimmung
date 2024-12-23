@@ -89,3 +89,10 @@ export interface UserObj {
   userId: string;
   isBlocked: boolean;
 }
+
+export interface VoteObject {
+  id: number;
+  title: string;
+  board: string;
+  timestamp: number;
+}

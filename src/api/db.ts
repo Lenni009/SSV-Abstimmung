@@ -1,10 +1,10 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, between, desc, eq, like, SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
 import { invertedVoteOptions } from '@/frontend/variables/voteOptions';
-import { pageSize } from '@/frontend/variables/pagination';
+import { dayInMs } from '@/frontend/variables/time';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -122,31 +122,40 @@ export async function getUserIdFromToken(token: string) {
   return userId;
 }
 
-// get metadata for closed votes
-export async function getClosedVotes(offset: number) {
+// get metadata for closed votes, optionally with filters applied
+export async function getClosedVotes(
+  searchText?: string,
+  board?: string,
+  date?: string,
+  myVotes?: string,
+  token?: string
+) {
+  const filters: SQL[] = [];
+  if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
+  if (board) filters.push(eq(voteData.board, board));
+  if (myVotes && token) filters.push(eq(users.token, token));
+  if (date) {
+    const dateNumber = parseInt(date);
+    if (!isNaN(dateNumber)) {
+      const currentDay = new Date(dateNumber).setHours(0, 0, 0, 0);
+      const nextDay = currentDay + dayInMs;
+      filters.push(between(voteData.createdAt, currentDay / 1000, nextDay / 1000));
+    }
+  }
+
   const result = await db
     .select({
       id: voteData.id,
       title: voteData.title,
       board: voteData.board,
       timestamp: voteData.createdAt,
-      user: voteData.createdBy,
     })
     .from(voteData)
-    .where(eq(voteData.isClosed, Number(true)))
-    .limit(pageSize)
-    .offset(offset)
+    .innerJoin(userVotes, eq(userVotes.voteId, voteData.id))
+    .leftJoin(users, eq(userVotes.userId, users.userId))
+    .where(and(...filters))
     .orderBy(desc(voteData.createdAt));
   return result;
-}
-
-export async function getAmountOfClosedVotes() {
-  const result = await db
-    .select({ voteCount: count() })
-    .from(voteData)
-    .where(eq(voteData.isClosed, Number(true)));
-  const { voteCount } = result[0];
-  return voteCount;
 }
 
 // get the userId of the person who created a vote

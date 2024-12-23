@@ -26,7 +26,6 @@ import {
   getPersonVoteResults,
   getNormalVoteResults,
   getCandidates,
-  getAmountOfClosedVotes,
 } from './db';
 import type {
   BaseVoteResultsResponse,
@@ -42,6 +41,7 @@ import { cors } from '@elysiajs/cors';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 import { voteOptions } from '@/frontend/variables/voteOptions';
 import type { ValueOf } from '@/shared/types/utility';
+import { pageSize } from '@/frontend/variables/pagination';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -175,12 +175,11 @@ new Elysia({ prefix: '/api' })
     }
   })
   // get all closed votes (for dashboard table)
-  .get('/results/:offset', async ({ params: { offset }, error }) => {
-    const offsetNumber = parseInt(offset);
-    if (isNaN(offsetNumber)) return error('Bad Request');
-    const closedVotes = getClosedVotes(offsetNumber);
-    const totalAmountOfClosedVotes = getAmountOfClosedVotes();
-    const [totalVotes, votes] = await Promise.all([totalAmountOfClosedVotes, closedVotes]);
+  .get('/results', async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
+    const offsetNumber = parseInt(offset ?? '0');
+    const closedVotes = await getClosedVotes(searchText, board, date, myVotes, token.value);
+    const totalVotes = closedVotes.length;
+    const votes = closedVotes.slice(offsetNumber, offsetNumber + pageSize + 1);
     return { totalVotes, votes };
   })
   // close vote
@@ -299,7 +298,9 @@ new Elysia({ prefix: '/api' })
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    const { hasVoted, createdBy, userId } = await getUserVoteStatus(voteId, token.value);
+    const voteStatus = await getUserVoteStatus(voteId, token.value);
+    if (!voteStatus) return error('Unauthorized');
+    const { hasVoted, createdBy, userId } = voteStatus;
     return { hasVoted, isCreator: createdBy === userId };
   })
   .ws('/ws/:id', {
