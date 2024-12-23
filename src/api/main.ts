@@ -299,7 +299,9 @@ new Elysia({ prefix: '/api' })
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    const { hasVoted, createdBy, userId } = await getUserVoteStatus(voteId, token.value);
+    const voteStatus = await getUserVoteStatus(voteId, token.value);
+    if (!voteStatus) return error('Unauthorized');
+    const { hasVoted, createdBy, userId } = voteStatus;
     return { hasVoted, isCreator: createdBy === userId };
   })
   .ws('/ws/:id', {
