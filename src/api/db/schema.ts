@@ -59,9 +59,9 @@ export const normalVotes = sqliteTable('normal_votes', {
   voteId: int()
     .notNull()
     .references(() => voteData.id),
-  agree: int().notNull(),
-  disagree: int().notNull(),
-  abstain: int().notNull(),
+  agree: int().notNull().default(0),
+  disagree: int().notNull().default(0),
+  abstain: int().notNull().default(0),
 });
 
 // ballots for person votes
