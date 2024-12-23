@@ -20,6 +20,7 @@ import {
   addPersonBallot,
   addNormalBallot,
   getVoteSecretStatus,
+  setUserVoteStatus,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
@@ -119,14 +120,16 @@ new Elysia({ prefix: '/api' })
     const isAllowedToVote = getVoteParticipantStatus(voteId, token.value);
     if (!(await isOpen) || !(await isAllowedToVote)) return error('Forbidden');
     const voteData: VoteSubmission = JSON.parse(body);
-    if (!(voteData.voteType in voteOptions)) return error('Bad Request');
     const isSecret = await getVoteSecretStatus(voteId);
-    const userId = isSecret ? null : await getUserIdFromToken(token.value);
+    const userId = await getUserIdFromToken(token.value);
+    const userIdToEnterInDB = isSecret ? null : userId;
     if (voteData.voteType === 'normal') {
-      addNormalBallot(voteId, userId, voteData);
+      if (!(voteData.vote in voteOptions)) return error('Bad Request');
+      addNormalBallot(voteId, userIdToEnterInDB, voteData);
     } else {
-      addPersonBallot(voteId, userId, voteData);
+      addPersonBallot(voteId, userIdToEnterInDB, voteData);
     }
+    setUserVoteStatus(voteId, userId);
     return error('OK');
   })
   .get('/block/:id', async ({ params: { id }, cookie: { token }, error }) => {
