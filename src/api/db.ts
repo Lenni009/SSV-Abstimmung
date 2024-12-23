@@ -1,8 +1,9 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
+import { invertedVoteOptions } from '@/frontend/variables/voteOptions';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -42,10 +43,12 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
 
 // yes/no/abstain
 export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
+  const voteString = invertedVoteOptions[data.vote];
+
   const vote: typeof normalVotes.$inferInsert = {
     userId,
     voteId,
-    [data.vote]: Number(true),
+    [voteString]: Number(true),
   };
 
   await db.insert(normalVotes).values(vote);
@@ -119,7 +122,7 @@ export async function getUserIdFromToken(token: string) {
 }
 
 // get metadata for closed votes
-export async function getClosedVotes() {
+export async function getClosedVotes(offset: number) {
   const result = await db
     .select({
       id: voteData.id,
@@ -129,7 +132,10 @@ export async function getClosedVotes() {
       user: voteData.createdBy,
     })
     .from(voteData)
-    .where(eq(voteData.isClosed, Number(true)));
+    .where(eq(voteData.isClosed, Number(true)))
+    .limit(10)
+    .offset(offset)
+    .orderBy(desc(voteData.createdAt));
   return result;
 }
 
