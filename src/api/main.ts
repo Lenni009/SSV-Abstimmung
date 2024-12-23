@@ -7,7 +7,6 @@ import {
   getUserBlockStatus,
   getUserVoteCreatorStatus,
   getVoteData,
-  getVoteResults,
   startVote,
   storeToken,
   disconnectUser,
@@ -23,8 +22,20 @@ import {
   setUserVoteStatus,
   getUsersWhoVoted,
   getUserVoteStatus,
+  getVoteResultsMeta,
+  getPersonVoteResults,
+  getNormalVoteResults,
+  getCandidates,
 } from './db';
-import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
+import type {
+  BaseVoteResultsResponse,
+  LoginRequest,
+  PersonVoteResultDetails,
+  VoteCreationRequest,
+  VoteDataResponse,
+  VoteResultsResponse,
+  VoteSubmission,
+} from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 import { voteOptions } from '@/frontend/variables/voteOptions';
 
@@ -63,13 +74,75 @@ new Elysia({ prefix: '/api' })
     const userId = await getUserIdFromToken(token.value);
     return { isAuthenticated: Boolean(userId) };
   })
+  // get vote result for a single voteId
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const isOpen = await getVoteOpenStatus(voteId);
     if (isOpen) return error('Forbidden');
-    const voteResult = getVoteResults(voteId);
-    return { voteResult };
+    const { isSecret, board, title, isPersonVote, createdAt, createdBy } = await getVoteResultsMeta(voteId);
+    const metaResponse: BaseVoteResultsResponse = {
+      title,
+      board,
+      isSecret: Boolean(isSecret),
+      voteCreator: createdBy,
+      voteCreationTimestamp: createdAt,
+    };
+    if (isPersonVote) {
+      const candidatesResult = getCandidates(voteId);
+      const votesResult = getPersonVoteResults(voteId);
+      const voteNumbers: Record<string, number> = {};
+      const candidates = await candidatesResult;
+      for (const { candidate } of candidates) {
+        voteNumbers[candidate] ??= 0;
+      }
+      const votes = await votesResult;
+      for (const { person_votes } of votes) {
+        const { vote0, vote1, vote2 } = person_votes;
+        if (vote0) voteNumbers[vote0]++;
+        if (vote1) voteNumbers[vote1]++;
+        if (vote2) voteNumbers[vote2]++;
+      }
+      const resultObj: PersonVoteResultDetails[] = votes
+        .map(({ user_votes, person_votes }) => {
+          const { hasVoted, userId } = user_votes;
+          const { vote0, vote1, vote2 } = person_votes;
+
+          return {
+            userId: isSecret ? null : userId,
+            hasVoted: Boolean(hasVoted),
+            votes: isSecret ? [] : [vote0, vote1, vote2].filter(Boolean),
+          };
+        })
+        .toSorted((a, b) => ((a.userId ?? '') < (b.userId ?? '') ? 0 : 1));
+      const fullResultObject: VoteResultsResponse = {
+        ...metaResponse,
+        voteType: 'person',
+        results: resultObj,
+      };
+      return fullResultObject;
+    } else {
+      const result = getNormalVoteResults(voteId);
+    }
+    // const voteResult = await getVoteResults(voteId);
+    // const  = voteResult[0].vote_data;
+    // const mappedResults = voteResult.map((item) => (isPersonVote ? item.person_votes : item.normal_votes));
+    // const voteNumbers: Record<string, number> = mappedResults.reduce((acc, cur) => {
+    //   if (!isPersonVote) {
+    //   } else {
+    //   }
+    // }, {});
+    // const response: VoteResultsResponse = {
+    //   title,
+    //   board,
+    //   voteType: isPersonVote ? 'person' : 'normal',
+    //   isSecret: Boolean(isSecret),
+    //   voteCreator: createdBy,
+    //   voteCreationTimestamp: createdAt,
+    //   // voteNumbers: voteResult[0].vote_data,
+    //   // results: {}
+    // };
+    // return voteResult;
   })
   // get all closed votes (for dashboard table)
   .get('/results', async () => {
