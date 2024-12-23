@@ -18,16 +18,15 @@ const emit = defineEmits(['submit']);
 
 const selectedOption = ref<ValueOf<typeof voteOptions> | ''>('');
 
-function submitVote() {
+async function submitVote() {
   // TODO: add error handling
   if (!selectedOption.value) return;
   const voteSubmission: NormalVoteSubmission = {
     voteType: 'normal',
     vote: selectedOption.value,
   };
-  sendVote(voteId.value, voteSubmission);
+  await sendVote(voteId.value, voteSubmission);
   emit('submit');
-  router.push(`/watch/${voteId.value}`);
 }
 </script>
 

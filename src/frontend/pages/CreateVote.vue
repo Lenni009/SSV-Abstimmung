@@ -43,15 +43,18 @@ const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.i
 const changeBlockStatus = async (user: UserObj) => {
   const blockRequestAnswer = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
   user.isBlocked = !user.isBlocked;
-  send('block');
   const isStatusChangeSuccessful = (await blockRequestAnswer) === 'OK';
-  if (!isStatusChangeSuccessful) user.isBlocked = !user.isBlocked;
+  if (isStatusChangeSuccessful) {
+    send('block');
+  } else {
+    user.isBlocked = !user.isBlocked;
+  }
 };
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
-function startVote() {
-  fetch(buildApiPath(`/start/${voteId.value}`), {
+async function startVote() {
+  await fetch(buildApiPath(`/start/${voteId.value}`), {
     method: 'PATCH',
     credentials: 'include',
   });
