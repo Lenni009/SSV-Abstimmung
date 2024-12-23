@@ -5,7 +5,9 @@ import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
 import { useWebSocket } from '@vueuse/core';
 import { heartBeatMessage } from '../variables/websocket';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const { voteId } = useVoteId();
 
 const componentToUse = shallowRef<Component>(); // Vue error message suggested to use shallowRef
@@ -45,6 +47,7 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
 
 function broadcastSubmit() {
   send('vote');
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 

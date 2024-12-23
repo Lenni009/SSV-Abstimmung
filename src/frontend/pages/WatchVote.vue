@@ -42,7 +42,7 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
 });
 
 watchEffect(() => {
-  if (amountOfPeopleNotVoted.value === 0) endVote(); // is initially undefined, so this must be compared to 0
+  if (amountOfPeopleNotVoted.value === 0 && isVoteCreator.value) endVote(); // is initially undefined, so this must be compared to 0
 });
 
 const customLinkModal = ref<HTMLDialogElement | null>(null);
