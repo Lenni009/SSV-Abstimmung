@@ -70,6 +70,5 @@ export async function getUsers(voteId: string) {
     credentials: 'include',
   });
   const connectedUsers = await connectedUsersResponse.json();
-  console.log(connectedUsers);
   return connectedUsers;
 }
