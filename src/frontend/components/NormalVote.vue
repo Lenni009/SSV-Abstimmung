@@ -13,6 +13,8 @@ defineProps<{
   title: string;
 }>();
 
+const emit = defineEmits(['submit']);
+
 const selectedOption = ref<keyof typeof voteOptions | ''>('');
 
 function submitVote() {
@@ -23,6 +25,7 @@ function submitVote() {
     vote: selectedOption.value,
   };
   sendVote(voteId.value, voteSubmission);
+  emit('submit');
   router.push(`/watch/${voteId.value}`);
 }
 </script>
