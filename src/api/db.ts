@@ -77,17 +77,7 @@ export async function getUserVoteStatus(voteId: number, token: string) {
   return result[0];
 }
 
-// results of vote x
-export async function getVoteResults(voteId: number) {
-  const result = await db
-    .select()
-    .from(voteData)
-    .rightJoin(personVotes, eq(voteData.id, personVotes.voteId))
-    .fullJoin(normalVotes, eq(voteData.id, normalVotes.voteId))
-    .where(eq(voteData.id, voteId));
-  return result;
-}
-
+// closes a vote
 export async function closeVote(voteId: number) {
   await db
     .update(voteData)
@@ -276,5 +266,38 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
 // vote states for all users in a vote (anonymously)
 export async function getUsersWhoVoted(voteId: number) {
   const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
+  return result;
+}
+
+// get vote metadata to gather and format results
+export async function getVoteResultsMeta(voteId: number) {
+  const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
+  return result[0];
+}
+
+export async function getNormalVoteResults(voteId: number) {
+  const result = await db
+    .select()
+    .from(normalVotes)
+    .innerJoin(userVotes, eq(userVotes.voteId, normalVotes.voteId))
+    .where(eq(normalVotes.voteId, voteId));
+  return result;
+}
+
+export async function getPersonVoteResults(voteId: number) {
+  const result = await db
+    .select()
+    .from(personVotes)
+    .innerJoin(userVotes, eq(userVotes.voteId, personVotes.voteId))
+    .where(eq(personVotes.voteId, voteId));
+  return result;
+}
+
+// get list of candidates to vote for
+export async function getCandidates(voteId: number) {
+  const result = await db
+    .select({ candidate: voteCandidates.candidate })
+    .from(voteCandidates)
+    .where(eq(voteCandidates.voteId, voteId));
   return result;
 }
