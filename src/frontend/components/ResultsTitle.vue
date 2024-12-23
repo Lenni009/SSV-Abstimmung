@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatTimestamp } from '../helpers/time';
+import type { VoteResultsResponse } from '@/shared/types/contracts';
 
-const props = defineProps<{
-  title: string;
-  voteCreator: string;
-  voteCreationTimestamp: number;
-}>();
+const props = defineProps<VoteResultsResponse>();
 
 const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp));
 </script>
@@ -17,6 +14,7 @@ const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp
     <div class="vote-meta">
       <p>Erstellt von: {{ voteCreator }}</p>
       <p>Erstellt am: {{ formattedDate }}</p>
+      <p>Geheim: {{ isSecret ? 'Ja' : 'Nein' }}</p>
     </div>
   </section>
 </template>
