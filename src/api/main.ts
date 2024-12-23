@@ -38,6 +38,7 @@ import type {
   VoteResultsResponse,
   VoteSubmission,
 } from '../shared/types/contracts';
+import { cors } from '@elysiajs/cors';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 import { voteOptions } from '@/frontend/variables/voteOptions';
 import type { ValueOf } from '@/shared/types/utility';
@@ -59,7 +60,7 @@ new Elysia({ prefix: '/api' })
     const { userName } = parsedBody;
     const hashedUserName = await Bun.password.hash(userName);
     const userToken = btoa(hashedUserName);
-    storeToken(userName, userToken);
+    await storeToken(userName, userToken);
     token.set({
       value: userToken,
       maxAge: 60 * 60 * 24, // 24h,
@@ -67,13 +68,13 @@ new Elysia({ prefix: '/api' })
     return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
   .post('/logout', async ({ cookie: { token }, error }) => {
-    if (!token.value) return error('Bad Request');
-    revokeToken(token.value);
+    if (!token.value) return error('Unauthorized');
+    await revokeToken(token.value);
     token.remove();
     return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
   })
   .get('/auth', async ({ cookie: { token }, error }) => {
-    if (!token.value) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
     const userId = await getUserIdFromToken(token.value);
     return { isAuthenticated: Boolean(userId) };
   })
@@ -189,7 +190,7 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
-    closeVote(voteId);
+    await closeVote(voteId);
     return error('OK'); // this is here so SonarQube doesn't complain
   })
   // get vote data for voting
@@ -233,11 +234,11 @@ new Elysia({ prefix: '/api' })
     const userIdToEnterInDB = isSecret ? null : userId;
     if (voteData.voteType === 'normal') {
       if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
-      addNormalBallot(voteId, userIdToEnterInDB, voteData);
+      await addNormalBallot(voteId, userIdToEnterInDB, voteData);
     } else {
-      addPersonBallot(voteId, userIdToEnterInDB, voteData);
+      await addPersonBallot(voteId, userIdToEnterInDB, voteData);
     }
-    setUserVoteStatus(voteId, userId);
+    await setUserVoteStatus(voteId, userId);
     return error('OK');
   })
   .get('/block/:id', async ({ params: { id }, cookie: { token }, error }) => {
@@ -253,21 +254,21 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
-    startVote(voteId);
+    await startVote(voteId);
     return error('OK');
   })
   .post('/checkin/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    connectUser(voteId, token.value);
+    await connectUser(voteId, token.value);
     return error('OK');
   })
   .patch('/checkout/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    disconnectUser(voteId, token.value);
+    await disconnectUser(voteId, token.value);
     return error('OK');
   })
   .patch('/block/:id', async ({ params: { id }, body, cookie: { token }, error }) => {
@@ -277,7 +278,7 @@ new Elysia({ prefix: '/api' })
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
     const { userId, blockStatus } = JSON.parse(body);
-    setBlockStatus(voteId, userId, blockStatus);
+    await setBlockStatus(voteId, userId, blockStatus);
     return error('OK');
   })
   .get('/users/:id', async ({ params: { id }, error }) => {
@@ -316,4 +317,5 @@ new Elysia({ prefix: '/api' })
       ws.unsubscribe(ws.data.params.id);
     },
   })
+  .use(cors({ origin: import.meta.env.DEV })) // only allow CORS while in dev
   .listen(8000);
