@@ -1,4 +1,9 @@
-import type { UserBlockStatusResponse, VoteCreationRequest, VoteDataResponse } from '@/shared/types/contracts';
+import type {
+  UserBlockStatusResponse,
+  VoteCreationRequest,
+  VoteDataResponse,
+  VoteSubmission,
+} from '@/shared/types/contracts';
 import { defineAsyncComponent } from 'vue';
 
 export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
@@ -71,4 +76,12 @@ export async function getUsers(voteId: string) {
   });
   const connectedUsers = await connectedUsersResponse.json();
   return connectedUsers;
+}
+
+export async function sendVote(voteId: string, data: VoteSubmission) {
+  await fetch(buildApiPath(`/vote/${voteId}`), {
+    method: 'POST',
+    body: JSON.stringify(data),
+    credentials: 'include',
+  });
 }
