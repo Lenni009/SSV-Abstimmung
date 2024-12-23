@@ -219,7 +219,7 @@ export async function disconnectUser(voteId: number, token: string) {
   await db
     .update(userVotes)
     .set({ isConnected: Number(false) })
-    .where(and(eq(userVotes.id, voteId), eq(userVotes.userId, userId)));
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
 // get connected userIds
@@ -261,4 +261,12 @@ export async function getVoteSecretStatus(voteId: number) {
   const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
   const { isSecret } = result[0];
   return Boolean(isSecret);
+}
+
+// set hasVoted property for user
+export async function setUserVoteStatus(voteId: number, userId: string) {
+  await db
+    .update(userVotes)
+    .set({ hasVoted: Number(true) })
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
