@@ -36,7 +36,7 @@ function submitVote() {
         <span>Ja</span>
         <input
           v-model="selectedOption"
-          :value="voteOptions.abstain"
+          :value="voteOptions.agree"
           name="vote"
           type="radio"
         />
