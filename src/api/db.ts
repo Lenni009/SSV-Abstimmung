@@ -45,9 +45,7 @@ export async function addNormalBallot(voteId: number, userId: string | null, dat
   const vote: typeof normalVotes.$inferInsert = {
     userId,
     voteId,
-    agree: Number(data.isAgree),
-    disagree: Number(data.isDisagree),
-    abstain: Number(data.isAbstain),
+    [data.vote]: Number(true),
   };
 
   await db.insert(normalVotes).values(vote);
@@ -261,5 +259,6 @@ export async function getVoteParticipantStatus(voteId: number, token: string) {
 // TODO: can this be merged into getVoteData()?
 export async function getVoteSecretStatus(voteId: number) {
   const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
-  return result[0];
+  const { isSecret } = result[0];
+  return Boolean(isSecret);
 }
