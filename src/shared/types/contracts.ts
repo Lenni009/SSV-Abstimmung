@@ -1,9 +1,10 @@
 import type { voteOptions } from '@/frontend/variables/voteOptions';
+import type { ValueOf } from './utility';
 
 // submits a normal vote with yes/no/abstain
 export interface NormalVoteSubmission {
   voteType: 'normal';
-  vote: keyof typeof voteOptions;
+  vote: ValueOf<typeof voteOptions>;
 }
 
 // submits a ballot for a person
