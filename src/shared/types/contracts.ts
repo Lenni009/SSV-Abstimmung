@@ -1,6 +1,6 @@
 // submits a normal vote with yes/no/abstain
-export interface VoteSubmission {
-  voteId: number;
+export interface NormalVoteSubmission {
+  voteType: 'normal';
   isAgree: boolean;
   isDisagree: boolean;
   isAbstain: boolean;
@@ -8,9 +8,11 @@ export interface VoteSubmission {
 
 // submits a ballot for a person
 export interface PersonVoteSubmission {
-  voteId: number;
+  voteType: 'person';
   votes: string[];
 }
+
+export type VoteSubmission = NormalVoteSubmission | PersonVoteSubmission;
 
 // requests whether the user has already voted
 export interface VoteRequest {
