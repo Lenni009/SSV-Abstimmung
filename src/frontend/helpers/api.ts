@@ -2,6 +2,7 @@ import type {
   UserBlockStatusResponse,
   VoteCreationRequest,
   VoteDataResponse,
+  VoteResultsResponse,
   VoteSubmission,
 } from '@/shared/types/contracts';
 import { defineAsyncComponent } from 'vue';
@@ -95,9 +96,13 @@ export async function requestUserVoteData(voteId: string) {
 }
 
 export async function requestVoteNumbers(voteId: string) {
-  const userVoteStatusResponse = await fetch(buildApiPath(`/uservotes/${voteId}`), {
-    credentials: 'include',
-  });
+  const userVoteStatusResponse = await fetch(buildApiPath(`/uservotes/${voteId}`));
   const userVoteNumbers: { hasVoted: number }[] = await userVoteStatusResponse.json();
   return userVoteNumbers;
+}
+
+export async function getVoteResults(voteId: string) {
+  const voteResultResponse = await fetch(buildApiPath(`/result/${voteId}`));
+  const voteResults: VoteResultsResponse = await voteResultResponse.json();
+  return voteResults;
 }
