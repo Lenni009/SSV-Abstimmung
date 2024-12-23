@@ -75,7 +75,7 @@ function broadcastSubmit() {
       <RouterLink
         :to="`/results/${voteId}`"
         role="button"
-        >Ergebnisse Ansehen</RouterLink
+        >Ergebnisse ansehen</RouterLink
       >
     </article>
 
