@@ -1,8 +1,9 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
+import { invertedVoteOptions } from '@/frontend/variables/voteOptions';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -42,10 +43,12 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
 
 // yes/no/abstain
 export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
+  const voteString = invertedVoteOptions[data.vote];
+
   const vote: typeof normalVotes.$inferInsert = {
     userId,
     voteId,
-    [data.vote]: Number(true),
+    [voteString]: Number(true),
   };
 
   await db.insert(normalVotes).values(vote);
@@ -77,17 +80,7 @@ export async function getUserVoteStatus(voteId: number, token: string) {
   return result[0];
 }
 
-// results of vote x
-export async function getVoteResults(voteId: number) {
-  const result = await db
-    .select()
-    .from(voteData)
-    .rightJoin(personVotes, eq(voteData.id, personVotes.voteId))
-    .fullJoin(normalVotes, eq(voteData.id, normalVotes.voteId))
-    .where(eq(voteData.id, voteId));
-  return result;
-}
-
+// closes a vote
 export async function closeVote(voteId: number) {
   await db
     .update(voteData)
@@ -129,7 +122,7 @@ export async function getUserIdFromToken(token: string) {
 }
 
 // get metadata for closed votes
-export async function getClosedVotes() {
+export async function getClosedVotes(offset: number) {
   const result = await db
     .select({
       id: voteData.id,
@@ -139,7 +132,10 @@ export async function getClosedVotes() {
       user: voteData.createdBy,
     })
     .from(voteData)
-    .where(eq(voteData.isClosed, Number(true)));
+    .where(eq(voteData.isClosed, Number(true)))
+    .limit(10)
+    .offset(offset)
+    .orderBy(desc(voteData.createdAt));
   return result;
 }
 
@@ -276,5 +272,38 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
 // vote states for all users in a vote (anonymously)
 export async function getUsersWhoVoted(voteId: number) {
   const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
+  return result;
+}
+
+// get vote metadata to gather and format results
+export async function getVoteResultsMeta(voteId: number) {
+  const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
+  return result[0];
+}
+
+export async function getNormalVoteResults(voteId: number) {
+  const result = await db
+    .select()
+    .from(normalVotes)
+    .innerJoin(userVotes, eq(userVotes.voteId, normalVotes.voteId))
+    .where(eq(normalVotes.voteId, voteId));
+  return result;
+}
+
+export async function getPersonVoteResults(voteId: number) {
+  const result = await db
+    .select()
+    .from(personVotes)
+    .innerJoin(userVotes, eq(userVotes.voteId, personVotes.voteId))
+    .where(eq(personVotes.voteId, voteId));
+  return result;
+}
+
+// get list of candidates to vote for
+export async function getCandidates(voteId: number) {
+  const result = await db
+    .select({ candidate: voteCandidates.candidate })
+    .from(voteCandidates)
+    .where(eq(voteCandidates.voteId, voteId));
   return result;
 }

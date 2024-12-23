@@ -1,9 +1,10 @@
 import type { voteOptions } from '@/frontend/variables/voteOptions';
+import type { ValueOf } from './utility';
 
 // submits a normal vote with yes/no/abstain
 export interface NormalVoteSubmission {
   voteType: 'normal';
-  vote: keyof typeof voteOptions;
+  vote: ValueOf<typeof voteOptions>;
 }
 
 // submits a ballot for a person
@@ -18,41 +19,42 @@ export interface VoteResponse {
   hasVoted: boolean;
 }
 
-interface BaseVoteResultsResponse {
+export interface BaseVoteResultsResponse {
   title: string;
   isSecret: boolean;
   board: string;
   voteCreator: string;
   voteCreationTimestamp: number;
+  // how many voted for which option/candidate
+  voteNumbers: Record<string, number>;
+}
+
+interface VoteResultDetails {
+  // if secret: userId is null
+  userId: string | null;
+  // whether they couldn't vote due to early vote closing or whether they just abstained
+  hasVoted: boolean;
+}
+
+export interface PersonVoteResultDetails extends VoteResultDetails {
+  votes: (string | null)[];
 }
 
 interface PersonVoteResults extends BaseVoteResultsResponse {
   voteType: 'person';
-  // how many voted for which candidate
-  voteNumbers: Record<string, number>;
   // what each voter voted for
-  results: {
-    // if secret: userId is null
-    userId: string | null;
-    // whether they couldn't vote due to early vote closing or whether they just abstained
-    hasVoted: boolean;
-    votes: (string | null)[];
-  }[];
+  results: PersonVoteResultDetails[];
+}
+
+export interface NormalVoteResultDetails extends VoteResultDetails {
+  // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung"
+  vote: string;
 }
 
 interface NormalVoteResults extends BaseVoteResultsResponse {
   voteType: 'normal';
-  // how many voted for which option
-  voteNumbers: Record<string, number>;
   // what each voter voted for
-  results: {
-    // if secret: userId is null
-    userId: string | null;
-    // whether they couldn't vote due to early vote closing or whether they just abstained. This is important for the counting on the frontend
-    hasVoted: boolean;
-    // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung"
-    vote: string;
-  }[];
+  results: NormalVoteResultDetails[];
 }
 
 export type VoteResultsResponse = PersonVoteResults | NormalVoteResults;

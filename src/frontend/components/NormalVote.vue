@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { sendVote } from '../helpers/api';
 import { voteOptions } from '../variables/voteOptions';
 import type { NormalVoteSubmission } from '@/shared/types/contracts';
+import type { ValueOf } from '@/shared/types/utility';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -15,7 +16,7 @@ defineProps<{
 
 const emit = defineEmits(['submit']);
 
-const selectedOption = ref<keyof typeof voteOptions | ''>('');
+const selectedOption = ref<ValueOf<typeof voteOptions> | ''>('');
 
 function submitVote() {
   // TODO: add error handling

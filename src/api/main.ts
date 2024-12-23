@@ -7,7 +7,6 @@ import {
   getUserBlockStatus,
   getUserVoteCreatorStatus,
   getVoteData,
-  getVoteResults,
   startVote,
   storeToken,
   disconnectUser,
@@ -23,10 +22,24 @@ import {
   setUserVoteStatus,
   getUsersWhoVoted,
   getUserVoteStatus,
+  getVoteResultsMeta,
+  getPersonVoteResults,
+  getNormalVoteResults,
+  getCandidates,
 } from './db';
-import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
+import type {
+  BaseVoteResultsResponse,
+  LoginRequest,
+  NormalVoteResultDetails,
+  PersonVoteResultDetails,
+  VoteCreationRequest,
+  VoteDataResponse,
+  VoteResultsResponse,
+  VoteSubmission,
+} from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
 import { voteOptions } from '@/frontend/variables/voteOptions';
+import type { ValueOf } from '@/shared/types/utility';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -63,17 +76,107 @@ new Elysia({ prefix: '/api' })
     const userId = await getUserIdFromToken(token.value);
     return { isAuthenticated: Boolean(userId) };
   })
+  // get vote result for a single voteId
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const isOpen = await getVoteOpenStatus(voteId);
     if (isOpen) return error('Forbidden');
-    const voteResult = getVoteResults(voteId);
-    return { voteResult };
+    const { isSecret, board, title, isPersonVote, createdAt, createdBy } = await getVoteResultsMeta(voteId);
+    const metaResponse: Omit<BaseVoteResultsResponse, 'voteNumbers'> = {
+      title,
+      board,
+      isSecret: Boolean(isSecret),
+      voteCreator: createdBy,
+      voteCreationTimestamp: createdAt,
+    };
+    if (isPersonVote) {
+      const candidatesResult = getCandidates(voteId);
+      const votesResult = getPersonVoteResults(voteId);
+      const unorderedVoteNumbers: Record<string, number> = {};
+      const candidates = await candidatesResult;
+      for (const { candidate } of candidates) {
+        unorderedVoteNumbers[candidate] ??= 0;
+      }
+      const votes = await votesResult;
+      for (const { person_votes } of votes) {
+        const { vote0, vote1, vote2 } = person_votes;
+        if (vote0) unorderedVoteNumbers[vote0]++;
+        if (vote1) unorderedVoteNumbers[vote1]++;
+        if (vote2) unorderedVoteNumbers[vote2]++;
+      }
+
+      const voteNumberEntries = Object.entries(unorderedVoteNumbers);
+      const orderedVoteNumberEntries = voteNumberEntries.toSorted((a, b) => b[1] - a[1]);
+      const voteNumbers = Object.fromEntries(orderedVoteNumberEntries);
+      const resultObj: PersonVoteResultDetails[] = votes
+        .map(({ user_votes, person_votes }) => {
+          const { hasVoted, userId } = user_votes;
+          const { vote0, vote1, vote2 } = person_votes;
+
+          return {
+            userId: isSecret ? null : userId,
+            hasVoted: Boolean(hasVoted),
+            votes: isSecret ? [] : [vote0, vote1, vote2].filter(Boolean),
+          };
+        })
+        .toSorted((a, b) => ((a.userId ?? '') < (b.userId ?? '') ? -1 : 1));
+      const fullResultObject: VoteResultsResponse = {
+        ...metaResponse,
+        voteNumbers: voteNumbers,
+        voteType: 'person',
+        results: resultObj,
+      };
+      return fullResultObject;
+    } else {
+      const votesResult = getNormalVoteResults(voteId);
+      const voteNumbers: Record<ValueOf<typeof voteOptions>, number> = {
+        Ja: 0,
+        Nein: 0,
+        Enthaltung: 0,
+      };
+      const votes = await votesResult;
+      for (const { normal_votes } of votes) {
+        const { agree, disagree, abstain } = normal_votes;
+        if (agree) voteNumbers[voteOptions.agree]++;
+        if (disagree) voteNumbers[voteOptions.disagree]++;
+        if (abstain) voteNumbers[voteOptions.abstain]++;
+      }
+      const resultObj: NormalVoteResultDetails[] = votes
+        .map(({ user_votes, normal_votes }) => {
+          const { hasVoted, userId } = user_votes;
+          const { agree, disagree, abstain } = normal_votes;
+
+          // if you see this and can improve it, please do so
+          let vote: string = '';
+          if (!isSecret) {
+            if (agree) vote = voteOptions.agree;
+            if (disagree) vote = voteOptions.disagree;
+            if (abstain) vote = voteOptions.abstain;
+          }
+
+          return {
+            userId: isSecret ? null : userId,
+            hasVoted: Boolean(hasVoted),
+            vote,
+          };
+        })
+        .toSorted((a, b) => ((a.userId ?? '') < (b.userId ?? '') ? 0 : 1));
+
+      const fullResultObject: VoteResultsResponse = {
+        ...metaResponse,
+        voteNumbers: voteNumbers,
+        voteType: 'normal',
+        results: resultObj,
+      };
+      return fullResultObject;
+    }
   })
   // get all closed votes (for dashboard table)
-  .get('/results', async () => {
-    const closedVotes = getClosedVotes();
+  .get('/results/:offset', async ({ params: { offset }, error }) => {
+    const offsetNumber = parseInt(offset);
+    if (isNaN(offsetNumber)) return error('Bad Request');
+    const closedVotes = getClosedVotes(offsetNumber);
     return closedVotes;
   })
   // close vote
@@ -126,7 +229,7 @@ new Elysia({ prefix: '/api' })
     const userId = await getUserIdFromToken(token.value);
     const userIdToEnterInDB = isSecret ? null : userId;
     if (voteData.voteType === 'normal') {
-      if (!(voteData.vote in voteOptions)) return error('Bad Request');
+      if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
       addNormalBallot(voteId, userIdToEnterInDB, voteData);
     } else {
       addPersonBallot(voteId, userIdToEnterInDB, voteData);

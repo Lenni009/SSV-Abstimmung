@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const inputVoteId = ref('');
 
-function joinVote() {}
+function joinVote() {
+  // TODO: add validation and stuff
+  router.push(`/vote/${inputVoteId.value}`);
+}
 </script>
 
 <template>
