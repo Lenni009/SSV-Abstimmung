@@ -21,6 +21,8 @@ import {
   addNormalBallot,
   getVoteSecretStatus,
   setUserVoteStatus,
+  getUsersWhoVoted,
+  getUserVoteStatus,
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
@@ -177,6 +179,21 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const connectedUsers = await getConnectedUsers(voteId);
     return connectedUsers;
+  })
+  // get users who have voted (for x users have voted, y users have not voted)
+  .get('/uservotes/:id', async ({ params: { id }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    const usersWhoVoted = await getUsersWhoVoted(voteId);
+    return usersWhoVoted;
+  })
+  // whether user x has voted yet and whether user x has created the vote
+  .get('/uservote/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const { hasVoted, createdBy, userId } = await getUserVoteStatus(voteId, token.value);
+    return { hasVoted, isCreator: createdBy === userId };
   })
   .ws('/ws/:id', {
     open(ws) {
