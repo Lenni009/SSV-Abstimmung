@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
 import type { PersonVoteSubmission } from '@/shared/types/contracts';
 import { sendVote } from '../helpers/api';
 
-const router = useRouter();
 const { voteId } = useVoteId();
 
 defineProps<{
