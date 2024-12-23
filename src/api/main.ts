@@ -23,6 +23,7 @@ import {
 } from './db';
 import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
+import { voteOptions } from '@/frontend/variables/voteOptions';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -118,7 +119,8 @@ new Elysia({ prefix: '/api' })
     const isAllowedToVote = getVoteParticipantStatus(voteId, token.value);
     if (!(await isOpen) || !(await isAllowedToVote)) return error('Forbidden');
     const voteData: VoteSubmission = JSON.parse(body);
-    const { isSecret } = await getVoteSecretStatus(voteId);
+    if (!(voteData.voteType in voteOptions)) return error('Bad Request');
+    const isSecret = await getVoteSecretStatus(voteId);
     const userId = isSecret ? null : await getUserIdFromToken(token.value);
     if (voteData.voteType === 'normal') {
       addNormalBallot(voteId, userId, voteData);
