@@ -1,4 +1,9 @@
-import type { UserBlockStatusResponse, VoteCreationRequest, VoteDataResponse } from '@/shared/types/contracts';
+import type {
+  UserBlockStatusResponse,
+  VoteCreationRequest,
+  VoteDataResponse,
+  VoteSubmission,
+} from '@/shared/types/contracts';
 import { defineAsyncComponent } from 'vue';
 
 export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
@@ -48,7 +53,7 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
     body: JSON.stringify({ userId, blockStatus }),
     credentials: 'include',
   });
-  return res.status;
+  return res.statusText;
 }
 
 export async function connectToVote(voteId: string) {
@@ -71,4 +76,28 @@ export async function getUsers(voteId: string) {
   });
   const connectedUsers = await connectedUsersResponse.json();
   return connectedUsers;
+}
+
+export async function sendVote(voteId: string, data: VoteSubmission) {
+  await fetch(buildApiPath(`/vote/${voteId}`), {
+    method: 'POST',
+    body: JSON.stringify(data),
+    credentials: 'include',
+  });
+}
+
+export async function requestUserVoteData(voteId: string) {
+  const userVoteStatusResponse = await fetch(buildApiPath(`/uservote/${voteId}`), {
+    credentials: 'include',
+  });
+  const userVoteData: { hasVoted: boolean; isCreator: boolean } = await userVoteStatusResponse.json();
+  return userVoteData;
+}
+
+export async function requestVoteNumbers(voteId: string) {
+  const userVoteStatusResponse = await fetch(buildApiPath(`/uservotes/${voteId}`), {
+    credentials: 'include',
+  });
+  const userVoteNumbers: { hasVoted: number }[] = await userVoteStatusResponse.json();
+  return userVoteNumbers;
 }

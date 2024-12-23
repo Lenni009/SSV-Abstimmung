@@ -2,6 +2,9 @@
 import { ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
+import { sendVote } from '../helpers/api';
+import { voteOptions } from '../variables/voteOptions';
+import type { NormalVoteSubmission } from '@/shared/types/contracts';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -10,10 +13,19 @@ defineProps<{
   title: string;
 }>();
 
-const selectedOption = ref('');
+const emit = defineEmits(['submit']);
+
+const selectedOption = ref<keyof typeof voteOptions | ''>('');
 
 function submitVote() {
-  // TODO: send selectedOption to backend
+  // TODO: add error handling
+  if (!selectedOption.value) return;
+  const voteSubmission: NormalVoteSubmission = {
+    voteType: 'normal',
+    vote: selectedOption.value,
+  };
+  sendVote(voteId.value, voteSubmission);
+  emit('submit');
   router.push(`/watch/${voteId.value}`);
 }
 </script>
@@ -27,27 +39,27 @@ function submitVote() {
         <span>Ja</span>
         <input
           v-model="selectedOption"
+          :value="voteOptions.agree"
           name="vote"
           type="radio"
-          value="agree"
         />
       </label>
       <label class="option-wrapper">
         <span>Nein</span>
         <input
           v-model="selectedOption"
+          :value="voteOptions.disagree"
           name="vote"
           type="radio"
-          value="disagree"
         />
       </label>
       <label class="option-wrapper">
         <span>Enthaltung</span>
         <input
           v-model="selectedOption"
+          :value="voteOptions.abstain"
           name="vote"
           type="radio"
-          value="abstain"
         />
       </label>
     </div>

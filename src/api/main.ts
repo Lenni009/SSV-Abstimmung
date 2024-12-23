@@ -15,9 +15,18 @@ import {
   setBlockStatus,
   getConnectedUsers,
   revokeToken,
+  getVoteParticipantStatus,
+  getVoteOpenStatus,
+  addPersonBallot,
+  addNormalBallot,
+  getVoteSecretStatus,
+  setUserVoteStatus,
+  getUsersWhoVoted,
+  getUserVoteStatus,
 } from './db';
-import type { LoginRequest, VoteCreationRequest, VoteDataResponse } from '../shared/types/contracts';
+import type { LoginRequest, VoteCreationRequest, VoteDataResponse, VoteSubmission } from '../shared/types/contracts';
 import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
+import { voteOptions } from '@/frontend/variables/voteOptions';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -55,11 +64,11 @@ new Elysia({ prefix: '/api' })
     return { isAuthenticated: Boolean(userId) };
   })
   .get('/result/:id', async ({ params: { id }, error }) => {
-    const voteIdNumber = parseInt(id);
-    if (isNaN(voteIdNumber) || voteIdNumber < 1) {
-      return error('Bad Request');
-    }
-    const voteResult = getVoteResults(voteIdNumber);
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    const isOpen = await getVoteOpenStatus(voteId);
+    if (isOpen) return error('Forbidden');
+    const voteResult = getVoteResults(voteId);
     return { voteResult };
   })
   // get all closed votes (for dashboard table)
@@ -73,7 +82,7 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Unauthorized');
+    if (!isVoteCreator) return error('Forbidden');
     closeVote(voteId);
     return error('OK'); // this is here so SonarQube doesn't complain
   })
@@ -105,6 +114,26 @@ new Elysia({ prefix: '/api' })
     );
     return result;
   })
+  .post('/vote/:id', async ({ body, params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const isOpen = getVoteOpenStatus(voteId);
+    const isAllowedToVote = getVoteParticipantStatus(voteId, token.value);
+    if (!(await isOpen) || !(await isAllowedToVote)) return error('Forbidden');
+    const voteData: VoteSubmission = JSON.parse(body);
+    const isSecret = await getVoteSecretStatus(voteId);
+    const userId = await getUserIdFromToken(token.value);
+    const userIdToEnterInDB = isSecret ? null : userId;
+    if (voteData.voteType === 'normal') {
+      if (!(voteData.vote in voteOptions)) return error('Bad Request');
+      addNormalBallot(voteId, userIdToEnterInDB, voteData);
+    } else {
+      addPersonBallot(voteId, userIdToEnterInDB, voteData);
+    }
+    setUserVoteStatus(voteId, userId);
+    return error('OK');
+  })
   .get('/block/:id', async ({ params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
@@ -117,7 +146,7 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Unauthorized');
+    if (!isVoteCreator) return error('Forbidden');
     startVote(voteId);
     return error('OK');
   })
@@ -140,7 +169,7 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Unauthorized');
+    if (!isVoteCreator) return error('Forbidden');
     const { userId, blockStatus } = JSON.parse(body);
     setBlockStatus(voteId, userId, blockStatus);
     return error('OK');
@@ -150,6 +179,21 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const connectedUsers = await getConnectedUsers(voteId);
     return connectedUsers;
+  })
+  // get users who have voted (for x users have voted, y users have not voted)
+  .get('/uservotes/:id', async ({ params: { id }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    const usersWhoVoted = await getUsersWhoVoted(voteId);
+    return usersWhoVoted;
+  })
+  // whether user x has voted yet and whether user x has created the vote
+  .get('/uservote/:id', async ({ params: { id }, cookie: { token }, error }) => {
+    const voteId = parseInt(id);
+    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
+    if (!token.value) return error('Unauthorized');
+    const { hasVoted, createdBy, userId } = await getUserVoteStatus(voteId, token.value);
+    return { hasVoted, isCreator: createdBy === userId };
   })
   .ws('/ws/:id', {
     open(ws) {

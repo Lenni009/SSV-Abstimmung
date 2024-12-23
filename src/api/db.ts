@@ -2,7 +2,7 @@ import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, eq } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
-import type { PersonVoteSubmission, VoteCreationRequest, VoteSubmission } from '../shared/types/contracts';
+import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -41,63 +41,51 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
 }
 
 // yes/no/abstain
-export async function addBallot(data: VoteSubmission, userId: string) {
-  const isOpen = await getVoteOpenStatus(data.voteId);
-  if (!isOpen) return false;
+export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
   const vote: typeof normalVotes.$inferInsert = {
-    userId: userId,
-    voteId: data.voteId,
-    agree: Number(data.isAgree),
-    disagree: Number(data.isDisagree),
-    abstain: Number(data.isAbstain),
+    userId,
+    voteId,
+    [data.vote]: Number(true),
   };
 
   await db.insert(normalVotes).values(vote);
-  console.log('New ballot cast!');
   return true;
 }
 
 // person1,person1,person2
-export async function addPersonBallot(data: PersonVoteSubmission, userId: string) {
-  const isOpen = await getVoteOpenStatus(data.voteId);
-  if (!isOpen) return false;
+export async function addPersonBallot(voteId: number, userId: string | null, data: PersonVoteSubmission) {
   const vote: typeof personVotes.$inferInsert = {
-    userId: userId,
-    voteId: data.voteId,
+    userId,
+    voteId,
     vote0: data.votes[0],
     vote1: data.votes[1],
     vote2: data.votes[2],
   };
 
   await db.insert(personVotes).values(vote);
-  console.log('New ballot cast!');
   return true;
 }
 
-// has person x voted?
-export async function getVoteStatus(voteId: number, userId: string) {
-  const tableToSearch = await getVoteTable(voteId);
-
-  const personBallot = await db
-    .select()
-    .from(tableToSearch)
-    .where(and(eq(tableToSearch.voteId, voteId), eq(tableToSearch.userId, userId)));
-  console.log('The person has voted as follows:', personBallot);
-  return personBallot;
+// has person x voted and has user x created the given vote?
+export async function getUserVoteStatus(voteId: number, token: string) {
+  const result = await db
+    .select({ hasVoted: userVotes.hasVoted, createdBy: voteData.createdBy, userId: users.userId })
+    .from(userVotes)
+    .innerJoin(users, eq(userVotes.userId, users.userId))
+    .leftJoin(voteData, eq(userVotes.userId, voteData.createdBy))
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
+  return result[0];
 }
 
 // results of vote x
 export async function getVoteResults(voteId: number) {
-  const isOpen = await getVoteOpenStatus(voteId);
-  const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
-  const { isSecret } = result[0];
-  if (isOpen && isSecret) return false;
-  const tableToSearch = await getVoteTable(voteId);
-
-  // TODO: this is probably better done using JOIN
-  const voteResults = await db.select().from(tableToSearch).where(eq(tableToSearch.voteId, voteId));
-  console.log('The results are:', voteResults);
-  return voteResults;
+  const result = await db
+    .select()
+    .from(voteData)
+    .rightJoin(personVotes, eq(voteData.id, personVotes.voteId))
+    .fullJoin(normalVotes, eq(voteData.id, normalVotes.voteId))
+    .where(eq(voteData.id, voteId));
+  return result;
 }
 
 export async function closeVote(voteId: number) {
@@ -108,22 +96,13 @@ export async function closeVote(voteId: number) {
 }
 
 // whether a vote is open or closed
-async function getVoteOpenStatus(voteId: number) {
-  const result = await db.select({ isVoteOpen: voteData.isClosed }).from(voteData).where(eq(voteData.id, voteId));
-  const { isVoteOpen } = result[0];
-  console.log(`Vote ${voteId} is currently ${isVoteOpen ? 'open' : 'closed'}`);
-  return isVoteOpen;
-}
-
-// find out in which table a specific vote is
-// TODO: replace this with JOIN functions in the respective queries
-async function getVoteTable(voteId: number) {
-  const result = await db.select({ isPersonVote: voteData.isPersonVote }).from(voteData).where(eq(voteData.id, voteId));
-  const { isPersonVote } = result[0];
-  console.log(`Vote ${voteId} is${isPersonVote ? '' : ' not'} a person vote!`);
-
-  const tableToSearch = isPersonVote ? personVotes : normalVotes;
-  return tableToSearch;
+export async function getVoteOpenStatus(voteId: number) {
+  const result = await db
+    .select({ isClosed: voteData.isClosed })
+    .from(voteData)
+    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, Number(true))));
+  const { isClosed } = result[0];
+  return !isClosed;
 }
 
 // store user access token
@@ -242,7 +221,7 @@ export async function disconnectUser(voteId: number, token: string) {
   await db
     .update(userVotes)
     .set({ isConnected: Number(false) })
-    .where(and(eq(userVotes.id, voteId), eq(userVotes.userId, userId)));
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
 // get connected userIds
@@ -260,4 +239,42 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
     .update(userVotes)
     .set({ isBlocked: Number(blockStatus) })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+}
+
+// whether a user is allowed to participate in a vote
+export async function getVoteParticipantStatus(voteId: number, token: string) {
+  const result = await db
+    .select()
+    .from(userVotes)
+    .innerJoin(users, eq(userVotes.userId, users.userId))
+    .where(
+      and(
+        eq(users.token, token),
+        eq(userVotes.voteId, voteId),
+        eq(userVotes.isBlocked, Number(false)),
+        eq(userVotes.hasVoted, Number(false))
+      )
+    );
+  return Boolean(result.length);
+}
+
+// TODO: can this be merged into getVoteData()?
+export async function getVoteSecretStatus(voteId: number) {
+  const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
+  const { isSecret } = result[0];
+  return Boolean(isSecret);
+}
+
+// set hasVoted property for user
+export async function setUserVoteStatus(voteId: number, userId: string) {
+  await db
+    .update(userVotes)
+    .set({ hasVoted: Number(true) })
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+}
+
+// vote states for all users in a vote (anonymously)
+export async function getUsersWhoVoted(voteId: number) {
+  const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
+  return result;
 }

@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
+import type { PersonVoteSubmission } from '@/shared/types/contracts';
+import { sendVote } from '../helpers/api';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -11,6 +13,8 @@ defineProps<{
   candidates: string[];
 }>();
 
+const emit = defineEmits(['submit']);
+
 const boxes = ref<string[]>([]);
 
 const amounfOfValidVotes = 3;
@@ -19,7 +23,12 @@ const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 
 function submitVote() {
   const validVotes = boxes.value.slice(0, amounfOfValidVotes).map((item) => item.split('-').slice(0, -1).join('-'));
-  // TODO: send this to the backend
+  const voteSubmission: PersonVoteSubmission = {
+    voteType: 'person',
+    votes: validVotes,
+  };
+  sendVote(voteId.value, voteSubmission);
+  emit('submit');
   router.push(`/watch/${voteId.value}`);
 }
 </script>

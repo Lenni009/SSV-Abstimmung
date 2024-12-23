@@ -44,7 +44,7 @@ const changeBlockStatus = async (user: UserObj) => {
   const blockRequestAnswer = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
   user.isBlocked = !user.isBlocked;
   send('block');
-  const isStatusChangeSuccessful = (await blockRequestAnswer) === 200; // NoSonar 200 = OK
+  const isStatusChangeSuccessful = (await blockRequestAnswer) === 'OK';
   if (!isStatusChangeSuccessful) user.isBlocked = !user.isBlocked;
 };
 

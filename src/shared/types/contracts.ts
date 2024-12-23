@@ -1,21 +1,18 @@
+import type { voteOptions } from '@/frontend/variables/voteOptions';
+
 // submits a normal vote with yes/no/abstain
-export interface VoteSubmission {
-  voteId: number;
-  isAgree: boolean;
-  isDisagree: boolean;
-  isAbstain: boolean;
+export interface NormalVoteSubmission {
+  voteType: 'normal';
+  vote: keyof typeof voteOptions;
 }
 
 // submits a ballot for a person
 export interface PersonVoteSubmission {
-  voteId: number;
+  voteType: 'person';
   votes: string[];
 }
 
-// requests whether the user has already voted
-export interface VoteRequest {
-  voteId: number;
-}
+export type VoteSubmission = NormalVoteSubmission | PersonVoteSubmission;
 
 export interface VoteResponse {
   hasVoted: boolean;
@@ -66,7 +63,7 @@ export interface VoteCreationRequest {
   board: string;
   isSecret: boolean;
   isPersonVote: boolean;
-  candidates: string[]; // expected to be present if isPersonVote is `true`
+  candidates: string[];
 }
 
 export interface LoginRequest {

@@ -42,6 +42,10 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
     send('user');
   },
 });
+
+function broadcastSubmit() {
+  send('vote');
+}
 </script>
 
 <template>
@@ -79,6 +83,7 @@ const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.va
       v-else
       :is="componentToUse"
       v-bind="voteData"
+      @submit="broadcastSubmit"
     />
   </main>
 </template>
