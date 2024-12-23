@@ -53,7 +53,7 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
     body: JSON.stringify({ userId, blockStatus }),
     credentials: 'include',
   });
-  return res.status;
+  return res.statusText;
 }
 
 export async function connectToVote(voteId: string) {
