@@ -5,75 +5,24 @@ import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
 import type { VoteResultsResponse } from '@/shared/types/contracts';
 import ExportButton from '../components/ExportButton.vue';
+import { onMounted, ref } from 'vue';
+import { getVoteResults } from '../helpers/api';
+import { useVoteId } from '../composables/useVoteId';
 
-// const results: VoteResultsResponse = {
-//   isSecret: false,
-//   voteType: 'person',
-//   voteNumbers: {
-//     Person1: 3,
-//     Person2: 1,
-//     Person3: 0,
-//   },
-//   results: [
-//     {
-//       userId: 'Person1',
-//       hasVoted: false,
-//       votes: ['Person1', 'Person3', 'Person3'],
-//     },
-//     {
-//       userId: 'Person2',
-//       hasVoted: true,
-//       votes: ['Person1', null, null],
-//     },
-//     {
-//       userId: 'Person3',
-//       hasVoted: true,
-//       votes: ['Person3', 'Person1', 'Person1'],
-//     },
-//   ],
-// };
-const results: VoteResultsResponse = {
-  isSecret: false,
-  board: 'FSR IM',
-  title: 'Hello?',
-  voteCreator: 'Ich',
-  voteCreationTimestamp: Date.now() / 1000,
-  voteType: 'normal',
-  voteNumbers: {
-    Ja: 2,
-    Nein: 1,
-    Enthaltung: 0,
-  },
-  results: [
-    {
-      userId: 'Person1',
-      hasVoted: true,
-      vote: 'Enthaltung',
-    },
-    {
-      userId: 'Person2',
-      hasVoted: true,
-      vote: 'Ja',
-    },
-    {
-      userId: 'Person3',
-      hasVoted: true,
-      vote: 'Ja',
-    },
-    {
-      userId: 'Person4',
-      hasVoted: false,
-      vote: 'Nein',
-    },
-  ],
-};
+const { voteId } = useVoteId();
 
-// onMounted(async () => {});
+const results = ref<VoteResultsResponse>();
+
+onMounted(async () => {
+  const resultsResponse = await getVoteResults(voteId.value);
+  console.log(resultsResponse);
+  results.value = resultsResponse;
+});
 </script>
 
 <template>
   <main>
-    <article>
+    <article v-if="results">
       <div class="results-header">
         <h2>Ergebnisse</h2>
         <ExportButton :vote-data="results" />
@@ -97,6 +46,11 @@ const results: VoteResultsResponse = {
         >Zurück zur Hauptseite</RouterLink
       >
     </article>
+
+    <article
+      v-else
+      aria-busy="true"
+    ></article>
   </main>
 </template>
 
