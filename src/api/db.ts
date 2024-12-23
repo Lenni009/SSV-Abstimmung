@@ -1,9 +1,10 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
 import { invertedVoteOptions } from '@/frontend/variables/voteOptions';
+import { pageSize } from '@/frontend/variables/pagination';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -133,10 +134,19 @@ export async function getClosedVotes(offset: number) {
     })
     .from(voteData)
     .where(eq(voteData.isClosed, Number(true)))
-    .limit(10)
+    .limit(pageSize)
     .offset(offset)
     .orderBy(desc(voteData.createdAt));
   return result;
+}
+
+export async function getAmountOfClosedVotes() {
+  const result = await db
+    .select({ voteCount: count() })
+    .from(voteData)
+    .where(eq(voteData.isClosed, Number(true)));
+  const { voteCount } = result[0];
+  return voteCount;
 }
 
 // get the userId of the person who created a vote
