@@ -85,3 +85,19 @@ export async function sendVote(voteId: string, data: VoteSubmission) {
     credentials: 'include',
   });
 }
+
+export async function requestUserVoteData(voteId: string) {
+  const userVoteStatusResponse = await fetch(buildApiPath(`/uservote/${voteId}`), {
+    credentials: 'include',
+  });
+  const userVoteData: { hasVoted: boolean; isCreator: boolean } = await userVoteStatusResponse.json();
+  return userVoteData;
+}
+
+export async function requestVoteNumbers(voteId: string) {
+  const userVoteStatusResponse = await fetch(buildApiPath(`/uservotes/${voteId}`), {
+    credentials: 'include',
+  });
+  const userVoteNumbers: { hasVoted: number }[] = await userVoteStatusResponse.json();
+  return userVoteNumbers;
+}
