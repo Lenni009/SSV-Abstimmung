@@ -23,8 +23,12 @@ async function submitVote() {
     voteType: 'normal',
     vote: selectedOption.value,
   };
-  await sendVote(voteId.value, voteSubmission);
-  emit('submit');
+  try {
+    await sendVote(voteId.value, voteSubmission);
+    emit('submit');
+  } catch (e) {
+    console.error(e);
+  }
 }
 </script>
 

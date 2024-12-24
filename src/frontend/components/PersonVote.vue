@@ -24,8 +24,12 @@ async function submitVote() {
     voteType: 'person',
     votes: validVotes,
   };
-  await sendVote(voteId.value, voteSubmission);
-  emit('submit');
+  try {
+    await sendVote(voteId.value, voteSubmission);
+    emit('submit');
+  } catch (e) {
+    console.error(e);
+  }
 }
 </script>
 
