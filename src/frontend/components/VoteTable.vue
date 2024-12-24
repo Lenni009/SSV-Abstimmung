@@ -6,6 +6,9 @@ import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
 import type { VoteObject } from '@/shared/types/contracts';
+import { useAuthState } from '../composables/useAuthState';
+
+const { isLoggedIn } = useAuthState();
 
 const votes = ref<VoteObject[]>([]);
 const totalAmountOfVotes = ref(0);
@@ -34,7 +37,7 @@ async function getPastVotes() {
     searchText: filter.searchText,
     board: filter.board,
     date: filter.date ? new Date(filter.date).getTime() : '',
-    myVotes: filter.myVotes || '',
+    myVotes: (isLoggedIn.value && filter.myVotes) || '',
   };
 
   const queryString = Object.entries(queryObject)
@@ -88,7 +91,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
           type="date"
         />
       </div>
-      <label>
+      <label v-if="isLoggedIn">
         <input
           v-model="filter.myVotes"
           type="checkbox"
