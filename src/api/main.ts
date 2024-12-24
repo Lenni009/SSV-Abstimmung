@@ -277,8 +277,8 @@ new Elysia({ prefix: '/api' })
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
     const { userId, blockStatus } = JSON.parse(body);
-    await setBlockStatus(voteId, userId, blockStatus);
-    return error('OK');
+    const isBlocked = await setBlockStatus(voteId, userId, blockStatus);
+    return { isBlocked };
   })
   .get('/users/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
