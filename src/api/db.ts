@@ -291,8 +291,8 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
-// vote states for all users in a vote (anonymously)
-export async function getUsersWhoVoted(voteId: number) {
+// vote states (has voted/not voted) for all users in a vote (anonymously)
+export async function getUserVoteStates(voteId: number) {
   const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
   return result;
 }
