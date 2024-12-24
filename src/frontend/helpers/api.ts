@@ -1,5 +1,6 @@
 import type {
   UserBlockStatusResponse,
+  UserObj,
   VoteCreationRequest,
   VoteDataResponse,
   VoteResultsResponse,
@@ -88,16 +89,18 @@ export async function disconnectFromVote(voteId: string) {
 
 export async function getUsers(voteId: string) {
   const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`));
-  const connectedUsers = await connectedUsersResponse.json();
+  if (connectedUsersResponse.statusText !== 'OK') toast.error('Teilnehmerliste konnte nicht geladen werden');
+  const connectedUsers: UserObj[] = await connectedUsersResponse.json();
   return connectedUsers;
 }
 
 export async function sendVote(voteId: string, data: VoteSubmission) {
-  await fetch(buildApiPath(`/vote/${voteId}`), {
+  const voteResponse = await fetch(buildApiPath(`/vote/${voteId}`), {
     method: 'POST',
     body: JSON.stringify(data),
     credentials: 'include',
   });
+  if (voteResponse.statusText !== 'OK') toast.error('Stimmabgabe fehlgeschlagen');
 }
 
 export async function requestUserVoteData(voteId: string) {

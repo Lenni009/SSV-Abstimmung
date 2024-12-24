@@ -19,8 +19,12 @@ const voteTitle = ref('');
 const connectedUsers = ref<UserObj[]>([]);
 
 async function updateConnectedUsers() {
-  const connectedUsersResponse = await getUsers(voteId.value);
-  connectedUsers.value = connectedUsersResponse;
+  try {
+    const connectedUsersResponse = await getUsers(voteId.value);
+    connectedUsers.value = connectedUsersResponse;
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
