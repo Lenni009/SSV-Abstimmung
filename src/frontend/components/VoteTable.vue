@@ -43,6 +43,8 @@ async function getPastVotes() {
 }
 
 watch([offset, filter], getPastVotes, { immediate: true });
+
+const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 </script>
 
 <template>
@@ -108,6 +110,7 @@ watch([offset, filter], getPastVotes, { immediate: true });
         </tr>
       </tbody>
     </table>
+
     <div class="pagination">
       <button
         :disabled="isFirstPage"
@@ -116,21 +119,25 @@ watch([offset, filter], getPastVotes, { immediate: true });
       >
         &lt;
       </button>
-      <button
-        v-if="!isFirstPage"
-        class="outline"
-        @click="prev"
-      >
-        {{ currentPage - 1 }}
-      </button>
+      <template v-if="!isFirstPage">
+        <button
+          class="outline"
+          @click="currentPage = 1"
+        >
+          1
+        </button>
+        <div v-if="currentPage - 1 !== 1">...</div>
+      </template>
       <button>{{ currentPage }}</button>
-      <button
-        v-if="!isLastPage"
-        class="outline"
-        @click="next"
-      >
-        {{ currentPage + 1 }}
-      </button>
+      <template v-if="!isLastPage">
+        <div v-if="currentPage + 1 !== lastPage">...</div>
+        <button
+          class="outline"
+          @click="currentPage = lastPage"
+        >
+          {{ lastPage }}
+        </button>
+      </template>
       <button
         :disabled="isLastPage"
         class="outline"
@@ -163,6 +170,7 @@ watch([offset, filter], getPastVotes, { immediate: true });
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: baseline;
   gap: 0.5rem;
 
   .outline:hover {
