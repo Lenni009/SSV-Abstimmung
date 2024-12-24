@@ -3,9 +3,10 @@ import { computed, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { LoginRequest } from '@/shared/types/contracts';
 import { buildApiPath } from '../helpers/api';
+import { useAuthState } from '../composables/useAuthState';
 
 const userName = ref(''); // TODO: use proper dynamic user name
-const isLoggedIn = ref(false);
+const { isLoggedIn } = useAuthState();
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
 const isDevEnv = import.meta.env.DEV;
@@ -55,7 +56,7 @@ onMounted(async () => {
       v-if="isDevEnv"
       placeholder="Fake Username"
       type="text"
-      v-model="userName"
+      v-model.trim="userName"
     />
   </div>
 </template>

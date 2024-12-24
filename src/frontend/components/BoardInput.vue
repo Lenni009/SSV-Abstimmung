@@ -45,7 +45,7 @@ function selectItem() {
 <template>
   <label for="board">Gremium:</label>
   <input
-    v-model="board"
+    v-model.trim="board"
     class="board-input"
     id="board"
     placeholder="StuRa, FSR <fak>"

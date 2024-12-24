@@ -4,9 +4,11 @@ import { ref } from 'vue';
 import { createVote } from '../helpers/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
+import { useAuthState } from '../composables/useAuthState';
 
 const router = useRouter();
 
+const { isLoggedIn } = useAuthState();
 const voteTitle = ref('');
 const board = ref('');
 
@@ -40,7 +42,10 @@ async function requestVoteCreation() {
 </script>
 
 <template>
-  <article class="vote-creator-wrapper">
+  <article
+    v-if="isLoggedIn"
+    class="vote-creator-wrapper"
+  >
     <h2>Abstimmung erstellen</h2>
     <label for="titleInput">Titel:</label>
     <input
@@ -74,7 +79,7 @@ async function requestVoteCreation() {
           @submit.prevent="addPerson"
         >
           <input
-            v-model="personToAdd"
+            v-model.trim="personToAdd"
             id="personAddInput"
             type="text"
           />
@@ -95,6 +100,12 @@ async function requestVoteCreation() {
     >
       Abstimmung erstellen
     </button>
+  </article>
+
+  <article v-else>
+    <h2>Hinweis</h2>
+    <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
+    <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
   </article>
 </template>
 
