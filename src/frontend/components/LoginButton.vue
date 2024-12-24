@@ -64,7 +64,7 @@ onMounted(async () => {
     }
 
     default:
-      toast.error('Authentication failed!');
+      toast.error('Authentifizierung fehlgeschlagen!');
   }
 });
 </script>
