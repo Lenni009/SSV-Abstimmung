@@ -76,7 +76,7 @@ new Elysia({ prefix: '/api' })
   .get('/auth', async ({ cookie: { token }, error }) => {
     if (!token.value) return error('Unauthorized');
     const userId = await getUserIdFromToken(token.value);
-    return { isAuthenticated: Boolean(userId) };
+    return { userId };
   })
   // get vote result for a single voteId
   .get('/result/:id', async ({ params: { id }, error }) => {
