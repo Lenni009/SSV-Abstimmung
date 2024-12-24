@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia';
+import { cors } from '@elysiajs/cors';
 import {
   closeVote,
   createVote,
@@ -37,11 +38,10 @@ import type {
   VoteResultsResponse,
   VoteSubmission,
 } from '../shared/types/contracts';
-import { cors } from '@elysiajs/cors';
-import { heartBeatMessage, heartBeatResponse } from '@/frontend/variables/websocket';
-import { voteOptions } from '@/frontend/variables/voteOptions';
+import { webSocketMessages } from '@/shared/variables/websocket';
+import { voteOptions } from '@/shared/variables/voteOptions';
 import type { ValueOf } from '@/shared/types/utility';
-import { pageSize } from '@/frontend/variables/pagination';
+import { pageSize } from '@/shared/variables/pagination';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -308,8 +308,8 @@ new Elysia({ prefix: '/api' })
       ws.subscribe(ws.data.params.id);
     },
     message(ws, message) {
-      if (message === heartBeatMessage) {
-        ws.send(heartBeatResponse);
+      if (message === webSocketMessages.heartBeatMessage) {
+        ws.send(webSocketMessages.heartBeatResponse);
       } else {
         ws.publish(ws.data.params.id, message);
       }

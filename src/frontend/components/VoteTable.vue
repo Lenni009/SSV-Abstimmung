@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch, watchEffect } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination } from '@vueuse/core';
-import { pageSize } from '../variables/pagination';
+import { pageSize } from '../../shared/variables/pagination';
 import type { VoteObject } from '@/shared/types/contracts';
 
 const votes = ref<VoteObject[]>([]);
@@ -29,14 +29,22 @@ const filter = reactive({
 });
 
 async function getPastVotes() {
-  const pastVoteResponse = await fetch(
-    buildApiPath(
-      `/results?offset=${offset.value}&searchText=${filter.searchText}&board=${filter.board}&date=${filter.date ? new Date(filter.date).getTime() : ''}&myVotes=${filter.myVotes || ''}`
-    ),
-    {
-      credentials: 'include',
-    }
-  );
+  const queryObject = {
+    offset: offset.value,
+    searchText: filter.searchText,
+    board: filter.board,
+    date: filter.date ? new Date(filter.date).getTime() : '',
+    myVotes: filter.myVotes || '',
+  };
+
+  const queryString = Object.entries(queryObject)
+    .map((item) => item.join('='))
+    .join('&');
+
+  const pastVoteResponse = await fetch(buildApiPath(`/results?${queryString}`), {
+    credentials: 'include',
+  });
+
   const pastVotes = await pastVoteResponse.json();
   votes.value = pastVotes.votes;
   totalAmountOfVotes.value = pastVotes.totalVotes;

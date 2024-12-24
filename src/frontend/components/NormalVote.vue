@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { sendVote } from '../helpers/api';
-import { voteOptions } from '../variables/voteOptions';
+import { voteOptions } from '../../shared/variables/voteOptions';
 import type { NormalVoteSubmission } from '@/shared/types/contracts';
 import type { ValueOf } from '@/shared/types/utility';
 

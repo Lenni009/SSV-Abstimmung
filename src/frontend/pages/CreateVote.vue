@@ -5,8 +5,9 @@ import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
 import { buildApiPath, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
-import { heartBeatMessage } from '../variables/websocket';
+import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/contracts';
+import { getWebSocketUrl } from '../helpers/websocket';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -20,14 +21,14 @@ async function updateConnectedUsers() {
   connectedUsers.value = connectedUsersResponse;
 }
 
-const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
-    message: heartBeatMessage,
+    message: webSocketMessages.heartBeatMessage,
   },
   onConnected: updateConnectedUsers,
   onMessage: (_ws, { data }) => {
-    if (data === 'user') updateConnectedUsers();
+    if (data === webSocketMessages.user) updateConnectedUsers();
   },
 });
 

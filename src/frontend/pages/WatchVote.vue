@@ -5,7 +5,8 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
 import { buildApiPath, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
-import { heartBeatMessage } from '../variables/websocket';
+import { webSocketMessages } from '@/shared/variables/websocket';
+import { getWebSocketUrl } from '../helpers/websocket';
 
 const router = useRouter();
 
@@ -30,14 +31,14 @@ async function assignVoteNumbers() {
   amountOfPeopleNotVoted.value = userVoteNumbers.filter(({ hasVoted }) => !hasVoted).length;
 }
 
-const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
-    message: heartBeatMessage,
+    message: webSocketMessages.heartBeatMessage,
   },
   onConnected: assignVoteNumbers,
   onMessage: (_ws, { data }) => {
-    if (data === 'vote') assignVoteNumbers();
+    if (data === webSocketMessages.vote) assignVoteNumbers();
   },
 });
 

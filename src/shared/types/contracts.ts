@@ -1,4 +1,4 @@
-import type { voteOptions } from '@/frontend/variables/voteOptions';
+import type { voteOptions } from '@/shared/variables/voteOptions';
 import type { ValueOf } from './utility';
 
 // submits a normal vote with yes/no/abstain
