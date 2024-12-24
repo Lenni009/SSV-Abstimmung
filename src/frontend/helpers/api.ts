@@ -87,9 +87,7 @@ export async function disconnectFromVote(voteId: string) {
 }
 
 export async function getUsers(voteId: string) {
-  const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`), {
-    credentials: 'include',
-  });
+  const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`));
   const connectedUsers = await connectedUsersResponse.json();
   return connectedUsers;
 }
