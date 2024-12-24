@@ -46,9 +46,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     if (data === webSocketMessages.block) assignBlockStatus();
     if (data === webSocketMessages.end) goToResults();
   },
-  onDisconnected: async () => {
-    disconnectFromVote(voteId.value);
-  },
+  onDisconnected: () => disconnectFromVote(voteId.value),
 });
 
 function goToResults() {
