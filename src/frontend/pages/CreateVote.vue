@@ -8,8 +8,10 @@ import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/contracts';
 import { getWebSocketUrl } from '../helpers/websocket';
+import { useToast } from 'vue-toastification';
 
 const router = useRouter();
+const toast = useToast();
 const { voteId } = useVoteId();
 
 const voteTitle = ref('');
@@ -33,34 +35,58 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 onMounted(async () => {
-  const { voteData } = await getVoteData(voteId.value);
-  voteTitle.value = voteData.title;
+  try {
+    const { voteData } = await getVoteData(voteId.value);
+    voteTitle.value = voteData.title;
+  } catch (e) {
+    console.error(e);
+  }
 });
 
 const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
 const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
 
+const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
+
 // optimistic rendering
-const changeBlockStatus = async (user: UserObj) => {
-  const blockRequestAnswer = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
-  user.isBlocked = !user.isBlocked;
-  const isStatusChangeSuccessful = (await blockRequestAnswer) === 'OK';
-  if (isStatusChangeSuccessful) {
-    send('block');
-  } else {
-    user.isBlocked = !user.isBlocked;
+const requestBlockStatusChange = async (user: UserObj) => {
+  try {
+    const newBlockStatus = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
+    changeBlockStatus(user);
+    const isBlocked = await newBlockStatus;
+    if (isBlocked === user.isBlocked) {
+      send(webSocketMessages.block);
+    } else {
+      changeBlockStatus(user, Boolean(isBlocked));
+      toast.error('Block-Status Update fehlgeschlagen');
+    }
+  } catch (e) {
+    console.error(e);
   }
 };
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
-  await fetch(buildApiPath(`/start/${voteId.value}`), {
+  const startResponse = await fetch(buildApiPath(`/start/${voteId.value}`), {
     method: 'PATCH',
     credentials: 'include',
   });
-  send('start');
-  router.push(`/watch/${voteId.value}`);
+
+  switch (startResponse.statusText) {
+    case 'OK':
+      send(webSocketMessages.start);
+      router.push(`/watch/${voteId.value}`);
+      break;
+
+    case 'Unauthorized':
+    case 'Forbidden':
+      toast.error('Nur die erstellende Person kann die Abstimmung starten');
+      break;
+
+    default:
+      toast.error('Abstimmung konnte nicht gestartet werden');
+  }
 }
 </script>
 
@@ -84,7 +110,7 @@ async function startVote() {
               <span> {{ user.userId }}</span>
               <button
                 class="outline block-button"
-                @click="changeBlockStatus(user)"
+                @click="requestBlockStatusChange(user)"
               >
                 ✖
               </button>
@@ -103,7 +129,7 @@ async function startVote() {
               <span>{{ user.userId }}</span>
               <button
                 class="outline"
-                @click="changeBlockStatus(user)"
+                @click="requestBlockStatusChange(user)"
               >
                 Entblocken
               </button>
