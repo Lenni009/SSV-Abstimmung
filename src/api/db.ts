@@ -250,10 +250,12 @@ export async function getConnectedUsers(voteId: number) {
 
 // block/unblock a user from a vote
 export async function setBlockStatus(voteId: number, userId: string, blockStatus: boolean) {
-  await db
+  const result = await db
     .update(userVotes)
     .set({ isBlocked: Number(blockStatus) })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
+    .returning({ isBlocked: userVotes.isBlocked });
+  return Boolean(result[0]);
 }
 
 // whether a user is allowed to participate in a vote
