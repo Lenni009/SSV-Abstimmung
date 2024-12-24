@@ -6,8 +6,11 @@ import type {
   VoteSubmission,
 } from '@/shared/types/contracts';
 import { defineAsyncComponent } from 'vue';
+import { useToast } from 'vue-toastification';
 
 export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
+
+const toast = useToast();
 
 // TODO: This returns `any`, we're just telling the compiler it is a number. There should be actual error handling here.
 export async function createVote(voteData: VoteCreationRequest) {
@@ -17,8 +20,10 @@ export async function createVote(voteData: VoteCreationRequest) {
     credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
   });
 
+  if (voteRequest.statusText !== 'OK') toast.error('Abstimmung konnte nicht erstellt werden!')
+
   const { voteId }: { voteId: number } = await voteRequest.json();
-  return { status: voteRequest.statusText, voteId };
+  return { voteId };
 }
 
 export async function getVoteData(voteId: string) {

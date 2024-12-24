@@ -35,9 +35,12 @@ async function requestVoteCreation() {
     isSecret: isSecret.value,
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
-  const { status, voteId: generatedVoteId } = await createVote(voteData);
-  // TODO: Add error handling
-  if (status === 'OK') router.push(`/create/${generatedVoteId}`);
+  try {
+    const { voteId: generatedVoteId } = await createVote(voteData);
+    router.push(`/create/${generatedVoteId}`);
+  } catch (e) {
+    console.error(e);
+  }
 }
 </script>
 
