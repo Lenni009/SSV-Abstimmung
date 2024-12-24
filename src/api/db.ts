@@ -260,19 +260,12 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
 }
 
 // whether a user is allowed to participate in a vote
-export async function getVoteParticipantStatus(voteId: number, token: string) {
+export async function getVoteEntitlementStatus(voteId: number, token: string) {
   const result = await db
     .select()
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
-    .where(
-      and(
-        eq(users.token, token),
-        eq(userVotes.voteId, voteId),
-        eq(userVotes.isBlocked, Number(false)),
-        eq(userVotes.hasVoted, Number(false))
-      )
-    );
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true))));
   return Boolean(result.length);
 }
 
@@ -337,9 +330,8 @@ export async function getPeopleNotVoted(voteId: number) {
     .where(
       and(
         eq(userVotes.voteId, voteId),
-        eq(userVotes.isConnected, Number(true)),
+        eq(userVotes.isEntitled, Number(true)),
         eq(userVotes.hasVoted, Number(false)),
-        eq(userVotes.isBlocked, Number(false))
       )
     );
   return result;
@@ -365,4 +357,11 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
   };
 
   await db.insert(normalVotes).values(vote);
+}
+
+export async function setEntitlement(voteId: number, userId: string) {
+  await db
+    .update(userVotes)
+    .set({ isEntitled: Number(true) })
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }

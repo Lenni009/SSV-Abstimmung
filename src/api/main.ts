@@ -15,7 +15,7 @@ import {
   setBlockStatus,
   getConnectedUsers,
   revokeToken,
-  getVoteParticipantStatus,
+  getVoteEntitlementStatus,
   getVoteOpenStatus,
   addPersonBallot,
   addNormalBallot,
@@ -30,6 +30,7 @@ import {
   getPeopleNotVoted,
   enterPersonAutoAbstain,
   enterNormalAutoAbstain,
+  setEntitlement,
 } from './db';
 import type {
   BaseVoteResultsResponse,
@@ -238,7 +239,7 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
     if (!token.value) return error('Unauthorized');
     const isOpen = getVoteOpenStatus(voteId);
-    const isAllowedToVote = getVoteParticipantStatus(voteId, token.value);
+    const isAllowedToVote = getVoteEntitlementStatus(voteId, token.value);
     if (!(await isOpen) || !(await isAllowedToVote)) return error('Forbidden');
     const voteData: VoteSubmission = JSON.parse(body);
     const isSecret = await getVoteSecretStatus(voteId);
@@ -267,6 +268,9 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
+    const connectedPeople = await getPeopleNotVoted(voteId);
+    const entitledPeople = connectedPeople.map(({ userId }) => setEntitlement(voteId, userId));
+    await Promise.all(entitledPeople);
     await startVote(voteId);
     return error('OK');
   })
