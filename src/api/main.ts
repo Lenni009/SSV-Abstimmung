@@ -27,6 +27,9 @@ import {
   getPersonVoteResults,
   getNormalVoteResults,
   getCandidates,
+  getPeopleNotVoted,
+  enterPersonAutoAbstain,
+  enterNormalAutoAbstain,
 } from './db';
 import type {
   BaseVoteResultsResponse,
@@ -190,6 +193,17 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
+    const voteMeta = getVoteResultsMeta(voteId);
+    const peopleNotVotedPromise = getPeopleNotVoted(voteId);
+    const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
+    const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
+      if (isPersonVote) {
+        return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
+      } else {
+        return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
+      }
+    });
+    await Promise.all([autoAbstainEntries]);
     await closeVote(voteId);
     return error('OK'); // this is here so SonarQube doesn't complain
   })

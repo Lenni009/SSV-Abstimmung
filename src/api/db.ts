@@ -329,3 +329,40 @@ export async function getCandidates(voteId: number) {
     .where(eq(voteCandidates.voteId, voteId));
   return result;
 }
+
+export async function getPeopleNotVoted(voteId: number) {
+  const result = await db
+    .select({ userId: userVotes.userId })
+    .from(userVotes)
+    .where(
+      and(
+        eq(userVotes.voteId, voteId),
+        eq(userVotes.isConnected, Number(true)),
+        eq(userVotes.hasVoted, Number(false)),
+        eq(userVotes.isBlocked, Number(false))
+      )
+    );
+  return result;
+}
+
+export async function enterPersonAutoAbstain(voteId: number, userId: string | null) {
+  const vote: typeof personVotes.$inferInsert = {
+    userId,
+    voteId,
+    vote0: null,
+    vote1: null,
+    vote2: null,
+  };
+
+  await db.insert(personVotes).values(vote);
+}
+
+export async function enterNormalAutoAbstain(voteId: number, userId: string | null) {
+  const vote: typeof normalVotes.$inferInsert = {
+    userId,
+    voteId,
+    abstain: Number(true),
+  };
+
+  await db.insert(normalVotes).values(vote);
+}
