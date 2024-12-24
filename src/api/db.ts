@@ -70,15 +70,14 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   return true;
 }
 
-// has person x voted and has user x created the given vote?
+// has person x voted?
 export async function getUserVoteStatus(voteId: number, token: string) {
   const result = await db
-    .select({ hasVoted: userVotes.hasVoted, createdBy: voteData.createdBy, userId: users.userId })
+    .select({ hasVoted: userVotes.hasVoted })
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
-    .leftJoin(voteData, eq(userVotes.userId, voteData.createdBy))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
-  return result[0];
+  return Boolean(result[0]);
 }
 
 // closes a vote
@@ -204,6 +203,7 @@ export async function startVote(voteId: number) {
 
 // whether a user has created a vote and is therefore authorised to edit it
 // checks whether the vote with the given voteId was created by the user the given token belongs to
+// TODO: this seems kinda redundant with getVoteCreator(), merge the two
 export async function getUserVoteCreatorStatus(voteId: number, token: string) {
   const result = await db
     .select()
