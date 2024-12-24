@@ -64,7 +64,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
     <div class="filter">
       <search>
         <input
-          v-model="rawSearchText"
+          v-model.trim="rawSearchText"
           placeholder="Durchsuchen"
           type="search"
         />

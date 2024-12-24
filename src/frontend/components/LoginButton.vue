@@ -56,7 +56,7 @@ onMounted(async () => {
       v-if="isDevEnv"
       placeholder="Fake Username"
       type="text"
-      v-model="userName"
+      v-model.trim="userName"
     />
   </div>
 </template>
