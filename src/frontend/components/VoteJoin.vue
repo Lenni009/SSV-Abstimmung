@@ -1,18 +1,42 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
+import { getVoteData } from '../helpers/api';
+import { useToast } from 'vue-toastification';
 
 const router = useRouter();
+const toast = useToast();
 
 const inputVoteId = ref('');
 
 const { isLoggedIn } = useAuthState();
 
-function joinVote() {
-  // TODO: add validation and stuff
-  const route = isLoggedIn.value ? 'vote' : 'watch';
-  router.push(`/${route}/${inputVoteId.value}`);
+const isLoading = ref(false);
+
+async function joinVote() {
+  isLoading.value = true;
+  try {
+    const { voteData } = await getVoteData(inputVoteId.value);
+    if (!voteData.title) {
+      toast.error('Die Abstimmung existiert nicht');
+      return;
+    }
+
+    if (voteData.isClosed) {
+      router.push(`/results/${inputVoteId.value}`);
+      toast.info('Abstimmung ist bereits beendet');
+    } else if (voteData.hasStarted || !isLoggedIn.value) {
+      router.push(`/watch/${inputVoteId.value}`);
+      if (!voteData.hasStarted && !isLoggedIn) toast.info('Du musst angemeldet sein, um teilzunehmen');
+    } else {
+      router.push(`/vote/${inputVoteId.value}`);
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    isLoading.value = false;
+  }
 }
 </script>
 
@@ -27,7 +51,7 @@ function joinVote() {
           id="idInput"
           type="text"
         />
-        <button>Beitreten</button>
+        <button :aria-busy="isLoading">Beitreten</button>
       </fieldset>
     </form>
   </article>

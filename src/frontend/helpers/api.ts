@@ -38,10 +38,9 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
   }
 }
 
+// TODO: split this into two functions, one for data fetching, the other for getting the component
 export async function getVoteData(voteId: string) {
-  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`), {
-    credentials: 'include',
-  });
+  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`));
 
   if (voteDataRaw.statusText !== 'OK') toast.error('Abstimmung konnte nicht geladen werden');
 

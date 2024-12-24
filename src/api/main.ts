@@ -208,11 +208,9 @@ new Elysia({ prefix: '/api' })
     return error('OK'); // this is here so SonarQube doesn't complain
   })
   // get vote data for voting
-  .get('/vote/:id', async ({ params: { id }, cookie: { token }, error }) => {
+  .get('/vote/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    // TODO: add authorisation verification
     const voteData = await getVoteData(voteId);
 
     const result = voteData.reduce<VoteDataResponse>(
