@@ -315,6 +315,7 @@ new Elysia({ prefix: '/api' })
       }
     },
     close(ws) {
+      ws.publish(ws.data.params.id, webSocketMessages.user);
       ws.unsubscribe(ws.data.params.id);
     },
   })
