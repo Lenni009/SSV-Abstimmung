@@ -17,12 +17,17 @@ const isBlocked = ref(false);
 
 async function assignVoteData() {
   const voteDataResponse = await getVoteData(voteId.value);
+  if (!voteDataResponse || typeof voteDataResponse !== 'object') return;
   voteData.value = voteDataResponse.voteData;
   componentToUse.value = voteDataResponse.componentToUse;
 }
 
 async function assignBlockStatus() {
-  isBlocked.value = await getBlockStatus(voteId.value);
+  try {
+    isBlocked.value = await getBlockStatus(voteId.value);
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -39,6 +44,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start) assignVoteData();
     if (data === webSocketMessages.block) assignBlockStatus();
+    if (data === webSocketMessages.end) goToResults();
   },
   onDisconnected: async () => {
     await disconnectFromVote(voteId.value);
@@ -46,8 +52,12 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
+function goToResults() {
+  router.push(`/results/${voteId.value}`);
+}
+
 function broadcastSubmit() {
-  send('vote');
+  send(webSocketMessages.vote);
   router.push(`/watch/${voteId.value}`);
 }
 </script>
