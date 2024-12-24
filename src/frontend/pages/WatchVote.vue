@@ -39,11 +39,12 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   onConnected: assignVoteNumbers,
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.vote) assignVoteNumbers();
+    if (data === webSocketMessages.end) goToResults();
   },
 });
 
 watchEffect(() => {
-  if (amountOfPeopleNotVoted.value === 0 && isVoteCreator.value) endVote(); // is initially undefined, so this must be compared to 0
+  if (amountOfPeopleNotVoted.value === 0) endVote(); // is initially undefined, so this must be compared to 0
 });
 
 const customLinkModal = ref<HTMLDialogElement | null>(null);
@@ -52,11 +53,16 @@ const openModal = () => customLinkModal.value?.showModal();
 const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
+  if (!isVoteCreator.value) return;
   await fetch(buildApiPath(`/close/${voteId.value}`), {
     method: 'PATCH',
     credentials: 'include',
   });
   send(webSocketMessages.end);
+  goToResults();
+}
+
+function goToResults() {
   router.push(`/results/${voteId.value}`);
 }
 </script>
