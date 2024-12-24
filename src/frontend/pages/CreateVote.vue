@@ -48,19 +48,21 @@ const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.i
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 
-// optimistic rendering
+// optimistic rendering for better UX
 const requestBlockStatusChange = async (user: UserObj) => {
+  const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
     const newBlockStatus = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
     changeBlockStatus(user);
-    const isBlocked = await newBlockStatus;
-    if (isBlocked === user.isBlocked) {
-      send(webSocketMessages.block);
+    const isBlocked = await newBlockStatus; // variable to store the actual state on the server
+    changeBlockStatus(user, Boolean(isBlocked));
+    if (isBlocked === !oldBlockStatus) {
+      send(webSocketMessages.block); // if client and server agree on the correct state, broadcast the change
     } else {
-      changeBlockStatus(user, Boolean(isBlocked));
-      toast.error('Block-Status Update fehlgeschlagen');
+      toast.error('Block-Status Update fehlgeschlagen'); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
+    changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
   }
 };
