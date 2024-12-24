@@ -56,7 +56,7 @@ async function endVote() {
     method: 'PATCH',
     credentials: 'include',
   });
-  send('end');
+  send(webSocketMessages.end);
   router.push(`/results/${voteId.value}`);
 }
 </script>
