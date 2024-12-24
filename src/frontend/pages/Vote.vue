@@ -4,8 +4,9 @@ import { connectToVote, disconnectFromVote, getBlockStatus, getVoteData } from '
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
 import { useWebSocket } from '@vueuse/core';
-import { heartBeatMessage } from '../variables/websocket';
+import { webSocketMessages } from '../../shared/variables/websocket';
 import { useRouter } from 'vue-router';
+import { getWebSocketUrl } from '../helpers/websocket';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -24,24 +25,24 @@ async function assignBlockStatus() {
   isBlocked.value = await getBlockStatus(voteId.value);
 }
 
-const { send } = useWebSocket(`${import.meta.env.VITE_API_WS_URL}/ws/${voteId.value}`, {
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
-    message: heartBeatMessage,
+    message: webSocketMessages.heartBeatMessage,
   },
   onConnected: async () => {
     assignBlockStatus();
     assignVoteData();
     await connectToVote(voteId.value);
-    send('user');
+    send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
-    if (data === 'start') assignVoteData();
-    if (data === 'block') assignBlockStatus();
+    if (data === webSocketMessages.start) assignVoteData();
+    if (data === webSocketMessages.block) assignBlockStatus();
   },
   onDisconnected: async () => {
     await disconnectFromVote(voteId.value);
-    send('user');
+    send(webSocketMessages.user);
   },
 });
 
