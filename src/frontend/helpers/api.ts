@@ -20,7 +20,7 @@ export async function createVote(voteData: VoteCreationRequest) {
     credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
   });
 
-  if (voteRequest.statusText !== 'OK') toast.error('Abstimmung konnte nicht erstellt werden!')
+  if (voteRequest.statusText !== 'OK') toast.error('Abstimmung konnte nicht erstellt werden');
 
   const { voteId }: { voteId: number } = await voteRequest.json();
   return { voteId };
@@ -30,6 +30,8 @@ export async function getVoteData(voteId: string) {
   const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`), {
     credentials: 'include',
   });
+
+  if (voteDataRaw.statusText !== 'OK') toast.error('Abstimmung konnte nicht geladen werden');
 
   const voteData: VoteDataResponse = await voteDataRaw.json();
   const { isPersonVote } = voteData;
@@ -49,17 +51,23 @@ export async function getBlockStatus(voteId: string) {
     credentials: 'include',
   });
 
+  if (isBlockedRaw.statusText !== 'OK') toast.error('Block-Status konnte nicht abgefragt werden');
+
   const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
   return isBlocked;
 }
 
 export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
-  const res = await fetch(buildApiPath(`/block/${voteId}`), {
+  const newBlockStatusResponse = await fetch(buildApiPath(`/block/${voteId}`), {
     method: 'PATCH',
     body: JSON.stringify({ userId, blockStatus }),
     credentials: 'include',
   });
-  return res.statusText;
+
+  if (newBlockStatusResponse.statusText !== 'OK') toast.error('Block-Status Update fehlgeschlagen');
+
+  const { isBlocked }: { isBlocked: boolean } = await newBlockStatusResponse.json();
+  return isBlocked;
 }
 
 export async function connectToVote(voteId: string) {
