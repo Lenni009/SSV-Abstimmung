@@ -47,8 +47,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     if (data === webSocketMessages.end) goToResults();
   },
   onDisconnected: async () => {
-    await disconnectFromVote(voteId.value);
-    send(webSocketMessages.user);
+    disconnectFromVote(voteId.value);
   },
 });
 
