@@ -68,6 +68,10 @@ export interface VoteCreationRequest {
   candidates: string[];
 }
 
+export interface VoteCreationResponse {
+  voteId: number;
+}
+
 export interface LoginRequest {
   userName: string;
 }

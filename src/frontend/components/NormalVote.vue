@@ -5,26 +5,34 @@ import { sendVote } from '../helpers/api';
 import { voteOptions } from '../../shared/variables/voteOptions';
 import type { NormalVoteSubmission } from '@/shared/types/contracts';
 import type { ValueOf } from '@/shared/types/utility';
-
-const { voteId } = useVoteId();
+import { useToast } from 'vue-toastification';
 
 defineProps<{
   title: string;
 }>();
+
+const toast = useToast();
+const { voteId } = useVoteId();
 
 const emit = defineEmits(['submit']);
 
 const selectedOption = ref<ValueOf<typeof voteOptions> | ''>('');
 
 async function submitVote() {
-  // TODO: add error handling
-  if (!selectedOption.value) return;
+  if (!selectedOption.value) {
+    toast.error('Du musst etwas auswählen');
+    return;
+  }
   const voteSubmission: NormalVoteSubmission = {
     voteType: 'normal',
     vote: selectedOption.value,
   };
-  await sendVote(voteId.value, voteSubmission);
-  emit('submit');
+  try {
+    await sendVote(voteId.value, voteSubmission);
+    emit('submit');
+  } catch (e) {
+    console.error(e);
+  }
 }
 </script>
 

@@ -7,7 +7,9 @@ import { refDebounced, useOffsetPagination } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
 import type { VoteObject } from '@/shared/types/contracts';
 import { useAuthState } from '../composables/useAuthState';
+import { useToast } from 'vue-toastification';
 
+const toast = useToast();
 const { isLoggedIn } = useAuthState();
 
 const votes = ref<VoteObject[]>([]);
@@ -47,6 +49,11 @@ async function getPastVotes() {
   const pastVoteResponse = await fetch(buildApiPath(`/results?${queryString}`), {
     credentials: 'include',
   });
+
+  if (pastVoteResponse.statusText !== 'OK') {
+    toast.error('Abstimmungen konnten nicht geladen werden');
+    return;
+  }
 
   const pastVotes = await pastVoteResponse.json();
   votes.value = pastVotes.votes;

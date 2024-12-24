@@ -14,8 +14,12 @@ const { voteId } = useVoteId();
 const results = ref<VoteResultsResponse>();
 
 onMounted(async () => {
-  const resultsResponse = await getVoteResults(voteId.value);
-  results.value = resultsResponse;
+  try {
+    const resultsResponse = await getVoteResults(voteId.value);
+    results.value = resultsResponse;
+  } catch (e) {
+    console.log(e);
+  }
 });
 </script>
 

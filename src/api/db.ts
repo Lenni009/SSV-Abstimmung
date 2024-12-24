@@ -70,15 +70,14 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   return true;
 }
 
-// has person x voted and has user x created the given vote?
+// has person x voted?
 export async function getUserVoteStatus(voteId: number, token: string) {
   const result = await db
-    .select({ hasVoted: userVotes.hasVoted, createdBy: voteData.createdBy, userId: users.userId })
+    .select({ hasVoted: userVotes.hasVoted })
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
-    .leftJoin(voteData, eq(userVotes.userId, voteData.createdBy))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
-  return result[0];
+  return Boolean(result[0]);
 }
 
 // closes a vote
@@ -100,9 +99,9 @@ export async function getVoteOpenStatus(voteId: number) {
 }
 
 // store user access token
-export async function storeToken(userNameHash: string, token: string) {
+export async function storeToken(userId: string, token: string) {
   const userObj = {
-    userId: userNameHash,
+    userId,
     token,
   };
   await db.insert(users).values(userObj).onConflictDoUpdate({
@@ -204,6 +203,7 @@ export async function startVote(voteId: number) {
 
 // whether a user has created a vote and is therefore authorised to edit it
 // checks whether the vote with the given voteId was created by the user the given token belongs to
+// TODO: this seems kinda redundant with getVoteCreator(), merge the two
 export async function getUserVoteCreatorStatus(voteId: number, token: string) {
   const result = await db
     .select()
@@ -250,10 +250,13 @@ export async function getConnectedUsers(voteId: number) {
 
 // block/unblock a user from a vote
 export async function setBlockStatus(voteId: number, userId: string, blockStatus: boolean) {
-  await db
+  const result = await db
     .update(userVotes)
     .set({ isBlocked: Number(blockStatus) })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
+    .returning({ isBlocked: userVotes.isBlocked });
+  const { isBlocked } = result[0];
+  return Boolean(isBlocked);
 }
 
 // whether a user is allowed to participate in a vote
@@ -288,8 +291,8 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
-// vote states for all users in a vote (anonymously)
-export async function getUsersWhoVoted(voteId: number) {
+// vote states (has voted/not voted) for all users in a vote (anonymously)
+export async function getUserVoteStates(voteId: number) {
   const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
   return result;
 }

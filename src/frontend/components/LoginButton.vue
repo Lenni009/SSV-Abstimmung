@@ -4,6 +4,7 @@ import { Icon } from '@iconify/vue';
 import type { LoginRequest } from '@/shared/types/contracts';
 import { buildApiPath } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
+import { useToast } from 'vue-toastification';
 
 const userName = ref(''); // TODO: use proper dynamic user name
 const { isLoggedIn } = useAuthState();
@@ -11,24 +12,36 @@ const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
 const isDevEnv = import.meta.env.DEV;
 
+const toast = useToast();
+
 async function changeLoginStatus() {
   if (!isDevEnv) return;
-  isLoggedIn.value = !isLoggedIn.value;
-  if (isLoggedIn.value) {
+  if (!isLoggedIn.value) {
     const loginRequestBody: LoginRequest = {
       userName: userName.value,
     };
 
-    await fetch(buildApiPath('/login'), {
+    const loginResponse = await fetch(buildApiPath('/login'), {
       method: 'POST',
       body: JSON.stringify(loginRequestBody),
       credentials: 'include',
     });
+    if (loginResponse.statusText === 'OK') {
+      isLoggedIn.value = !isLoggedIn.value;
+    } else {
+      toast.error('Anmeldung fehlgeschlagen!');
+    }
   } else {
-    await fetch(buildApiPath('/logout'), {
+    const logoutResponse = await fetch(buildApiPath('/logout'), {
       method: 'POST',
       credentials: 'include',
     });
+    if (logoutResponse.statusText === 'OK') {
+      isLoggedIn.value = !isLoggedIn.value;
+      userName.value = '';
+    } else {
+      toast.error('Abmeldung fehlgeschlagen!');
+    }
   }
 }
 
@@ -36,29 +49,46 @@ onMounted(async () => {
   const authResponse = await fetch(buildApiPath('/auth'), {
     credentials: 'include',
   });
-  const { isAuthenticated } = await authResponse.json();
-  isLoggedIn.value = isAuthenticated;
+
+  isLoggedIn.value = authResponse.statusText === 'OK';
+
+  switch (authResponse.statusText) {
+    case 'Unauthorized':
+      userName.value = '';
+      break;
+
+    case 'OK': {
+      const { userId } = await authResponse.json();
+      userName.value = userId;
+      break;
+    }
+
+    default:
+      toast.error('Authentifizierung fehlgeschlagen!');
+  }
 });
 </script>
 
 <template>
-  <div class="login-wrapper">
+  <form
+    class="login-wrapper"
+    @submit.prevent="changeLoginStatus"
+  >
     <button
       :data-tooltip="isLoggedIn ? userName : undefined"
       class="outline login-button"
       data-placement="bottom"
-      @click="changeLoginStatus"
     >
       <Icon icon="codicon:account" />
       <span>{{ loginText }}</span>
     </button>
     <input
       v-if="isDevEnv"
+      v-model.trim="userName"
       placeholder="Fake Username"
       type="text"
-      v-model.trim="userName"
     />
-  </div>
+  </form>
 </template>
 
 <style scoped>

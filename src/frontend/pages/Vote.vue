@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef, type Component } from 'vue';
+import { ref, shallowRef, watchEffect, type Component } from 'vue';
 import { connectToVote, disconnectFromVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
@@ -7,25 +7,36 @@ import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import { useRouter } from 'vue-router';
 import { getWebSocketUrl } from '../helpers/websocket';
+import { useAuthState } from '../composables/useAuthState';
 
 const router = useRouter();
 const { voteId } = useVoteId();
+
+const { isLoggedIn } = useAuthState();
 
 const componentToUse = shallowRef<Component>(); // Vue error message suggested to use shallowRef
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
 
 async function assignVoteData() {
+  if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
+  if (!voteDataResponse || typeof voteDataResponse !== 'object') return;
   voteData.value = voteDataResponse.voteData;
   componentToUse.value = voteDataResponse.componentToUse;
 }
 
 async function assignBlockStatus() {
-  isBlocked.value = await getBlockStatus(voteId.value);
+  if (!isLoggedIn.value) return;
+  try {
+    isBlocked.value = await getBlockStatus(voteId.value);
+  } catch (e) {
+    console.error(e);
+  }
 }
 
-const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
+const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
+  autoConnect: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -33,61 +44,77 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   onConnected: async () => {
     assignBlockStatus();
     assignVoteData();
-    await connectToVote(voteId.value);
-    send(webSocketMessages.user);
+    try {
+      await connectToVote(voteId.value);
+      send(webSocketMessages.user);
+    } catch (e) {
+      console.error(e);
+    }
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start) assignVoteData();
     if (data === webSocketMessages.block) assignBlockStatus();
+    if (data === webSocketMessages.end) goToResults();
   },
-  onDisconnected: async () => {
-    await disconnectFromVote(voteId.value);
-    send(webSocketMessages.user);
-  },
+  onDisconnected: () => disconnectFromVote(voteId.value),
 });
 
+watchEffect(() => {
+  if (isLoggedIn.value) open();
+});
+
+function goToResults() {
+  router.push(`/results/${voteId.value}`);
+}
+
 function broadcastSubmit() {
-  send('vote');
+  send(webSocketMessages.vote);
   router.push(`/watch/${voteId.value}`);
 }
 </script>
 
 <template>
   <main>
-    <article
-      v-if="componentToUse === undefined"
-      aria-busy="true"
-    ></article>
-
-    <article v-else-if="isBlocked">
-      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
-      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
-      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        >Zuschauen</RouterLink
-      >
+    <!-- TODO: Add a proper 403 page -->
+    <article v-if="!isLoggedIn">
+      <p>Bitte logge dich ein</p>
     </article>
+    <template v-else>
+      <article
+        v-if="componentToUse === undefined"
+        aria-busy="true"
+      ></article>
 
-    <article v-else-if="!voteData?.hasStarted">
-      <p>Die Abstimmung startet bald.</p>
-    </article>
+      <article v-else-if="isBlocked">
+        <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
+        <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
+        <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
+        <RouterLink
+          :to="`/watch/${voteId}`"
+          role="button"
+          >Zuschauen</RouterLink
+        >
+      </article>
 
-    <article v-else-if="voteData?.isClosed">
-      <p>Die Abstimmung ist schon beendet.</p>
-      <RouterLink
-        :to="`/results/${voteId}`"
-        role="button"
-        >Ergebnisse ansehen</RouterLink
-      >
-    </article>
+      <article v-else-if="!voteData?.hasStarted">
+        <p>Die Abstimmung startet bald.</p>
+      </article>
 
-    <component
-      v-else
-      :is="componentToUse"
-      v-bind="voteData"
-      @submit="broadcastSubmit"
-    />
+      <article v-else-if="voteData?.isClosed">
+        <p>Die Abstimmung ist schon beendet.</p>
+        <RouterLink
+          :to="`/results/${voteId}`"
+          role="button"
+          >Ergebnisse ansehen</RouterLink
+        >
+      </article>
+
+      <component
+        v-else
+        :is="componentToUse"
+        v-bind="voteData"
+        @submit="broadcastSubmit"
+      />
+    </template>
   </main>
 </template>

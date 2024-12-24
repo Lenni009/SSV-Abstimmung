@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import type { PersonVoteSubmission } from '@/shared/types/contracts';
 import { sendVote } from '../helpers/api';
+import { amounfOfValidVotes } from '@/shared/variables/vote';
 
 const { voteId } = useVoteId();
 
@@ -15,8 +16,6 @@ const emit = defineEmits(['submit']);
 
 const boxes = ref<string[]>([]);
 
-const amounfOfValidVotes = 3;
-
 const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
 
 async function submitVote() {
@@ -25,8 +24,12 @@ async function submitVote() {
     voteType: 'person',
     votes: validVotes,
   };
-  await sendVote(voteId.value, voteSubmission);
-  emit('submit');
+  try {
+    await sendVote(voteId.value, voteSubmission);
+    emit('submit');
+  } catch (e) {
+    console.error(e);
+  }
 }
 </script>
 
