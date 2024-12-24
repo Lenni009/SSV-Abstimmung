@@ -100,9 +100,9 @@ export async function getVoteOpenStatus(voteId: number) {
 }
 
 // store user access token
-export async function storeToken(userNameHash: string, token: string) {
+export async function storeToken(userId: string, token: string) {
   const userObj = {
-    userId: userNameHash,
+    userId,
     token,
   };
   await db.insert(users).values(userObj).onConflictDoUpdate({
