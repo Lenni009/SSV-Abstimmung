@@ -107,18 +107,22 @@ export async function requestUserVoteData(voteId: string) {
   const userVoteStatusResponse = await fetch(buildApiPath(`/uservote/${voteId}`), {
     credentials: 'include',
   });
+  if (userVoteStatusResponse.statusText !== 'OK') toast.error('Metadaten konnten nicht geladen werden');
   const userVoteData: { hasVoted: boolean; isCreator: boolean } = await userVoteStatusResponse.json();
   return userVoteData;
 }
 
+// x people have voted, y people have not voted
 export async function requestVoteNumbers(voteId: string) {
-  const userVoteStatusResponse = await fetch(buildApiPath(`/uservotes/${voteId}`));
-  const userVoteNumbers: { hasVoted: number }[] = await userVoteStatusResponse.json();
+  const userVoteNumbersResponse = await fetch(buildApiPath(`/uservotes/${voteId}`));
+  if (userVoteNumbersResponse.statusText !== 'OK') toast.error('Stimmzahlen konnten nicht geladen werden');
+  const userVoteNumbers: { voted: number; notVoted: number } = await userVoteNumbersResponse.json();
   return userVoteNumbers;
 }
 
 export async function getVoteResults(voteId: string) {
   const voteResultResponse = await fetch(buildApiPath(`/result/${voteId}`));
+  if (voteResultResponse.statusText !== 'OK') toast.error('Ergebnisse konnten nicht geladen werden');
   const voteResults: VoteResultsResponse = await voteResultResponse.json();
   return voteResults;
 }
