@@ -2,6 +2,7 @@ import type {
   UserBlockStatusResponse,
   UserObj,
   VoteCreationRequest,
+  VoteCreationResponse,
   VoteDataResponse,
   VoteResultsResponse,
   VoteSubmission,
@@ -13,8 +14,7 @@ export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_U
 
 const toast = useToast();
 
-// TODO: This returns `any`, we're just telling the compiler it is a number. There should be actual error handling here.
-export async function createVote(voteData: VoteCreationRequest) {
+export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
   const voteRequest = await fetch(buildApiPath('/create'), {
     method: 'POST',
     body: JSON.stringify(voteData),
@@ -23,8 +23,19 @@ export async function createVote(voteData: VoteCreationRequest) {
 
   if (voteRequest.statusText !== 'OK') toast.error('Abstimmung konnte nicht erstellt werden');
 
-  const { voteId }: { voteId: number } = await voteRequest.json();
-  return { voteId };
+  const voteIdResponse: unknown = await voteRequest.json();
+
+  if (
+    voteIdResponse &&
+    typeof voteIdResponse === 'object' &&
+    'voteId' in voteIdResponse &&
+    typeof voteIdResponse.voteId === 'number'
+  ) {
+    const { voteId } = voteIdResponse;
+    return { voteId };
+  } else {
+    toast.error('Etwas ist schiefgelaufen');
+  }
 }
 
 export async function getVoteData(voteId: string) {
