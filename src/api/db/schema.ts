@@ -44,34 +44,52 @@ export const users = sqliteTable('users', {
 });
 
 // people that can be voted for
-export const voteCandidates = sqliteTable('vote_candidates', {
-  id: int().primaryKey({ autoIncrement: true }),
-  voteId: int()
-    .notNull()
-    .references(() => voteData.id),
-  candidate: text().notNull(),
-});
+export const voteCandidates = sqliteTable(
+  'vote_candidates',
+  {
+    id: int().primaryKey({ autoIncrement: true }),
+    voteId: int()
+      .notNull()
+      .references(() => voteData.id),
+    candidate: text().notNull(),
+  },
+  (t) => ({
+    unq: unique().on(t.voteId, t.candidate),
+  })
+);
 
 // ballots for normal votes
-export const normalVotes = sqliteTable('normal_votes', {
-  id: int().primaryKey({ autoIncrement: true }),
-  userId: text().references(() => users.userId),
-  voteId: int()
-    .notNull()
-    .references(() => voteData.id),
-  agree: int().notNull().default(0),
-  disagree: int().notNull().default(0),
-  abstain: int().notNull().default(0),
-});
+export const normalVotes = sqliteTable(
+  'normal_votes',
+  {
+    id: int().primaryKey({ autoIncrement: true }),
+    userId: text().references(() => users.userId),
+    voteId: int()
+      .notNull()
+      .references(() => voteData.id),
+    agree: int().notNull().default(0),
+    disagree: int().notNull().default(0),
+    abstain: int().notNull().default(0),
+  },
+  (t) => ({
+    unq: unique().on(t.userId, t.voteId),
+  })
+);
 
 // ballots for person votes
-export const personVotes = sqliteTable('person_votes', {
-  id: int().primaryKey({ autoIncrement: true }),
-  userId: text().references(() => users.userId),
-  voteId: int()
-    .notNull()
-    .references(() => voteData.id),
-  vote0: text().references(() => voteCandidates.candidate),
-  vote1: text().references(() => voteCandidates.candidate),
-  vote2: text().references(() => voteCandidates.candidate),
-});
+export const personVotes = sqliteTable(
+  'person_votes',
+  {
+    id: int().primaryKey({ autoIncrement: true }),
+    userId: text().references(() => users.userId),
+    voteId: int()
+      .notNull()
+      .references(() => voteData.id),
+    vote0: text().references(() => voteCandidates.candidate),
+    vote1: text().references(() => voteCandidates.candidate),
+    vote2: text().references(() => voteCandidates.candidate),
+  },
+  (t) => ({
+    unq: unique().on(t.userId, t.voteId),
+  })
+);
