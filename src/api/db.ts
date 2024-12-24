@@ -255,7 +255,8 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
     .set({ isBlocked: Number(blockStatus) })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
     .returning({ isBlocked: userVotes.isBlocked });
-  return Boolean(result[0]);
+  const { isBlocked } = result[0];
+  return Boolean(isBlocked);
 }
 
 // whether a user is allowed to participate in a vote
