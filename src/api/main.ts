@@ -42,6 +42,7 @@ import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import type { ValueOf } from '@/shared/types/utility';
 import { pageSize } from '@/shared/variables/pagination';
+import { amounfOfValidVotes } from '@/shared/variables/vote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -235,6 +236,7 @@ new Elysia({ prefix: '/api' })
       if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
       await addNormalBallot(voteId, userIdToEnterInDB, voteData);
     } else {
+      voteData.votes = voteData.votes.slice(0, amounfOfValidVotes);
       await addPersonBallot(voteId, userIdToEnterInDB, voteData);
     }
     await setUserVoteStatus(voteId, userId);
