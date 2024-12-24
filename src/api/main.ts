@@ -21,7 +21,7 @@ import {
   addNormalBallot,
   getVoteSecretStatus,
   setUserVoteStatus,
-  getUsersWhoVoted,
+  getUserVoteStates,
   getUserVoteStatus,
   getVoteResultsMeta,
   getPersonVoteResults,
@@ -288,12 +288,15 @@ new Elysia({ prefix: '/api' })
     const connectedUsers = await getConnectedUsers(voteId);
     return connectedUsers;
   })
-  // get users who have voted (for x users have voted, y users have not voted)
+  // get users who have voted (x users have voted, y users have not voted)
   .get('/uservotes/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const usersWhoVoted = await getUsersWhoVoted(voteId);
-    return usersWhoVoted;
+    const userVoteStates = await getUserVoteStates(voteId);
+    const totalAmount = userVoteStates.length;
+    const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;
+    const usersWhoHaventVoted = totalAmount - usersWhoVoted;
+    return { voted: usersWhoVoted, notVoted: usersWhoHaventVoted };
   })
   // whether user x has voted yet and whether user x has created the vote
   .get('/uservote/:id', async ({ params: { id }, cookie: { token }, error }) => {
