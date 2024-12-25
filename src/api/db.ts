@@ -300,8 +300,9 @@ export async function getNormalVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(normalVotes)
-    .innerJoin(userVotes, and(eq(userVotes.voteId, normalVotes.voteId), eq(userVotes.userId, normalVotes.userId)))
+    .innerJoin(userVotes, eq(userVotes.voteId, normalVotes.voteId))
     .where(eq(normalVotes.voteId, voteId))
+    .groupBy(userVotes.userId)
     .orderBy(asc(normalVotes.userId));
   return result;
 }
