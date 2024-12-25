@@ -9,6 +9,7 @@ import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/contracts';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
+import { vAutoAnimate } from '@formkit/auto-animate';
 
 const router = useRouter();
 const toast = useToast();
@@ -94,6 +95,8 @@ async function startVote() {
       toast.error('Abstimmung konnte nicht gestartet werden');
   }
 }
+
+const autoAnimateOptions = { duration: 150 };
 </script>
 
 <template>
@@ -107,7 +110,10 @@ async function startVote() {
       <div class="user-sections">
         <article>
           <h3>Aktiv</h3>
-          <div class="user-list">
+          <div
+            v-auto-animate="autoAnimateOptions"
+            class="user-list"
+          >
             <div
               v-for="user in validUsers"
               :key="user.userId"
@@ -126,7 +132,10 @@ async function startVote() {
 
         <article>
           <h3>Blockiert</h3>
-          <div class="user-list">
+          <div
+            class="user-list"
+            v-auto-animate="autoAnimateOptions"
+          >
             <div
               v-for="user in blockedUsers"
               :key="user.userId"
