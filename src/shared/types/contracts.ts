@@ -27,6 +27,7 @@ export interface BaseVoteResultsResponse {
   voteCreationTimestamp: number;
   // how many voted for which option/candidate
   voteNumbers: Record<string, number>;
+  presentPeople: string[];
 }
 
 interface VoteResultDetails {
