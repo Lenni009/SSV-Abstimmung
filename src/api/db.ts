@@ -310,7 +310,7 @@ export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(personVotes)
-    .innerJoin(userVotes, and(eq(userVotes.voteId, normalVotes.voteId), eq(userVotes.userId, normalVotes.userId)))
+    .innerJoin(userVotes, and(eq(userVotes.voteId, personVotes.voteId), eq(userVotes.userId, personVotes.userId)))
     .where(eq(personVotes.voteId, voteId));
   return result;
 }
