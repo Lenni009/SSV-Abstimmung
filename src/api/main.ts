@@ -345,8 +345,13 @@ new Elysia({ prefix: '/api' })
         ws.publish(ws.data.params.id, message);
       }
     },
-    close(ws) {
-      ws.publish(ws.data.params.id, webSocketMessages.user);
+    close: async (ws) => {
+      const voteId = parseInt(ws.data.params.id);
+      const token = ws.data.cookie.token.value;
+      if (token && voteId > 0) {
+        await disconnectUser(voteId, token);
+        ws.publish(ws.data.params.id, webSocketMessages.user);
+      }
       ws.unsubscribe(ws.data.params.id);
     },
   })
