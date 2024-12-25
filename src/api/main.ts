@@ -140,7 +140,7 @@ new Elysia({ prefix: '/api' })
       });
       const fullResultObject: VoteResultsResponse = {
         ...metaResponse,
-        voteNumbers: voteNumbers,
+        voteNumbers,
         voteType: 'person',
         results: resultObj,
       };
@@ -180,7 +180,7 @@ new Elysia({ prefix: '/api' })
 
       const fullResultObject: VoteResultsResponse = {
         ...metaResponse,
-        voteNumbers: voteNumbers,
+        voteNumbers,
         voteType: 'normal',
         results: resultObj,
       };
