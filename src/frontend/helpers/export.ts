@@ -16,8 +16,8 @@ Geheim${csvSeparator}${isSecret ? 'Ja' : 'Nein'}
 URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
-const createVoterList = ({ results }: VoteResultsResponse) => `Anwesende Stimmberechtigte:
-  ${results.map((item) => item.userId).join('\n')}`;
+const createVoterList = ({ presentPeople }: VoteResultsResponse) => `Anwesende Stimmberechtigte:
+  ${presentPeople.join('\n')}`;
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
 const createGeneralResultList = ({ results, voteNumbers, voteType }: VoteResultsResponse) => {
