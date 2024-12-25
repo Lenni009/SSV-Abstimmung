@@ -300,8 +300,9 @@ export async function getNormalVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(normalVotes)
-    .innerJoin(userVotes, eq(userVotes.voteId, normalVotes.voteId))
+    .innerJoin(userVotes, and(eq(userVotes.voteId, normalVotes.voteId), eq(userVotes.userId, normalVotes.userId)))
     .where(eq(normalVotes.voteId, voteId));
+  console.log(result);
   return result;
 }
 
@@ -309,7 +310,7 @@ export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(personVotes)
-    .innerJoin(userVotes, eq(userVotes.voteId, personVotes.voteId))
+    .innerJoin(userVotes, and(eq(userVotes.voteId, normalVotes.voteId), eq(userVotes.userId, normalVotes.userId)))
     .where(eq(personVotes.voteId, voteId));
   return result;
 }
