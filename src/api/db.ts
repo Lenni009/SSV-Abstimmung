@@ -328,15 +328,12 @@ export async function getPeopleNotVoted(voteId: number) {
     .select({ userId: userVotes.userId })
     .from(userVotes)
     .where(
-      and(
-        eq(userVotes.voteId, voteId),
-        eq(userVotes.isEntitled, Number(true)),
-        eq(userVotes.hasVoted, Number(false)),
-      )
+      and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true)), eq(userVotes.hasVoted, Number(false)))
     );
   return result;
 }
 
+// add vote rows for the people who have not voted
 export async function enterPersonAutoAbstain(voteId: number, userId: string | null) {
   const vote: typeof personVotes.$inferInsert = {
     userId,
@@ -349,6 +346,7 @@ export async function enterPersonAutoAbstain(voteId: number, userId: string | nu
   await db.insert(personVotes).values(vote);
 }
 
+// add vote rows for the people who have not voted
 export async function enterNormalAutoAbstain(voteId: number, userId: string | null) {
   const vote: typeof normalVotes.$inferInsert = {
     userId,
@@ -359,9 +357,19 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
   await db.insert(normalVotes).values(vote);
 }
 
+// allow the given person to vote in the given vote
 export async function setEntitlement(voteId: number, userId: string) {
   await db
     .update(userVotes)
     .set({ isEntitled: Number(true) })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+}
+
+// get all people who are allowed to vote in the given vote
+export async function getEntitledPeople(voteId: number) {
+  const result = await db
+    .select({ userId: userVotes.userId })
+    .from(userVotes)
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true))));
+  return result;
 }
