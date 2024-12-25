@@ -25,6 +25,7 @@ onMounted(async () => {
 
 <template>
   <main>
+    <!-- TODO: add proper section headings -->
     <article v-if="results">
       <div class="results-header">
         <h2>Ergebnisse</h2>
@@ -36,10 +37,7 @@ onMounted(async () => {
 
       <ResultsCharts v-bind="results" />
 
-      <VoteDetails
-        v-if="!results.isSecret"
-        v-bind="results"
-      />
+      <VoteDetails v-bind="results" />
 
       <hr />
 

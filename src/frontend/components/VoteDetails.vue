@@ -15,14 +15,16 @@ const voteMapping = computed(() => props.results.map((item) => Object.values(ite
       <thead>
         <tr>
           <th>Name</th>
-          <th>Stimme</th>
-          <template v-if="isPersonVote">
+          <template v-if="!isSecret">
             <th>Stimme</th>
-            <th>Stimme</th>
+            <template v-if="isPersonVote">
+              <th>Stimme</th>
+              <th>Stimme</th>
+            </template>
           </template>
         </tr>
       </thead>
-      <tbody>
+      <tbody v-if="!isSecret">
         <tr
           v-if="!isPersonVote"
           v-for="[userId, hasVoted, vote] in voteMapping"
@@ -52,6 +54,11 @@ const voteMapping = computed(() => props.results.map((item) => Object.values(ite
           <td>{{ vote0 }}</td>
           <td>{{ vote1 }}</td>
           <td>{{ vote2 }}</td>
+        </tr>
+      </tbody>
+      <tbody v-else>
+        <tr v-for="person in presentPeople">
+          <td>{{ person }}</td>
         </tr>
       </tbody>
     </table>
