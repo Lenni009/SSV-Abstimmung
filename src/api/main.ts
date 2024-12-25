@@ -128,18 +128,16 @@ new Elysia({ prefix: '/api' })
       const voteNumberEntries = Object.entries(unorderedVoteNumbers);
       const orderedVoteNumberEntries = voteNumberEntries.toSorted((a, b) => b[1] - a[1]);
       const voteNumbers = Object.fromEntries(orderedVoteNumberEntries);
-      const resultObj: PersonVoteResultDetails[] = votes
-        .map(({ user_votes, person_votes }) => {
-          const { hasVoted, userId } = user_votes;
-          const { vote0, vote1, vote2 } = person_votes;
+      const resultObj: PersonVoteResultDetails[] = votes.map(({ user_votes, person_votes }) => {
+        const { hasVoted, userId } = user_votes;
+        const { vote0, vote1, vote2 } = person_votes;
 
-          return {
-            userId: isSecret ? null : userId,
-            hasVoted: Boolean(hasVoted),
-            votes: isSecret ? [] : [vote0, vote1, vote2].filter(Boolean),
-          };
-        })
-        .toSorted((a, b) => ((a.userId ?? '') < (b.userId ?? '') ? -1 : 1));
+        return {
+          userId: isSecret ? null : userId,
+          hasVoted: Boolean(hasVoted),
+          votes: isSecret ? [] : [vote0, vote1, vote2].filter(Boolean),
+        };
+      });
       const fullResultObject: VoteResultsResponse = {
         ...metaResponse,
         voteNumbers: voteNumbers,
@@ -161,26 +159,24 @@ new Elysia({ prefix: '/api' })
         if (disagree) voteNumbers[voteOptions.disagree]++;
         if (abstain) voteNumbers[voteOptions.abstain]++;
       }
-      const resultObj: NormalVoteResultDetails[] = votes
-        .map(({ user_votes, normal_votes }) => {
-          const { hasVoted, userId } = user_votes;
-          const { agree, disagree, abstain } = normal_votes;
+      const resultObj: NormalVoteResultDetails[] = votes.map(({ user_votes, normal_votes }) => {
+        const { hasVoted, userId } = user_votes;
+        const { agree, disagree, abstain } = normal_votes;
 
-          // if you see this and can improve it, please do so
-          let vote: string = '';
-          if (!isSecret) {
-            if (agree) vote = voteOptions.agree;
-            if (disagree) vote = voteOptions.disagree;
-            if (abstain) vote = voteOptions.abstain;
-          }
+        // if you see this and can improve it, please do so
+        let vote: string = '';
+        if (!isSecret) {
+          if (agree) vote = voteOptions.agree;
+          if (disagree) vote = voteOptions.disagree;
+          if (abstain) vote = voteOptions.abstain;
+        }
 
-          return {
-            userId: isSecret ? null : userId,
-            hasVoted: Boolean(hasVoted),
-            vote,
-          };
-        })
-        .toSorted((a, b) => ((a.userId ?? '') < (b.userId ?? '') ? 0 : 1));
+        return {
+          userId: isSecret ? null : userId,
+          hasVoted: Boolean(hasVoted),
+          vote,
+        };
+      });
 
       const fullResultObject: VoteResultsResponse = {
         ...metaResponse,

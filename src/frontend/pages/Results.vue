@@ -18,7 +18,7 @@ onMounted(async () => {
     const resultsResponse = await getVoteResults(voteId.value);
     results.value = resultsResponse;
   } catch (e) {
-    console.log(e);
+    console.error(e);
   }
 });
 </script>
