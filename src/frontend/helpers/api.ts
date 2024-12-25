@@ -89,14 +89,6 @@ export async function connectToVote(voteId: string) {
   if (connectResponse.statusText !== 'OK') toast.error('Verbindung zum Server fehlgeschlagen');
 }
 
-export async function disconnectFromVote(voteId: string) {
-  // no error handling needed, since it has no impact on the UX
-  await fetch(buildApiPath(`/checkout/${voteId}`), {
-    method: 'PATCH',
-    credentials: 'include',
-  });
-}
-
 export async function getUsers(voteId: string) {
   const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`));
   if (connectedUsersResponse.statusText !== 'OK') toast.error('Teilnehmerliste konnte nicht geladen werden');
