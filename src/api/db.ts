@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, asc, between, desc, eq, like, SQL } from 'drizzle-orm';
+import { and, asc, between, or, desc, eq, like, SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -150,9 +150,10 @@ export async function getClosedVotes(
       timestamp: voteData.createdAt,
     })
     .from(voteData)
-    .innerJoin(userVotes, eq(userVotes.voteId, voteData.id))
-    .leftJoin(users, eq(userVotes.userId, users.userId))
+    .leftJoin(userVotes, eq(userVotes.voteId, voteData.id))
+    .innerJoin(users, or(eq(userVotes.userId, users.userId), eq(voteData.createdBy, users.userId)))
     .where(and(...filters))
+    .groupBy(voteData.id)
     .orderBy(desc(voteData.createdAt));
   return result;
 }
