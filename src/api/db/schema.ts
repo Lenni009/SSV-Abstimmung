@@ -33,9 +33,7 @@ export const userVotes = sqliteTable(
     hasVoted: integer({ mode: 'boolean' }).notNull().default(false), // not necessarily true if the person participated in the vote but did not send their ballot (auto-abstain)
     isBlocked: integer({ mode: 'boolean' }).notNull().default(false),
   },
-  (t) => ({
-    unq: unique().on(t.userId, t.voteId),
-  })
+  (t) => [unique().on(t.userId, t.voteId)]
 );
 
 // usernames and their auth tokens
@@ -54,9 +52,7 @@ export const voteCandidates = sqliteTable(
       .references(() => voteData.id),
     candidate: text().notNull(),
   },
-  (t) => ({
-    unq: unique().on(t.voteId, t.candidate),
-  })
+  (t) => [unique().on(t.voteId, t.candidate)]
 );
 
 // ballots for normal votes
@@ -72,9 +68,7 @@ export const normalVotes = sqliteTable(
     disagree: integer({ mode: 'boolean' }).notNull().default(false),
     abstain: integer({ mode: 'boolean' }).notNull().default(false),
   },
-  (t) => ({
-    unq: unique().on(t.userId, t.voteId),
-  })
+  (t) => [unique().on(t.userId, t.voteId)]
 );
 
 // ballots for person votes
@@ -90,7 +84,5 @@ export const personVotes = sqliteTable(
     vote1: text().references(() => voteCandidates.candidate),
     vote2: text().references(() => voteCandidates.candidate),
   },
-  (t) => ({
-    unq: unique().on(t.userId, t.voteId),
-  })
+  (t) => [unique().on(t.userId, t.voteId)]
 );
