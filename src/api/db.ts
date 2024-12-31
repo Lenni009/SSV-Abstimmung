@@ -12,8 +12,8 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
   const vote: typeof voteData.$inferInsert = {
     title: data.title,
     board: data.board,
-    isPersonVote: Number(data.isPersonVote),
-    isSecret: Number(data.isSecret),
+    isPersonVote: data.isPersonVote,
+    isSecret: data.isSecret,
     createdBy: userId,
   };
 
@@ -49,11 +49,10 @@ export async function addNormalBallot(voteId: number, userId: string | null, dat
   const vote: typeof normalVotes.$inferInsert = {
     userId,
     voteId,
-    [voteString]: Number(true),
+    [voteString]: true,
   };
 
   await db.insert(normalVotes).values(vote);
-  return true;
 }
 
 // person1,person1,person2
@@ -67,7 +66,6 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   };
 
   await db.insert(personVotes).values(vote);
-  return true;
 }
 
 // has person x voted?
@@ -77,15 +75,12 @@ export async function getUserVoteStatus(voteId: number, token: string) {
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
-  return Boolean(result[0]);
+  return result[0];
 }
 
 // closes a vote
 export async function closeVote(voteId: number) {
-  await db
-    .update(voteData)
-    .set({ isClosed: Number(true) })
-    .where(eq(voteData.id, voteId));
+  await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
 // whether a vote is open or closed
@@ -93,7 +88,7 @@ export async function getVoteOpenStatus(voteId: number) {
   const result = await db
     .select({ isClosed: voteData.isClosed })
     .from(voteData)
-    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, Number(true))));
+    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, true)));
   const { isClosed } = result[0];
   return !isClosed;
 }
@@ -194,11 +189,7 @@ export async function getUserBlockStatus(voteId: number, token: string) {
 
 // starts a vote by setting `hasStarted` to 1
 export async function startVote(voteId: number) {
-  const result = await db
-    .update(voteData)
-    .set({ hasStarted: Number(true) })
-    .where(eq(voteData.id, voteId));
-  return result;
+  await db.update(voteData).set({ hasStarted: true }).where(eq(voteData.id, voteId));
 }
 
 // whether a user has created a vote and is therefore authorised to edit it
@@ -226,7 +217,7 @@ export async function connectUser(voteId: number, token: string) {
     .values(user)
     .onConflictDoUpdate({
       target: [userVotes.userId, userVotes.voteId],
-      set: { isConnected: Number(true) },
+      set: { isConnected: true },
     });
 }
 
@@ -235,7 +226,7 @@ export async function disconnectUser(voteId: number, token: string) {
   const userId = await getUserIdFromToken(token);
   await db
     .update(userVotes)
-    .set({ isConnected: Number(false) })
+    .set({ isConnected: false })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
@@ -244,7 +235,7 @@ export async function getConnectedUsers(voteId: number) {
   const result = await db
     .select({ userId: userVotes.userId, isBlocked: userVotes.isBlocked })
     .from(userVotes)
-    .where(and(eq(userVotes.isConnected, Number(true)), eq(userVotes.voteId, voteId)));
+    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)));
   return result;
 }
 
@@ -252,11 +243,11 @@ export async function getConnectedUsers(voteId: number) {
 export async function setBlockStatus(voteId: number, userId: string, blockStatus: boolean) {
   const result = await db
     .update(userVotes)
-    .set({ isBlocked: Number(blockStatus) })
+    .set({ isBlocked: blockStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
     .returning({ isBlocked: userVotes.isBlocked });
   const { isBlocked } = result[0];
-  return Boolean(isBlocked);
+  return isBlocked;
 }
 
 // whether a user is allowed to participate in a vote
@@ -265,7 +256,7 @@ export async function getVoteEntitlementStatus(voteId: number, token: string) {
     .select()
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
-    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true))));
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return Boolean(result.length);
 }
 
@@ -273,14 +264,14 @@ export async function getVoteEntitlementStatus(voteId: number, token: string) {
 export async function getVoteSecretStatus(voteId: number) {
   const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
   const { isSecret } = result[0];
-  return Boolean(isSecret);
+  return isSecret;
 }
 
 // set hasVoted property for user
 export async function setUserVoteStatus(voteId: number, userId: string) {
   await db
     .update(userVotes)
-    .set({ hasVoted: Number(true) })
+    .set({ hasVoted: true })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
@@ -329,9 +320,7 @@ export async function getPeopleNotVoted(voteId: number) {
   const result = await db
     .select({ userId: userVotes.userId })
     .from(userVotes)
-    .where(
-      and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true)), eq(userVotes.hasVoted, Number(false)))
-    );
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
   return result;
 }
 
@@ -353,7 +342,7 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
   const vote: typeof normalVotes.$inferInsert = {
     userId,
     voteId,
-    abstain: Number(true),
+    abstain: true,
   };
 
   await db.insert(normalVotes).values(vote);
@@ -363,7 +352,7 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
 export async function setEntitlement(voteId: number, userId: string) {
   await db
     .update(userVotes)
-    .set({ isEntitled: Number(true) })
+    .set({ isEntitled: true })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
@@ -372,7 +361,7 @@ export async function getEntitledPeople(voteId: number) {
   const result = await db
     .select({ userId: userVotes.userId })
     .from(userVotes)
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, Number(true))))
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)))
     .orderBy(asc(userVotes.userId));
   return result;
 }
