@@ -107,7 +107,7 @@ new Elysia({ prefix: '/api' })
       voteCreator,
       voteCreationTimestamp,
       presentPeople,
-      isSecret: Boolean(isSecret),
+      isSecret,
     };
     if (isPersonVote) {
       const candidatesResult = getCandidates(voteId);
@@ -147,11 +147,7 @@ new Elysia({ prefix: '/api' })
       return fullResultObject;
     } else {
       const votesResult = getNormalVoteResults(voteId);
-      const voteNumbers: Record<ValueOf<typeof voteOptions>, number> = {
-        Ja: 0,
-        Nein: 0,
-        Enthaltung: 0,
-      };
+      const voteNumbers: Record<ValueOf<typeof voteOptions>, number> = { Ja: 0, Nein: 0, Enthaltung: 0 };
       const votes = await votesResult;
       for (const { normal_votes } of votes) {
         const { agree, disagree, abstain } = normal_votes;
@@ -171,11 +167,7 @@ new Elysia({ prefix: '/api' })
           if (abstain) vote = voteOptions.abstain;
         }
 
-        return {
-          userId: isSecret ? null : userId,
-          hasVoted: Boolean(hasVoted),
-          vote,
-        };
+        return { userId: isSecret ? null : userId, hasVoted, vote };
       });
 
       const fullResultObject: VoteResultsResponse = {
