@@ -85,6 +85,7 @@ new Elysia({ prefix: '/api' })
     return { userId };
   })
   // get vote result for a single voteId
+  // FIXME: no data when vote is secret. Also this endpoint's code is too big
   .get('/result/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
@@ -180,6 +181,7 @@ new Elysia({ prefix: '/api' })
     }
   })
   // get all closed votes (for dashboard table)
+  // FIXME: duplicate entries, caused by secret vote
   .get('/results', async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
     const offsetNumber = parseInt(offset ?? '0');
     const closedVotes = await getClosedVotes(searchText, board, date, myVotes, token.value);
