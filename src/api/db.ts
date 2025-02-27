@@ -173,7 +173,6 @@ export async function getClosedVotes(
       or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id))
     )
     .where(and(...filters))
-    .groupBy(voteData.id)
     .orderBy(desc(voteData.createdAt));
   return result;
 }
