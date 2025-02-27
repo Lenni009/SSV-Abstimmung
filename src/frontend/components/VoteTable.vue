@@ -91,7 +91,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
             type="search"
           />
         </search>
-        <div class="board-select">
+        <div>
           <select v-model="filter.board">
             <option
               value=""
@@ -202,11 +202,6 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 
   * {
     margin-block-end: 0;
-  }
-
-  .board-select {
-    display: flex;
-    flex-direction: column;
   }
 }
 
