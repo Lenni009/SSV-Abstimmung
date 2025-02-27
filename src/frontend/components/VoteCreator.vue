@@ -59,13 +59,30 @@ async function requestVoteCreation() {
 
     <BoardInput @input="(newBoard) => (board = newBoard)" />
 
-    <label>
-      <input
-        type="checkbox"
-        v-model="isPersonVote"
-      />
-      <span>Personenwahl (3 Stimmen)</span>
-    </label>
+    <div class="advanced-controls">
+      <div>
+        <label>
+          <input
+            v-model="isPersonVote"
+            type="checkbox"
+          />
+          <span>Personenwahl (3 Stimmen)</span>
+        </label>
+        <label>
+          <input
+            v-model="isSecret"
+            type="checkbox"
+          />
+          <span>Geheime Abstimmung</span>
+        </label>
+      </div>
+      <button
+        :disabled="!board || !voteTitle"
+        @click="requestVoteCreation"
+      >
+        Abstimmung erstellen
+      </button>
+    </div>
     <div v-if="isPersonVote">
       <div v-if="peopleToVote.length">Personen zur Wahl:</div>
       <div
@@ -90,19 +107,6 @@ async function requestVoteCreation() {
         </form>
       </article>
     </div>
-    <label>
-      <input
-        v-model="isSecret"
-        type="checkbox"
-      />
-      <span>Geheime Abstimmung</span>
-    </label>
-    <button
-      :disabled="!board || !voteTitle"
-      @click="requestVoteCreation"
-    >
-      Abstimmung erstellen
-    </button>
   </article>
 
   <article v-else>
@@ -136,5 +140,12 @@ async function requestVoteCreation() {
   display: flex;
   gap: 1rem;
   align-items: baseline;
+}
+
+.advanced-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: var(--pico-spacing);
 }
 </style>
