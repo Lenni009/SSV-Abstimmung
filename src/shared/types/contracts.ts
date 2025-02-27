@@ -1,5 +1,9 @@
 import type { voteOptions } from '@/shared/variables/voteOptions';
 import type { ValueOf } from './utility';
+import type { normalVotes, personVotes } from '@/api/db/schema';
+
+export type NormalVote = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
+export type PersonVote = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
 
 // submits a normal vote with yes/no/abstain
 export interface NormalVoteSubmission {
@@ -19,46 +23,35 @@ export interface VoteResponse {
   hasVoted: boolean;
 }
 
-export interface BaseVoteResultsResponse {
+export interface VoteResultsMetaResponse {
   title: string;
   isSecret: boolean;
+  isPersonVote: boolean;
   board: string;
   voteCreator: string;
   voteCreationTimestamp: number;
-  // how many voted for which option/candidate
-  voteNumbers: Record<string, number>;
+  // important for downloadable csv
   presentPeople: string[];
 }
 
-interface VoteResultDetails {
+// what each voter voted for
+type PersonVoteResult = (string | null)[];
+
+export interface VoteResultDetails {
   // if secret: userId is null
   userId: string | null;
   // whether they couldn't vote due to early vote closing or whether they just abstained
   hasVoted: boolean;
+  vote: PersonVoteResult;
 }
 
-export interface PersonVoteResultDetails extends VoteResultDetails {
-  votes: (string | null)[];
+export interface VoteResultsResponse extends VoteResultsMetaResponse {
+  // how many voted for which option/candidate
+  voteNumbers: Record<string, number>;
+  autoAbstainAmount: number;
+  // if not secret: who voted for what
+  voteDetails?: VoteResultDetails[];
 }
-
-interface PersonVoteResults extends BaseVoteResultsResponse {
-  voteType: 'person';
-  // what each voter voted for
-  results: PersonVoteResultDetails[];
-}
-
-export interface NormalVoteResultDetails extends VoteResultDetails {
-  // the string is populated by the backend, so smth like "Ja", "Nein", "Enthaltung"
-  vote: string;
-}
-
-interface NormalVoteResults extends BaseVoteResultsResponse {
-  voteType: 'normal';
-  // what each voter voted for
-  results: NormalVoteResultDetails[];
-}
-
-export type VoteResultsResponse = PersonVoteResults | NormalVoteResults;
 
 // data to create a new vote on the server
 export interface VoteCreationRequest {

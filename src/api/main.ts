@@ -32,22 +32,27 @@ import {
   enterNormalAutoAbstain,
   setEntitlement,
   getEntitledPeople,
+  getAutoAbstainVoters,
 } from './db';
 import type {
-  BaseVoteResultsResponse,
+  VoteResultsMetaResponse,
   LoginRequest,
-  NormalVoteResultDetails,
-  PersonVoteResultDetails,
   VoteCreationRequest,
   VoteDataResponse,
   VoteResultsResponse,
   VoteSubmission,
+  PersonVote,
 } from '../shared/types/contracts';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
-import type { ValueOf } from '@/shared/types/utility';
 import { pageSize } from '@/shared/variables/pagination';
 import { amounfOfValidVotes } from '@/shared/variables/vote';
+import {
+  convertToPersonVoteStructure,
+  generateDetailItem,
+  generateNumberResults,
+  sortObjectBasedOnArray,
+} from './helpers/dataTransform';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -90,101 +95,63 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
     const isOpen = await getVoteOpenStatus(voteId);
     if (isOpen) return error('Forbidden');
-    const peoplePresentAtVote = getEntitledPeople(voteId);
-    const voteMetaData = getVoteResultsMeta(voteId);
-    const presentPeople = (await peoplePresentAtVote).map(({ userId }) => userId);
+
+    const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
+      getVoteResultsMeta(voteId),
+      getAutoAbstainVoters(voteId),
+      getEntitledPeople(voteId),
+    ]);
+
     const {
+      title,
+      board,
       isSecret,
-      board,
-      title,
       isPersonVote,
-      createdBy: voteCreator,
       createdAt: voteCreationTimestamp,
-    } = await voteMetaData;
-    const metaResponse: Omit<BaseVoteResultsResponse, 'voteNumbers'> = {
+      createdBy: voteCreator,
+    } = voteMetaData;
+
+    const voteMetaResponse: VoteResultsMetaResponse = {
       title,
       board,
+      isSecret,
+      isPersonVote,
+      presentPeople,
       voteCreator,
       voteCreationTimestamp,
-      presentPeople,
-      isSecret: Boolean(isSecret),
     };
+
     if (isPersonVote) {
-      const candidatesResult = getCandidates(voteId);
-      const votesResult = getPersonVoteResults(voteId);
-      const unorderedVoteNumbers: Record<string, number> = {};
-      const candidates = await candidatesResult;
-      for (const { candidate } of candidates) {
-        unorderedVoteNumbers[candidate] ??= 0;
-      }
-      const votes = await votesResult;
-      for (const { person_votes } of votes) {
-        const { vote0, vote1, vote2 } = person_votes;
-        if (vote0) unorderedVoteNumbers[vote0]++;
-        if (vote1) unorderedVoteNumbers[vote1]++;
-        if (vote2) unorderedVoteNumbers[vote2]++;
-      }
-
-      const voteNumberEntries = Object.entries(unorderedVoteNumbers);
-      const orderedVoteNumberEntries = voteNumberEntries.toSorted((a, b) => b[1] - a[1]);
-      const voteNumbers = Object.fromEntries(orderedVoteNumberEntries);
-      const resultObj: PersonVoteResultDetails[] = votes.map(({ user_votes, person_votes }) => {
-        const { hasVoted, userId } = user_votes;
-        const { vote0, vote1, vote2 } = person_votes;
-
-        return {
-          userId: isSecret ? null : userId,
-          hasVoted: Boolean(hasVoted),
-          votes: isSecret ? [] : [vote0, vote1, vote2].filter(Boolean),
-        };
-      });
-      const fullResultObject: VoteResultsResponse = {
-        ...metaResponse,
-        voteNumbers,
-        voteType: 'person',
-        results: resultObj,
-      };
-      return fullResultObject;
+      const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
+      const sortedCandidates = candidates.toSorted((a, b) => a.localeCompare(b));
+      return generateVoteData(personVoteResults, sortedCandidates);
     } else {
-      const votesResult = getNormalVoteResults(voteId);
-      const voteNumbers: Record<ValueOf<typeof voteOptions>, number> = {
-        Ja: 0,
-        Nein: 0,
-        Enthaltung: 0,
-      };
-      const votes = await votesResult;
-      for (const { normal_votes } of votes) {
-        const { agree, disagree, abstain } = normal_votes;
-        if (agree) voteNumbers[voteOptions.agree]++;
-        if (disagree) voteNumbers[voteOptions.disagree]++;
-        if (abstain) voteNumbers[voteOptions.abstain]++;
+      const normalVoteResults = await getNormalVoteResults(voteId);
+      const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
+      return generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
+    }
+
+    function generateVoteData(voteResults: PersonVote[], votingOptions: string[]): VoteResultsResponse {
+      const voteNumbers = generateNumberResults(voteResults);
+
+      for (const option of votingOptions) {
+        voteNumbers[option] ??= 0;
       }
-      const resultObj: NormalVoteResultDetails[] = votes.map(({ user_votes, normal_votes }) => {
-        const { hasVoted, userId } = user_votes;
-        const { agree, disagree, abstain } = normal_votes;
 
-        // if you see this and can improve it, please do so
-        let vote: string = '';
-        if (!isSecret) {
-          if (agree) vote = voteOptions.agree;
-          if (disagree) vote = voteOptions.disagree;
-          if (abstain) vote = voteOptions.abstain;
-        }
+      const sortedVoteNumbers = sortObjectBasedOnArray(voteNumbers, votingOptions);
 
-        return {
-          userId: isSecret ? null : userId,
-          hasVoted: Boolean(hasVoted),
-          vote,
-        };
-      });
-
-      const fullResultObject: VoteResultsResponse = {
-        ...metaResponse,
-        voteNumbers,
-        voteType: 'normal',
-        results: resultObj,
+      const voteData: VoteResultsResponse = {
+        ...voteMetaResponse,
+        autoAbstainAmount: autoAbstainVoters.length,
+        voteNumbers: sortedVoteNumbers,
       };
-      return fullResultObject;
+
+      if (!isSecret) {
+        const voteDetails = voteResults.map((vote, index) => generateDetailItem(vote, autoAbstainVoters, index));
+        voteData.voteDetails = voteDetails;
+      }
+
+      return voteData;
     }
   })
   // get all closed votes (for dashboard table)
@@ -345,8 +312,13 @@ new Elysia({ prefix: '/api' })
         ws.publish(ws.data.params.id, message);
       }
     },
-    close(ws) {
-      ws.publish(ws.data.params.id, webSocketMessages.user);
+    close: async (ws) => {
+      const voteId = parseInt(ws.data.params.id);
+      const token = ws.data.cookie.token.value;
+      if (token && voteId > 0) {
+        await disconnectUser(voteId, token);
+        ws.publish(ws.data.params.id, webSocketMessages.user);
+      }
       ws.unsubscribe(ws.data.params.id);
     },
   })

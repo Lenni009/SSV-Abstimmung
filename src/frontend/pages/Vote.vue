@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, watchEffect, type Component } from 'vue';
-import { connectToVote, disconnectFromVote, getBlockStatus, getVoteData } from '../helpers/api';
+import { connectToVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/contracts';
 import { useWebSocket } from '@vueuse/core';
@@ -56,7 +56,6 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     if (data === webSocketMessages.block) assignBlockStatus();
     if (data === webSocketMessages.end) goToResults();
   },
-  onDisconnected: () => disconnectFromVote(voteId.value),
 });
 
 watchEffect(() => {
