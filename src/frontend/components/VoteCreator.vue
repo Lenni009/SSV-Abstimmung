@@ -146,6 +146,6 @@ async function requestVoteCreation() {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin-block-start: var(--pico-spacing);
+  margin-block: var(--pico-spacing);
 }
 </style>
