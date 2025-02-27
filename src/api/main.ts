@@ -181,7 +181,6 @@ new Elysia({ prefix: '/api' })
     }
   })
   // get all closed votes (for dashboard table)
-  // FIXME: duplicate entries, caused by secret vote
   .get('/results', async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
     const offsetNumber = parseInt(offset ?? '0');
     const closedVotes = await getClosedVotes(searchText, board, date, myVotes, token.value);
