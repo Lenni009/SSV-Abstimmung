@@ -36,6 +36,7 @@ async function requestVoteCreation() {
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
   try {
+    // FIXME: type error due to void return type
     const { voteId: generatedVoteId } = await createVote(voteData);
     router.push(`/create/${generatedVoteId}`);
   } catch (e) {
@@ -92,6 +93,7 @@ async function requestVoteCreation() {
         <span>{{ person }}</span>
         <button @click="removePerson(index)">x</button>
       </div>
+      <!-- FIXME: styling needs imrovement -->
       <article>
         <label for="personAddInput">Person aufstellen:</label>
         <form
