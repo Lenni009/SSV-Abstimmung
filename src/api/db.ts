@@ -312,24 +312,33 @@ export async function getVoteResultsMeta(voteId: number) {
   return result[0];
 }
 
+// returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(normalVotes)
-    .innerJoin(userVotes, and(eq(userVotes.voteId, normalVotes.voteId), eq(userVotes.userId, normalVotes.userId)))
     .where(eq(normalVotes.voteId, voteId))
     .orderBy(asc(normalVotes.userId));
   return result;
 }
 
+// returns the raw results of a person vote
 export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select()
     .from(personVotes)
-    .innerJoin(userVotes, and(eq(userVotes.voteId, personVotes.voteId), eq(userVotes.userId, personVotes.userId)))
     .where(eq(personVotes.voteId, voteId))
     .orderBy(asc(personVotes.userId));
   return result;
+}
+
+// returns the people who did not vote before the vote was ended
+export async function getAutoAbstainVoters(voteId: number) {
+  const result = await db
+    .select({ userId: userVotes.userId })
+    .from(userVotes)
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
+  return result.map(({ userId }) => userId);
 }
 
 // get list of candidates to vote for
@@ -338,7 +347,7 @@ export async function getCandidates(voteId: number) {
     .select({ candidate: voteCandidates.candidate })
     .from(voteCandidates)
     .where(eq(voteCandidates.voteId, voteId));
-  return result;
+  return result.map(({ candidate }) => candidate);
 }
 
 export async function getPeopleNotVoted(voteId: number) {
@@ -388,5 +397,5 @@ export async function getEntitledPeople(voteId: number) {
     .from(userVotes)
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)))
     .orderBy(asc(userVotes.userId));
-  return result;
+  return result.map(({ userId }) => userId);
 }

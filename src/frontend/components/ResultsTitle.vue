@@ -27,17 +27,14 @@ const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp
   gap: 1rem;
   align-items: center;
 
-  h3 {
+  h3,
+  p {
     margin: 0;
   }
 
   .vote-meta {
     display: flex;
     flex-direction: column;
-
-    p {
-      margin: 0;
-    }
   }
 }
 </style>

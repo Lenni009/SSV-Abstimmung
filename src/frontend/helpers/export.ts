@@ -20,27 +20,26 @@ const createVoterList = ({ presentPeople }: VoteResultsResponse) => `Anwesende S
   ${presentPeople.join('\n')}`;
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
-const createGeneralResultList = ({ results, voteNumbers, voteType }: VoteResultsResponse) => {
-  const notVoted = results.filter((item) => !item.hasVoted).length;
-  const notVotedRow = `Davon automatische Enthaltungen (nicht abgestimmt)${csvSeparator}${voteType === 'normal' ? notVoted : ''}`;
+const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount }: VoteResultsResponse) => {
+  const notVotedRow = `Davon automatische Enthaltungen (nicht abgestimmt)${csvSeparator}${isPersonVote ? '' : autoAbstainAmount}`;
   return `Ergebnisse:
   ${Object.entries(voteNumbers)
     .map((item) => item.join(csvSeparator))
     .join('\n')}
-    ${voteType === 'normal' ? notVotedRow : ''}`;
+    ${isPersonVote ? '' : notVotedRow}`;
 };
 
 // Person1, Ja \n Person2, Nein \n Person3, Enthaltung
 // Person1, Person1, Person2, Person3 \n Person2, Person1, Person2, \n Person3, Person3
-function createDetailedResultsList({ isSecret, voteType, results }: VoteResultsResponse) {
-  if (isSecret) return '';
+function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResultsResponse) {
+  if (!voteDetails) return '';
   return `Detaillierte Ergebnisse:
-  Name${(csvSeparator + 'Stimme').repeat(voteType === 'person' ? 3 : 1)}
-    ${results
+  Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? 3 : 1)}
+    ${voteDetails
       .map((item) => {
         if ('votes' in item) {
           const additionalText = item.hasVoted ? '' : '(nicht abgestimmt)';
-          return [`${item.userId} ${additionalText}`, ...item.votes];
+          return [`${item.userId} ${additionalText}`, ...item.vote];
         } else {
           return [item.userId, item.vote];
         }

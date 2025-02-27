@@ -4,9 +4,9 @@ import { computed } from 'vue';
 
 const props = defineProps<VoteResultsResponse>();
 
-const isPersonVote = computed(() => props.voteType === 'person');
+const isPersonVote = computed(() => props.isPersonVote);
 
-const voteMapping = computed(() => props.results.map((item) => Object.values(item).flat()));
+const voteMapping = computed(() => props.voteDetails?.map((item) => Object.values(item).flat()));
 </script>
 
 <template>

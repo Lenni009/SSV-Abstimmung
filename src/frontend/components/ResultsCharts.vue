@@ -6,7 +6,7 @@ import { computed } from 'vue';
 
 const props = defineProps<VoteResultsResponse>();
 
-const isPersonVote = computed(() => props.voteType === 'person');
+const isPersonVote = computed(() => props.isPersonVote);
 </script>
 
 <template>
