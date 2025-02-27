@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, asc, between, desc, eq, like, SQL } from 'drizzle-orm';
+import { and, or, asc, between, desc, eq, like, SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -124,10 +124,9 @@ export async function getClosedVotes(
   myVotes?: string,
   token?: string
 ) {
-  const filters: SQL[] = [];
+  const filters: SQL[] = [eq(voteData.isClosed, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
-  if (myVotes && token) filters.push(eq(users.token, token));
   if (date) {
     const dateNumber = parseInt(date);
     if (!isNaN(dateNumber)) {
@@ -137,16 +136,41 @@ export async function getClosedVotes(
     }
   }
 
+  // votes that the user created
+  const userIsCreator = db
+    .select({ id: voteData.id })
+    .from(voteData)
+    .innerJoin(users, eq(users.userId, voteData.createdBy))
+    .where(myVotes && token ? eq(users.token, token) : undefined)
+    .as('user_is_creator');
+
+  // votes where the user was entitled to vote
+  const userIsEntitled = db
+    .select({ id: userVotes.voteId })
+    .from(userVotes)
+    .innerJoin(users, eq(users.userId, userVotes.userId))
+    .where(myVotes && token ? and(eq(users.token, token), eq(userVotes.isEntitled, true)) : undefined)
+    .as('user_is_entitled');
+
+  // votes that the user created OR was entitled to vote in
+  const userQuery = db
+    .select()
+    .from(userIsEntitled)
+    .fullJoin(userIsCreator, eq(userIsEntitled.id, userIsCreator.id))
+    .as('user_is_entitled');
+
   const result = await db
-    .select({
+    .selectDistinct({
       id: voteData.id,
       title: voteData.title,
       board: voteData.board,
       timestamp: voteData.createdAt,
     })
     .from(voteData)
-    .innerJoin(userVotes, eq(userVotes.voteId, voteData.id))
-    .leftJoin(users, eq(userVotes.userId, users.userId))
+    .innerJoin(
+      userQuery,
+      or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id))
+    )
     .where(and(...filters))
     .orderBy(desc(voteData.createdAt));
   return result;
