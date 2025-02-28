@@ -346,7 +346,8 @@ export async function getCandidates(voteId: number) {
   const result = await db
     .select({ candidate: voteCandidates.candidate })
     .from(voteCandidates)
-    .where(eq(voteCandidates.voteId, voteId));
+    .where(eq(voteCandidates.voteId, voteId))
+    .orderBy(voteCandidates.candidate);
   return result.map(({ candidate }) => candidate);
 }
 
