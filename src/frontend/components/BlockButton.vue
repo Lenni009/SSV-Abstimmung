@@ -12,8 +12,11 @@
   color: red;
   border-color: red;
   width: 1rem;
+  box-shadow: none;
 
-  &:hover {
+  &:hover,
+  &:focus,
+  &:focus-visible {
     color: white;
     background-color: red;
   }
