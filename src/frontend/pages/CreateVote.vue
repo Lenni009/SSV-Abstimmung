@@ -128,8 +128,8 @@ async function startVote() {
         <article>
           <h3>Blockiert</h3>
           <div
-            class="user-list"
             v-auto-animate="autoAnimateOptions"
+            class="user-list"
           >
             <div
               v-for="user in blockedUsers"
