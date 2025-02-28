@@ -10,6 +10,7 @@ import type { UserObj } from '@/shared/types/contracts';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
+import { autoAnimateOptions } from '../variables/animate';
 
 const router = useRouter();
 const toast = useToast();
@@ -95,8 +96,6 @@ async function startVote() {
       toast.error('Abstimmung konnte nicht gestartet werden');
   }
 }
-
-const autoAnimateOptions = { duration: 150 };
 </script>
 
 <template>
