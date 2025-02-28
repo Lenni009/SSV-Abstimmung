@@ -168,8 +168,13 @@ async function requestVoteCreation() {
 
 .advanced-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
-  margin-block: var(--pico-spacing);
+  gap: 0.5rem 1rem;
+  margin-block-start: var(--pico-spacing);
+
+  & + * {
+    margin-block-start: var(--pico-spacing);
+  }
 }
 </style>
