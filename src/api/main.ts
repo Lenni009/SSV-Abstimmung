@@ -195,7 +195,7 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
     if (!token.value) return error('Unauthorized');
 
-    const [{ isSecret, hasStarted, isClosed }, entitledPeople, userId] = await Promise.all([
+    const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
       getVoteMeta(voteId),
       getEntitledPeople(voteId),
       getUserIdFromToken(token.value),
@@ -206,6 +206,9 @@ new Elysia({ prefix: '/api' })
     if (!isOpen || !isAllowedToVote) return error('Forbidden');
 
     const voteData: VoteSubmission = JSON.parse(body);
+    if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+      return error('Bad Request');
+
     const userIdToEnterInDB = isSecret ? null : userId;
     if (voteData.voteType === 'normal') {
       if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
