@@ -3,19 +3,23 @@ import { voteOptions } from '@/shared/variables/voteOptions';
 
 // gives the amount of occurrences of each option
 export function generateNumberResults(votes: PersonVote[]): Record<string, number> {
-  const results: Record<string, number> = {};
+  const results = new Map<string, number>();
 
   for (const vote of votes) {
     const voteValues = [vote.vote0, vote.vote1, vote.vote2];
     for (const option of voteValues) {
       if (option) {
-        results[option] ??= 0;
-        results[option]++;
+        const storedNumber = results.get(option) ?? 0;
+        results.set(option, storedNumber + 1);
       }
     }
   }
 
-  return results;
+  const mapEntries = results.entries();
+  const sortedMapEntries = Array.from(mapEntries).toSorted((a, b) => a[1] - b[1]);
+  const resultObj = Object.fromEntries(sortedMapEntries);
+
+  return resultObj;
 }
 
 // converts a normal vote to a person vote object for better internal data handling. Only the first item is filled, the other two items are null

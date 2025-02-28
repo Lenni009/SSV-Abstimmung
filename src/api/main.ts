@@ -134,7 +134,7 @@ new Elysia({ prefix: '/api' })
         voteNumbers[option] ??= 0;
       }
 
-      const sortedVoteNumbers = sortObjectBasedOnArray(voteNumbers, votingOptions);
+      const sortedVoteNumbers = isPersonVote ? voteNumbers : sortObjectBasedOnArray(voteNumbers, votingOptions);
 
       const voteData: VoteResultsResponse = {
         ...voteMetaResponse,
