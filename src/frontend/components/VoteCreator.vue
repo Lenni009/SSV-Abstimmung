@@ -5,6 +5,7 @@ import { createVote } from '../helpers/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
+import BlockButton from './BlockButton.vue';
 
 const router = useRouter();
 
@@ -91,8 +92,8 @@ async function requestVoteCreation() {
         v-for="(person, index) in peopleToVote"
         class="ballot-list"
       >
+        <BlockButton @click="removePerson(index)" />
         <span>{{ person }}</span>
-        <button @click="removePerson(index)">x</button>
       </div>
       <!-- FIXME: styling needs imrovement -->
       <article>

@@ -11,6 +11,7 @@ import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../variables/animate';
+import BlockButton from '../components/BlockButton.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -118,13 +119,8 @@ async function startVote() {
               :key="user.userId"
               class="user-item"
             >
+              <BlockButton @click="requestBlockStatusChange(user)" />
               <span> {{ user.userId }}</span>
-              <button
-                class="outline block-button"
-                @click="requestBlockStatusChange(user)"
-              >
-                ✖
-              </button>
             </div>
           </div>
         </article>
@@ -198,14 +194,6 @@ async function startVote() {
       display: flex;
       gap: 1rem;
       align-items: center;
-
-      .block-button {
-        aspect-ratio: 1;
-        display: inline-flex;
-        place-items: center;
-        font-family: sans-serif;
-        color: red;
-      }
     }
   }
 }
