@@ -6,6 +6,8 @@ import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
 import BlockButton from './BlockButton.vue';
+import { autoAnimateOptions } from '../variables/animate';
+import { vAutoAnimate } from '@formkit/auto-animate';
 
 const router = useRouter();
 
@@ -48,76 +50,83 @@ async function requestVoteCreation() {
 </script>
 
 <template>
-  <article
-    v-if="isLoggedIn"
-    class="vote-creator-wrapper"
-  >
-    <h2>Abstimmung erstellen</h2>
-    <label for="titleInput">Titel:</label>
-    <input
-      v-model="voteTitle"
-      id="titleInput"
-      type="text"
-    />
+  <div v-auto-animate="autoAnimateOptions">
+    <article
+      v-if="isLoggedIn"
+      class="vote-creator-wrapper"
+    >
+      <h2>Abstimmung erstellen</h2>
+      <label for="titleInput">Titel:</label>
+      <input
+        v-model="voteTitle"
+        id="titleInput"
+        type="text"
+      />
 
-    <BoardInput @input="(newBoard) => (board = newBoard)" />
+      <BoardInput @input="(newBoard) => (board = newBoard)" />
 
-    <div class="advanced-controls">
-      <div>
-        <label>
-          <input
-            v-model="isPersonVote"
-            type="checkbox"
-          />
-          <span>Personenwahl (3 Stimmen)</span>
-        </label>
-        <label>
-          <input
-            v-model="isSecret"
-            type="checkbox"
-          />
-          <span>Geheime Abstimmung</span>
-        </label>
+      <div class="advanced-controls">
+        <div>
+          <label>
+            <input
+              v-model="isPersonVote"
+              type="checkbox"
+            />
+            <span>Personenwahl (3 Stimmen)</span>
+          </label>
+          <label>
+            <input
+              v-model="isSecret"
+              type="checkbox"
+            />
+            <span>Geheime Abstimmung</span>
+          </label>
+        </div>
+        <button
+          :disabled="!board || !voteTitle"
+          @click="requestVoteCreation"
+        >
+          Abstimmung erstellen
+        </button>
       </div>
-      <button
-        :disabled="!board || !voteTitle"
-        @click="requestVoteCreation"
-      >
-        Abstimmung erstellen
-      </button>
-    </div>
-    <div v-if="isPersonVote">
-      <div v-if="peopleToVote.length">Personen zur Wahl:</div>
-      <div
-        v-for="(person, index) in peopleToVote"
-        class="ballot-list"
-      >
-        <BlockButton @click="removePerson(index)" />
-        <span>{{ person }}</span>
-      </div>
-      <!-- FIXME: styling needs imrovement -->
-      <article>
+      <article v-if="isPersonVote">
         <label for="personAddInput">Person aufstellen:</label>
         <form
           class="person-add-field"
           @submit.prevent="addPerson"
         >
-          <input
-            v-model.trim="personToAdd"
-            id="personAddInput"
-            type="text"
-          />
-          <button :disabled="!personToAdd">+</button>
+          <fieldset role="group">
+            <input
+              v-model.trim="personToAdd"
+              id="personAddInput"
+              type="text"
+            />
+            <button :disabled="!personToAdd">+</button>
+          </fieldset>
         </form>
-      </article>
-    </div>
-  </article>
 
-  <article v-else>
-    <h2>Hinweis</h2>
-    <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
-    <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
-  </article>
+        <template v-if="peopleToVote.length">
+          <div>Personen zur Wahl:</div>
+
+          <div class="candidates-list">
+            <div
+              v-for="(person, index) in peopleToVote"
+              class="candidate"
+            >
+              <BlockButton @click="removePerson(index)" />
+              <span>{{ person }}</span>
+            </div>
+          </div>
+        </template>
+      </article>
+    </article>
+
+    <article v-else>
+      <h2>Hinweis</h2>
+      <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
+      <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
+    </article>
+  </div>
 </template>
 
 <style scoped>
@@ -131,19 +140,30 @@ async function requestVoteCreation() {
   gap: 1rem;
 }
 
+.candidates-list {
+  margin-block-start: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .candidate {
+    display: flex;
+    gap: 1rem;
+  }
+}
+
 .person-add-field {
   display: flex;
   gap: 1rem;
 
-  input {
+  fieldset {
     margin: 0;
   }
-}
 
-.ballot-list {
-  display: flex;
-  gap: 1rem;
-  align-items: baseline;
+  /* target next direct sibling */
+  & + * {
+    margin-block-start: 0.5rem;
+  }
 }
 
 .advanced-controls {
