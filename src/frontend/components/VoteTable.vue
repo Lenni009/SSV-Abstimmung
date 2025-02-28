@@ -196,7 +196,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
   flex-wrap: wrap;
   margin-block-end: var(--pico-spacing);
 
-  & > :not(:last-child) {
+  & > :not(:has(input[type='checkbox'])) {
     flex-grow: 1;
   }
 
