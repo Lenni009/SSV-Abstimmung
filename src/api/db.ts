@@ -184,22 +184,6 @@ export async function getVoteCreator(voteId: number) {
   return userId;
 }
 
-// data necessary for voting (title, people to vote for, etc.)
-export async function getVoteData(voteId: number) {
-  const result = await db
-    .select({
-      title: voteData.title,
-      isPersonVote: voteData.isPersonVote,
-      candidate: voteCandidates.candidate,
-      hasStarted: voteData.hasStarted,
-      isClosed: voteData.isClosed,
-    })
-    .from(voteData)
-    .leftJoin(voteCandidates, eq(voteData.id, voteCandidates.voteId))
-    .where(eq(voteData.id, voteId));
-  return result;
-}
-
 // get block status for a user on a specific vote
 export async function getUserBlockStatus(voteId: number, token: string) {
   const result = await db
@@ -212,7 +196,7 @@ export async function getUserBlockStatus(voteId: number, token: string) {
   return isBlocked;
 }
 
-// starts a vote by setting `hasStarted` to 1
+// starts a vote by setting `hasStarted` to true
 export async function startVote(voteId: number) {
   await db.update(voteData).set({ hasStarted: true }).where(eq(voteData.id, voteId));
 }
@@ -285,13 +269,6 @@ export async function getVoteEntitlementStatus(voteId: number, token: string) {
   return Boolean(result.length);
 }
 
-// TODO: can this be merged into getVoteData()?
-export async function getVoteSecretStatus(voteId: number) {
-  const result = await db.select({ isSecret: voteData.isSecret }).from(voteData).where(eq(voteData.id, voteId));
-  const { isSecret } = result[0];
-  return isSecret;
-}
-
 // set hasVoted property for user
 export async function setUserVoteStatus(voteId: number, userId: string) {
   await db
@@ -307,7 +284,7 @@ export async function getUserVoteStates(voteId: number) {
 }
 
 // get vote metadata to gather and format results
-export async function getVoteResultsMeta(voteId: number) {
+export async function getVoteMeta(voteId: number) {
   const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
   return result[0];
 }
@@ -349,14 +326,6 @@ export async function getCandidates(voteId: number) {
     .where(eq(voteCandidates.voteId, voteId))
     .orderBy(voteCandidates.candidate);
   return result.map(({ candidate }) => candidate);
-}
-
-export async function getPeopleNotVoted(voteId: number) {
-  const result = await db
-    .select({ userId: userVotes.userId })
-    .from(userVotes)
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
-  return result;
 }
 
 // add vote rows for the people who have not voted
