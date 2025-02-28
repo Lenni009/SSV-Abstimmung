@@ -185,9 +185,9 @@ new Elysia({ prefix: '/api' })
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
 
     const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
-    const { title, hasStarted, isClosed } = voteMeta;
+    const { title, hasStarted, isClosed, isPersonVote } = voteMeta;
 
-    const result: VoteDataResponse = { title, candidates, hasStarted, isClosed, isPersonVote: false };
+    const result: VoteDataResponse = { title, isPersonVote, candidates, hasStarted, isClosed };
     return result;
   })
   .post('/vote/:id', async ({ body, params: { id }, cookie: { token }, error }) => {
