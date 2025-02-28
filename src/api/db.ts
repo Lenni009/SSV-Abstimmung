@@ -324,7 +324,7 @@ export async function getCandidates(voteId: number) {
     .select({ candidate: voteCandidates.candidate })
     .from(voteCandidates)
     .where(eq(voteCandidates.voteId, voteId))
-    .orderBy(voteCandidates.candidate);
+    .orderBy(asc(voteCandidates.candidate));
   return result.map(({ candidate }) => candidate);
 }
 
