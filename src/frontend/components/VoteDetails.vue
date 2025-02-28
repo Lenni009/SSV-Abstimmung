@@ -10,7 +10,7 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
 </script>
 
 <template>
-  <section>
+  <section class="overflow-auto">
     <table class="striped">
       <thead>
         <tr>

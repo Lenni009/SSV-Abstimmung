@@ -123,27 +123,29 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
       </div>
     </component>
 
-    <table class="striped">
-      <thead>
-        <tr>
-          <th>Titel</th>
-          <th>Gremium</th>
-          <th>Datum</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="vote in votes"
-          :key="vote.id"
-        >
-          <td>
-            <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
-          </td>
-          <td>{{ vote.board }}</td>
-          <td>{{ formatTimestamp(vote.timestamp) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="overflow-auto">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Titel</th>
+            <th>Gremium</th>
+            <th>Datum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="vote in votes"
+            :key="vote.id"
+          >
+            <td>
+              <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
+            </td>
+            <td>{{ vote.board }}</td>
+            <td>{{ formatTimestamp(vote.timestamp) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="pagination">
       <button
