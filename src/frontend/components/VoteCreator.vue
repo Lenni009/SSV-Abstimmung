@@ -36,8 +36,9 @@ async function requestVoteCreation() {
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
   try {
-    // FIXME: type error due to void return type
-    const { voteId: generatedVoteId } = await createVote(voteData);
+    const createVoteResponse = await createVote(voteData);
+    if (!createVoteResponse) return;
+    const generatedVoteId = createVoteResponse?.voteId;
     router.push(`/create/${generatedVoteId}`);
   } catch (e) {
     console.error(e);
