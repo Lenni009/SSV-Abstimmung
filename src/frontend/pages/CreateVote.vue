@@ -10,6 +10,8 @@ import type { UserObj } from '@/shared/types/contracts';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
+import { autoAnimateOptions } from '../variables/animate';
+import BlockButton from '../components/BlockButton.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -95,8 +97,6 @@ async function startVote() {
       toast.error('Abstimmung konnte nicht gestartet werden');
   }
 }
-
-const autoAnimateOptions = { duration: 150 };
 </script>
 
 <template>
@@ -119,13 +119,8 @@ const autoAnimateOptions = { duration: 150 };
               :key="user.userId"
               class="user-item"
             >
+              <BlockButton @click="requestBlockStatusChange(user)" />
               <span> {{ user.userId }}</span>
-              <button
-                class="outline block-button"
-                @click="requestBlockStatusChange(user)"
-              >
-                ✖
-              </button>
             </div>
           </div>
         </article>
@@ -133,8 +128,8 @@ const autoAnimateOptions = { duration: 150 };
         <article>
           <h3>Blockiert</h3>
           <div
-            class="user-list"
             v-auto-animate="autoAnimateOptions"
+            class="user-list"
           >
             <div
               v-for="user in blockedUsers"
@@ -168,6 +163,7 @@ const autoAnimateOptions = { duration: 150 };
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 
   h2 {
     margin: 0;
@@ -199,14 +195,6 @@ const autoAnimateOptions = { duration: 150 };
       display: flex;
       gap: 1rem;
       align-items: center;
-
-      .block-button {
-        aspect-ratio: 1;
-        display: inline-flex;
-        place-items: center;
-        font-family: sans-serif;
-        color: red;
-      }
     }
   }
 }

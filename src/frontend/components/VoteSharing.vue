@@ -39,8 +39,8 @@ function copyUrl() {
       >
         <Icon
           :icon="copyBtnIcon"
-          width="24"
           height="24"
+          width="24"
         />
       </button>
     </div>
@@ -58,12 +58,12 @@ function copyUrl() {
   font-size: larger;
 
   .vote-link {
-    margin-block-end: 0.5rem;
-  }
-
-  .copy-btn {
+    display: flex;
+    flex-wrap: wrap;
     margin-block-end: 1rem;
-    margin-inline-start: 1rem;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 1rem;
   }
 }
 

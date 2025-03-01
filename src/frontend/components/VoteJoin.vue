@@ -51,7 +51,12 @@ async function joinVote() {
           id="idInput"
           type="text"
         />
-        <button :aria-busy="isLoading">Beitreten</button>
+        <button
+          :aria-busy="isLoading"
+          :disabled="!inputVoteId"
+        >
+          Beitreten
+        </button>
       </fieldset>
     </form>
   </article>

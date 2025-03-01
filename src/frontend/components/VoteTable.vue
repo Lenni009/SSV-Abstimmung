@@ -3,11 +3,18 @@ import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../variables/boards';
 import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
-import { refDebounced, useOffsetPagination } from '@vueuse/core';
+import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
 import type { VoteObject } from '@/shared/types/contracts';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
+
+const breakpoints = useBreakpoints({
+  tablet: 768,
+});
+
+const activeBreakpoint = breakpoints.active();
+const isMobile = computed(() => !activeBreakpoint.value);
 
 const toast = useToast();
 const { isLoggedIn } = useAuthState();
@@ -68,66 +75,77 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 <template>
   <article>
     <h2>Vergangene Abstimmungen</h2>
-    <div class="filter">
-      <search>
-        <input
-          v-model.trim="rawSearchText"
-          placeholder="Durchsuchen"
-          type="search"
-        />
-      </search>
-      <div class="board-select">
-        <select v-model="filter.board">
-          <option
-            value=""
-            class="text-italic"
-          >
-            Gremium auswählen
-          </option>
-          <option
-            v-for="board in availableBoards"
-            :value="board"
-          >
-            {{ board }}
-          </option>
-        </select>
+    <component :is="isMobile ? 'details' : 'div'">
+      <summary
+        v-if="isMobile"
+        class="outline"
+        role="button"
+      >
+        Filter
+      </summary>
+      <div class="filter">
+        <search>
+          <input
+            v-model.trim="rawSearchText"
+            placeholder="Durchsuchen"
+            type="search"
+          />
+        </search>
+        <div>
+          <select v-model="filter.board">
+            <option
+              value=""
+              class="text-italic"
+            >
+              Gremium auswählen
+            </option>
+            <option
+              v-for="board in availableBoards"
+              :value="board"
+            >
+              {{ board }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <input
+            v-model="filter.date"
+            type="date"
+          />
+        </div>
+        <label v-if="isLoggedIn">
+          <input
+            v-model="filter.myVotes"
+            type="checkbox"
+          />
+          <span>Meine Abstimmungen</span>
+        </label>
       </div>
-      <div>
-        <input
-          v-model="filter.date"
-          type="date"
-        />
-      </div>
-      <label v-if="isLoggedIn">
-        <input
-          v-model="filter.myVotes"
-          type="checkbox"
-        />
-        <span>Meine Abstimmungen</span>
-      </label>
-    </div>
+    </component>
 
-    <table class="striped">
-      <thead>
-        <tr>
-          <th>Titel</th>
-          <th>Gremium</th>
-          <th>Datum</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="vote in votes"
-          :key="vote.id"
-        >
-          <td>
-            <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
-          </td>
-          <td>{{ vote.board }}</td>
-          <td>{{ formatTimestamp(vote.timestamp) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="overflow-auto">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Titel</th>
+            <th>Gremium</th>
+            <th>Datum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="vote in votes"
+            :key="vote.id"
+          >
+            <td>
+              <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
+            </td>
+            <td>{{ vote.board }}</td>
+            <td>{{ formatTimestamp(vote.timestamp) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="pagination">
       <button
@@ -177,10 +195,15 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  margin-block-end: var(--pico-spacing);
 
-  .board-select {
-    display: flex;
-    flex-direction: column;
+  & > :not(:has(input[type='checkbox'])) {
+    flex-grow: 1;
+  }
+
+  * {
+    margin-block-end: 0;
   }
 }
 

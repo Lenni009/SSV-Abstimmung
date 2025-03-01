@@ -13,3 +13,15 @@ html {
 .text-italic {
   font-style: italic;
 }
+
+.overflow-auto:has(> table) {
+  margin-block-end: 1rem;
+
+  table {
+    margin: 0;
+  }
+}
+
+fieldset {
+  margin: 0 !important;
+}

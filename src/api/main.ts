@@ -7,7 +7,6 @@ import {
   getClosedVotes,
   getUserBlockStatus,
   getUserVoteCreatorStatus,
-  getVoteData,
   startVote,
   storeToken,
   disconnectUser,
@@ -15,19 +14,16 @@ import {
   setBlockStatus,
   getConnectedUsers,
   revokeToken,
-  getVoteEntitlementStatus,
   getVoteOpenStatus,
   addPersonBallot,
   addNormalBallot,
-  getVoteSecretStatus,
   setUserVoteStatus,
   getUserVoteStates,
   getUserVoteStatus,
-  getVoteResultsMeta,
+  getVoteMeta,
   getPersonVoteResults,
   getNormalVoteResults,
   getCandidates,
-  getPeopleNotVoted,
   enterPersonAutoAbstain,
   enterNormalAutoAbstain,
   setEntitlement,
@@ -97,7 +93,7 @@ new Elysia({ prefix: '/api' })
     if (isOpen) return error('Forbidden');
 
     const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
-      getVoteResultsMeta(voteId),
+      getVoteMeta(voteId),
       getAutoAbstainVoters(voteId),
       getEntitledPeople(voteId),
     ]);
@@ -138,7 +134,7 @@ new Elysia({ prefix: '/api' })
         voteNumbers[option] ??= 0;
       }
 
-      const sortedVoteNumbers = sortObjectBasedOnArray(voteNumbers, votingOptions);
+      const sortedVoteNumbers = isPersonVote ? voteNumbers : sortObjectBasedOnArray(voteNumbers, votingOptions);
 
       const voteData: VoteResultsResponse = {
         ...voteMetaResponse,
@@ -169,10 +165,10 @@ new Elysia({ prefix: '/api' })
     if (!token.value) return error('Unauthorized');
     const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
     if (!isVoteCreator) return error('Forbidden');
-    const voteMeta = getVoteResultsMeta(voteId);
-    const peopleNotVotedPromise = getPeopleNotVoted(voteId);
+    const voteMeta = getVoteMeta(voteId);
+    const peopleNotVotedPromise = getAutoAbstainVoters(voteId);
     const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
-    const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
+    const autoAbstainEntries = peopleNotVoted.map((userId) => {
       if (isPersonVote) {
         return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
       } else {
@@ -187,38 +183,32 @@ new Elysia({ prefix: '/api' })
   .get('/vote/:id', async ({ params: { id }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const voteData = await getVoteData(voteId);
 
-    const result = voteData.reduce<VoteDataResponse>(
-      (acc, item) => {
-        // Initialize the accumulated result if it's empty
-        if (!acc.title) {
-          acc.title = item.title ?? '';
-          acc.isPersonVote = Boolean(item.isPersonVote);
-          acc.candidates = [];
-          acc.hasStarted = Boolean(item.hasStarted);
-          acc.isClosed = Boolean(item.isClosed);
-        }
+    const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
+    const { title, hasStarted, isClosed, isPersonVote } = voteMeta;
 
-        // Push the candidate to the candidates array
-        if (item.candidate) acc.candidates.push(item.candidate);
-
-        return acc;
-      },
-      { title: '', isPersonVote: false, candidates: [], hasStarted: false, isClosed: false }
-    );
+    const result: VoteDataResponse = { title, isPersonVote, candidates, hasStarted, isClosed };
     return result;
   })
   .post('/vote/:id', async ({ body, params: { id }, cookie: { token }, error }) => {
     const voteId = parseInt(id);
     if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
     if (!token.value) return error('Unauthorized');
-    const isOpen = getVoteOpenStatus(voteId);
-    const isAllowedToVote = getVoteEntitlementStatus(voteId, token.value);
-    if (!(await isOpen) || !(await isAllowedToVote)) return error('Forbidden');
+
+    const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
+      getVoteMeta(voteId),
+      getEntitledPeople(voteId),
+      getUserIdFromToken(token.value),
+    ]);
+
+    const isOpen = hasStarted && !isClosed;
+    const isAllowedToVote = entitledPeople.includes(userId);
+    if (!isOpen || !isAllowedToVote) return error('Forbidden');
+
     const voteData: VoteSubmission = JSON.parse(body);
-    const isSecret = await getVoteSecretStatus(voteId);
-    const userId = await getUserIdFromToken(token.value);
+    if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+      return error('Bad Request');
+
     const userIdToEnterInDB = isSecret ? null : userId;
     if (voteData.voteType === 'normal') {
       if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');

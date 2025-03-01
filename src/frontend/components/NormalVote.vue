@@ -81,7 +81,7 @@ async function submitVote() {
 <style scoped>
 .vote-wrapper {
   display: flex;
-  gap: 3rem;
+  gap: 1rem 3rem;
   margin-block-end: 1rem;
 
   .option-wrapper {
