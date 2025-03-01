@@ -156,10 +156,6 @@ async function requestVoteCreation() {
   display: flex;
   gap: 1rem;
 
-  fieldset {
-    margin: 0;
-  }
-
   /* target next direct sibling */
   & + * {
     margin-block-start: 0.5rem;

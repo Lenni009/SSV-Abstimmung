@@ -61,9 +61,3 @@ async function joinVote() {
     </form>
   </article>
 </template>
-
-<style scoped>
-fieldset {
-  margin: 0;
-}
-</style>
