@@ -163,6 +163,7 @@ async function startVote() {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 
   h2 {
     margin: 0;
