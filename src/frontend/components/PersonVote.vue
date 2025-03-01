@@ -36,7 +36,7 @@ async function submitVote() {
 <template>
   <article>
     <h2>Abstimmung</h2>
-    <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen</p>.
+    <p>Du hast insgesamt <span class="text-bold">3</span> Stimmen.</p>
     <p class="text-bold">{{ title }}</p>
     <article
       v-for="candidate in candidates"
