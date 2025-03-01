@@ -113,6 +113,7 @@ export async function revokeToken(token: string) {
 
 export async function getUserIdFromToken(token: string) {
   const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
+  // FIXME: result[] is potentially empty!
   const { userId } = result[0];
   return userId;
 }
