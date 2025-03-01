@@ -43,13 +43,15 @@ async function submitVote() {
       class="person-vote-card"
     >
       <div>{{ candidate }}</div>
-      <input
-        v-for="n in amounfOfValidVotes"
-        v-model="boxes"
-        :value="`${candidate}-${n}`"
-        :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-        type="checkbox"
-      />
+      <div class="vote-boxes">
+        <input
+          v-for="n in amounfOfValidVotes"
+          v-model="boxes"
+          :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+          :value="`${candidate}-${n}`"
+          type="checkbox"
+        />
+      </div>
     </article>
     <button @click="submitVote">Abschicken</button>
   </article>
@@ -58,7 +60,14 @@ async function submitVote() {
 <style scoped>
 .person-vote-card {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: end;
+
+  .vote-boxes {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
 }
 </style>
