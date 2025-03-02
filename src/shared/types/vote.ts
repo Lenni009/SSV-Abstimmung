@@ -1,6 +1,7 @@
 import type { normalVotes, personVotes } from '@/api/db/schema';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { z } from 'zod';
+import { amountOfValidVotes } from '../variables/vote';
 
 export type NormalVote = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 export type PersonVote = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
@@ -15,7 +16,7 @@ export type NormalVoteSubmission = z.infer<typeof NormalVoteSubmission>;
 // submits a ballot for a person
 export const PersonVoteSubmission = z.object({
   voteType: z.literal('person'),
-  votes: z.string().array(),
+  votes: z.string().array().max(amountOfValidVotes),
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 
