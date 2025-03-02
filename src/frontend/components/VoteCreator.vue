@@ -38,14 +38,10 @@ async function requestVoteCreation() {
     isSecret: isSecret.value,
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
-  try {
-    const createVoteResponse = await createVote(voteData);
-    if (!createVoteResponse) return;
-    const generatedVoteId = createVoteResponse?.voteId;
-    router.push(`/create/${generatedVoteId}`);
-  } catch (e) {
-    console.error(e);
-  }
+  const createVoteResponse = await createVote(voteData);
+  if (!createVoteResponse) return;
+  const generatedVoteId = createVoteResponse?.voteId;
+  router.push(`/create/${generatedVoteId}`);
 }
 </script>
 

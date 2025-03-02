@@ -23,12 +23,8 @@ const voteTitle = ref('');
 const connectedUsers = ref<UserObj[]>([]);
 
 async function updateConnectedUsers() {
-  try {
-    const connectedUsersResponse = await getUsers(voteId.value);
-    connectedUsers.value = connectedUsersResponse;
-  } catch (e) {
-    console.error(e);
-  }
+  const connectedUsersResponse = await getUsers(voteId.value);
+  if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -43,12 +39,8 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 onMounted(async () => {
-  try {
-    const voteData = await getVoteData(voteId.value);
-    voteTitle.value = voteData.title;
-  } catch (e) {
-    console.error(e);
-  }
+  const voteData = await getVoteData(voteId.value);
+  if (voteData) voteTitle.value = voteData.title;
 });
 
 const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));

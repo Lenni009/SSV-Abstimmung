@@ -20,26 +20,22 @@ const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 
 onMounted(async () => {
-  try {
-    const { hasVoted, isCreator } = await requestUserVoteData(voteId.value);
-    isVoteCreator.value = isCreator;
-    isVoteRecorded.value = hasVoted;
-  } catch (e) {
-    console.error(e);
-  }
+  const userVoteData = await requestUserVoteData(voteId.value);
+  if (!userVoteData) return;
+  const { hasVoted, isCreator } = userVoteData;
+  isVoteCreator.value = isCreator;
+  isVoteRecorded.value = hasVoted;
 });
 
 const amountOfPeopleNotVoted = ref<number>();
 const amountOfPeopleVoted = ref<number>();
 
 async function assignVoteNumbers() {
-  try {
-    const { voted, notVoted } = await requestVoteNumbers(voteId.value);
-    amountOfPeopleVoted.value = voted;
-    amountOfPeopleNotVoted.value = notVoted;
-  } catch (e) {
-    console.error(e);
-  }
+  const voteNumbers = await requestVoteNumbers(voteId.value);
+  if (!voteNumbers) return;
+  const { voted, notVoted } = voteNumbers;
+  amountOfPeopleVoted.value = voted;
+  amountOfPeopleNotVoted.value = notVoted;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {

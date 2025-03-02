@@ -36,11 +36,8 @@ async function assignVoteData() {
 
 async function assignBlockStatus() {
   if (!isLoggedIn.value) return;
-  try {
-    isBlocked.value = await getBlockStatus(voteId.value);
-  } catch (e) {
-    console.error(e);
-  }
+  const blockStatus = await getBlockStatus(voteId.value);
+  if (blockStatus !== undefined) isBlocked.value = blockStatus;
 }
 
 const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
