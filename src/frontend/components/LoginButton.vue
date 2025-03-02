@@ -5,6 +5,8 @@ import type { LoginRequest } from '@/shared/types/contracts';
 import { buildApiPath } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
+import { isObject } from '../typeGuards/isObject';
+import { errorMessages } from '../variables/toastMessages';
 
 const userName = ref(''); // TODO: use proper dynamic user name
 const { isLoggedIn } = useAuthState();
@@ -29,7 +31,7 @@ async function changeLoginStatus() {
     if (loginResponse.statusText === 'OK') {
       isLoggedIn.value = !isLoggedIn.value;
     } else {
-      toast.error('Anmeldung fehlgeschlagen!');
+      toast.error(errorMessages.loginFailed);
     }
   } else {
     const logoutResponse = await fetch(buildApiPath('/logout'), {
@@ -40,7 +42,7 @@ async function changeLoginStatus() {
       isLoggedIn.value = !isLoggedIn.value;
       userName.value = '';
     } else {
-      toast.error('Abmeldung fehlgeschlagen!');
+      toast.error(errorMessages.logoutFailed);
     }
   }
 }
@@ -58,13 +60,15 @@ onMounted(async () => {
       break;
 
     case 'OK': {
-      const { userId } = await authResponse.json();
+      const authJson: unknown = await authResponse.json();
+      if (!isObject(authJson) || !('userId' in authJson) || typeof authJson.userId !== 'string') break;
+      const { userId } = authJson;
       userName.value = userId;
       break;
     }
 
     default:
-      toast.error('Authentifizierung fehlgeschlagen!');
+      toast.error(errorMessages.authFailed);
   }
 });
 </script>

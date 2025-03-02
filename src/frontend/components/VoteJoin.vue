@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
 import { getVoteData } from '../helpers/api';
 import { useToast } from 'vue-toastification';
+import { errorMessages, infoMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -19,16 +20,16 @@ async function joinVote() {
   try {
     const { voteData } = await getVoteData(inputVoteId.value);
     if (!voteData.title) {
-      toast.error('Die Abstimmung existiert nicht');
+      toast.error(errorMessages.voteDoesntExist);
       return;
     }
 
     if (voteData.isClosed) {
       router.push(`/results/${inputVoteId.value}`);
-      toast.info('Abstimmung ist bereits beendet');
+      toast.info(infoMessages.voteAlreadyClosed);
     } else if (voteData.hasStarted || !isLoggedIn.value) {
       router.push(`/watch/${inputVoteId.value}`);
-      if (!voteData.hasStarted && !isLoggedIn) toast.info('Du musst angemeldet sein, um teilzunehmen');
+      if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
     } else {
       router.push(`/vote/${inputVoteId.value}`);
     }

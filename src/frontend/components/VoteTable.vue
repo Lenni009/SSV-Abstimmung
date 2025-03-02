@@ -8,6 +8,9 @@ import { pageSize } from '../../shared/variables/pagination';
 import type { VoteObject } from '@/shared/types/contracts';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
+import { isObject } from '../typeGuards/isObject';
+import { isVoteObject } from '../typeGuards/vote';
+import { errorMessages } from '../variables/toastMessages';
 
 const breakpoints = useBreakpoints({
   tablet: 768,
@@ -58,13 +61,23 @@ async function getPastVotes() {
   });
 
   if (pastVoteResponse.statusText !== 'OK') {
-    toast.error('Abstimmungen konnten nicht geladen werden');
+    toast.error(errorMessages.multiVoteLoadFailed);
     return;
   }
 
-  const pastVotes = await pastVoteResponse.json();
-  votes.value = pastVotes.votes;
-  totalAmountOfVotes.value = pastVotes.totalVotes;
+  const pastVotes: unknown = await pastVoteResponse.json();
+  // I tried to break this up into multiple constants, but TS wouldn't narrow the type for some reason
+  if (
+    !isObject(pastVotes) ||
+    !('totalVotes' in pastVotes) ||
+    typeof pastVotes.totalVotes !== 'number' ||
+    !('votes' in pastVotes) ||
+    !Array.isArray(pastVotes.votes) ||
+    !pastVotes.votes.every(isVoteObject)
+  )
+    return;
+  votes.value = pastVotes.votes; // VoteObject[]
+  totalAmountOfVotes.value = pastVotes.totalVotes; // number
 }
 
 watch([offset, filter], getPastVotes, { immediate: true });

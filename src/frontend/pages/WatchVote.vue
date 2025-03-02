@@ -8,6 +8,7 @@ import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -77,11 +78,11 @@ async function endVote() {
 
     case 'Unauthorized':
     case 'Forbidden':
-      toast.error('Nur die erstellende Person kann die Abstimmung beenden');
+      toast.error(errorMessages.onlyCreatorCanClose);
       break;
 
     default:
-      toast.error('Abstimmung konnte nicht beendet werden');
+      toast.error(errorMessages.voteCloseFailed);
   }
 }
 

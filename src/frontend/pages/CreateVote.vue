@@ -12,6 +12,7 @@ import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../variables/animate';
 import BlockButton from '../components/BlockButton.vue';
+import { errorMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -66,7 +67,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
     if (isBlocked === !oldBlockStatus) {
       send(webSocketMessages.block); // if client and server agree on the correct state, broadcast the change
     } else {
-      toast.error('Block-Status Update fehlgeschlagen'); // if they don't agree, notify the user about the mismatch
+      toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
@@ -90,11 +91,11 @@ async function startVote() {
 
     case 'Unauthorized':
     case 'Forbidden':
-      toast.error('Nur die erstellende Person kann die Abstimmung starten');
+      toast.error(errorMessages.onlyCreatorCanStart);
       break;
 
     default:
-      toast.error('Abstimmung konnte nicht gestartet werden');
+      toast.error(errorMessages.voteStartFailed);
   }
 }
 </script>
