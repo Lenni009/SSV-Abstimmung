@@ -17,27 +17,23 @@ const isLoading = ref(false);
 
 async function joinVote() {
   isLoading.value = true;
-  try {
-    const { voteData } = await getVoteData(inputVoteId.value);
-    if (!voteData.title) {
-      toast.error(errorMessages.voteDoesntExist);
-      return;
-    }
-
-    if (voteData.isClosed) {
-      router.push(`/results/${inputVoteId.value}`);
-      toast.info(infoMessages.voteAlreadyClosed);
-    } else if (voteData.hasStarted || !isLoggedIn.value) {
-      router.push(`/watch/${inputVoteId.value}`);
-      if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
-    } else {
-      router.push(`/vote/${inputVoteId.value}`);
-    }
-  } catch (e) {
-    console.error(e);
-  } finally {
+  const voteData = await getVoteData(inputVoteId.value);
+  if (!voteData) {
+    toast.error(errorMessages.voteDoesntExist);
     isLoading.value = false;
+    return;
   }
+
+  if (voteData.isClosed) {
+    router.push(`/results/${inputVoteId.value}`);
+    toast.info(infoMessages.voteAlreadyClosed);
+  } else if (voteData.hasStarted || !isLoggedIn.value) {
+    router.push(`/watch/${inputVoteId.value}`);
+    if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
+  } else {
+    router.push(`/vote/${inputVoteId.value}`);
+  }
+  isLoading.value = false;
 }
 </script>
 

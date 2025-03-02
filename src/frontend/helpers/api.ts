@@ -4,7 +4,7 @@ import {
   type VoteCreationResponse,
   type VoteSubmission,
 } from '@/shared/types/vote';
-import { type VoteResultsResponse } from '@/shared/types/results';
+import { VoteResultsResponse } from '@/shared/types/results';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
 import { z } from 'zod';
@@ -25,17 +25,15 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
 
   const voteIdResponse: unknown = await voteRequest.json();
 
-  if (
-    !voteIdResponse ||
-    typeof voteIdResponse !== 'object' ||
-    !('voteId' in voteIdResponse) ||
-    typeof voteIdResponse.voteId !== 'number'
-  ) {
+  const voteIdStructure = z.object({ voteId: z.number().int().positive() });
+  const { success, data } = voteIdStructure.safeParse(voteIdResponse);
+
+  if (!success) {
     toast.error(errorMessages.typeError);
     return;
   }
 
-  const { voteId } = voteIdResponse;
+  const { voteId } = data;
   return { voteId };
 }
 
@@ -158,13 +156,33 @@ export async function requestUserVoteData(voteId: string) {
 export async function requestVoteNumbers(voteId: string) {
   const userVoteNumbersResponse = await fetch(buildApiPath(`/uservotes/${voteId}`));
   if (userVoteNumbersResponse.statusText !== 'OK') toast.error(errorMessages.voteCountFailed);
-  const userVoteNumbers: { voted: number; notVoted: number } = await userVoteNumbersResponse.json();
-  return userVoteNumbers;
+  const userVoteNumbers: unknown = await userVoteNumbersResponse.json();
+
+  const userVoteNumbersStructure = z.object({
+    voted: z.number().int().nonnegative(),
+    notVoted: z.number().int().nonnegative(),
+  });
+  const { success, data } = userVoteNumbersStructure.safeParse(userVoteNumbers);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  return data;
 }
 
 export async function getVoteResults(voteId: string) {
   const voteResultResponse = await fetch(buildApiPath(`/result/${voteId}`));
   if (voteResultResponse.statusText !== 'OK') toast.error(errorMessages.resultsFailed);
-  const voteResults: VoteResultsResponse = await voteResultResponse.json();
-  return voteResults;
+  const voteResults: unknown = await voteResultResponse.json();
+
+  const { success, data } = VoteResultsResponse.safeParse(voteResults);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  return data;
 }
