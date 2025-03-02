@@ -1,4 +1,4 @@
-import type { VoteResultsResponse } from '@/shared/types/contracts';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import { csvHead, csvSeparator } from '../variables/export';
 import { formatTimestamp } from './time';
 

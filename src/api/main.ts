@@ -31,15 +31,14 @@ import {
   getAutoAbstainVoters,
 } from './db';
 import type {
-  VoteResultsMetaResponse,
-  LoginRequest,
   VoteCreationRequest,
   VoteDataResponse,
-  VoteResultsResponse,
   VoteSubmission,
   PersonVote,
   VoteObject,
-} from '../shared/types/contracts';
+} from '../shared/types/vote';
+import type { LoginRequest } from '../shared/types/auth';
+import type { VoteResultsMetaResponse, VoteResultsResponse } from '../shared/types/results';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { pageSize } from '@/shared/variables/pagination';

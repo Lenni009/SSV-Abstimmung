@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router';
 import { buildApiPath, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
-import type { UserObj } from '@/shared/types/contracts';
+import type { UserObj } from '@/shared/types/user';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
@@ -44,7 +44,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 onMounted(async () => {
   try {
-    const { voteData } = await getVoteData(voteId.value);
+    const voteData = await getVoteData(voteId.value);
     voteTitle.value = voteData.title;
   } catch (e) {
     console.error(e);

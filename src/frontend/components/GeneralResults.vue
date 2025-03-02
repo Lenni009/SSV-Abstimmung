@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VoteResultsResponse } from '@/shared/types/contracts';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import { computed } from 'vue';
 
 const props = defineProps<VoteResultsResponse>();

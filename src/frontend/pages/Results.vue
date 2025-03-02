@@ -3,7 +3,7 @@ import ResultsTitle from '../components/ResultsTitle.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
-import type { VoteResultsResponse } from '@/shared/types/contracts';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import ExportButton from '../components/ExportButton.vue';
 import { onMounted, ref } from 'vue';
 import { getVoteResults } from '../helpers/api';

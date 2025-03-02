@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
-import type { PersonVoteSubmission } from '@/shared/types/contracts';
+import type { PersonVoteSubmission } from '@/shared/types/vote';
 import { sendVote } from '../helpers/api';
 import { amounfOfValidVotes } from '@/shared/variables/vote';
 

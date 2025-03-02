@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { sendVote } from '../helpers/api';
 import { voteOptions } from '../../shared/variables/voteOptions';
-import type { NormalVoteSubmission } from '@/shared/types/contracts';
+import type { NormalVoteSubmission } from '@/shared/types/vote';
 import type { ValueOf } from '@/shared/types/utility';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';

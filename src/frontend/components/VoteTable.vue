@@ -5,12 +5,11 @@ import { buildApiPath } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
-import type { VoteObject } from '@/shared/types/contracts';
+import { VoteObject } from '@/shared/types/vote';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { isObject } from '../typeGuards/isObject';
-import { isVoteObject } from '../typeGuards/vote';
 import { errorMessages } from '../variables/toastMessages';
+import { z } from 'zod';
 
 const breakpoints = useBreakpoints({
   tablet: 768,
@@ -66,18 +65,20 @@ async function getPastVotes() {
   }
 
   const pastVotes: unknown = await pastVoteResponse.json();
-  // I tried to break this up into multiple constants, but TS wouldn't narrow the type for some reason
-  if (
-    !isObject(pastVotes) ||
-    !('totalVotes' in pastVotes) ||
-    typeof pastVotes.totalVotes !== 'number' ||
-    !('votes' in pastVotes) ||
-    !Array.isArray(pastVotes.votes) ||
-    !pastVotes.votes.every(isVoteObject)
-  )
+
+  const pastVotesStructure = z.object({
+    totalVotes: z.number().int().nonnegative(),
+    votes: VoteObject.array(),
+  });
+  const { success, data } = pastVotesStructure.safeParse(pastVotes);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
     return;
-  votes.value = pastVotes.votes; // VoteObject[]
-  totalAmountOfVotes.value = pastVotes.totalVotes; // number
+  }
+
+  votes.value = data.votes; // VoteObject[]
+  totalAmountOfVotes.value = data.totalVotes; // number
 }
 
 watch([offset, filter], getPastVotes, { immediate: true });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VoteCreationRequest } from '@/shared/types/contracts';
+import type { VoteCreationRequest } from '@/shared/types/vote';
 import { ref } from 'vue';
 import { createVote } from '../helpers/api';
 import BoardInput from './BoardInput.vue';

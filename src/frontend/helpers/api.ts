@@ -1,17 +1,14 @@
-import type {
-  UserBlockStatusResponse,
-  UserObj,
-  VoteCreationRequest,
-  VoteCreationResponse,
-  VoteResultsResponse,
-  VoteSubmission,
-} from '@/shared/types/contracts';
-import { defineAsyncComponent } from 'vue';
+import {
+  VoteDataResponse,
+  type VoteCreationRequest,
+  type VoteCreationResponse,
+  type VoteSubmission,
+} from '@/shared/types/vote';
+import { type VoteResultsResponse } from '@/shared/types/results';
 import { useToast } from 'vue-toastification';
-import { isVoteDataResponse } from '../typeGuards/vote';
 import { errorMessages } from '../variables/toastMessages';
-import PersonVote from '../components/PersonVote.vue';
-import NormalVote from '../components/NormalVote.vue';
+import { z } from 'zod';
+import { UserObj } from '@/shared/types/user';
 
 export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
 
@@ -42,7 +39,6 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
   return { voteId };
 }
 
-// TODO: split this into two functions, one for data fetching, the other for getting the component
 export async function getVoteData(voteId: string) {
   const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`));
 
@@ -50,21 +46,14 @@ export async function getVoteData(voteId: string) {
 
   const voteData: unknown = await voteDataRaw.json();
 
-  if (!isVoteDataResponse(voteData)) {
+  const { success, data } = VoteDataResponse.safeParse(voteData);
+
+  if (!success) {
     toast.error(errorMessages.typeError);
     return;
   }
 
-  const { isPersonVote } = voteData;
-
-  const componentToUse = defineAsyncComponent<typeof PersonVote | typeof NormalVote>(
-    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
-  );
-
-  return {
-    voteData,
-    componentToUse,
-  };
+  return data;
 }
 
 export async function getBlockStatus(voteId: string) {
@@ -74,7 +63,17 @@ export async function getBlockStatus(voteId: string) {
 
   if (isBlockedRaw.statusText !== 'OK') toast.error(errorMessages.blockStatusRequestFailed);
 
-  const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
+  const isBlockedResponse: unknown = await isBlockedRaw.json();
+
+  const responseStructure = z.object({ isBlocked: z.boolean() });
+  const { success, data } = responseStructure.safeParse(isBlockedResponse);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  const { isBlocked } = data;
   return isBlocked;
 }
 
@@ -87,7 +86,16 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
 
   if (newBlockStatusResponse.statusText !== 'OK') toast.error(errorMessages.blockFailed);
 
-  const { isBlocked }: { isBlocked: boolean } = await newBlockStatusResponse.json();
+  const newBlockStatus: unknown = await newBlockStatusResponse.json();
+
+  const newBlockStatusStructure = z.object({ isBlocked: z.boolean() });
+  const { success, data } = newBlockStatusStructure.safeParse(newBlockStatus);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+  const { isBlocked } = data;
   return isBlocked;
 }
 
@@ -102,8 +110,17 @@ export async function connectToVote(voteId: string) {
 export async function getUsers(voteId: string) {
   const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`));
   if (connectedUsersResponse.statusText !== 'OK') toast.error(errorMessages.participantsListLoadFailed);
-  const connectedUsers: UserObj[] = await connectedUsersResponse.json();
-  return connectedUsers;
+  const connectedUsers: unknown = await connectedUsersResponse.json();
+
+  const connectedUsersStructure = UserObj.array();
+  const { success, data } = connectedUsersStructure.safeParse(connectedUsers);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  return data;
 }
 
 export async function sendVote(voteId: string, data: VoteSubmission) {
@@ -120,8 +137,21 @@ export async function requestUserVoteData(voteId: string) {
     credentials: 'include',
   });
   if (userVoteStatusResponse.statusText !== 'OK') toast.error(errorMessages.metaFailed);
-  const userVoteData: { hasVoted: boolean; isCreator: boolean } = await userVoteStatusResponse.json();
-  return userVoteData;
+  const userVoteData: unknown = await userVoteStatusResponse.json();
+
+  const userVoteDataObject = z.object({
+    hasVoted: z.boolean(),
+    isCreator: z.boolean(),
+  });
+
+  const { data, success } = userVoteDataObject.safeParse(userVoteData);
+
+  if (!success) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  return data;
 }
 
 // x people have voted, y people have not voted

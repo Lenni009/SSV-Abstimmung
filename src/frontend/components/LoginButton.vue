@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
-import type { LoginRequest } from '@/shared/types/contracts';
+import type { LoginRequest } from '@/shared/types/auth';
 import { buildApiPath } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { isObject } from '../typeGuards/isObject';
+import { z } from 'zod';
 import { errorMessages } from '../variables/toastMessages';
 
 const userName = ref(''); // TODO: use proper dynamic user name
@@ -61,8 +61,13 @@ onMounted(async () => {
 
     case 'OK': {
       const authJson: unknown = await authResponse.json();
-      if (!isObject(authJson) || !('userId' in authJson) || typeof authJson.userId !== 'string') break;
-      const { userId } = authJson;
+      const authJsonStructure = z.object({ userId: z.string() });
+      const { success, data } = authJsonStructure.safeParse(authJson);
+      if (!success) {
+        toast.error(errorMessages.typeError);
+        break;
+      }
+      const { userId } = data;
       userName.value = userId;
       break;
     }
