@@ -5,9 +5,9 @@
     <section>
       <p>
         Diese Datenschutzerklärung informiert Sie über die Art, den Umfang und den Zweck der Erhebung und Verwendung
-        personenbezogener Daten des HTWK Linktrees. Die App wird als privates Projekt betrieben und speichert oder
-        verarbeitet keine Nutzerdaten. Das Hosting erfolgt über die Server des Fachschaftsrats Informatik & Medien der
-        HTWK Leipzig.
+        personenbezogener Daten der SSV-Abstimmungs App. Die App verarbeitet nur die zum Betrieb notwendigen und
+        sichtbaren Daten. Es werden keinerlei analytische Daten erhoben. Das Hosting erfolgt über die Server des
+        Fachschaftsrats Informatik & Medien der HTWK Leipzig.
       </p>
     </section>
 
@@ -17,9 +17,11 @@
       <h4>Nutzung der App</h4>
 
       <p>
-        Die Link-Favoriten sowie die Sortierung der Einträge werden lokal auf dem Gerät gespeichert und verarbeitet und
-        nie an externe Geräte übertragen. Ansonsten werden keine personenbezogenen Daten erhoben und gespeichert.
-        Keinerlei Daten verlassen das lokale Gerät.
+        Für den Login wird der Name übertragen und dauerhaft gespeichert, um später die Person wieder zuordnen zu
+        können. Bei Stimmabgabe wird der Name der Person, sowie die abgegebene Stimme übertragen. Falls die Abstimmung
+        geheim ist, wird der Name nicht mit der Stimme gespeichert. In dem Fall dient die Speicherung dazu, keine
+        doppelten Stimmabgaben zuzulassen. Die gespeicherten Daten sind ausschließlich innerhalb der App einsehbar und
+        werden nicht mit Dritten geteilt. Es werden keine analytischen Daten erhoben.
       </p>
 
       <h4>Hosting</h4>
@@ -54,8 +56,8 @@
 
       <p>
         Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen
-        Anforderungen entspricht oder um Änderungen des HTWK Linktrees in der Datenschutzerklärung umzusetzen. Für Ihren
-        erneuten Besuch gilt dann die neue Datenschutzerklärung.
+        Anforderungen entspricht oder um Änderungen der SSV-Abstimmungs App in der Datenschutzerklärung umzusetzen. Für
+        Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
       </p>
     </section>
   </main>
