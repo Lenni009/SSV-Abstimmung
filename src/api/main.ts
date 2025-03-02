@@ -38,6 +38,7 @@ import type {
   VoteResultsResponse,
   VoteSubmission,
   PersonVote,
+  VoteObject,
 } from '../shared/types/contracts';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
@@ -153,7 +154,7 @@ new Elysia({ prefix: '/api' })
   // get all closed votes (for dashboard table)
   .get('/results', async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
     const offsetNumber = parseInt(offset ?? '0');
-    const closedVotes = await getClosedVotes(searchText, board, date, myVotes, token.value);
+    const closedVotes: VoteObject[] = await getClosedVotes(searchText, board, date, myVotes, token.value);
     const totalVotes = closedVotes.length;
     const votes = closedVotes.slice(offsetNumber, offsetNumber + pageSize + 1);
     return { totalVotes, votes };
