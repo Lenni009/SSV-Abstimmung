@@ -42,7 +42,7 @@ import type { VoteResultsMetaResponse, VoteResultsResponse } from '../shared/typ
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { pageSize } from '@/shared/variables/pagination';
-import { amounfOfValidVotes } from '@/shared/variables/vote';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 import {
   convertToPersonVoteStructure,
   generateDetailItem,
@@ -214,7 +214,7 @@ new Elysia({ prefix: '/api' })
       if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
       await addNormalBallot(voteId, userIdToEnterInDB, voteData);
     } else {
-      voteData.votes = voteData.votes.slice(0, amounfOfValidVotes);
+      voteData.votes = voteData.votes.slice(0, amountOfValidVotes);
       await addPersonBallot(voteId, userIdToEnterInDB, voteData);
     }
     await setUserVoteStatus(voteId, userId);

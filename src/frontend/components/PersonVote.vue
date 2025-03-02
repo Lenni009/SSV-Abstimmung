@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import type { PersonVoteSubmission } from '@/shared/types/vote';
 import { sendVote } from '../helpers/api';
-import { amounfOfValidVotes } from '@/shared/variables/vote';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 
 const { voteId } = useVoteId();
 
@@ -16,10 +16,10 @@ const emit = defineEmits(['submit']);
 
 const boxes = ref<string[]>([]);
 
-const disableBoxes = computed(() => boxes.value.length >= amounfOfValidVotes);
+const disableBoxes = computed(() => boxes.value.length >= amountOfValidVotes);
 
 async function submitVote() {
-  const validVotes = boxes.value.slice(0, amounfOfValidVotes).map((item) => item.split('-').slice(0, -1).join('-'));
+  const validVotes = boxes.value.slice(0, amountOfValidVotes).map((item) => item.split('-').slice(0, -1).join('-'));
   const voteSubmission: PersonVoteSubmission = {
     voteType: 'person',
     votes: validVotes,
@@ -37,7 +37,7 @@ async function submitVote() {
   <article>
     <h2>Abstimmung</h2>
     <p>
-      Du hast insgesamt <span class="text-bold">{{ amounfOfValidVotes }}</span> Stimmen.
+      Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
     </p>
     <p class="text-bold">{{ title }}</p>
     <article
@@ -47,7 +47,7 @@ async function submitVote() {
       <div>{{ candidate }}</div>
       <div class="vote-boxes">
         <input
-          v-for="n in amounfOfValidVotes"
+          v-for="n in amountOfValidVotes"
           v-model="boxes"
           :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
           :value="`${candidate}-${n}`"

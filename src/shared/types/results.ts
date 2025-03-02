@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { amountOfValidVotes } from '../variables/vote';
 
 export const VoteResultsMetaResponse = z.object({
   title: z.string(),
@@ -13,7 +14,7 @@ export const VoteResultsMetaResponse = z.object({
 export type VoteResultsMetaResponse = z.infer<typeof VoteResultsMetaResponse>;
 
 // what each voter voted for
-const PersonVoteResult = z.string().nullable().array();
+const PersonVoteResult = z.string().nullable().array().max(amountOfValidVotes);
 type PersonVoteResult = z.infer<typeof PersonVoteResult>;
 
 export const VoteResultDetails = z.object({

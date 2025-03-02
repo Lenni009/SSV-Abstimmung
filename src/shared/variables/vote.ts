@@ -1,1 +1,1 @@
-export const amounfOfValidVotes = 3;
+export const amountOfValidVotes = 3;
