@@ -364,24 +364,27 @@ const app = new Elysia({ prefix: '/api' })
     }
   )
   .ws('/ws/:id', {
+    body: t.String(),
+    params: TypeBox(Id),
+    response: t.String(),
     open(ws) {
-      ws.subscribe(ws.data.params.id);
+      ws.subscribe(ws.data.params.id.toString());
     },
     message(ws, message) {
       if (message === webSocketMessages.heartBeatMessage) {
         ws.send(webSocketMessages.heartBeatResponse);
       } else {
-        ws.publish(ws.data.params.id, message);
+        ws.publish(ws.data.params.id.toString(), message);
       }
     },
     close: async (ws) => {
-      const voteId = parseInt(ws.data.params.id);
+      const voteId = ws.data.params.id;
       const token = ws.data.cookie.token.value;
       if (token && voteId > 0) {
         await disconnectUser(voteId, token);
-        ws.publish(ws.data.params.id, webSocketMessages.user);
+        ws.publish(ws.data.params.id.toString(), webSocketMessages.user);
       }
-      ws.unsubscribe(ws.data.params.id);
+      ws.unsubscribe(ws.data.params.id.toString());
     },
   })
   .use(cors({ origin: process.env.NODE_ENV === 'development' })) // only allow CORS while in dev
