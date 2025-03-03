@@ -26,6 +26,7 @@ export const VoteResultDetails = z.object({
 });
 export type VoteResultDetails = z.infer<typeof VoteResultDetails>;
 
+// FIXME: for some reason extending the VoteResultsMetaResponse object doesn't work. It works fine when they are copied into one interface
 export const VoteResultsResponse = VoteResultsMetaResponse.extend({
   voteNumbers: z.record(z.string(), z.number()),
   autoAbstainAmount: z.number(),
