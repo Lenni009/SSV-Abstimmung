@@ -3,7 +3,7 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { buildApiPath, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
+import { client, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
@@ -70,25 +70,15 @@ const requestBlockStatusChange = async (user: UserObj) => {
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
-  const startResponse = await fetch(buildApiPath(`/start/${voteId.value}`), {
-    method: 'PATCH',
-    credentials: 'include',
-  });
+  const { data } = await client.start({ id: voteId.value }).patch(undefined, { headers: { credentials: 'include' } });
 
-  switch (startResponse.statusText) {
-    case 'OK':
-      send(webSocketMessages.start);
-      router.push(`/watch/${voteId.value}`);
-      break;
-
-    case 'Unauthorized':
-    case 'Forbidden':
-      toast.error(errorMessages.onlyCreatorCanStart);
-      break;
-
-    default:
-      toast.error(errorMessages.voteStartFailed);
+  if (!data) {
+    toast.error(errorMessages.onlyCreatorCanStart);
+    return;
   }
+
+  send(webSocketMessages.start);
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../variables/boards';
-import { buildApiPath } from '../helpers/api';
+import { client } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
@@ -9,7 +9,6 @@ import { VoteObject } from '@/shared/types/vote';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
-import { z } from 'zod';
 import type { QueryObject } from '@/shared/types/voteList';
 
 const breakpoints = useBreakpoints({
@@ -52,29 +51,10 @@ async function getPastVotes() {
     myVotes: (isLoggedIn.value && filter.myVotes) || '',
   };
 
-  const queryString = Object.entries(queryObject)
-    .map((item) => item.join('='))
-    .join('&');
+  const { data } = await client.results.get({ query: queryObject, headers: { credentials: 'include' } });
 
-  const pastVoteResponse = await fetch(buildApiPath(`/results?${queryString}`), {
-    credentials: 'include',
-  });
-
-  if (pastVoteResponse.statusText !== 'OK') {
+  if (!data) {
     toast.error(errorMessages.multiVoteLoadFailed);
-    return;
-  }
-
-  const pastVotes: unknown = await pastVoteResponse.json();
-
-  const pastVotesStructure = z.object({
-    totalVotes: z.number().int().nonnegative(),
-    votes: VoteObject.array(),
-  });
-  const { success, data } = pastVotesStructure.safeParse(pastVotes);
-
-  if (!success) {
-    toast.error(errorMessages.typeError);
     return;
   }
 

@@ -55,7 +55,7 @@ import { Id } from '@/shared/types/id';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
-new Elysia({ prefix: '/api' })
+const app = new Elysia({ prefix: '/api' })
   .post(
     '/create',
     async ({ body, cookie: { token }, error }) => {
@@ -386,3 +386,5 @@ new Elysia({ prefix: '/api' })
   })
   .use(cors({ origin: process.env.NODE_ENV === 'development' })) // only allow CORS while in dev
   .listen(8000);
+
+export type App = typeof app;

@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
-import { buildApiPath, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
+import { client, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
@@ -61,25 +61,15 @@ const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
-  const voteCloseResponse = await fetch(buildApiPath(`/close/${voteId.value}`), {
-    method: 'PATCH',
-    credentials: 'include',
-  });
+  const { data } = await client.close({ id: voteId.value }).patch(undefined, { headers: { credentials: 'include' } });
 
-  switch (voteCloseResponse.statusText) {
-    case 'OK':
-      send(webSocketMessages.end);
-      goToResults();
-      break;
-
-    case 'Unauthorized':
-    case 'Forbidden':
-      toast.error(errorMessages.onlyCreatorCanClose);
-      break;
-
-    default:
-      toast.error(errorMessages.voteCloseFailed);
+  if (!data) {
+    toast.error(errorMessages.onlyCreatorCanClose);
+    return;
   }
+
+  send(webSocketMessages.end);
+  goToResults();
 }
 
 function goToResults() {

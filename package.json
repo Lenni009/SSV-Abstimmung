@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "@elysiajs/cors": "^1.2.0",
+    "@elysiajs/eden": "^1.2.0",
     "@formkit/auto-animate": "^0.8.2",
     "@iconify/vue": "^4.3.0",
     "@picocss/pico": "^2.0.6",

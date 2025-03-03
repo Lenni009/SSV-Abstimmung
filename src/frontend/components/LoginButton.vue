@@ -2,10 +2,9 @@
 import { computed, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { LoginRequest } from '@/shared/types/auth';
-import { buildApiPath } from '../helpers/api';
+import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { z } from 'zod';
 import { errorMessages } from '../variables/toastMessages';
 
 const userName = ref(''); // TODO: use proper dynamic user name
@@ -23,22 +22,16 @@ async function changeLoginStatus() {
       userName: userName.value,
     };
 
-    const loginResponse = await fetch(buildApiPath('/login'), {
-      method: 'POST',
-      body: JSON.stringify(loginRequestBody),
-      credentials: 'include',
-    });
-    if (loginResponse.statusText === 'OK') {
+    const { error } = await client.login.post(loginRequestBody, { headers: { credentials: 'include' } });
+
+    if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
     } else {
       toast.error(errorMessages.loginFailed);
     }
   } else {
-    const logoutResponse = await fetch(buildApiPath('/logout'), {
-      method: 'POST',
-      credentials: 'include',
-    });
-    if (logoutResponse.statusText === 'OK') {
+    const { error } = await client.logout.post(undefined, { headers: { credentials: 'include' } });
+    if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
       userName.value = '';
     } else {
@@ -48,33 +41,10 @@ async function changeLoginStatus() {
 }
 
 onMounted(async () => {
-  const authResponse = await fetch(buildApiPath('/auth'), {
-    credentials: 'include',
-  });
+  const { data } = await client.auth.get({ headers: { credentials: 'include' } });
 
-  isLoggedIn.value = authResponse.statusText === 'OK';
-
-  switch (authResponse.statusText) {
-    case 'Unauthorized':
-      userName.value = '';
-      break;
-
-    case 'OK': {
-      const authJson: unknown = await authResponse.json();
-      const authJsonStructure = z.object({ userId: z.string() });
-      const { success, data } = authJsonStructure.safeParse(authJson);
-      if (!success) {
-        toast.error(errorMessages.typeError);
-        break;
-      }
-      const { userId } = data;
-      userName.value = userId;
-      break;
-    }
-
-    default:
-      toast.error(errorMessages.authFailed);
-  }
+  isLoggedIn.value = Boolean(data);
+  userName.value = data?.userId ?? '';
 });
 </script>
 
