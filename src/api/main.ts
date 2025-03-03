@@ -1,4 +1,5 @@
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
+import { TypeBox } from '@sinclair/typemap';
 import { cors } from '@elysiajs/cors';
 import {
   closeVote,
@@ -30,14 +31,14 @@ import {
   getEntitledPeople,
   getAutoAbstainVoters,
 } from './db';
-import type {
+import {
   VoteCreationRequest,
-  VoteDataResponse,
   VoteSubmission,
-  PersonVote,
-  VoteObject,
+  type VoteDataResponse,
+  type PersonVote,
+  type VoteObject,
 } from '../shared/types/vote';
-import type { LoginRequest } from '../shared/types/auth';
+import { LoginRequest } from '../shared/types/auth';
 import type { VoteResultsMetaResponse, VoteResultsResponse } from '../shared/types/results';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
@@ -49,31 +50,41 @@ import {
   generateNumberResults,
   sortObjectBasedOnArray,
 } from './helpers/dataTransform';
+import { QueryObject } from '@/shared/types/voteList';
+import { Id } from '@/shared/types/id';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
 new Elysia({ prefix: '/api' })
-  .post('/create', async ({ body, cookie: { token }, error }) => {
-    if (typeof body !== 'string') return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const userId = getUserIdFromToken(token.value);
-    const parsedBody: VoteCreationRequest = JSON.parse(body);
-    const voteId = await createVote(parsedBody, await userId);
-    return { voteId };
-  })
-  .post('/login', async ({ body, cookie: { token }, error }) => {
-    if (typeof body !== 'string') return error('Bad Request');
-    const parsedBody: LoginRequest = JSON.parse(body);
-    const { userName } = parsedBody;
-    const hashedUserName = await Bun.password.hash(userName);
-    const userToken = btoa(hashedUserName);
-    await storeToken(userName, userToken);
-    token.set({
-      value: userToken,
-      maxAge: 60 * 60 * 24, // 24h,
-    });
-    return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
-  })
+  .post(
+    '/create',
+    async ({ body, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const userId = await getUserIdFromToken(token.value);
+      const voteId = await createVote(body, userId);
+      return { voteId };
+    },
+    {
+      body: TypeBox(VoteCreationRequest),
+    }
+  )
+  .post(
+    '/login',
+    async ({ body, cookie: { token }, error }) => {
+      const { userName } = body;
+      const hashedUserName = await Bun.password.hash(userName);
+      const userToken = btoa(hashedUserName);
+      await storeToken(userName, userToken);
+      token.set({
+        value: userToken,
+        maxAge: 60 * 60 * 24, // 24h,
+      });
+      return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
+    },
+    {
+      body: TypeBox(LoginRequest),
+    }
+  )
   .post('/logout', async ({ cookie: { token }, error }) => {
     if (!token.value) return error('Unauthorized');
     await revokeToken(token.value);
@@ -86,211 +97,272 @@ new Elysia({ prefix: '/api' })
     return { userId };
   })
   // get vote result for a single voteId
-  .get('/result/:id', async ({ params: { id }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const isOpen = await getVoteOpenStatus(voteId);
-    if (isOpen) return error('Forbidden');
+  .get(
+    '/result/:id',
+    async ({ params: { id: voteId }, error }) => {
+      const isOpen = await getVoteOpenStatus(voteId);
+      if (isOpen) return error('Forbidden');
 
-    const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
-      getVoteMeta(voteId),
-      getAutoAbstainVoters(voteId),
-      getEntitledPeople(voteId),
-    ]);
+      const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
+        getVoteMeta(voteId),
+        getAutoAbstainVoters(voteId),
+        getEntitledPeople(voteId),
+      ]);
 
-    const {
-      title,
-      board,
-      isSecret,
-      isPersonVote,
-      createdAt: voteCreationTimestamp,
-      createdBy: voteCreator,
-    } = voteMetaData;
+      const {
+        title,
+        board,
+        isSecret,
+        isPersonVote,
+        createdAt: voteCreationTimestamp,
+        createdBy: voteCreator,
+      } = voteMetaData;
 
-    const voteMetaResponse: VoteResultsMetaResponse = {
-      title,
-      board,
-      isSecret,
-      isPersonVote,
-      presentPeople,
-      voteCreator,
-      voteCreationTimestamp,
-    };
-
-    if (isPersonVote) {
-      const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
-      const sortedCandidates = candidates.toSorted((a, b) => a.localeCompare(b));
-      return generateVoteData(personVoteResults, sortedCandidates);
-    } else {
-      const normalVoteResults = await getNormalVoteResults(voteId);
-      const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
-      return generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
-    }
-
-    function generateVoteData(voteResults: PersonVote[], votingOptions: string[]): VoteResultsResponse {
-      const voteNumbers = generateNumberResults(voteResults);
-
-      for (const option of votingOptions) {
-        voteNumbers[option] ??= 0;
-      }
-
-      const sortedVoteNumbers = isPersonVote ? voteNumbers : sortObjectBasedOnArray(voteNumbers, votingOptions);
-
-      const voteData: VoteResultsResponse = {
-        ...voteMetaResponse,
-        autoAbstainAmount: autoAbstainVoters.length,
-        voteNumbers: sortedVoteNumbers,
+      const voteMetaResponse: VoteResultsMetaResponse = {
+        title,
+        board,
+        isSecret,
+        isPersonVote,
+        presentPeople,
+        voteCreator,
+        voteCreationTimestamp,
       };
 
-      if (!isSecret) {
-        const voteDetails = voteResults.map((vote, index) => generateDetailItem(vote, autoAbstainVoters, index));
-        voteData.voteDetails = voteDetails;
-      }
-
-      return voteData;
-    }
-  })
-  // get all closed votes (for dashboard table)
-  .get('/results', async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
-    const offsetNumber = parseInt(offset ?? '0');
-    const closedVotes: VoteObject[] = await getClosedVotes(searchText, board, date, myVotes, token.value);
-    const totalVotes = closedVotes.length;
-    const votes = closedVotes.slice(offsetNumber, offsetNumber + pageSize + 1);
-    return { totalVotes, votes };
-  })
-  // close vote
-  .patch('/close/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Forbidden');
-    const voteMeta = getVoteMeta(voteId);
-    const peopleNotVotedPromise = getAutoAbstainVoters(voteId);
-    const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
-    const autoAbstainEntries = peopleNotVoted.map((userId) => {
       if (isPersonVote) {
-        return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
+        const [candidates, personVoteResults] = await Promise.all([
+          getCandidates(voteId),
+          getPersonVoteResults(voteId),
+        ]);
+        const sortedCandidates = candidates.toSorted((a, b) => a.localeCompare(b));
+        return generateVoteData(personVoteResults, sortedCandidates);
       } else {
-        return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
+        const normalVoteResults = await getNormalVoteResults(voteId);
+        const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
+        return generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
       }
-    });
-    await Promise.all([autoAbstainEntries]);
-    await closeVote(voteId);
-    return error('OK'); // this is here so SonarQube doesn't complain
-  })
-  // get vote data for voting
-  .get('/vote/:id', async ({ params: { id }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
 
-    const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
-    const { title, hasStarted, isClosed, isPersonVote } = voteMeta;
+      function generateVoteData(voteResults: PersonVote[], votingOptions: string[]): VoteResultsResponse {
+        const voteNumbers = generateNumberResults(voteResults);
 
-    const result: VoteDataResponse = { title, isPersonVote, candidates, hasStarted, isClosed };
-    return result;
-  })
-  .post('/vote/:id', async ({ body, params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
+        for (const option of votingOptions) {
+          voteNumbers[option] ??= 0;
+        }
 
-    const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
-      getVoteMeta(voteId),
-      getEntitledPeople(voteId),
-      getUserIdFromToken(token.value),
-    ]);
+        const sortedVoteNumbers = isPersonVote ? voteNumbers : sortObjectBasedOnArray(voteNumbers, votingOptions);
 
-    const isOpen = hasStarted && !isClosed;
-    const isAllowedToVote = entitledPeople.includes(userId);
-    if (!isOpen || !isAllowedToVote) return error('Forbidden');
+        const voteData: VoteResultsResponse = {
+          ...voteMetaResponse,
+          autoAbstainAmount: autoAbstainVoters.length,
+          voteNumbers: sortedVoteNumbers,
+        };
 
-    const voteData: VoteSubmission = JSON.parse(body);
-    if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
-      return error('Bad Request');
+        if (!isSecret) {
+          const voteDetails = voteResults.map((vote, index) => generateDetailItem(vote, autoAbstainVoters, index));
+          voteData.voteDetails = voteDetails;
+        }
 
-    const userIdToEnterInDB = isSecret ? null : userId;
-    if (voteData.voteType === 'normal') {
-      if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
-      await addNormalBallot(voteId, userIdToEnterInDB, voteData);
-    } else {
-      voteData.votes = voteData.votes.slice(0, amountOfValidVotes);
-      await addPersonBallot(voteId, userIdToEnterInDB, voteData);
+        return voteData;
+      }
+    },
+    {
+      params: TypeBox(Id),
     }
-    await setUserVoteStatus(voteId, userId);
-    return error('OK');
-  })
-  .get('/block/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const isBlocked = await getUserBlockStatus(voteId, token.value);
-    return { isBlocked };
-  })
-  .patch('/start/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Forbidden');
-    const connectedPeople = await getConnectedUsers(voteId);
-    const entitledPeople = connectedPeople
-      .filter(({ isBlocked }) => !isBlocked)
-      .map(({ userId }) => setEntitlement(voteId, userId));
-    await Promise.all(entitledPeople);
-    await startVote(voteId);
-    return error('OK');
-  })
-  .post('/checkin/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    await connectUser(voteId, token.value);
-    return error('OK');
-  })
-  .patch('/checkout/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    await disconnectUser(voteId, token.value);
-    return error('OK');
-  })
-  .patch('/block/:id', async ({ params: { id }, body, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1 || typeof body !== 'string') return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-    if (!isVoteCreator) return error('Forbidden');
-    const { userId, blockStatus } = JSON.parse(body);
-    const isBlocked = await setBlockStatus(voteId, userId, blockStatus);
-    return { isBlocked };
-  })
-  .get('/users/:id', async ({ params: { id }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const connectedUsers = await getConnectedUsers(voteId);
-    return connectedUsers;
-  })
+  )
+  // get all closed votes (for dashboard table)
+  .get(
+    '/results',
+    async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
+      const closedVotes: VoteObject[] = await getClosedVotes(
+        searchText,
+        board,
+        date || undefined,
+        myVotes || undefined,
+        token.value
+      );
+      const totalVotes = closedVotes.length;
+      const votes = closedVotes.slice(offset, offset + pageSize + 1);
+      return { totalVotes, votes };
+    },
+    {
+      query: TypeBox(QueryObject),
+    }
+  )
+  // close vote
+  .patch(
+    '/close/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+      if (!isVoteCreator) return error('Forbidden');
+      const voteMeta = getVoteMeta(voteId);
+      const peopleNotVotedPromise = getAutoAbstainVoters(voteId);
+      const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
+      const autoAbstainEntries = peopleNotVoted.map((userId) => {
+        if (isPersonVote) {
+          return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
+        } else {
+          return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
+        }
+      });
+      await Promise.all([autoAbstainEntries]);
+      await closeVote(voteId);
+      return error('OK'); // this is here so SonarQube doesn't complain
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  // get vote data for voting
+  .get(
+    '/vote/:id',
+    async ({ params: { id: voteId } }) => {
+      const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
+      const { title, hasStarted, isClosed, isPersonVote } = voteMeta;
+
+      const result: VoteDataResponse = { title, isPersonVote, candidates, hasStarted, isClosed };
+      return result;
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .post(
+    '/vote/:id',
+    async ({ body: voteData, params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+
+      const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
+        getVoteMeta(voteId),
+        getEntitledPeople(voteId),
+        getUserIdFromToken(token.value),
+      ]);
+
+      const isOpen = hasStarted && !isClosed;
+      const isAllowedToVote = entitledPeople.includes(userId);
+      if (!isOpen || !isAllowedToVote) return error('Forbidden');
+
+      if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+        return error('Bad Request');
+
+      const userIdToEnterInDB = isSecret ? null : userId;
+      if (voteData.voteType === 'normal') {
+        if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
+        await addNormalBallot(voteId, userIdToEnterInDB, voteData);
+      } else {
+        voteData.votes = voteData.votes.slice(0, amountOfValidVotes);
+        await addPersonBallot(voteId, userIdToEnterInDB, voteData);
+      }
+      await setUserVoteStatus(voteId, userId);
+      return error('OK');
+    },
+    {
+      body: TypeBox(VoteSubmission),
+      params: TypeBox(Id),
+    }
+  )
+  .get(
+    '/block/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const isBlocked = await getUserBlockStatus(voteId, token.value);
+      return { isBlocked };
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .patch(
+    '/start/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+      if (!isVoteCreator) return error('Forbidden');
+      const connectedPeople = await getConnectedUsers(voteId);
+      const entitledPeople = connectedPeople
+        .filter(({ isBlocked }) => !isBlocked)
+        .map(({ userId }) => setEntitlement(voteId, userId));
+      await Promise.all(entitledPeople);
+      await startVote(voteId);
+      return error('OK');
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .post(
+    '/checkin/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      await connectUser(voteId, token.value);
+      return error('OK');
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .patch(
+    '/checkout/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      await disconnectUser(voteId, token.value);
+      return error('OK');
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .patch(
+    '/block/:id',
+    async ({ params: { id: voteId }, body: { userId, blockStatus }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+      if (!isVoteCreator) return error('Forbidden');
+      const isBlocked = await setBlockStatus(voteId, userId, blockStatus);
+      return { isBlocked };
+    },
+    {
+      body: t.Object({ userId: t.String(), blockStatus: t.Boolean() }),
+      params: TypeBox(Id),
+    }
+  )
+  .get(
+    '/users/:id',
+    async ({ params: { id: voteId } }) => {
+      const connectedUsers = await getConnectedUsers(voteId);
+      return connectedUsers;
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
   // get users who have voted (x users have voted, y users have not voted)
-  .get('/uservotes/:id', async ({ params: { id }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    const userVoteStates = await getUserVoteStates(voteId);
-    const totalAmount = userVoteStates.length;
-    const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;
-    const usersWhoHaventVoted = totalAmount - usersWhoVoted;
-    return { voted: usersWhoVoted, notVoted: usersWhoHaventVoted };
-  })
+  .get(
+    '/uservotes/:id',
+    async ({ params: { id: voteId } }) => {
+      const userVoteStates = await getUserVoteStates(voteId);
+      const totalAmount = userVoteStates.length;
+      const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;
+      const usersWhoHaventVoted = totalAmount - usersWhoVoted;
+      return { voted: usersWhoVoted, notVoted: usersWhoHaventVoted };
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
   // whether user x has voted yet and whether user x has created the vote
-  .get('/uservote/:id', async ({ params: { id }, cookie: { token }, error }) => {
-    const voteId = parseInt(id);
-    if (isNaN(voteId) || voteId < 1) return error('Bad Request');
-    if (!token.value) return error('Unauthorized');
-    const hasVotedPromise = getUserVoteStatus(voteId, token.value);
-    const isCreatorPromise = getUserVoteCreatorStatus(voteId, token.value);
-    const [hasVoted, isCreator] = await Promise.all([hasVotedPromise, isCreatorPromise]);
-    return { hasVoted, isCreator };
-  })
+  .get(
+    '/uservote/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const hasVotedPromise = getUserVoteStatus(voteId, token.value);
+      const isCreatorPromise = getUserVoteCreatorStatus(voteId, token.value);
+      const [hasVoted, isCreator] = await Promise.all([hasVotedPromise, isCreatorPromise]);
+      return { hasVoted, isCreator };
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
   .ws('/ws/:id', {
     open(ws) {
       ws.subscribe(ws.data.params.id);

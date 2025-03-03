@@ -10,6 +10,7 @@ import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
 import { z } from 'zod';
+import type { QueryObject } from '@/shared/types/voteList';
 
 const breakpoints = useBreakpoints({
   tablet: 768,
@@ -43,7 +44,7 @@ const filter = reactive({
 });
 
 async function getPastVotes() {
-  const queryObject = {
+  const queryObject: QueryObject = {
     offset: offset.value,
     searchText: filter.searchText,
     board: filter.board,

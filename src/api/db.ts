@@ -122,20 +122,17 @@ export async function getUserIdFromToken(token: string) {
 export async function getClosedVotes(
   searchText?: string,
   board?: string,
-  date?: string,
-  myVotes?: string,
+  date?: number,
+  myVotes?: boolean,
   token?: string
 ) {
   const filters: SQL[] = [eq(voteData.isClosed, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
-    const dateNumber = parseInt(date);
-    if (!isNaN(dateNumber)) {
-      const currentDay = new Date(dateNumber).setHours(0, 0, 0, 0);
-      const nextDay = currentDay + dayInMs;
-      filters.push(between(voteData.createdAt, currentDay / 1000, nextDay / 1000));
-    }
+    const currentDay = new Date(date).setHours(0, 0, 0, 0);
+    const nextDay = currentDay + dayInMs;
+    filters.push(between(voteData.createdAt, currentDay / 1000, nextDay / 1000));
   }
 
   // votes that the user created
