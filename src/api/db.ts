@@ -75,7 +75,7 @@ export async function getUserVoteStatus(voteId: number, token: string) {
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
-  return result[0];
+  return Boolean(result.length);
 }
 
 // closes a vote
