@@ -71,7 +71,7 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
 // has person x voted?
 export async function getUserVoteStatus(voteId: number, token: string) {
   const result = await db
-    .select({ hasVoted: userVotes.hasVoted })
+    .select()
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
