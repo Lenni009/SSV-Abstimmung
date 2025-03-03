@@ -70,7 +70,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
-  const { data } = await client.start({ id: voteId.value }).patch(undefined, { headers: { credentials: 'include' } });
+  const { data } = await client.start({ id: voteId.value }).patch(undefined);
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanStart);

@@ -4,15 +4,17 @@ import { errorMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
 
-const { api: client } = treaty<App>(import.meta.env.VITE_API_HTTP_URL);
+const { api: client } = treaty<App>(import.meta.env.VITE_API_URL, {
+  fetch: {
+    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
+  },
+});
 export { client };
 
 const toast = useToast();
 
 export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
-  const { data: voteIdResponse } = await client.create.post(voteData, {
-    headers: { credentials: 'include' }, // TODO: review whether this is necessary after proper auth has been implemented
-  });
+  const { data: voteIdResponse } = await client.create.post(voteData);
 
   if (!voteIdResponse) {
     toast.error(errorMessages.voteCreationFailed);
@@ -35,7 +37,7 @@ export async function getVoteData(voteId: string) {
 }
 
 export async function getBlockStatus(voteId: string) {
-  const { data } = await client.block({ id: voteId }).get({ headers: { credentials: 'include' } });
+  const { data } = await client.block({ id: voteId }).get();
 
   if (!data) {
     toast.error(errorMessages.blockStatusRequestFailed);
@@ -49,7 +51,7 @@ export async function getBlockStatus(voteId: string) {
 export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
   const { data } = await client
     .block({ id: voteId })
-    .patch({ userId, blockStatus }, { headers: { credentials: 'include' } });
+    .patch({ userId, blockStatus }, );
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
@@ -61,7 +63,7 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
 }
 
 export async function connectToVote(voteId: string) {
-  const { error } = await client.checkin({ id: voteId }).post(undefined, { headers: { credentials: 'include' } });
+  const { error } = await client.checkin({ id: voteId }).post(undefined, );
   if (error) toast.error(errorMessages.serverConnectionFailed);
 }
 
@@ -77,12 +79,12 @@ export async function getUsers(voteId: string) {
 }
 
 export async function sendVote(voteId: string, data: VoteSubmission) {
-  const { error } = await client.vote({ id: voteId }).post(data, { headers: { credentials: 'include' } });
+  const { error } = await client.vote({ id: voteId }).post(data, );
   if (error) toast.error(errorMessages.voteFailed);
 }
 
 export async function requestUserVoteData(voteId: string) {
-  const { data } = await client.uservote({ id: voteId }).get({ headers: { credentials: 'include' } });
+  const { data } = await client.uservote({ id: voteId }).get();
 
   if (!data) {
     toast.error(errorMessages.metaFailed);

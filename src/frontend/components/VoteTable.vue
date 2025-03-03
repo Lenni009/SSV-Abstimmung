@@ -51,7 +51,7 @@ async function getPastVotes() {
     myVotes: (isLoggedIn.value && filter.myVotes) || '',
   };
 
-  const { data } = await client.results.get({ query: queryObject, headers: { credentials: 'include' } });
+  const { data } = await client.results.get({ query: queryObject });
 
   if (!data) {
     toast.error(errorMessages.multiVoteLoadFailed);

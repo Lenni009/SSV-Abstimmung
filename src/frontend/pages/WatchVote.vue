@@ -61,7 +61,7 @@ const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
-  const { data } = await client.close({ id: voteId.value }).patch(undefined, { headers: { credentials: 'include' } });
+  const { data } = await client.close({ id: voteId.value }).patch(undefined, );
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanClose);

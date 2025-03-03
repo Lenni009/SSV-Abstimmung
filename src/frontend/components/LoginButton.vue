@@ -22,7 +22,7 @@ async function changeLoginStatus() {
       userName: userName.value,
     };
 
-    const { error } = await client.login.post(loginRequestBody, { headers: { credentials: 'include' } });
+    const { error } = await client.login.post(loginRequestBody, );
 
     if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
@@ -30,7 +30,7 @@ async function changeLoginStatus() {
       toast.error(errorMessages.loginFailed);
     }
   } else {
-    const { error } = await client.logout.post(undefined, { headers: { credentials: 'include' } });
+    const { error } = await client.logout.post(undefined, );
     if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
       userName.value = '';
@@ -41,7 +41,7 @@ async function changeLoginStatus() {
 }
 
 onMounted(async () => {
-  const { data } = await client.auth.get({ headers: { credentials: 'include' } });
+  const { data } = await client.auth.get();
 
   isLoggedIn.value = Boolean(data);
   userName.value = data?.userId ?? '';
