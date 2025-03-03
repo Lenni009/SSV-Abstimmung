@@ -1,35 +1,27 @@
-import { z } from 'zod';
-import { amountOfValidVotes } from '../variables/vote';
-
-export const VoteResultsMetaResponse = z.object({
-  title: z.string(),
-  isSecret: z.boolean(),
-  isPersonVote: z.boolean(),
-  board: z.string(),
-  voteCreator: z.string(),
-  voteCreationTimestamp: z.number().int().positive(),
-  // important for downloadable csv
-  presentPeople: z.string().array(),
-});
-export type VoteResultsMetaResponse = z.infer<typeof VoteResultsMetaResponse>;
-
 // what each voter voted for
-const PersonVoteResult = z.string().nullable().array().max(amountOfValidVotes);
-type PersonVoteResult = z.infer<typeof PersonVoteResult>;
+type PersonVoteResult = (string | null)[];
 
-export const VoteResultDetails = z.object({
+export interface VoteResultDetails {
   // if secret: userId is null
-  userId: z.string().nullable(),
+  userId: string | null;
   // whether they couldn't vote due to early vote closing or whether they just abstained
-  hasVoted: z.boolean(),
-  vote: PersonVoteResult,
-});
-export type VoteResultDetails = z.infer<typeof VoteResultDetails>;
+  hasVoted: boolean;
+  vote: PersonVoteResult;
+}
 
-// FIXME: for some reason extending the VoteResultsMetaResponse object doesn't work. It works fine when they are copied into one interface
-export const VoteResultsResponse = VoteResultsMetaResponse.extend({
-  voteNumbers: z.record(z.string(), z.number()),
-  autoAbstainAmount: z.number(),
-  voteDetails: VoteResultDetails.array(),
-}).partial({ voteDetails: true });
-export type VoteResultsResponse = z.infer<typeof VoteResultsResponse>;
+// this is not a zod object because Vue couldn't handle it. ("Unresolvable type reference or unsupported built-in utility type" z.infer<typeof VoteResultsResponse>)
+export interface VoteResultsMetaResponse {
+  title: string;
+  isSecret: boolean;
+  isPersonVote: boolean;
+  board: string;
+  voteCreator: string;
+  voteCreationTimestamp: number;
+  presentPeople: string[];
+}
+
+export interface VoteResultsResponse extends VoteResultsMetaResponse {
+  voteNumbers: Record<string, number>;
+  autoAbstainAmount: number;
+  voteDetails?: VoteResultDetails[];
+}
