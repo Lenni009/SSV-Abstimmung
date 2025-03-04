@@ -25,7 +25,7 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
   return { voteId };
 }
 
-export async function getVoteData(voteId: string) {
+export async function getVoteData(voteId: number) {
   const { data: voteData } = await client.vote({ id: voteId }).get();
 
   if (!voteData) {
@@ -36,7 +36,7 @@ export async function getVoteData(voteId: string) {
   return voteData;
 }
 
-export async function getBlockStatus(voteId: string) {
+export async function getBlockStatus(voteId: number) {
   const { data } = await client.block({ id: voteId }).get();
 
   if (!data) {
@@ -48,10 +48,8 @@ export async function getBlockStatus(voteId: string) {
   return isBlocked;
 }
 
-export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
-  const { data } = await client
-    .block({ id: voteId })
-    .patch({ userId, blockStatus }, );
+export async function getBlockStatusUpdate(voteId: number, userId: string, blockStatus: boolean) {
+  const { data } = await client.block({ id: voteId }).patch({ userId, blockStatus });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
@@ -62,12 +60,12 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
   return isBlocked;
 }
 
-export async function connectToVote(voteId: string) {
-  const { error } = await client.checkin({ id: voteId }).post(undefined, );
+export async function connectToVote(voteId: number) {
+  const { error } = await client.checkin({ id: voteId }).post(undefined);
   if (error) toast.error(errorMessages.serverConnectionFailed);
 }
 
-export async function getUsers(voteId: string) {
+export async function getUsers(voteId: number) {
   const { data } = await client.users({ id: voteId }).get();
 
   if (!data) {
@@ -78,12 +76,12 @@ export async function getUsers(voteId: string) {
   return data;
 }
 
-export async function sendVote(voteId: string, data: VoteSubmission) {
-  const { error } = await client.vote({ id: voteId }).post(data, );
+export async function sendVote(voteId: number, data: VoteSubmission) {
+  const { error } = await client.vote({ id: voteId }).post(data);
   if (error) toast.error(errorMessages.voteFailed);
 }
 
-export async function requestUserVoteData(voteId: string) {
+export async function getUserVoteData(voteId: number) {
   const { data } = await client.uservote({ id: voteId }).get();
 
   if (!data) {
@@ -95,7 +93,7 @@ export async function requestUserVoteData(voteId: string) {
 }
 
 // x people have voted, y people have not voted
-export async function requestVoteNumbers(voteId: string) {
+export async function getVoteNumbers(voteId: number) {
   const { data } = await client.uservotes({ id: voteId }).get();
 
   if (!data) {
@@ -106,7 +104,18 @@ export async function requestVoteNumbers(voteId: string) {
   return data;
 }
 
-export async function getVoteResults(voteId: string) {
+export async function getVoteStatus(voteId: number) {
+  const { data } = await client.isclosed({ id: voteId }).get();
+
+  if (!data) {
+    toast.error(errorMessages.typeError);
+    return;
+  }
+
+  return data.isClosed;
+}
+
+export async function getVoteResults(voteId: number) {
   const { data: voteResultResponse } = await client.result({ id: voteId }).get();
 
   if (!voteResultResponse) {

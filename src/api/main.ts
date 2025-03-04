@@ -15,7 +15,7 @@ import {
   setBlockStatus,
   getConnectedUsers,
   revokeToken,
-  getVoteOpenStatus,
+  getVoteClosedStatus,
   addPersonBallot,
   addNormalBallot,
   setUserVoteStatus,
@@ -100,8 +100,8 @@ const app = new Elysia({ prefix: '/api' })
   .get(
     '/result/:id',
     async ({ params: { id: voteId }, error }) => {
-      const isOpen = await getVoteOpenStatus(voteId);
-      if (isOpen) return error('Forbidden');
+      const isClosed = await getVoteClosedStatus(voteId);
+      if (!isClosed) return error('Forbidden');
 
       const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
         getVoteMeta(voteId),
@@ -204,7 +204,7 @@ const app = new Elysia({ prefix: '/api' })
           return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
         }
       });
-      await Promise.all([autoAbstainEntries]);
+      await Promise.all(autoAbstainEntries);
       await closeVote(voteId);
       return error('OK'); // this is here so SonarQube doesn't complain
     },
@@ -215,11 +215,11 @@ const app = new Elysia({ prefix: '/api' })
   // get vote data for voting
   .get(
     '/vote/:id',
-    async ({ params: { id: voteId } }) => {
+    async ({ params: { id: voteId }, error }) => {
       const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
-      const { title, hasStarted, isClosed, isPersonVote } = voteMeta;
+      if (!voteMeta) return error('Not Found');
 
-      const result: VoteDataResponse = { title, isPersonVote, candidates, hasStarted, isClosed };
+      const result: VoteDataResponse = { ...voteMeta, candidates };
       return result;
     },
     {
@@ -349,6 +349,17 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
+  .get(
+    '/isclosed/:id',
+    async ({ params: { id: voteId } }) => {
+      const isClosed = await getVoteClosedStatus(voteId);
+      return { isClosed };
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+
   // whether user x has voted yet and whether user x has created the vote
   .get(
     '/uservote/:id',

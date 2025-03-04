@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
-import { client, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
+import { client, getUserVoteData, getVoteNumbers, getVoteStatus } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
@@ -20,7 +20,7 @@ const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 
 onMounted(async () => {
-  const userVoteData = await requestUserVoteData(voteId.value);
+  const userVoteData = await getUserVoteData(voteId.value);
   if (!userVoteData) return;
   const { hasVoted, isCreator } = userVoteData;
   isVoteCreator.value = isCreator;
@@ -31,7 +31,7 @@ const amountOfPeopleNotVoted = ref<number>();
 const amountOfPeopleVoted = ref<number>();
 
 async function assignVoteNumbers() {
-  const voteNumbers = await requestVoteNumbers(voteId.value);
+  const voteNumbers = await getVoteNumbers(voteId.value);
   if (!voteNumbers) return;
   const { voted, notVoted } = voteNumbers;
   amountOfPeopleVoted.value = voted;
@@ -43,7 +43,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
   },
-  onConnected: assignVoteNumbers,
+  onConnected: async () => {
+    const [isClosed] = await Promise.all([getVoteStatus(voteId.value), assignVoteNumbers()]);
+    if (isClosed) goToResults();
+  },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.vote) assignVoteNumbers();
     if (data === webSocketMessages.end) goToResults();
@@ -61,7 +64,7 @@ const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
-  const { data } = await client.close({ id: voteId.value }).patch(undefined, );
+  const { data } = await client.close({ id: voteId.value }).patch(undefined);
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanClose);
