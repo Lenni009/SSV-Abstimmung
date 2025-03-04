@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
 import { getVoteData } from '../helpers/api';
 import { useToast } from 'vue-toastification';
+import { errorMessages, infoMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -16,27 +17,23 @@ const isLoading = ref(false);
 
 async function joinVote() {
   isLoading.value = true;
-  try {
-    const { voteData } = await getVoteData(inputVoteId.value);
-    if (!voteData.title) {
-      toast.error('Die Abstimmung existiert nicht');
-      return;
-    }
-
-    if (voteData.isClosed) {
-      router.push(`/results/${inputVoteId.value}`);
-      toast.info('Abstimmung ist bereits beendet');
-    } else if (voteData.hasStarted || !isLoggedIn.value) {
-      router.push(`/watch/${inputVoteId.value}`);
-      if (!voteData.hasStarted && !isLoggedIn) toast.info('Du musst angemeldet sein, um teilzunehmen');
-    } else {
-      router.push(`/vote/${inputVoteId.value}`);
-    }
-  } catch (e) {
-    console.error(e);
-  } finally {
+  const voteData = await getVoteData(inputVoteId.value);
+  if (!voteData) {
+    toast.error(errorMessages.voteDoesntExist);
     isLoading.value = false;
+    return;
   }
+
+  if (voteData.isClosed) {
+    router.push(`/results/${inputVoteId.value}`);
+    toast.info(infoMessages.voteAlreadyClosed);
+  } else if (voteData.hasStarted || !isLoggedIn.value) {
+    router.push(`/watch/${inputVoteId.value}`);
+    if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
+  } else {
+    router.push(`/vote/${inputVoteId.value}`);
+  }
+  isLoading.value = false;
 }
 </script>
 

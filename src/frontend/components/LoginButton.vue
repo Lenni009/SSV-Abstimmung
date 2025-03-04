@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
-import type { LoginRequest } from '@/shared/types/contracts';
-import { buildApiPath } from '../helpers/api';
+import type { LoginRequest } from '@/shared/types/auth';
+import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
 
 const userName = ref(''); // TODO: use proper dynamic user name
 const { isLoggedIn } = useAuthState();
@@ -21,51 +22,29 @@ async function changeLoginStatus() {
       userName: userName.value,
     };
 
-    const loginResponse = await fetch(buildApiPath('/login'), {
-      method: 'POST',
-      body: JSON.stringify(loginRequestBody),
-      credentials: 'include',
-    });
-    if (loginResponse.statusText === 'OK') {
+    const { error } = await client.login.post(loginRequestBody, );
+
+    if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
     } else {
-      toast.error('Anmeldung fehlgeschlagen!');
+      toast.error(errorMessages.loginFailed);
     }
   } else {
-    const logoutResponse = await fetch(buildApiPath('/logout'), {
-      method: 'POST',
-      credentials: 'include',
-    });
-    if (logoutResponse.statusText === 'OK') {
+    const { error } = await client.logout.post(undefined, );
+    if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
       userName.value = '';
     } else {
-      toast.error('Abmeldung fehlgeschlagen!');
+      toast.error(errorMessages.logoutFailed);
     }
   }
 }
 
 onMounted(async () => {
-  const authResponse = await fetch(buildApiPath('/auth'), {
-    credentials: 'include',
-  });
+  const { data } = await client.auth.get();
 
-  isLoggedIn.value = authResponse.statusText === 'OK';
-
-  switch (authResponse.statusText) {
-    case 'Unauthorized':
-      userName.value = '';
-      break;
-
-    case 'OK': {
-      const { userId } = await authResponse.json();
-      userName.value = userId;
-      break;
-    }
-
-    default:
-      toast.error('Authentifizierung fehlgeschlagen!');
-  }
+  isLoggedIn.value = Boolean(data);
+  userName.value = data?.userId ?? '';
 });
 </script>
 

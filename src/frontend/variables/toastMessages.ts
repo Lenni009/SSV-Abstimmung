@@ -1,0 +1,28 @@
+export const errorMessages = {
+  typeError: 'Format der Serverdaten fehlerhaft',
+  blockFailed: 'Block-Status Update fehlgeschlagen',
+  loginFailed: 'Anmeldung fehlgeschlagen',
+  logoutFailed: 'Abmeldung fehlgeschlagen',
+  authFailed: 'Authentifizierung fehlgeschlagen',
+  nothingSelected: 'Etwas muss ausgewählt sein',
+  voteDoesntExist: 'Die Abstimmung existiert nicht',
+  voteLoadFailed: 'Abstimmung konnte nicht geladen werden',
+  multiVoteLoadFailed: 'Abstimmungen konnten nicht geladen werden',
+  voteCreationFailed: 'Abstimmung konnte nicht erstellt werden',
+  blockStatusRequestFailed: 'Block-Status konnte nicht abgefragt werden',
+  serverConnectionFailed: 'Verbindung zum Server fehlgeschlagen',
+  participantsListLoadFailed: 'Teilnehmerliste konnte nicht geladen werden',
+  voteFailed: 'Stimmabgabe fehlgeschlagen',
+  metaFailed: 'Metadaten konnten nicht geladen werden',
+  voteCountFailed: 'Stimmzahlen konnten nicht geladen werden',
+  resultsFailed: 'Ergebnisse konnten nicht geladen werden',
+  onlyCreatorCanStart: 'Nur die erstellende Person kann die Abstimmung starten',
+  voteStartFailed: 'Abstimmung konnte nicht gestartet werden',
+  onlyCreatorCanClose: 'Nur die erstellende Person kann die Abstimmung beenden',
+  voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
+};
+
+export const infoMessages = {
+  voteAlreadyClosed: 'Abstimmung ist bereits beendet',
+  mustBeLoggedIn: 'Du musst angemeldet sein, um teilzunehmen',
+};

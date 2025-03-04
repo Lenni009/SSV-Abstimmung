@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VoteResultsResponse } from '@/shared/types/contracts';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import BarChart from './BarChart.vue';
 import PieChart from './PieChart.vue';
 import { computed } from 'vue';

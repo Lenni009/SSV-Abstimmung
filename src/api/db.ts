@@ -2,7 +2,7 @@ import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, asc, between, or, desc, eq, like, SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/contracts';
+import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
 import { dayInMs } from '@/shared/variables/time';
 
@@ -71,11 +71,11 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
 // has person x voted?
 export async function getUserVoteStatus(voteId: number, token: string) {
   const result = await db
-    .select({ hasVoted: userVotes.hasVoted })
+    .select()
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
-  return result[0];
+  return Boolean(result.length);
 }
 
 // closes a vote
@@ -122,20 +122,17 @@ export async function getUserIdFromToken(token: string) {
 export async function getClosedVotes(
   searchText?: string,
   board?: string,
-  date?: string,
-  myVotes?: string,
+  date?: number,
+  myVotes?: boolean,
   token?: string
 ) {
   const filters: SQL[] = [eq(voteData.isClosed, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
-    const dateNumber = parseInt(date);
-    if (!isNaN(dateNumber)) {
-      const currentDay = new Date(dateNumber).setHours(0, 0, 0, 0);
-      const nextDay = currentDay + dayInMs;
-      filters.push(between(voteData.createdAt, currentDay / 1000, nextDay / 1000));
-    }
+    const currentDay = new Date(date).setHours(0, 0, 0, 0);
+    const nextDay = currentDay + dayInMs;
+    filters.push(between(voteData.createdAt, currentDay / 1000, nextDay / 1000));
   }
 
   // votes that the user created

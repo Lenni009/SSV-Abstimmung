@@ -1,4 +1,5 @@
-import type { NormalVote, PersonVote, VoteResultDetails } from '@/shared/types/contracts';
+import type { NormalVote, PersonVote } from '@/shared/types/vote';
+import type { VoteResultDetails } from '@/shared/types/results';
 import { voteOptions } from '@/shared/variables/voteOptions';
 
 // gives the amount of occurrences of each option

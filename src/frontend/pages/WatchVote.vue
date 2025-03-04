@@ -3,11 +3,12 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
-import { buildApiPath, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
+import { client, requestUserVoteData, requestVoteNumbers } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -19,26 +20,22 @@ const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 
 onMounted(async () => {
-  try {
-    const { hasVoted, isCreator } = await requestUserVoteData(voteId.value);
-    isVoteCreator.value = isCreator;
-    isVoteRecorded.value = hasVoted;
-  } catch (e) {
-    console.error(e);
-  }
+  const userVoteData = await requestUserVoteData(voteId.value);
+  if (!userVoteData) return;
+  const { hasVoted, isCreator } = userVoteData;
+  isVoteCreator.value = isCreator;
+  isVoteRecorded.value = hasVoted;
 });
 
 const amountOfPeopleNotVoted = ref<number>();
 const amountOfPeopleVoted = ref<number>();
 
 async function assignVoteNumbers() {
-  try {
-    const { voted, notVoted } = await requestVoteNumbers(voteId.value);
-    amountOfPeopleVoted.value = voted;
-    amountOfPeopleNotVoted.value = notVoted;
-  } catch (e) {
-    console.error(e);
-  }
+  const voteNumbers = await requestVoteNumbers(voteId.value);
+  if (!voteNumbers) return;
+  const { voted, notVoted } = voteNumbers;
+  amountOfPeopleVoted.value = voted;
+  amountOfPeopleNotVoted.value = notVoted;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -64,25 +61,15 @@ const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
-  const voteCloseResponse = await fetch(buildApiPath(`/close/${voteId.value}`), {
-    method: 'PATCH',
-    credentials: 'include',
-  });
+  const { data } = await client.close({ id: voteId.value }).patch(undefined, );
 
-  switch (voteCloseResponse.statusText) {
-    case 'OK':
-      send(webSocketMessages.end);
-      goToResults();
-      break;
-
-    case 'Unauthorized':
-    case 'Forbidden':
-      toast.error('Nur die erstellende Person kann die Abstimmung beenden');
-      break;
-
-    default:
-      toast.error('Abstimmung konnte nicht beendet werden');
+  if (!data) {
+    toast.error(errorMessages.onlyCreatorCanClose);
+    return;
   }
+
+  send(webSocketMessages.end);
+  goToResults();
 }
 
 function goToResults() {

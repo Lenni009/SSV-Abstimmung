@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { ref, shallowRef, watchEffect, type Component } from 'vue';
+import { defineAsyncComponent, ref, shallowRef, watchEffect } from 'vue';
 import { connectToVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
-import type { VoteDataResponse } from '@/shared/types/contracts';
+import type { VoteDataResponse } from '@/shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import { useRouter } from 'vue-router';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useAuthState } from '../composables/useAuthState';
+import PersonVote from '../components/PersonVote.vue';
+import NormalVote from '../components/NormalVote.vue';
+
+type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const router = useRouter();
 const { voteId } = useVoteId();
 
 const { isLoggedIn } = useAuthState();
 
-const componentToUse = shallowRef<Component>(); // Vue error message suggested to use shallowRef
+const componentToUse = shallowRef<VoteComponent>(); // Vue error message suggested to use shallowRef
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
 
@@ -22,17 +26,18 @@ async function assignVoteData() {
   if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
   if (!voteDataResponse || typeof voteDataResponse !== 'object') return;
-  voteData.value = voteDataResponse.voteData;
-  componentToUse.value = voteDataResponse.componentToUse;
+  voteData.value = voteDataResponse;
+  const { isPersonVote } = voteDataResponse;
+  const voteComponent = defineAsyncComponent<VoteComponent>(
+    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+  );
+  componentToUse.value = voteComponent;
 }
 
 async function assignBlockStatus() {
   if (!isLoggedIn.value) return;
-  try {
-    isBlocked.value = await getBlockStatus(voteId.value);
-  } catch (e) {
-    console.error(e);
-  }
+  const blockStatus = await getBlockStatus(voteId.value);
+  if (blockStatus !== undefined) isBlocked.value = blockStatus;
 }
 
 const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -110,8 +115,8 @@ function broadcastSubmit() {
 
       <component
         v-else
-        :is="componentToUse"
         v-bind="voteData"
+        :is="componentToUse"
         @submit="broadcastSubmit"
       />
     </template>

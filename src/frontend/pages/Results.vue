@@ -3,7 +3,7 @@ import ResultsTitle from '../components/ResultsTitle.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
-import type { VoteResultsResponse } from '@/shared/types/contracts';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import ExportButton from '../components/ExportButton.vue';
 import { onMounted, ref } from 'vue';
 import { getVoteResults } from '../helpers/api';
@@ -14,12 +14,8 @@ const { voteId } = useVoteId();
 const results = ref<VoteResultsResponse>();
 
 onMounted(async () => {
-  try {
-    const resultsResponse = await getVoteResults(voteId.value);
-    results.value = resultsResponse;
-  } catch (e) {
-    console.error(e);
-  }
+  const resultsResponse = await getVoteResults(voteId.value);
+  if (resultsResponse) results.value = resultsResponse;
 });
 </script>
 

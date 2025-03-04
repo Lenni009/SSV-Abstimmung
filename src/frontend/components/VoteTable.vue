@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../variables/boards';
-import { buildApiPath } from '../helpers/api';
+import { client } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../shared/variables/pagination';
-import type { VoteObject } from '@/shared/types/contracts';
+import { VoteObject } from '@/shared/types/vote';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
+import type { QueryObject } from '@/shared/types/voteList';
 
 const breakpoints = useBreakpoints({
   tablet: 768,
@@ -41,30 +43,23 @@ const filter = reactive({
 });
 
 async function getPastVotes() {
-  const queryObject = {
+  const queryObject: QueryObject = {
     offset: offset.value,
     searchText: filter.searchText,
     board: filter.board,
     date: filter.date ? new Date(filter.date).getTime() : '',
-    myVotes: (isLoggedIn.value && filter.myVotes) || '',
+    myVotes: isLoggedIn.value && filter.myVotes,
   };
 
-  const queryString = Object.entries(queryObject)
-    .map((item) => item.join('='))
-    .join('&');
+  const { data } = await client.results.get({ query: queryObject });
 
-  const pastVoteResponse = await fetch(buildApiPath(`/results?${queryString}`), {
-    credentials: 'include',
-  });
-
-  if (pastVoteResponse.statusText !== 'OK') {
-    toast.error('Abstimmungen konnten nicht geladen werden');
+  if (!data) {
+    toast.error(errorMessages.multiVoteLoadFailed);
     return;
   }
 
-  const pastVotes = await pastVoteResponse.json();
-  votes.value = pastVotes.votes;
-  totalAmountOfVotes.value = pastVotes.totalVotes;
+  votes.value = data.votes; // VoteObject[]
+  totalAmountOfVotes.value = data.totalVotes; // number
 }
 
 watch([offset, filter], getPastVotes, { immediate: true });

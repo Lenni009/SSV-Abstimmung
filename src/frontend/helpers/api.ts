@@ -1,130 +1,118 @@
-import type {
-  UserBlockStatusResponse,
-  UserObj,
-  VoteCreationRequest,
-  VoteCreationResponse,
-  VoteDataResponse,
-  VoteResultsResponse,
-  VoteSubmission,
-} from '@/shared/types/contracts';
-import { defineAsyncComponent } from 'vue';
+import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission } from '@/shared/types/vote';
 import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
+import { treaty } from '@elysiajs/eden';
+import type { App } from '@/api/main';
 
-export const buildApiPath = (path: string) => `${import.meta.env.VITE_API_HTTP_URL}${path}`;
+const { api: client } = treaty<App>(import.meta.env.VITE_API_URL, {
+  fetch: {
+    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
+  },
+});
+export { client };
 
 const toast = useToast();
 
 export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
-  const voteRequest = await fetch(buildApiPath('/create'), {
-    method: 'POST',
-    body: JSON.stringify(voteData),
-    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
-  });
+  const { data: voteIdResponse } = await client.create.post(voteData);
 
-  if (voteRequest.statusText !== 'OK') toast.error('Abstimmung konnte nicht erstellt werden');
-
-  const voteIdResponse: unknown = await voteRequest.json();
-
-  if (
-    voteIdResponse &&
-    typeof voteIdResponse === 'object' &&
-    'voteId' in voteIdResponse &&
-    typeof voteIdResponse.voteId === 'number'
-  ) {
-    const { voteId } = voteIdResponse;
-    return { voteId };
-  } else {
-    toast.error('Etwas ist schiefgelaufen');
+  if (!voteIdResponse) {
+    toast.error(errorMessages.voteCreationFailed);
+    return;
   }
+
+  const { voteId } = voteIdResponse;
+  return { voteId };
 }
 
-// TODO: split this into two functions, one for data fetching, the other for getting the component
 export async function getVoteData(voteId: string) {
-  const voteDataRaw = await fetch(buildApiPath(`/vote/${voteId}`));
+  const { data: voteData } = await client.vote({ id: voteId }).get();
 
-  if (voteDataRaw.statusText !== 'OK') toast.error('Abstimmung konnte nicht geladen werden');
+  if (!voteData) {
+    toast.error(errorMessages.voteLoadFailed);
+    return;
+  }
 
-  const voteData: VoteDataResponse = await voteDataRaw.json();
-  const { isPersonVote } = voteData;
-
-  const componentToUse = defineAsyncComponent(
-    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
-  );
-
-  return {
-    voteData,
-    componentToUse,
-  };
+  return voteData;
 }
 
 export async function getBlockStatus(voteId: string) {
-  const isBlockedRaw = await fetch(buildApiPath(`/block/${voteId}`), {
-    credentials: 'include',
-  });
+  const { data } = await client.block({ id: voteId }).get();
 
-  if (isBlockedRaw.statusText !== 'OK') toast.error('Block-Status konnte nicht abgefragt werden');
+  if (!data) {
+    toast.error(errorMessages.blockStatusRequestFailed);
+    return;
+  }
 
-  const { isBlocked }: UserBlockStatusResponse = await isBlockedRaw.json();
+  const { isBlocked } = data;
   return isBlocked;
 }
 
 export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
-  const newBlockStatusResponse = await fetch(buildApiPath(`/block/${voteId}`), {
-    method: 'PATCH',
-    body: JSON.stringify({ userId, blockStatus }),
-    credentials: 'include',
-  });
+  const { data } = await client
+    .block({ id: voteId })
+    .patch({ userId, blockStatus }, );
 
-  if (newBlockStatusResponse.statusText !== 'OK') toast.error('Block-Status Update fehlgeschlagen');
+  if (!data) {
+    toast.error(errorMessages.blockFailed);
+    return;
+  }
 
-  const { isBlocked }: { isBlocked: boolean } = await newBlockStatusResponse.json();
+  const { isBlocked } = data;
   return isBlocked;
 }
 
 export async function connectToVote(voteId: string) {
-  const connectResponse = await fetch(buildApiPath(`/checkin/${voteId}`), {
-    method: 'POST',
-    credentials: 'include',
-  });
-  if (connectResponse.statusText !== 'OK') toast.error('Verbindung zum Server fehlgeschlagen');
+  const { error } = await client.checkin({ id: voteId }).post(undefined, );
+  if (error) toast.error(errorMessages.serverConnectionFailed);
 }
 
 export async function getUsers(voteId: string) {
-  const connectedUsersResponse = await fetch(buildApiPath(`/users/${voteId}`));
-  if (connectedUsersResponse.statusText !== 'OK') toast.error('Teilnehmerliste konnte nicht geladen werden');
-  const connectedUsers: UserObj[] = await connectedUsersResponse.json();
-  return connectedUsers;
+  const { data } = await client.users({ id: voteId }).get();
+
+  if (!data) {
+    toast.error(errorMessages.participantsListLoadFailed);
+    return;
+  }
+
+  return data;
 }
 
 export async function sendVote(voteId: string, data: VoteSubmission) {
-  const voteResponse = await fetch(buildApiPath(`/vote/${voteId}`), {
-    method: 'POST',
-    body: JSON.stringify(data),
-    credentials: 'include',
-  });
-  if (voteResponse.statusText !== 'OK') toast.error('Stimmabgabe fehlgeschlagen');
+  const { error } = await client.vote({ id: voteId }).post(data, );
+  if (error) toast.error(errorMessages.voteFailed);
 }
 
 export async function requestUserVoteData(voteId: string) {
-  const userVoteStatusResponse = await fetch(buildApiPath(`/uservote/${voteId}`), {
-    credentials: 'include',
-  });
-  if (userVoteStatusResponse.statusText !== 'OK') toast.error('Metadaten konnten nicht geladen werden');
-  const userVoteData: { hasVoted: boolean; isCreator: boolean } = await userVoteStatusResponse.json();
-  return userVoteData;
+  const { data } = await client.uservote({ id: voteId }).get();
+
+  if (!data) {
+    toast.error(errorMessages.metaFailed);
+    return;
+  }
+
+  return data;
 }
 
 // x people have voted, y people have not voted
 export async function requestVoteNumbers(voteId: string) {
-  const userVoteNumbersResponse = await fetch(buildApiPath(`/uservotes/${voteId}`));
-  if (userVoteNumbersResponse.statusText !== 'OK') toast.error('Stimmzahlen konnten nicht geladen werden');
-  const userVoteNumbers: { voted: number; notVoted: number } = await userVoteNumbersResponse.json();
-  return userVoteNumbers;
+  const { data } = await client.uservotes({ id: voteId }).get();
+
+  if (!data) {
+    toast.error(errorMessages.voteCountFailed);
+    return;
+  }
+
+  return data;
 }
 
 export async function getVoteResults(voteId: string) {
-  const voteResultResponse = await fetch(buildApiPath(`/result/${voteId}`));
-  if (voteResultResponse.statusText !== 'OK') toast.error('Ergebnisse konnten nicht geladen werden');
-  const voteResults: VoteResultsResponse = await voteResultResponse.json();
-  return voteResults;
+  const { data: voteResultResponse } = await client.result({ id: voteId }).get();
+
+  if (!voteResultResponse) {
+    toast.error(errorMessages.resultsFailed);
+    return;
+  }
+
+  return voteResultResponse;
 }

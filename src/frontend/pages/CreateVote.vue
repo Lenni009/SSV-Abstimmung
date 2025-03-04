@@ -3,15 +3,16 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { buildApiPath, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
+import { client, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
-import type { UserObj } from '@/shared/types/contracts';
+import type { UserObj } from '@/shared/types/user';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../variables/animate';
 import BlockButton from '../components/BlockButton.vue';
+import { errorMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
@@ -22,12 +23,8 @@ const voteTitle = ref('');
 const connectedUsers = ref<UserObj[]>([]);
 
 async function updateConnectedUsers() {
-  try {
-    const connectedUsersResponse = await getUsers(voteId.value);
-    connectedUsers.value = connectedUsersResponse;
-  } catch (e) {
-    console.error(e);
-  }
+  const connectedUsersResponse = await getUsers(voteId.value);
+  if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -42,12 +39,8 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 onMounted(async () => {
-  try {
-    const { voteData } = await getVoteData(voteId.value);
-    voteTitle.value = voteData.title;
-  } catch (e) {
-    console.error(e);
-  }
+  const voteData = await getVoteData(voteId.value);
+  if (voteData) voteTitle.value = voteData.title;
 });
 
 const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
@@ -66,7 +59,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
     if (isBlocked === !oldBlockStatus) {
       send(webSocketMessages.block); // if client and server agree on the correct state, broadcast the change
     } else {
-      toast.error('Block-Status Update fehlgeschlagen'); // if they don't agree, notify the user about the mismatch
+      toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
@@ -77,25 +70,15 @@ const requestBlockStatusChange = async (user: UserObj) => {
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
-  const startResponse = await fetch(buildApiPath(`/start/${voteId.value}`), {
-    method: 'PATCH',
-    credentials: 'include',
-  });
+  const { data } = await client.start({ id: voteId.value }).patch(undefined);
 
-  switch (startResponse.statusText) {
-    case 'OK':
-      send(webSocketMessages.start);
-      router.push(`/watch/${voteId.value}`);
-      break;
-
-    case 'Unauthorized':
-    case 'Forbidden':
-      toast.error('Nur die erstellende Person kann die Abstimmung starten');
-      break;
-
-    default:
-      toast.error('Abstimmung konnte nicht gestartet werden');
+  if (!data) {
+    toast.error(errorMessages.onlyCreatorCanStart);
+    return;
   }
+
+  send(webSocketMessages.start);
+  router.push(`/watch/${voteId.value}`);
 }
 </script>
 
