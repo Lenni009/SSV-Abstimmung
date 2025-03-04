@@ -176,7 +176,7 @@ const app = new Elysia({ prefix: '/api' })
         searchText,
         board,
         date || undefined,
-        Boolean(myVotes) || undefined,
+        myVotes,
         token.value
       );
       const totalVotes = closedVotes.length;
