@@ -49,9 +49,7 @@ export async function getBlockStatus(voteId: string) {
 }
 
 export async function requestBlockStatusUpdate(voteId: string, userId: string, blockStatus: boolean) {
-  const { data } = await client
-    .block({ id: voteId })
-    .patch({ userId, blockStatus }, );
+  const { data } = await client.block({ id: voteId }).patch({ userId, blockStatus });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
@@ -63,7 +61,7 @@ export async function requestBlockStatusUpdate(voteId: string, userId: string, b
 }
 
 export async function connectToVote(voteId: string) {
-  const { error } = await client.checkin({ id: voteId }).post(undefined, );
+  const { error } = await client.checkin({ id: voteId }).post(undefined);
   if (error) toast.error(errorMessages.serverConnectionFailed);
 }
 
@@ -79,7 +77,7 @@ export async function getUsers(voteId: string) {
 }
 
 export async function sendVote(voteId: string, data: VoteSubmission) {
-  const { error } = await client.vote({ id: voteId }).post(data, );
+  const { error } = await client.vote({ id: voteId }).post(data);
   if (error) toast.error(errorMessages.voteFailed);
 }
 
