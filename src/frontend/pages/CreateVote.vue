@@ -3,7 +3,7 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { client, getUsers, getVoteData, requestBlockStatusUpdate } from '../helpers/api';
+import { client, getUsers, getVoteData, getBlockStatusUpdate } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
@@ -52,7 +52,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
-    const newBlockStatus = requestBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
+    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
     changeBlockStatus(user);
     const isBlocked = await newBlockStatus; // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));

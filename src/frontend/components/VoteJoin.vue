@@ -4,12 +4,12 @@ import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
 import { getVoteData } from '../helpers/api';
 import { useToast } from 'vue-toastification';
-import { errorMessages, infoMessages } from '../variables/toastMessages';
+import { infoMessages } from '../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();
 
-const inputVoteId = ref('');
+const inputVoteId = ref<number>();
 
 const { isLoggedIn } = useAuthState();
 
@@ -17,9 +17,8 @@ const isLoading = ref(false);
 
 async function joinVote() {
   isLoading.value = true;
-  const voteData = await getVoteData(inputVoteId.value);
+  const voteData = await getVoteData(inputVoteId.value ?? 0);
   if (!voteData) {
-    toast.error(errorMessages.voteDoesntExist);
     isLoading.value = false;
     return;
   }
@@ -44,13 +43,13 @@ async function joinVote() {
     <form @submit.prevent="joinVote">
       <fieldset role="group">
         <input
-          v-model.trim="inputVoteId"
+          v-model="inputVoteId"
           id="idInput"
-          type="text"
+          type="number"
         />
         <button
           :aria-busy="isLoading"
-          :disabled="!inputVoteId"
+          :disabled="(inputVoteId ?? 0) < 1"
         >
           Beitreten
         </button>

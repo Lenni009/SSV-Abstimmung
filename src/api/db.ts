@@ -83,15 +83,13 @@ export async function closeVote(voteId: number) {
   await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
-// whether a vote is open or closed
-export async function getVoteOpenStatus(voteId: number) {
+// whether a vote is closed
+export async function getVoteClosedStatus(voteId: number) {
   const result = await db
-    .select({ isClosed: voteData.isClosed, hasStarted: voteData.hasStarted })
+    .select()
     .from(voteData)
-    .where(eq(voteData.id, voteId));
-  // FIXME: this might fail if there are no results
-  const { isClosed, hasStarted } = result[0];
-  return hasStarted && !isClosed;
+    .where(and(eq(voteData.id, voteId), eq(voteData.isClosed, true)));
+  return Boolean(result.length);
 }
 
 // store user access token
