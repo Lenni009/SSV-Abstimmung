@@ -204,7 +204,7 @@ const app = new Elysia({ prefix: '/api' })
           return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
         }
       });
-      await Promise.all([autoAbstainEntries]);
+      await Promise.all(autoAbstainEntries);
       await closeVote(voteId);
       return error('OK'); // this is here so SonarQube doesn't complain
     },
