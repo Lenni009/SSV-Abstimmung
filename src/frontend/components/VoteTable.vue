@@ -48,7 +48,7 @@ async function getPastVotes() {
     searchText: filter.searchText,
     board: filter.board,
     date: filter.date ? new Date(filter.date).getTime() : '',
-    myVotes: (isLoggedIn.value && filter.myVotes) || '',
+    myVotes: ((isLoggedIn.value && filter.myVotes) || '').toString(),
   };
 
   const { data } = await client.results.get({ query: queryObject });
