@@ -22,7 +22,7 @@ async function changeLoginStatus() {
       userName: userName.value,
     };
 
-    const { error } = await client.login.post(loginRequestBody, );
+    const { error } = await client.login.post(loginRequestBody);
 
     if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
@@ -30,7 +30,7 @@ async function changeLoginStatus() {
       toast.error(errorMessages.loginFailed);
     }
   } else {
-    const { error } = await client.logout.post(undefined, );
+    const { error } = await client.logout.post(undefined);
     if (!error) {
       isLoggedIn.value = !isLoggedIn.value;
       userName.value = '';
