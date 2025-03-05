@@ -249,7 +249,7 @@ const app = new Elysia({ prefix: '/api' })
         if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
         await addNormalBallot(voteId, userIdToEnterInDB, voteData);
       } else {
-        voteData.votes = voteData.votes.slice(0, amountOfValidVotes);
+        voteData.votes = voteData.votes.slice(0, amountOfValidVotes).filter(Boolean);
         await addPersonBallot(voteId, userIdToEnterInDB, voteData);
       }
       await setUserVoteStatus(voteId, userId);
