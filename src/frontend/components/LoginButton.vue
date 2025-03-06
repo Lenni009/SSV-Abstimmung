@@ -61,8 +61,8 @@ onMounted(async () => {
       <Icon icon="codicon:account" />
       <span>{{ loginText }}</span>
     </button>
+    <!-- TODO: when HTWK login is ready, make this dev only -->
     <input
-      v-if="isDevEnv"
       v-model.trim="userName"
       placeholder="Fake Username"
       type="text"
