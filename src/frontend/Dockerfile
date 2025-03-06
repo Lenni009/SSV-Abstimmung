@@ -4,7 +4,7 @@ COPY package.json ./
 COPY bun.lock ./
 RUN apt-get update
 RUN apt-get install python3 g++ make -y
-RUN bun install
+RUN bun install --frozen-lockfile
 COPY . ./
 RUN bun run build-front
 
