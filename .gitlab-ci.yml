@@ -5,7 +5,7 @@ stages:
   - deploy
 
 test:
-  image: oven/bun:debian-slim
+  image: oven/bun:debian
   stage: test
   script:
     - apt-get update
