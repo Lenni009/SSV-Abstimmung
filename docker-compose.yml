@@ -15,7 +15,10 @@ services:
     ports:
       - "8001:8000"
     volumes:
-      - ./.env.production:/.env.production
+      - ./volumes/db:/db
+    environment:
+      - DB_MIGRATIONS_FOLDER=drizzle
+      - DB_FILE_NAME=/db/votes.db
 
   rproxy:
     image: bitnami/nginx:1.25
