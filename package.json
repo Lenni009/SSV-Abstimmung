@@ -11,6 +11,7 @@
     "build-back": "bun build --compile --minify --sourcemap --bytecode src/api/main.ts",
     "build": "bun run build-front && bun run build-back",
     "preview": "vite preview",
+    "generate": "bun drizzle-kit generate",
     "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "format": "prettier --write src/",
     "test": "vitest",
