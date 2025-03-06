@@ -18,4 +18,4 @@ COPY --from=build /app/drizzle /drizzle
 # RUN chmod +x main
 ENTRYPOINT ["./main"]
 
-EXPOSE 8000
+EXPOSE 8001

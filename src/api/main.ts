@@ -397,6 +397,6 @@ const app = new Elysia({ prefix: '/api' })
       ws.unsubscribe(ws.data.params.id.toString());
     },
   })
-  .listen(8000);
+  .listen(8001);
 
 export type App = typeof app;
