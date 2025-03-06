@@ -32,6 +32,12 @@ spec:
       containers:
         - name: {{ .Chart.Name }}-backend
           image: "{{ .Values.backend.image.name }}"
+          env:
+            - name: DB_MIGRATIONS_FOLDER
+              value: drizzle
+            - name: DB_FILE_NAME
+              value: /db/votes.db
+
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
             - name: backend
