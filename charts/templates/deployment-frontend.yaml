@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ssvAbstimmung.name" . }}-frontend
+  name: {{ include "ssv-abstimmung.name" . }}-frontend
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "ssvAbstimmung.labels" . | nindent 4 }}
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
     component: frontend
   {{- with .Values.annotations }}
   annotations:
@@ -14,7 +14,7 @@ spec:
   replicas: {{ .Values.frontend.replicas }}
   selector:
     matchLabels:
-      {{- include "ssvAbstimmung.selectorLabels" . | nindent 6 }}
+      {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.annotations }}
@@ -22,7 +22,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "ssvAbstimmung.labels" . | nindent 8 }}
+        {{- include "ssv-abstimmung.labels" . | nindent 8 }}
         component: frontend
     spec:
       containers:

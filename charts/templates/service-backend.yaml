@@ -3,12 +3,12 @@ kind: Service
 metadata:
   name: {{ .Values.backend.service.name }}
   labels:
-    {{- include "ssvAbstimmung.labels" . | nindent 4 }}
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
   namespace: {{ .Release.Namespace }}
 spec:
   type: ClusterIP
   selector:
-    {{- include "ssvAbstimmung.selectorLabels" . | nindent 4 }}
+    {{- include "ssv-abstimmung.selectorLabels" . | nindent 4 }}
     component: backend
   ports:
     - port: {{ .Values.backend.service.port }}
