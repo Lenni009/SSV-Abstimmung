@@ -30,6 +30,7 @@ import {
   setEntitlement,
   getEntitledPeople,
   getAutoAbstainVoters,
+  getVoteStartedStatus,
 } from './db';
 import {
   VoteCreationRequest,
@@ -315,8 +316,11 @@ const app = new Elysia({ prefix: '/api' })
     '/block/:id',
     async ({ params: { id: voteId }, body: { userId, blockStatus }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
-      if (!isVoteCreator) return error('Forbidden');
+      const [isVoteCreator, hasVoteStarted] = await Promise.all([
+        getUserVoteCreatorStatus(voteId, token.value),
+        getVoteStartedStatus(voteId),
+      ]);
+      if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
       const isBlocked = await setBlockStatus(voteId, userId, blockStatus);
       return { isBlocked };
     },
