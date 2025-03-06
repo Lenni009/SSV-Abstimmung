@@ -95,6 +95,8 @@ package-helm-chart-prod:
     PROJECT_URL: $PROJECT_URL_PROD
     PROJECT_NAME: $CI_PROJECT_NAME
     FALLBACK_TAG: latest
+  script:
+    - yq e -i '(.production) = true' $VALUES_FILE
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
