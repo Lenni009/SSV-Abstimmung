@@ -1,0 +1,16 @@
+stages:
+  - test
+  - build
+  - package
+  - deploy
+
+test:
+  image: oven/bun:latest
+  stage: test
+  script:
+    - cd frontend
+    - bun install --frozen-lockfile
+    - bun run test-ci
+
+include:
+  - local: 'charts/ci-build-deploy.yml'
