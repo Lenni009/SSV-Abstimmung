@@ -10,6 +10,9 @@ backend:
     name: &service_backend backend
     port: &service_backend_port 8001
     targetPort: 8001
+  env:
+    DB_MIGRATIONS_FOLDER: "drizzle"
+    DB_FILE_NAME: "/db/votes.db"
 
 frontend:
   name: frontend
