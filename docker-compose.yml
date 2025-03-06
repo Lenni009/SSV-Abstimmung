@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build:
+      dockerfile: ./src/frontend/Dockerfile
+      context: ./
+      target: prod
+    ports:
+      - "8000:8000"
+
+
+#  rproxy:
+#    image: bitnami/nginx:1.25
+#    volumes:
+#      - ./reverseproxy.local.conf:/opt/bitnami/nginx/conf/nginx.conf
+#    depends_on:
+#      - htwkalender-data-manager
+#      - htwkalender-frontend
+#    ports:
+#      - "80:80"
