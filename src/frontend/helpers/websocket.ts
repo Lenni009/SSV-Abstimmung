@@ -1,4 +1,4 @@
 const isLocalHost = window.location.hostname === 'localhost';
-const protocol = isLocalHost ? 'ws' : 'wss';
+const protocol = isLocalHost ? 'ws' : 'ws'; // change second arg to wss
 export const getWebSocketUrl = (voteId: string | number) =>
-  `${protocol}://${import.meta.env.VITE_API_URL}/api/ws/${voteId}`;
+  `${protocol}://${window.location.host}/api/ws/${voteId}`;

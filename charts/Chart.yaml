@@ -1,0 +1,7 @@
+apiVersion: v2
+name: ssv-abstimmung
+description: The Helm chart for the SSV-Abstimmung app
+version: 0.0.1
+appVersion: "0.0.1"
+type: application
+

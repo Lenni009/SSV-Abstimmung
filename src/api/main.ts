@@ -1,6 +1,5 @@
 import { Elysia, t } from 'elysia';
 import { TypeBox } from '@sinclair/typemap';
-import { cors } from '@elysiajs/cors';
 import {
   closeVote,
   createVote,
@@ -398,7 +397,6 @@ const app = new Elysia({ prefix: '/api' })
       ws.unsubscribe(ws.data.params.id.toString());
     },
   })
-  .use(cors({ origin: process.env.NODE_ENV === 'development' })) // only allow CORS while in dev
-  .listen(8000);
+  .listen(8001);
 
 export type App = typeof app;

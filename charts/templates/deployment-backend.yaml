@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ssvAbstimmung.name" . }}-backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ssvAbstimmung.labels" . | nindent 4 }}
+    component: backend
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels:
+      {{- include "ssvAbstimmung.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.annotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "ssvAbstimmung.labels" . | nindent 8 }}
+        component: backend
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: {{ .Chart.Name }}-backend
+          image: "{{ .Values.backend.image.name }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - name: backend
+              containerPort: {{ .Values.backend.service.targetPort }}
+              protocol: TCP
+          volumeMounts:
+            {{- if .Values.persistence.enabled }}
+            - name: {{ include "ssvAbstimmung.name" . }}-storage
+              mountPath: /db
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        - name: {{ include "ssvAbstimmung.name" . }}-storage
+          persistentVolumeClaim:
+            claimName: {{ include "ssvAbstimmung.name" . }}-storage
+        {{- end }}

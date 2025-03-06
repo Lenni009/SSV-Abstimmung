@@ -11,12 +11,12 @@ const userName = ref(''); // TODO: use proper dynamic user name
 const { isLoggedIn } = useAuthState();
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
-const isDevEnv = import.meta.env.DEV;
+// const isDevEnv = import.meta.env.DEV;
 
 const toast = useToast();
 
 async function changeLoginStatus() {
-  if (!isDevEnv) return;
+  // if (!isDevEnv) return;
   if (!isLoggedIn.value) {
     const loginRequestBody: LoginRequest = {
       userName: userName.value,
@@ -61,8 +61,8 @@ onMounted(async () => {
       <Icon icon="codicon:account" />
       <span>{{ loginText }}</span>
     </button>
+    <!-- TODO: when HTWK login is ready, make this dev only -->
     <input
-      v-if="isDevEnv"
       v-model.trim="userName"
       placeholder="Fake Username"
       type="text"
