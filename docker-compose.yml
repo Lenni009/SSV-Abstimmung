@@ -15,7 +15,7 @@ services:
       context: ./
       target: prod
     ports:
-      - "8001:8000"
+      - "8001:8001"
     volumes:
       - ./volumes/db:/db
     environment:
