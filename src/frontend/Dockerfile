@@ -6,6 +6,7 @@ RUN apt-get update
 RUN apt-get install python3 g++ make -y
 RUN bun install
 COPY . ./
+ENV NODE_ENV=production
 RUN bun run build-front
 
 # production stage
