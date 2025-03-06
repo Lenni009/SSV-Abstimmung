@@ -14,7 +14,6 @@ backend:
 frontend:
   name: frontend
   host: &frontend_host "FRONTEND_URL"
-  googleSiteVerification: "PLACEHOLDER"
   replicas: 1
   image:
     name: "PLACEHOLDER"
