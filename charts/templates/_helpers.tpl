@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "htwkalender.name" -}}
+{{- define "ssvAbstimmung.name" -}}
 {{- default .Release.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "htwkalender.fullname" -}}
+{{- define "ssvAbstimmung.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "htwkalender.chart" -}}
+{{- define "ssvAbstimmung.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "htwkalender.labels" -}}
-helm.sh/chart: {{ include "htwkalender.chart" . }}
-{{ include "htwkalender.selectorLabels" . }}
+{{- define "ssvAbstimmung.labels" -}}
+helm.sh/chart: {{ include "ssvAbstimmung.chart" . }}
+{{ include "ssvAbstimmung.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "htwkalender.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "htwkalender.name" . }}
+{{- define "ssvAbstimmung.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "ssvAbstimmung.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "htwkalender.serviceAccountName" -}}
+{{- define "ssvAbstimmung.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "htwkalender.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "ssvAbstimmung.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
