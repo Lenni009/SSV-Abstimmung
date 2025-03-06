@@ -19,7 +19,11 @@ const boxes = ref<string[]>([]);
 const disableBoxes = computed(() => boxes.value.length >= amountOfValidVotes);
 
 async function submitVote() {
-  const validVotes = boxes.value.slice(0, amountOfValidVotes).map((item) => item.split('-').slice(0, -1).join('-'));
+  const nullArray = Array.from({ length: amountOfValidVotes }, () => null);
+  const validVotes = [...boxes.value.map((item) => item.split('-').slice(0, -1).join('-')), ...nullArray].slice(
+    0,
+    amountOfValidVotes
+  );
   const voteSubmission: PersonVoteSubmission = {
     voteType: 'person',
     votes: validVotes,

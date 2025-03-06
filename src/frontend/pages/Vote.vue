@@ -68,7 +68,7 @@ watchEffect(() => {
 });
 
 function goToResults() {
-  router.push(`/results/${voteId.value}`);
+  router.replace(`/results/${voteId.value}`);
 }
 
 function broadcastSubmit() {
@@ -81,7 +81,14 @@ function broadcastSubmit() {
   <main>
     <!-- TODO: Add a proper 403 page -->
     <article v-if="!isLoggedIn">
-      <p>Bitte logge dich ein</p>
+      <p>Bitte logge dich ein um abzustimmen.</p>
+
+      <p>Alternativ kannst du zuschauen:</p>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        >Zuschauen</RouterLink
+      >
     </article>
     <template v-else>
       <article
@@ -100,6 +107,8 @@ function broadcastSubmit() {
         >
       </article>
 
+      <!-- TODO: Add component if user is logged in, vote has started, but user was not there when vote was created (isEntitled === false) -->
+
       <article v-else-if="!voteData?.hasStarted">
         <p>Die Abstimmung startet bald.</p>
       </article>
@@ -109,6 +118,7 @@ function broadcastSubmit() {
         <RouterLink
           :to="`/results/${voteId}`"
           role="button"
+          replace
           >Ergebnisse ansehen</RouterLink
         >
       </article>

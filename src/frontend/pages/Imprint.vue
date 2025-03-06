@@ -36,7 +36,7 @@ const isDark = useDark();
         <li>
           GitLab:
           <a
-            href="https://gitlab.dit.htwk-leipzig.de/lennart.yaguboglu/ssv-abstimmung"
+            href="https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung"
             target="_blank"
             >GitLab Repository</a
           >

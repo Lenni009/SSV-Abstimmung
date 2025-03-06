@@ -16,7 +16,7 @@ export type NormalVoteSubmission = z.infer<typeof NormalVoteSubmission>;
 // submits a ballot for a person
 export const PersonVoteSubmission = z.object({
   voteType: z.literal('person'),
-  votes: z.string().array().max(amountOfValidVotes),
+  votes: z.string().nullable().array().length(amountOfValidVotes),
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 

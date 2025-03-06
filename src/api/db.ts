@@ -95,6 +95,15 @@ export async function getVoteClosedStatus(voteId: number) {
   return Boolean(result.length);
 }
 
+// whether a vote has started
+export async function getVoteStartedStatus(voteId: number) {
+  const result = await db
+    .select()
+    .from(voteData)
+    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, true)));
+  return Boolean(result.length);
+}
+
 // store user access token
 export async function storeToken(userId: string, token: string) {
   const userObj = {
