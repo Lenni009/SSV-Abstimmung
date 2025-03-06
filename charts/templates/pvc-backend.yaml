@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "ssvAbstimmung.name" . }}-storage
+  name: {{ include "ssv-abstimmung.name" . }}-storage
   namespace: {{ .Release.Namespace }}
 spec:
   {{- with .Values.persistence.accessModes }}
