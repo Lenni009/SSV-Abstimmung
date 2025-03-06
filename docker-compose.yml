@@ -7,13 +7,22 @@ services:
     ports:
       - "8000:8000"
 
+  backend:
+    build:
+      dockerfile: ./src/api/Dockerfile
+      context: ./
+      target: prod
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./.env.production:/.env.production
 
-#  rproxy:
-#    image: bitnami/nginx:1.25
-#    volumes:
-#      - ./reverseproxy.local.conf:/opt/bitnami/nginx/conf/nginx.conf
-#    depends_on:
-#      - htwkalender-data-manager
-#      - htwkalender-frontend
-#    ports:
-#      - "80:80"
+  rproxy:
+    image: bitnami/nginx:1.25
+    volumes:
+      - ./reverseproxy.local.conf:/opt/bitnami/nginx/conf/nginx.conf
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - "80:80"
