@@ -1,0 +1,62 @@
+production: true
+
+backend:
+  name: backend
+  replicas: 1
+  image:
+    name: "PLACEHOLDER"
+    pullPolicy: &PULL_POLICY Always
+  service:
+    name: &service_backend backend
+    port: &service_backend_port 8001
+    targetPort: 8001
+
+frontend:
+  name: frontend
+  host: &frontend_host "FRONTEND_URL"
+  googleSiteVerification: "PLACEHOLDER"
+  replicas: 1
+  image:
+    name: "PLACEHOLDER"
+    pullPolicy: *PULL_POLICY
+  service:
+    name: &service_frontend frontend
+    port: &service_frontend_port 8000
+    targetPort: 8000
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: "PLACEHOLDER"
+  size: 19Gi
+
+# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+
+ingress:
+  hosts:
+    - host: *frontend_host
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: *service_frontend
+                port:
+                  number: *service_frontend_port
+          - path: /api
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: *service_backend
+                port:
+                  number: *service_backend_port
