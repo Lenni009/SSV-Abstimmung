@@ -1,4 +1,4 @@
-FROM oven/bun:debian AS base
+FROM oven/bun:debian AS build
 WORKDIR /app
 COPY package.json ./
 COPY bun.lock ./
