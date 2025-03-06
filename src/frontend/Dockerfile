@@ -6,7 +6,7 @@ RUN apt-get update
 RUN apt-get install python3 g++ make -y
 RUN bun install
 COPY . ./
-RUN bun run build
+RUN bun run build-front
 
 # production stage
 # https://hub.docker.com/r/bitnami/nginx -> always run as non-root user
