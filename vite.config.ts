@@ -10,6 +10,22 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+
+  server: {
+    host: true,
+    // port: 5173,
+    watch: {
+      usePolling: true,
+    },
+    proxy: {
+      '/api': {
+        target: `http://localhost:8000/api`,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
+  },
+
   test: {
     // options for vitest
     globals: true,
