@@ -6,8 +6,6 @@ services:
       target: prod
     ports:
       - "8000:8000"
-    environment:
-      - NODE_ENV=production
 
   backend:
     build:
