@@ -5,9 +5,11 @@ stages:
   - deploy
 
 test:
-  image: oven/bun:latest
+  image: oven/bun:debian-slim
   stage: test
   script:
+    - apt-get update
+    - apt-get install python3 g++ make -y
     - bun install --frozen-lockfile
     - bun run test-ci
 
