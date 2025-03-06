@@ -12,11 +12,11 @@ export default defineConfig({
   },
 
   server: {
-    host: true,
+    // host: true,
     // port: 5173,
-    watch: {
-      usePolling: true,
-    },
+    // watch: {
+    //   usePolling: true,
+    // },
     proxy: {
       '/api': {
         target: `http://localhost:8000/api`,
