@@ -40,6 +40,7 @@ build-backend-prod:
     IMAGE_TAG: "$CI_REGISTRY_IMAGE/backend:latest"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+      changes: "**/*"
 
 .build-frontend-image:
   extends: .build-image
@@ -56,6 +57,7 @@ build-frontend-image-prod:
     IMAGE_TAG: "$CI_REGISTRY_IMAGE/frontend:latest"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+      changes: "**/*"
 
 .package-helm-chart:
   stage: package
@@ -97,6 +99,7 @@ package-helm-chart-prod:
     FALLBACK_TAG: latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+      changes: "**/*"
 
 trigger_deploy:
   stage: deploy
@@ -119,3 +122,4 @@ trigger_deploy:
     - "echo 'The $PROJECT_NAME can be viewed on: $PROJECT_URL'"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+      changes: "**/*"
