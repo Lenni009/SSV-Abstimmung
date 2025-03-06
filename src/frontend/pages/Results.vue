@@ -3,11 +3,14 @@ import ResultsTitle from '../components/ResultsTitle.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
-import type { VoteResultsResponse } from '@/shared/types/results';
 import ExportButton from '../components/ExportButton.vue';
+import VoteVerification from '../components/VoteVerification.vue';
+import type { VoteResultsResponse } from '@/shared/types/results';
 import { onMounted, ref } from 'vue';
 import { getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
+import { hashString } from '../helpers/hash';
+import { computedAsync } from '@vueuse/core';
 
 const { voteId } = useVoteId();
 
@@ -17,6 +20,8 @@ onMounted(async () => {
   const resultsResponse = await getVoteResults(voteId.value);
   if (resultsResponse) results.value = resultsResponse;
 });
+
+const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
 </script>
 
 <template>
@@ -25,7 +30,10 @@ onMounted(async () => {
     <article v-if="results">
       <div class="results-header">
         <h2>Ergebnisse</h2>
-        <ExportButton :vote-data="results" />
+        <ExportButton
+          :resultsHash
+          :vote-data="results"
+        />
       </div>
       <ResultsTitle v-bind="results" />
       <hr />
@@ -34,6 +42,8 @@ onMounted(async () => {
       <ResultsCharts v-bind="results" />
 
       <VoteDetails v-bind="results" />
+
+      <VoteVerification :resultsHash />
 
       <hr />
 

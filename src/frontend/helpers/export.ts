@@ -1,6 +1,7 @@
 import type { VoteResultsResponse } from '@/shared/types/results';
 import { csvHead, csvSeparator } from '../variables/export';
 import { formatTimestamp } from './time';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 
 const createVoteMeta = ({
   isSecret,
@@ -19,6 +20,9 @@ URL${csvSeparator}${window.location.href}`;
 const createVoterList = ({ presentPeople }: VoteResultsResponse) => `Anwesende Stimmberechtigte:
   ${presentPeople.join('\n')}`;
 
+// 0123456789abcdef
+const createResultsHash = (resultsHash: string | null) => `Ergebnis-Hash:${csvSeparator}${resultsHash}`;
+
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
 const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount }: VoteResultsResponse) => {
   const notVotedRow = `Davon automatische Enthaltungen (nicht abgestimmt)${csvSeparator}${isPersonVote ? '' : autoAbstainAmount}`;
@@ -34,7 +38,7 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount 
 function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResultsResponse) {
   if (!voteDetails) return '';
   return `Detaillierte Ergebnisse:
-  Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? 3 : 1)}
+  Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? amountOfValidVotes : 1)}
     ${voteDetails
       .map((item) => {
         if ('votes' in item) {
@@ -48,18 +52,20 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResultsRes
       .join('\n')}`;
 }
 
-const buildResultExportText = (voteData: VoteResultsResponse) => `${csvHead}
+const buildResultExportText = (voteData: VoteResultsResponse, resultsHash: string | null) => `${csvHead}
 ${createVoteMeta(voteData)}
 
 ${createVoterList(voteData)}
 
 ${createGeneralResultList(voteData)}
 
-${createDetailedResultsList(voteData)}`;
+${createDetailedResultsList(voteData)}
 
-export function buildExportFile(voteData: VoteResultsResponse) {
+${createResultsHash(resultsHash)}`;
+
+export function buildExportFile(voteData: VoteResultsResponse, resultsHash: string | null) {
   const { voteCreationTimestamp, title, board } = voteData;
-  const text = buildResultExportText(voteData);
+  const text = buildResultExportText(voteData, resultsHash);
   const trimmedText = trimCSVFields(text);
 
   const textFile = new File([trimmedText], `${formatTimestamp(voteCreationTimestamp)}_${board}_${title}.csv`, {
