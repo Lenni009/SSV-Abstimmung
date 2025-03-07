@@ -77,7 +77,7 @@ export async function getUserVoteStatus(voteId: number, token: string) {
     .select()
     .from(userVotes)
     .innerJoin(users, eq(userVotes.userId, users.userId))
-    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId), eq(userVotes.hasVoted, true)));
   return Boolean(result.length);
 }
 
@@ -123,9 +123,7 @@ export async function revokeToken(token: string) {
 
 export async function getUserIdFromToken(token: string) {
   const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
-  // FIXME: result[] is potentially empty!
-  const { userId } = result[0];
-  return userId;
+  return result.at(0)?.userId;
 }
 
 // get metadata for closed votes, optionally with filters applied
@@ -188,8 +186,7 @@ export async function getClosedVotes(
 // get the userId of the person who created a vote
 export async function getVoteCreator(voteId: number) {
   const result = await db.select({ userId: voteData.createdBy }).from(voteData).where(eq(voteData.id, voteId));
-  const { userId } = result[0];
-  return userId;
+  return result.at(0)?.userId;
 }
 
 // get block status for a user on a specific vote
@@ -200,7 +197,7 @@ export async function getUserBlockStatus(voteId: number, token: string) {
     .innerJoin(users, eq(userVotes.userId, users.userId))
     .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
 
-  const isBlocked = Boolean(result[0]?.isBlocked);
+  const isBlocked = Boolean(result.at(0)?.isBlocked);
   return isBlocked;
 }
 
@@ -273,8 +270,7 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
     .set({ isBlocked: blockStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
     .returning({ isBlocked: userVotes.isBlocked });
-  const { isBlocked } = result[0];
-  return isBlocked;
+  return result.at(0)?.isBlocked;
 }
 
 // whether a user is allowed to participate in a vote
@@ -301,10 +297,10 @@ export async function getUserVoteStates(voteId: number) {
   return result;
 }
 
-// get vote metadata to gather and format results
+// get vote metadata
 export async function getVoteMeta(voteId: number) {
   const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
-  return result[0];
+  return result.at(0);
 }
 
 // returns the raw results of a normal vote
