@@ -21,7 +21,10 @@ const createVoterList = ({ presentPeople }: VoteResultsResponse) => `Anwesende S
   ${presentPeople.join('\n')}`;
 
 // 0123456789abcdef
-const createResultsHash = (resultsHash: string | null) => `Ergebnis-Hash:${csvSeparator}${resultsHash}`;
+const createResultsHash = (
+  resultsHash: string | null
+) => `Die Abstimmung kann hier verifiziert werden: ${window.location.href}
+  Verifikationscode:${csvSeparator}${resultsHash}`;
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
 const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount }: VoteResultsResponse) => {
