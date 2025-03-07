@@ -55,7 +55,7 @@ import { Id } from '@/shared/types/id';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
-const app = new Elysia({ prefix: '/api' })
+const app = new Elysia()
   .post(
     '/create',
     async ({ body, cookie: { token }, error }) => {
