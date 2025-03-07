@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { availableBoards } from '../variables/boards';
+import { availableBoards } from '../../shared/variables/boards';
 import { client } from '../helpers/api';
 import { formatTimestamp } from '../helpers/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
