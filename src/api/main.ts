@@ -30,6 +30,7 @@ import {
   getEntitledPeople,
   getAutoAbstainVoters,
   getVoteStartedStatus,
+  getUserExistsForVote,
 } from './db';
 import {
   VoteCreationRequest,
@@ -52,6 +53,7 @@ import {
 } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
+import { entitledPeoplePerBoard } from './entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -293,7 +295,20 @@ const app = new Elysia()
     '/checkin/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
+      const [userId, userExistsInDb, voteMeta] = await Promise.all([
+        getUserIdFromToken(token.value),
+        getUserExistsForVote(voteId, token.value),
+        getVoteMeta(voteId),
+      ]);
+      if (!userId) return error('Unauthorized');
+      const board = voteMeta?.board;
+      if (!board) return error('Not Found');
+
       await connectUser(voteId, token.value);
+      if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
+        await setBlockStatus(voteId, userId, true);
+      }
+
       return error('OK');
     },
     {

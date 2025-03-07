@@ -2,7 +2,7 @@ import { availableBoards } from '@/shared/variables/boards';
 
 type EntitledPeople = Record<(typeof availableBoards)[number], string[]>;
 
-export const entitledPeoplePerBoard: EntitledPeople = {
+export const entitledPeoplePerBoard: Record<string, string[]> = {
   StuRa: [],
   'FSR IM': [],
   'FSR Bau': [],
@@ -10,4 +10,4 @@ export const entitledPeoplePerBoard: EntitledPeople = {
   'FSR ING': [],
   'FSR DIT': [],
   'FSR WW': [],
-};
+} satisfies EntitledPeople;

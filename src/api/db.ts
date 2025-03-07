@@ -204,6 +204,16 @@ export async function getUserBlockStatus(voteId: number, token: string) {
   return isBlocked;
 }
 
+export async function getUserExistsForVote(voteId: number, token: string) {
+  const result = await db
+    .select()
+    .from(userVotes)
+    .innerJoin(users, eq(userVotes.userId, users.userId))
+    .where(and(eq(users.token, token), eq(userVotes.voteId, voteId)));
+
+  return Boolean(result.length);
+}
+
 // starts a vote by setting `hasStarted` to true
 export async function startVote(voteId: number) {
   await db.update(voteData).set({ hasStarted: true }).where(eq(voteData.id, voteId));

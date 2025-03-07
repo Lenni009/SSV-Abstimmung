@@ -47,14 +47,10 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
   },
   onConnected: async () => {
-    assignBlockStatus();
     assignVoteData();
-    try {
-      await connectToVote(voteId.value);
-      send(webSocketMessages.user);
-    } catch (e) {
-      console.error(e);
-    }
+    await connectToVote(voteId.value);
+    await assignBlockStatus();
+    send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start) assignVoteData();
