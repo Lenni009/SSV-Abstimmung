@@ -5,7 +5,7 @@ import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
 import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
-import type { VoteResultsResponse } from '@/shared/types/results';
+import type { VoteResults } from '@/shared/types/results';
 import { computed, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
@@ -20,13 +20,15 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
-const results = ref<VoteResultsResponse>();
+const results = ref<VoteResults>();
 
 onMounted(async () => {
   isLoading.value ||= true;
+  // this is split into two queries so we can properly differentiate between a 404 and 503 error code
+  // kinda messy, I know, but that's what we have now
   const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
   notFound.value = !voteMeta;
-  if (resultsResponse && voteMeta) results.value = resultsResponse;
+  if (resultsResponse && voteMeta) results.value = { ...voteMeta, ...resultsResponse };
   isLoading.value = false;
 });
 
@@ -49,7 +51,7 @@ const sortedVoteDetails = computed(() =>
 
 const sortedResults = computed(() => {
   if (!results.value) return;
-  const reactiveSortedResults: VoteResultsResponse = {
+  const reactiveSortedResults: VoteResults = {
     ...results.value,
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,

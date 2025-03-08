@@ -40,7 +40,7 @@ import {
   type VoteObject,
 } from '../shared/types/vote';
 import { LoginRequest } from '../shared/types/auth';
-import type { VoteResultsMetaResponse, VoteResultsResponse } from '../shared/types/results';
+import type { VoteResultsResponse } from '../shared/types/results';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { pageSize } from '@/shared/variables/pagination';
@@ -106,27 +106,9 @@ const app = new Elysia({ prefix: '/api' })
 
       if (!voteMetaData) return error('Not Found');
 
-      const {
-        title,
-        board,
-        isSecret,
-        isPersonVote,
-        createdAt: voteCreationTimestamp,
-        createdBy: voteCreator,
-        isClosed,
-      } = voteMetaData;
+      const { isSecret, isPersonVote, isClosed } = voteMetaData;
 
       if (!isClosed) return error('Forbidden');
-
-      const voteMetaResponse: VoteResultsMetaResponse = {
-        title,
-        board,
-        isSecret,
-        isPersonVote,
-        presentPeople,
-        voteCreator,
-        voteCreationTimestamp,
-      };
 
       if (isPersonVote) {
         const [candidates, personVoteResults] = await Promise.all([
@@ -148,7 +130,7 @@ const app = new Elysia({ prefix: '/api' })
         }
 
         const voteData: VoteResultsResponse = {
-          ...voteMetaResponse,
+          presentPeople,
           autoAbstainAmount: autoAbstainVoters.length,
           voteNumbers: voteNumbers,
         };

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatTimestamp } from '../helpers/time';
-import type { VoteResultsResponse } from '@/shared/types/results';
+import type { VoteResults } from '@/shared/types/results';
 
-const props = defineProps<VoteResultsResponse>();
+const props = defineProps<VoteResults>();
 
-const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp));
+const formattedDate = computed(() => formatTimestamp(props.createdAt));
 </script>
 
 <template>
@@ -15,7 +15,7 @@ const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp
       <p>Titel:</p>
       <p>{{ title }}</p>
       <p>Erstellt von:</p>
-      <p>{{ voteCreator }}</p>
+      <p>{{ createdBy }}</p>
       <p>Erstellt am:</p>
       <p>{{ formattedDate }}</p>
       <p>Geheim:</p>
