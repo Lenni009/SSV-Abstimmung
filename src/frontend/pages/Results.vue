@@ -54,6 +54,7 @@ const sortedResults = computed(() => {
 
 <template>
   <main>
+    <!-- TODO: add proper section headings -->
     <article v-if="sortedResults">
       <div class="results-header">
         <h2>Ergebnisse</h2>
@@ -63,17 +64,13 @@ const sortedResults = computed(() => {
         />
       </div>
       <ResultsTitle v-bind="sortedResults" />
-
-      <h3>Ergebnis Übersicht</h3>
+      <hr />
       <GeneralResults v-bind="sortedResults" />
 
-      <h3>Diagramme</h3>
       <ResultsCharts v-bind="sortedResults" />
 
-      <h3>Details</h3>
       <VoteDetails v-bind="sortedResults" />
 
-      <h3>Verifikation</h3>
       <VoteVerification :resultsHash />
 
       <hr />
