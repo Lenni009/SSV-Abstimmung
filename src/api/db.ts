@@ -86,15 +86,6 @@ export async function closeVote(voteId: number) {
   await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
-// whether a vote is closed
-export async function getVoteClosedStatus(voteId: number) {
-  const result = await db
-    .select()
-    .from(voteData)
-    .where(and(eq(voteData.id, voteId), eq(voteData.isClosed, true)));
-  return Boolean(result.length);
-}
-
 // whether a vote has started
 export async function getVoteStartedStatus(voteId: number) {
   const result = await db
@@ -290,7 +281,10 @@ export async function setUserVoteStatus(voteId: number, userId: string) {
 
 // vote states (has voted/not voted) for all users in a vote (anonymously)
 export async function getUserVoteStates(voteId: number) {
-  const result = await db.select({ hasVoted: userVotes.hasVoted }).from(userVotes).where(eq(userVotes.voteId, voteId));
+  const result = await db
+    .select({ hasVoted: userVotes.hasVoted })
+    .from(userVotes)
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return result;
 }
 

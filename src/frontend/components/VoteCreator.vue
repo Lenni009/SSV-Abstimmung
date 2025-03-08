@@ -8,6 +8,7 @@ import { useAuthState } from '../composables/useAuthState';
 import BlockButton from './BlockButton.vue';
 import { autoAnimateOptions } from '../variables/animate';
 import { vAutoAnimate } from '@formkit/auto-animate';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 
 const router = useRouter();
 
@@ -69,7 +70,7 @@ async function requestVoteCreation() {
               v-model="isPersonVote"
               type="checkbox"
             />
-            <span>Personenwahl (3 Stimmen)</span>
+            <span>Personenwahl ({{amountOfValidVotes}} Stimmen)</span>
           </label>
           <label>
             <input

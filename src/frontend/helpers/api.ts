@@ -82,9 +82,10 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
 }
 
 export async function getUserVoteData(voteId: number) {
-  const { data } = await client.uservote({ id: voteId }).get();
+  const { data, error } = await client.uservote({ id: voteId }).get();
 
-  if (!data) {
+  // shouldn't throw an error message if not authenticated (/watch is accessible to everyone)
+  if (!data && error.value !== 'Unauthorized') {
     toast.error(errorMessages.metaFailed);
     return;
   }
@@ -104,15 +105,15 @@ export async function getVoteNumbers(voteId: number) {
   return data;
 }
 
-export async function getVoteStatus(voteId: number) {
-  const { data } = await client.isclosed({ id: voteId }).get();
+export async function getVoteMeta(voteId: number) {
+  const { data } = await client.meta({ id: voteId }).get();
 
   if (!data) {
-    toast.error(errorMessages.typeError);
+    toast.error(errorMessages.voteLoadFailed);
     return;
   }
 
-  return data.isClosed;
+  return data;
 }
 
 export async function getVoteResults(voteId: number) {

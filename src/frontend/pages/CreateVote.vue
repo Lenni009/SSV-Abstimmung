@@ -40,7 +40,14 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 onMounted(async () => {
   const voteData = await getVoteData(voteId.value);
-  if (voteData) voteTitle.value = voteData.title;
+  if (!voteData) return;
+  if (voteData.isClosed) {
+    router.replace(`/results/${voteId.value}`);
+  } else if (voteData.hasStarted) {
+    router.replace(`/watch/${voteId.value}`);
+  } else {
+    voteTitle.value = voteData.title;
+  }
 });
 
 const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
@@ -70,7 +77,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
-  const { data } = await client.start({ id: voteId.value }).patch(undefined);
+  const { data } = await client.start({ id: voteId.value }).patch();
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanStart);
@@ -78,7 +85,7 @@ async function startVote() {
   }
 
   send(webSocketMessages.start);
-  router.push(`/watch/${voteId.value}`);
+  router.replace(`/watch/${voteId.value}`);
 }
 </script>
 
