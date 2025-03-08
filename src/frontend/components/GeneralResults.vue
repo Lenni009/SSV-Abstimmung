@@ -9,45 +9,32 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
 
 <template>
   <section>
-    <table
-      v-if="isPersonVote"
-      class="striped"
-    >
+    <table class="striped">
       <thead>
         <tr>
-          <th>Name</th>
+          <th>{{ isPersonVote ? 'Name' : 'Option' }}</th>
           <th>Stimmen</th>
         </tr>
       </thead>
       <tbody>
         <tr
-          v-for="(votes, person) in voteNumbers"
-          :key="person"
-        >
-          <td>{{ person }}</td>
-          <td>{{ votes }}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <template v-else>
-      <!-- TODO: When exactly has something won? It would be nice to mark the winner somehow -->
-      <div class="result-list">
-        <p
           v-for="(votes, option) in voteNumbers"
           :key="option"
         >
-          {{ option }}: {{ votes }}
-        </p>
-        <p>Davon automatische Enthaltungen (nicht abgestimmt): {{ autoAbstainAmount }}</p>
-      </div>
-    </template>
+          <td>{{ option }}</td>
+          <td>{{ votes }}</td>
+        </tr>
+        <tr v-if="!isPersonVote">
+          <td>Davon automatische Enthaltungen (nicht abgestimmt)</td>
+          <td>{{ autoAbstainAmount }}</td>
+        </tr>
+      </tbody>
+    </table>
   </section>
 </template>
 
 <style scoped>
-.result-list {
-  display: flex;
-  gap: 1rem;
+.result-list p {
+  margin: 0;
 }
 </style>
