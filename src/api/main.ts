@@ -31,6 +31,7 @@ import {
   getAutoAbstainVoters,
   getVoteStartedStatus,
   getUserExistsForVote,
+  getUserVoteEntitlementStatus,
 } from './db';
 import {
   VoteCreationRequest,
@@ -63,6 +64,7 @@ const app = new Elysia()
     async ({ body, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
       const userId = await getUserIdFromToken(token.value);
+      if (!userId) return error('Not Found');
       const voteId = await createVote(body, userId);
       return { voteId };
     },
@@ -110,6 +112,8 @@ const app = new Elysia()
         getAutoAbstainVoters(voteId),
         getEntitledPeople(voteId),
       ]);
+
+      if (!voteMetaData) return error('Not Found');
 
       const {
         title,
@@ -196,9 +200,9 @@ const app = new Elysia()
       if (!token.value) return error('Unauthorized');
       const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
       if (!isVoteCreator) return error('Forbidden');
-      const voteMeta = getVoteMeta(voteId);
-      const peopleNotVotedPromise = getAutoAbstainVoters(voteId);
-      const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
+      const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
+      if (!voteMeta) return error('Not Found');
+      const { isPersonVote, isSecret } = voteMeta;
       const autoAbstainEntries = peopleNotVoted.map((userId) => {
         if (isPersonVote) {
           return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
@@ -233,14 +237,16 @@ const app = new Elysia()
     async ({ body: voteData, params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
 
-      const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
+      const [voteMeta, isAllowedToVote, userId] = await Promise.all([
         getVoteMeta(voteId),
-        getEntitledPeople(voteId),
+        getUserVoteEntitlementStatus(voteId, token.value),
         getUserIdFromToken(token.value),
       ]);
 
+      if (!voteMeta || !userId) return error('Not Found');
+      const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
+
       const isOpen = hasStarted && !isClosed;
-      const isAllowedToVote = entitledPeople.includes(userId);
       if (!isOpen || !isAllowedToVote) return error('Forbidden');
 
       if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
@@ -304,7 +310,12 @@ const app = new Elysia()
       const board = voteMeta?.board;
       if (!board) return error('Not Found');
 
-      await connectUser(voteId, token.value);
+      try {
+        await connectUser(voteId, token.value);
+      } catch {
+        return error('Not Found');
+      }
+
       if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
         await setBlockStatus(voteId, userId, true);
       }
@@ -319,7 +330,13 @@ const app = new Elysia()
     '/checkout/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      await disconnectUser(voteId, token.value);
+
+      try {
+        await disconnectUser(voteId, token.value);
+      } catch {
+        return error('Not Found');
+      }
+
       return error('OK');
     },
     {
