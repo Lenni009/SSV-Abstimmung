@@ -8,6 +8,7 @@ declare module 'vue-router' {
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior: () => ({ left: 0, top: 0 }),
   routes: [
     {
       path: '/',
@@ -17,12 +18,12 @@ const router = createRouter({
     {
       path: '/create/:id',
       name: 'create',
-      component: () => import('../pages/CreateVote.vue'),
+      component: () => import('../pages/Create.vue'),
     },
     {
       path: '/watch/:id',
       name: 'watch',
-      component: () => import('../pages/WatchVote.vue'),
+      component: () => import('../pages/Watch.vue'),
     },
     {
       path: '/vote/:id',
@@ -52,8 +53,19 @@ const router = createRouter({
     },
 
     {
+      name: 'notFound',
       path: '/:catchAll(.*)*',
       component: () => import('../pages/ErrorNotFound.vue'),
+    },
+    {
+      name: 'unauthorized',
+      path: '/:catchAll(.*)*',
+      component: () => import('../pages/ErrorUnauthorized.vue'),
+    },
+    {
+      name: 'forbidden',
+      path: '/:catchAll(.*)*',
+      component: () => import('../pages/ErrorForbidden.vue'),
     },
   ],
 });
