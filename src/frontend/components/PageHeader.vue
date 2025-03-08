@@ -15,7 +15,7 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
         <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
       </ul>
       <ul>
-        <li><h1>SSV-Abstimmung</h1></li>
+        <li><h1 class="m-0">SSV-Abstimmung</h1></li>
       </ul>
       <ul>
         <li v-if="!isLegalPage">
@@ -25,9 +25,3 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
     </nav>
   </header>
 </template>
-
-<style scoped>
-h1 {
-  margin: 0;
-}
-</style>

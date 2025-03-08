@@ -85,7 +85,7 @@ async function startVote() {
 <template>
   <main>
     <article class="page-header">
-      <h2>{{ voteTitle }}</h2>
+      <h2 class="m-0">{{ voteTitle }}</h2>
       <button @click="startVote">Start</button>
     </article>
 
@@ -147,10 +147,6 @@ async function startVote() {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-
-  h2 {
-    margin: 0;
-  }
 }
 
 .main-content {

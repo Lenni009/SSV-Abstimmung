@@ -56,7 +56,7 @@ const sortedResults = computed(() => {
   <main>
     <article v-if="sortedResults">
       <div class="results-header">
-        <h2>Ergebnisse</h2>
+        <h2 class="m-0">Ergebnisse</h2>
         <ExportButton
           :resultsHash
           :vote-data="sortedResults"
@@ -94,13 +94,9 @@ const sortedResults = computed(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   margin-block-end: 1rem;
-
-  h2 {
-    margin: 0;
-  }
 }
 
 .results-meta {
