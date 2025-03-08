@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, asc, between, or, desc, eq, like, SQL } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, type SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -302,21 +302,13 @@ export async function getVoteMeta(voteId: number) {
 
 // returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
-  const result = await db
-    .select()
-    .from(normalVotes)
-    .where(eq(normalVotes.voteId, voteId))
-    .orderBy(asc(normalVotes.userId));
+  const result = await db.select().from(normalVotes).where(eq(normalVotes.voteId, voteId));
   return result;
 }
 
 // returns the raw results of a person vote
 export async function getPersonVoteResults(voteId: number) {
-  const result = await db
-    .select()
-    .from(personVotes)
-    .where(eq(personVotes.voteId, voteId))
-    .orderBy(asc(personVotes.userId));
+  const result = await db.select().from(personVotes).where(eq(personVotes.voteId, voteId));
   return result;
 }
 
@@ -334,8 +326,7 @@ export async function getCandidates(voteId: number) {
   const result = await db
     .select({ candidate: voteCandidates.candidate })
     .from(voteCandidates)
-    .where(eq(voteCandidates.voteId, voteId))
-    .orderBy(asc(voteCandidates.candidate));
+    .where(eq(voteCandidates.voteId, voteId));
   return result.map(({ candidate }) => candidate);
 }
 
@@ -376,7 +367,6 @@ export async function getEntitledPeople(voteId: number) {
   const result = await db
     .select({ userId: userVotes.userId })
     .from(userVotes)
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)))
-    .orderBy(asc(userVotes.userId));
+    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return result.map(({ userId }) => userId);
 }
