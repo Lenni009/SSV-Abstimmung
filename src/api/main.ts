@@ -395,9 +395,10 @@ const app = new Elysia({ prefix: '/api' })
     '/uservote/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const hasVotedPromise = getUserVoteStatus(voteId, token.value);
-      const isCreatorPromise = getUserVoteCreatorStatus(voteId, token.value);
-      const [hasVoted, isCreator] = await Promise.all([hasVotedPromise, isCreatorPromise]);
+      const [hasVoted, isCreator] = await Promise.all([
+        getUserVoteStatus(voteId, token.value),
+        getUserVoteCreatorStatus(voteId, token.value),
+      ]);
       return { hasVoted, isCreator };
     },
     {
