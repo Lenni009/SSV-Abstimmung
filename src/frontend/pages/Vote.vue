@@ -18,6 +18,8 @@ const { voteId } = useVoteId();
 
 const { isLoggedIn } = useAuthState();
 
+const isLoading = ref(true);
+
 const componentToUse = shallowRef<VoteComponent>(); // Vue error message suggested to use shallowRef
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
@@ -25,7 +27,7 @@ const isBlocked = ref(false);
 async function assignVoteData() {
   if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
-  if (!voteDataResponse || typeof voteDataResponse !== 'object') return;
+  if (!voteDataResponse) return;
   voteData.value = voteDataResponse;
   const { isPersonVote } = voteDataResponse;
   const voteComponent = defineAsyncComponent<VoteComponent>(
@@ -47,10 +49,10 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
   },
   onConnected: async () => {
-    assignVoteData();
-    await connectToVote(voteId.value);
+    await Promise.all([assignVoteData(), connectToVote(voteId.value)]);
     await assignBlockStatus();
     send(webSocketMessages.user);
+    isLoading.value = false;
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start) assignVoteData();
@@ -86,10 +88,11 @@ function broadcastSubmit() {
         >Zuschauen</RouterLink
       >
     </article>
+
     <template v-else>
       <article
-        v-if="componentToUse === undefined"
-        aria-busy="true"
+        v-if="isLoading"
+        :aria-busy="isLoading"
       ></article>
 
       <article v-else-if="isBlocked">
