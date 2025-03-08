@@ -46,11 +46,7 @@ import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { pageSize } from '@/shared/variables/pagination';
 import { amountOfValidVotes } from '@/shared/variables/vote';
-import {
-  convertToPersonVoteStructure,
-  generateDetailItem,
-  generateNumberResults,
-} from './helpers/dataTransform';
+import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
 import { entitledPeoplePerBoard } from './entitledToVote';
@@ -159,7 +155,7 @@ const app = new Elysia()
         };
 
         if (!isSecret) {
-          const voteDetails = voteResults.map((vote, index) => generateDetailItem(vote, autoAbstainVoters, index));
+          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoters));
           voteData.voteDetails = voteDetails;
         }
 
