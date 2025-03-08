@@ -101,7 +101,7 @@ const sortedResults = computed(() => {
 
 .results-meta {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: wrap-reverse;
   gap: 0 1rem;
 
   & > * {
