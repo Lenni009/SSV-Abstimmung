@@ -35,10 +35,3 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
     </div>
   </article>
 </template>
-
-<style scoped>
-.result-list {
-  display: flex;
-  gap: 1rem;
-}
-</style>
