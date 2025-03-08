@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResultsTitle from '../components/ResultsTitle.vue';
+import ResultsMetadata from '../components/ResultsMetadata.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
@@ -66,7 +66,7 @@ const sortedResults = computed(() => {
       <div class="results-meta">
         <GeneralResults v-bind="sortedResults" />
 
-        <ResultsTitle v-bind="sortedResults" />
+        <ResultsMetadata v-bind="sortedResults" />
       </div>
 
       <ResultsCharts v-bind="sortedResults" />
