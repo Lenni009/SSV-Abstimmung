@@ -15,7 +15,7 @@ Gremium${csvSeparator}${board}
 Erstellt von${csvSeparator}${voteCreator}
 Erstellt am${csvSeparator}${formatTimestamp(voteCreationTimestamp)}
 Geheim${csvSeparator}${isSecret ? 'Ja' : 'Nein'}
-Frühzeitig beendet${csvSeparator}${autoAbstainAmount ? 'Ja' : 'Nein'}
+Vorzeitig beendet${csvSeparator}${autoAbstainAmount ? 'Ja' : 'Nein'}
 URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
