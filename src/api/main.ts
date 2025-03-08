@@ -50,7 +50,6 @@ import {
   convertToPersonVoteStructure,
   generateDetailItem,
   generateNumberResults,
-  sortObjectBasedOnArray,
 } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
@@ -139,8 +138,7 @@ const app = new Elysia()
           getCandidates(voteId),
           getPersonVoteResults(voteId),
         ]);
-        const sortedCandidates = candidates.toSorted((a, b) => a.localeCompare(b));
-        return generateVoteData(personVoteResults, sortedCandidates);
+        return generateVoteData(personVoteResults, candidates);
       } else {
         const normalVoteResults = await getNormalVoteResults(voteId);
         const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
@@ -154,12 +152,10 @@ const app = new Elysia()
           voteNumbers[option] ??= 0;
         }
 
-        const sortedVoteNumbers = isPersonVote ? voteNumbers : sortObjectBasedOnArray(voteNumbers, votingOptions);
-
         const voteData: VoteResultsResponse = {
           ...voteMetaResponse,
           autoAbstainAmount: autoAbstainVoters.length,
-          voteNumbers: sortedVoteNumbers,
+          voteNumbers: voteNumbers,
         };
 
         if (!isSecret) {
