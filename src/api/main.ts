@@ -30,6 +30,8 @@ import {
   getEntitledPeople,
   getAutoAbstainVoters,
   getVoteStartedStatus,
+  getUserExistsForVote,
+  getUserVoteEntitlementStatus,
 } from './db';
 import {
   VoteCreationRequest,
@@ -52,15 +54,17 @@ import {
 } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
+import { entitledPeoplePerBoard } from './entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
-const app = new Elysia({ prefix: '/api' })
+const app = new Elysia()
   .post(
     '/create',
     async ({ body, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
       const userId = await getUserIdFromToken(token.value);
+      if (!userId) return error('Not Found');
       const voteId = await createVote(body, userId);
       return { voteId };
     },
@@ -108,6 +112,8 @@ const app = new Elysia({ prefix: '/api' })
         getAutoAbstainVoters(voteId),
         getEntitledPeople(voteId),
       ]);
+
+      if (!voteMetaData) return error('Not Found');
 
       const {
         title,
@@ -194,9 +200,9 @@ const app = new Elysia({ prefix: '/api' })
       if (!token.value) return error('Unauthorized');
       const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
       if (!isVoteCreator) return error('Forbidden');
-      const voteMeta = getVoteMeta(voteId);
-      const peopleNotVotedPromise = getAutoAbstainVoters(voteId);
-      const [{ isPersonVote, isSecret }, peopleNotVoted] = await Promise.all([voteMeta, peopleNotVotedPromise]);
+      const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
+      if (!voteMeta) return error('Not Found');
+      const { isPersonVote, isSecret } = voteMeta;
       const autoAbstainEntries = peopleNotVoted.map((userId) => {
         if (isPersonVote) {
           return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
@@ -231,14 +237,16 @@ const app = new Elysia({ prefix: '/api' })
     async ({ body: voteData, params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
 
-      const [{ isSecret, hasStarted, isClosed, isPersonVote }, entitledPeople, userId] = await Promise.all([
+      const [voteMeta, isAllowedToVote, userId] = await Promise.all([
         getVoteMeta(voteId),
-        getEntitledPeople(voteId),
+        getUserVoteEntitlementStatus(voteId, token.value),
         getUserIdFromToken(token.value),
       ]);
 
+      if (!voteMeta || !userId) return error('Not Found');
+      const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
+
       const isOpen = hasStarted && !isClosed;
-      const isAllowedToVote = entitledPeople.includes(userId);
       if (!isOpen || !isAllowedToVote) return error('Forbidden');
 
       if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
@@ -293,7 +301,25 @@ const app = new Elysia({ prefix: '/api' })
     '/checkin/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      await connectUser(voteId, token.value);
+      const [userId, userExistsInDb, voteMeta] = await Promise.all([
+        getUserIdFromToken(token.value),
+        getUserExistsForVote(voteId, token.value),
+        getVoteMeta(voteId),
+      ]);
+      if (!userId) return error('Unauthorized');
+      const board = voteMeta?.board;
+      if (!board) return error('Not Found');
+
+      try {
+        await connectUser(voteId, token.value);
+      } catch {
+        return error('Not Found');
+      }
+
+      if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
+        await setBlockStatus(voteId, userId, true);
+      }
+
       return error('OK');
     },
     {
@@ -304,7 +330,13 @@ const app = new Elysia({ prefix: '/api' })
     '/checkout/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      await disconnectUser(voteId, token.value);
+
+      try {
+        await disconnectUser(voteId, token.value);
+      } catch {
+        return error('Not Found');
+      }
+
       return error('OK');
     },
     {

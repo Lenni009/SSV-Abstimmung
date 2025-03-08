@@ -12,11 +12,10 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
 
 <template>
   <label>
-    <span>Hash überprüfen:</span>
+    <span>Verifikationscode:</span>
     <input
       v-model="userHash"
       :aria-invalid="userHash ? !hashesMatch : undefined"
-      placeholder="Ergebnis-Hash"
       type="text"
     />
   </label>
