@@ -64,6 +64,7 @@ onMounted(async () => {
     <!-- TODO: when HTWK login is ready, make this dev only -->
     <input
       v-model.trim="userName"
+      autocomplete="off"
       placeholder="Fake Username"
       type="text"
     />
