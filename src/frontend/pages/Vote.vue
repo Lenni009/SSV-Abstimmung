@@ -37,12 +37,9 @@ const componentToUse = computed(() => {
 });
 
 async function assignVoteData() {
-  if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
-  if (!voteDataResponse) {
-    notFound.value = true;
-    return;
-  }
+  notFound.value = !voteDataResponse;
+  if (!voteDataResponse) return;
   voteData.value = voteDataResponse;
 }
 
@@ -90,7 +87,7 @@ function broadcastSubmit() {
   <ErrorNotFound v-if="notFound" />
 
   <!-- vote already closed -->
-  <ErrorForbidden v-if="voteData?.isClosed">
+  <ErrorForbidden v-else-if="voteData?.isClosed">
     <article>
       <p>Die Abstimmung ist schon beendet.</p>
       <RouterLink
