@@ -50,10 +50,8 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 onMounted(async () => {
   const voteData = await getVoteData(voteId.value);
-  if (!voteData) {
-    notFound.value = true;
-    return;
-  }
+  notFound.value = !voteData;
+  if (!voteData) return;
   hasStarted.value = voteData.hasStarted;
   isClosed.value = voteData.isClosed;
   voteTitle.value = voteData.title;

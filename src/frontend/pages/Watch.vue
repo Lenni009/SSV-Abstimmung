@@ -26,10 +26,8 @@ const notFound = ref(false);
 
 onMounted(async () => {
   const userVoteData = await getUserVoteData(voteId.value);
-  if (!userVoteData) {
-    notFound.value = true;
-    return;
-  }
+  notFound.value = !userVoteData;
+  if (!userVoteData) return;
   const { hasVoted, isCreator } = userVoteData;
   isVoteCreator.value = isCreator;
   isVoteRecorded.value = hasVoted;

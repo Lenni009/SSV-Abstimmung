@@ -22,10 +22,8 @@ const results = ref<VoteResultsResponse>();
 
 onMounted(async () => {
   const resultsResponse = await getVoteResults(voteId.value);
-  if (!resultsResponse) {
-    notFound.value = true;
-    return;
-  }
+  notFound.value = !resultsResponse;
+  if (!resultsResponse) return;
   results.value = resultsResponse;
 });
 
