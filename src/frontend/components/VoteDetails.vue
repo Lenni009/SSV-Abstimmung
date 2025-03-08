@@ -11,7 +11,7 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
 
 <template>
   <article>
-    <h3>Details</h3>
+    <h3>{{ isSecret ? 'Anwesende Stimmberechtigte' : 'Details' }}</h3>
     <div class="overflow-auto">
       <table class="striped">
         <thead>
