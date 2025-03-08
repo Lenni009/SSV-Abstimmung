@@ -18,8 +18,9 @@ const currentRoute = computed(() => window.location.href);
 
 const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
-
 const voteHasStarted = ref(false);
+
+const isLoading = ref(false);
 
 onMounted(async () => {
   const userVoteData = await getUserVoteData(voteId.value);
@@ -38,17 +39,19 @@ async function assignVoteNumbers() {
   const { voted, notVoted } = voteNumbers;
   amountOfPeopleVoted.value = voted;
   amountOfPeopleNotVoted.value = notVoted;
+  voteHasStarted.value ||= true;
 }
 
 async function initVoteData() {
+  isLoading.value = true;
   const voteMeta = await getVoteMeta(voteId.value);
   if (!voteMeta) return;
 
   const { hasStarted, isClosed } = voteMeta;
 
   if (hasStarted && !isClosed) {
-    assignVoteNumbers();
-    voteHasStarted.value = true;
+    await assignVoteNumbers();
+    isLoading.value = false;
   } else if (isClosed) {
     goToResults();
   }
@@ -101,7 +104,12 @@ function goToResults() {
       <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
-    <article v-if="!voteHasStarted">
+    <article
+      v-if="isLoading"
+      :aria-busy="isLoading"
+    ></article>
+
+    <article v-else-if="!voteHasStarted">
       <p>Die Abstimmung startet bald.</p>
     </article>
 
@@ -112,12 +120,12 @@ function goToResults() {
       <article>
         <h2>Abstimmung läuft</h2>
 
-        <p :aria-busy="amountOfPeopleNotVoted === undefined">
+        <p>
           <span class="text-bold">{{ amountOfPeopleVoted ?? '?' }}</span>
           Person{{ amountOfPeopleVoted === 1 ? ' hat' : 'en haben' }}
           abgestimmt.
         </p>
-        <p :aria-busy="amountOfPeopleNotVoted === undefined">
+        <p>
           <span class="text-bold">{{ amountOfPeopleNotVoted ?? '?' }}</span>
           Person{{ amountOfPeopleNotVoted === 1 ? ' hat' : 'en haben' }}
           nicht abgestimmt.
