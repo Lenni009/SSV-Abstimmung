@@ -9,11 +9,13 @@ const createVoteMeta = ({
   board,
   voteCreator,
   voteCreationTimestamp,
-}: VoteResultsResponse) => `${title}
+  autoAbstainAmount,
+}: VoteResultsResponse) => `Titel${csvSeparator}${title}
 Gremium${csvSeparator}${board}
 Erstellt von${csvSeparator}${voteCreator}
 Erstellt am${csvSeparator}${formatTimestamp(voteCreationTimestamp)}
 Geheim${csvSeparator}${isSecret ? 'Ja' : 'Nein'}
+Vorzeitig beendet${csvSeparator}${autoAbstainAmount ? 'Ja' : 'Nein'}
 URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
@@ -28,12 +30,12 @@ const createResultsHash = (
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
 const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount }: VoteResultsResponse) => {
-  const notVotedRow = `Davon automatische Enthaltungen (nicht abgestimmt)${csvSeparator}${isPersonVote ? '' : autoAbstainAmount}`;
+  const notVotedRow = `${isPersonVote ? 'A' : 'Davon a'}utomatische Enthaltungen (nicht abgestimmt)${csvSeparator}${autoAbstainAmount}`;
   return `Ergebnisse:
   ${Object.entries(voteNumbers)
     .map((item) => item.join(csvSeparator))
     .join('\n')}
-    ${isPersonVote ? '' : notVotedRow}`;
+    ${autoAbstainAmount ? notVotedRow : ''}`;
 };
 
 // Person1, Ja \n Person2, Nein \n Person3, Enthaltung
@@ -43,15 +45,12 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResultsRes
   return `Detaillierte Ergebnisse:
   Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? amountOfValidVotes : 1)}
     ${voteDetails
-      .map((item) => {
-        if ('votes' in item) {
-          const additionalText = item.hasVoted ? '' : '(nicht abgestimmt)';
-          return [`${item.userId} ${additionalText}`, ...item.vote];
-        } else {
-          return [item.userId, item.vote];
-        }
-      })
-      .map((item) => item.join(csvSeparator))
+      .map(({ userId, vote, hasVoted }) => [
+        userId,
+        ...vote.slice(0, isPersonVote ? amountOfValidVotes - 1 : 1),
+        hasVoted ? '' : '(nicht abgestimmt)',
+      ])
+      .map((item) => item.map((cell) => cell ?? '').join(csvSeparator))
       .join('\n')}`;
 }
 

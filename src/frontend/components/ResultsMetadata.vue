@@ -20,6 +20,8 @@ const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp
       <p>{{ formattedDate }}</p>
       <p>Geheim:</p>
       <p>{{ isSecret ? 'Ja' : 'Nein' }}</p>
+      <p>Vorzeitig beendet:</p>
+      <p>{{ autoAbstainAmount ? 'Ja' : 'Nein' }}</p>
     </div>
   </article>
 </template>
