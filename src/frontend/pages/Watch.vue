@@ -20,7 +20,7 @@ const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 const voteHasStarted = ref(false);
 
-const isLoading = ref(false);
+const isLoading = ref(true);
 
 onMounted(async () => {
   const userVoteData = await getUserVoteData(voteId.value);
@@ -43,7 +43,7 @@ async function assignVoteNumbers() {
 }
 
 async function initVoteData() {
-  isLoading.value = true;
+  isLoading.value ||= true;
   const voteMeta = await getVoteMeta(voteId.value);
   if (!voteMeta) return;
 
