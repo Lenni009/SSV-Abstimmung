@@ -82,9 +82,10 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
 }
 
 export async function getUserVoteData(voteId: number) {
-  const { data } = await client.uservote({ id: voteId }).get();
+  const { data, error } = await client.uservote({ id: voteId }).get();
 
-  if (!data) {
+  // shouldn't throw an error message if not authenticated (/watch is accessible to everyone)
+  if (!data && error.value !== 'Unauthorized') {
     toast.error(errorMessages.metaFailed);
     return;
   }
