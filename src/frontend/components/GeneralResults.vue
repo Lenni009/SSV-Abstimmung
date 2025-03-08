@@ -9,7 +9,7 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
 
 <template>
   <article class="section-wrapper">
-    <h3>Ergebnis Übersicht</h3>
+    <h3>Übersicht</h3>
     <div class="overflow-auto">
       <table class="striped">
         <thead>
