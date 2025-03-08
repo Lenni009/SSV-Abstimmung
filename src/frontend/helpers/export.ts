@@ -45,15 +45,12 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResultsRes
   return `Detaillierte Ergebnisse:
   Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? amountOfValidVotes : 1)}
     ${voteDetails
-      .map((item) => {
-        if ('votes' in item) {
-          const additionalText = item.hasVoted ? '' : '(nicht abgestimmt)';
-          return [`${item.userId} ${additionalText}`, ...item.vote];
-        } else {
-          return [item.userId, item.vote];
-        }
-      })
-      .map((item) => item.join(csvSeparator))
+      .map(({ userId, vote, hasVoted }) => [
+        userId,
+        ...vote.slice(0, isPersonVote ? amountOfValidVotes - 1 : 1),
+        hasVoted ? '' : '(nicht abgestimmt)',
+      ])
+      .map((item) => item.map((cell) => cell ?? '').join(csvSeparator))
       .join('\n')}`;
 }
 
