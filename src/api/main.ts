@@ -274,9 +274,11 @@ const app = new Elysia({ prefix: '/api' })
     '/start/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+      const [isVoteCreator, connectedPeople] = await Promise.all([
+        getUserVoteCreatorStatus(voteId, token.value),
+        getConnectedUsers(voteId),
+      ]);
       if (!isVoteCreator) return error('Forbidden');
-      const connectedPeople = await getConnectedUsers(voteId);
       const entitledPeople = connectedPeople
         .filter(({ isBlocked }) => !isBlocked)
         .map(({ userId }) => setEntitlement(voteId, userId));
