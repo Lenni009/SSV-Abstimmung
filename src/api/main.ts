@@ -40,7 +40,7 @@ import {
   type VoteObject,
 } from '../shared/types/vote';
 import { LoginRequest } from '../shared/types/auth';
-import type { VoteResultsMetaResponse, VoteResultsResponse } from '../shared/types/results';
+import type { VoteResultsResponse } from '../shared/types/results';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { pageSize } from '@/shared/variables/pagination';
@@ -58,7 +58,7 @@ const app = new Elysia({ prefix: '/api' })
     async ({ body, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
       const userId = await getUserIdFromToken(token.value);
-      if (!userId) return error('Not Found');
+      if (!userId) return error('Unauthorized');
       const voteId = await createVote(body, userId);
       return { voteId };
     },
@@ -68,8 +68,7 @@ const app = new Elysia({ prefix: '/api' })
   )
   .post(
     '/login',
-    async ({ body, cookie: { token }, error }) => {
-      const { userName } = body;
+    async ({ body: { userName }, cookie: { token }, error }) => {
       const hashedUserName = await Bun.password.hash(userName);
       const userToken = btoa(hashedUserName);
       await storeToken(userName, userToken);
@@ -92,6 +91,7 @@ const app = new Elysia({ prefix: '/api' })
   .get('/auth', async ({ cookie: { token }, error }) => {
     if (!token.value) return error('Unauthorized');
     const userId = await getUserIdFromToken(token.value);
+    if (!userId) return error('Unauthorized');
     return { userId };
   })
   // get vote result for a single voteId
@@ -106,27 +106,9 @@ const app = new Elysia({ prefix: '/api' })
 
       if (!voteMetaData) return error('Not Found');
 
-      const {
-        title,
-        board,
-        isSecret,
-        isPersonVote,
-        createdAt: voteCreationTimestamp,
-        createdBy: voteCreator,
-        isClosed,
-      } = voteMetaData;
+      const { isSecret, isPersonVote, isClosed } = voteMetaData;
 
       if (!isClosed) return error('Forbidden');
-
-      const voteMetaResponse: VoteResultsMetaResponse = {
-        title,
-        board,
-        isSecret,
-        isPersonVote,
-        presentPeople,
-        voteCreator,
-        voteCreationTimestamp,
-      };
 
       if (isPersonVote) {
         const [candidates, personVoteResults] = await Promise.all([
@@ -148,7 +130,7 @@ const app = new Elysia({ prefix: '/api' })
         }
 
         const voteData: VoteResultsResponse = {
-          ...voteMetaResponse,
+          presentPeople,
           autoAbstainAmount: autoAbstainVoters.length,
           voteNumbers: voteNumbers,
         };
@@ -274,9 +256,11 @@ const app = new Elysia({ prefix: '/api' })
     '/start/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+      const [isVoteCreator, connectedPeople] = await Promise.all([
+        getUserVoteCreatorStatus(voteId, token.value),
+        getConnectedUsers(voteId),
+      ]);
       if (!isVoteCreator) return error('Forbidden');
-      const connectedPeople = await getConnectedUsers(voteId);
       const entitledPeople = connectedPeople
         .filter(({ isBlocked }) => !isBlocked)
         .map(({ userId }) => setEntitlement(voteId, userId));
@@ -307,6 +291,7 @@ const app = new Elysia({ prefix: '/api' })
         return error('Not Found');
       }
 
+      // block user if they just joined and are not in the allow list
       if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
         await setBlockStatus(voteId, userId, true);
       }
@@ -392,9 +377,10 @@ const app = new Elysia({ prefix: '/api' })
     '/uservote/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const hasVotedPromise = getUserVoteStatus(voteId, token.value);
-      const isCreatorPromise = getUserVoteCreatorStatus(voteId, token.value);
-      const [hasVoted, isCreator] = await Promise.all([hasVotedPromise, isCreatorPromise]);
+      const [hasVoted, isCreator] = await Promise.all([
+        getUserVoteStatus(voteId, token.value),
+        getUserVoteCreatorStatus(voteId, token.value),
+      ]);
       return { hasVoted, isCreator };
     },
     {

@@ -1,3 +1,5 @@
+import type { VoteData } from './vote';
+
 export interface VoteResultDetails {
   // if secret: userId is null
   userId: string | null;
@@ -7,19 +9,11 @@ export interface VoteResultDetails {
   vote: (string | null)[];
 }
 
-// this is not a zod object because Vue couldn't handle it. ("Unresolvable type reference or unsupported built-in utility type" z.infer<typeof VoteResultsResponse>)
-export interface VoteResultsMetaResponse {
-  title: string;
-  isSecret: boolean;
-  isPersonVote: boolean;
-  board: string;
-  voteCreator: string;
-  voteCreationTimestamp: number;
+export interface VoteResultsResponse {
   presentPeople: string[];
-}
-
-export interface VoteResultsResponse extends VoteResultsMetaResponse {
   voteNumbers: Record<string, number>;
   autoAbstainAmount: number;
   voteDetails?: VoteResultDetails[];
 }
+
+export type VoteResults = VoteData & VoteResultsResponse;

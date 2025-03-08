@@ -5,22 +5,31 @@ import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
 import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
-import type { VoteResultsResponse } from '@/shared/types/results';
+import type { VoteResults } from '@/shared/types/results';
 import { computed, onMounted, ref } from 'vue';
-import { getVoteResults } from '../helpers/api';
+import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
+import ErrorNotFound from './ErrorNotFound.vue';
+import ErrorForbidden from './ErrorForbidden.vue';
 
 const { voteId } = useVoteId();
+const notFound = ref(false);
+const isLoading = ref(true);
 
-const results = ref<VoteResultsResponse>();
+const results = ref<VoteResults>();
 
 onMounted(async () => {
-  const resultsResponse = await getVoteResults(voteId.value);
-  if (resultsResponse) results.value = resultsResponse;
+  isLoading.value ||= true;
+  // this is split into two queries so we can properly differentiate between a 404 and 503 error code
+  // kinda messy, I know, but that's what we have now
+  const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
+  notFound.value = !voteMeta;
+  if (resultsResponse && voteMeta) results.value = { ...voteMeta, ...resultsResponse };
+  isLoading.value = false;
 });
 
 const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
@@ -42,7 +51,7 @@ const sortedVoteDetails = computed(() =>
 
 const sortedResults = computed(() => {
   if (!results.value) return;
-  const reactiveSortedResults: VoteResultsResponse = {
+  const reactiveSortedResults: VoteResults = {
     ...results.value,
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
@@ -53,7 +62,20 @@ const sortedResults = computed(() => {
 </script>
 
 <template>
-  <main>
+  <ErrorNotFound v-if="notFound" />
+
+  <ErrorForbidden v-else-if="!results && !isLoading">
+    <p>Abstimmung läuft noch.</p>
+
+    <RouterLink
+      :to="`/watch/${voteId}`"
+      role="button"
+      replace
+      >Zuschauen</RouterLink
+    >
+  </ErrorForbidden>
+
+  <main v-else>
     <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>

@@ -1,10 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import VueComplexTypes from '@vue.ts/complex-types/vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  // plugin order is important!
+  // we need the VueComplexTypes plugin to use the inferred VoteData type as Vue props
+  plugins: [VueComplexTypes(), vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -9,6 +9,7 @@ import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
+import ErrorNotFound from './ErrorNotFound.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -20,10 +21,12 @@ const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 const voteHasStarted = ref(false);
 
-const isLoading = ref(false);
+const isLoading = ref(true);
+const notFound = ref(false);
 
 onMounted(async () => {
   const userVoteData = await getUserVoteData(voteId.value);
+  notFound.value = !userVoteData;
   if (!userVoteData) return;
   const { hasVoted, isCreator } = userVoteData;
   isVoteCreator.value = isCreator;
@@ -43,7 +46,7 @@ async function assignVoteNumbers() {
 }
 
 async function initVoteData() {
-  isLoading.value = true;
+  isLoading.value ||= true;
   const voteMeta = await getVoteMeta(voteId.value);
   if (!voteMeta) return;
 
@@ -97,7 +100,12 @@ function goToResults() {
 </script>
 
 <template>
-  <main class="page-wrapper">
+  <ErrorNotFound v-if="notFound" />
+
+  <main
+    v-else
+    class="page-wrapper"
+  >
     <article v-if="isVoteRecorded">
       <h2>Hinweis</h2>
       <p>Deine Stimme wurde erfolgreich eingetragen!</p>

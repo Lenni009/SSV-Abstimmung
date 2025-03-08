@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { VoteResultsResponse } from '@/shared/types/results';
+import type { VoteResults } from '@/shared/types/results';
 import { buildExportFile } from '../helpers/export';
 import { useObjectUrl } from '@vueuse/core';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 
 const props = defineProps<{
-  voteData: VoteResultsResponse;
+  voteData: VoteResults;
   resultsHash: string | null;
 }>();
 
