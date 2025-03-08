@@ -14,7 +14,6 @@ import {
   setBlockStatus,
   getConnectedUsers,
   revokeToken,
-  getVoteClosedStatus,
   addPersonBallot,
   addNormalBallot,
   setUserVoteStatus,
@@ -99,9 +98,6 @@ const app = new Elysia({ prefix: '/api' })
   .get(
     '/result/:id',
     async ({ params: { id: voteId }, error }) => {
-      const isClosed = await getVoteClosedStatus(voteId);
-      if (!isClosed) return error('Forbidden');
-
       const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
         getVoteMeta(voteId),
         getAutoAbstainVoters(voteId),
@@ -117,7 +113,10 @@ const app = new Elysia({ prefix: '/api' })
         isPersonVote,
         createdAt: voteCreationTimestamp,
         createdBy: voteCreator,
+        isClosed,
       } = voteMetaData;
+
+      if (!isClosed) return error('Forbidden');
 
       const voteMetaResponse: VoteResultsMetaResponse = {
         title,
@@ -377,10 +376,11 @@ const app = new Elysia({ prefix: '/api' })
     }
   )
   .get(
-    '/isclosed/:id',
-    async ({ params: { id: voteId } }) => {
-      const isClosed = await getVoteClosedStatus(voteId);
-      return { isClosed };
+    '/meta/:id',
+    async ({ params: { id: voteId }, error }) => {
+      const voteMeta = await getVoteMeta(voteId);
+      if (!voteMeta) return error('Not Found');
+      return voteMeta;
     },
     {
       params: TypeBox(Id),
