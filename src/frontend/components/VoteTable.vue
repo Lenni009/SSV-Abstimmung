@@ -208,6 +208,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
   justify-content: center;
   align-items: baseline;
   gap: 0.5rem;
+  margin-block-start: 1rem;
 
   .outline:hover {
     background-color: var(--pico-primary-hover-background);
