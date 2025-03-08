@@ -24,6 +24,7 @@ onMounted(async () => {
   const resultsResponse = await getVoteResults(voteId.value);
   if (!resultsResponse) {
     notFound.value = true;
+    return;
   }
   results.value = resultsResponse;
 });
