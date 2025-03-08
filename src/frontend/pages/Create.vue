@@ -16,6 +16,7 @@ import { errorMessages } from '../variables/toastMessages';
 import { useAuthState } from '../composables/useAuthState';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
+import ErrorNotFound from './ErrorNotFound.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -26,6 +27,8 @@ const hasStarted = ref(false);
 const isClosed = ref(false);
 
 const voteTitle = ref('');
+
+const notFound = ref(false);
 
 const connectedUsers = ref<UserObj[]>([]);
 
@@ -47,7 +50,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 onMounted(async () => {
   const voteData = await getVoteData(voteId.value);
-  if (!voteData) return;
+  if (!voteData) {
+    notFound.value = true;
+    return;
+  }
   hasStarted.value = voteData.hasStarted;
   isClosed.value = voteData.isClosed;
   voteTitle.value = voteData.title;
@@ -93,10 +99,17 @@ async function startVote() {
 </script>
 
 <template>
-  <ErrorUnauthorized v-if="!isLoggedIn">
-    Bitte logge dich ein.
+  <ErrorNotFound v-if="notFound" />
+
+  <ErrorUnauthorized v-else-if="!isLoggedIn">
+    <p>Bitte logge dich ein.</p>
 
     <button role="button">Login</button>
+    <RouterLink
+      role="button"
+      to="/"
+      >Zurück zur Hauptseite</RouterLink
+    >
   </ErrorUnauthorized>
 
   <ErrorForbidden v-else-if="isClosed">

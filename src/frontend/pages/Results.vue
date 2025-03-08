@@ -13,14 +13,19 @@ import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
+import ErrorNotFound from './ErrorNotFound.vue';
 
 const { voteId } = useVoteId();
+const notFound = ref(false);
 
 const results = ref<VoteResultsResponse>();
 
 onMounted(async () => {
   const resultsResponse = await getVoteResults(voteId.value);
-  if (resultsResponse) results.value = resultsResponse;
+  if (!resultsResponse) {
+    notFound.value = true;
+  }
+  results.value = resultsResponse;
 });
 
 const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
@@ -53,7 +58,9 @@ const sortedResults = computed(() => {
 </script>
 
 <template>
-  <main>
+  <ErrorNotFound v-if="notFound" />
+
+  <main v-else>
     <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>

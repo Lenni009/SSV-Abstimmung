@@ -12,11 +12,13 @@ import PersonVote from '../components/PersonVote.vue';
 import NormalVote from '../components/NormalVote.vue';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
+import ErrorNotFound from './ErrorNotFound.vue';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const router = useRouter();
 const { voteId } = useVoteId();
+const notFound = ref(false);
 
 const { isLoggedIn } = useAuthState();
 
@@ -37,7 +39,10 @@ const componentToUse = computed(() => {
 async function assignVoteData() {
   if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
-  if (!voteDataResponse) return;
+  if (!voteDataResponse) {
+    notFound.value = true;
+    return;
+  }
   voteData.value = voteDataResponse;
 }
 
@@ -82,6 +87,8 @@ function broadcastSubmit() {
 </script>
 
 <template>
+  <ErrorNotFound v-if="notFound" />
+
   <!-- vote already closed -->
   <ErrorForbidden v-if="voteData?.isClosed">
     <article>
