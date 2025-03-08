@@ -44,6 +44,7 @@ async function joinVote() {
       <fieldset role="group">
         <input
           v-model="inputVoteId"
+          autocomplete="off"
           id="idInput"
           type="number"
         />

@@ -55,6 +55,7 @@ async function requestVoteCreation() {
       <label for="titleInput">Titel:</label>
       <input
         v-model="voteTitle"
+        autocomplete="off"
         id="titleInput"
         type="text"
       />
@@ -94,6 +95,7 @@ async function requestVoteCreation() {
           <fieldset role="group">
             <input
               v-model.trim="personToAdd"
+              autocomplete="off"
               id="personAddInput"
               type="text"
             />
