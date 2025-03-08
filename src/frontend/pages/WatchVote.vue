@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
-import { client, getUserVoteData, getVoteNumbers, getVoteStatus } from '../helpers/api';
+import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
@@ -18,6 +18,8 @@ const currentRoute = computed(() => window.location.href);
 
 const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
+
+const voteHasStarted = ref(false);
 
 onMounted(async () => {
   const userVoteData = await getUserVoteData(voteId.value);
@@ -38,17 +40,28 @@ async function assignVoteNumbers() {
   amountOfPeopleNotVoted.value = notVoted;
 }
 
+async function initVoteData() {
+  const voteMeta = await getVoteMeta(voteId.value);
+  if (!voteMeta) return;
+
+  const { hasStarted, isClosed } = voteMeta;
+
+  if (hasStarted && !isClosed) {
+    assignVoteNumbers();
+    voteHasStarted.value = true;
+  } else if (isClosed) {
+    goToResults();
+  }
+}
+
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
   },
-  onConnected: async () => {
-    const [isClosed] = await Promise.all([getVoteStatus(voteId.value), assignVoteNumbers()]);
-    if (isClosed) goToResults();
-  },
+  onConnected: initVoteData,
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.vote) assignVoteNumbers();
+    if (data === webSocketMessages.start || data === webSocketMessages.vote) assignVoteNumbers();
     if (data === webSocketMessages.end) goToResults();
   },
 });
@@ -88,20 +101,25 @@ function goToResults() {
       <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
-    <div class="vote-controls">
+    <article v-if="!voteHasStarted">
+      <p>Die Abstimmung startet bald.</p>
+    </article>
+
+    <div
+      v-else
+      class="vote-controls"
+    >
       <article>
         <h2>Abstimmung läuft</h2>
 
-        <p>
-          <span class="text-bold">{{ amountOfPeopleVoted ?? '?' }}</span> Person{{
-            amountOfPeopleVoted === 1 ? ' hat' : 'en haben'
-          }}
+        <p :aria-busy="amountOfPeopleNotVoted === undefined">
+          <span class="text-bold">{{ amountOfPeopleVoted ?? '?' }}</span>
+          Person{{ amountOfPeopleVoted === 1 ? ' hat' : 'en haben' }}
           abgestimmt.
         </p>
-        <p>
-          <span class="text-bold">{{ amountOfPeopleNotVoted ?? '?' }}</span> Person{{
-            amountOfPeopleNotVoted === 1 ? ' hat' : 'en haben'
-          }}
+        <p :aria-busy="amountOfPeopleNotVoted === undefined">
+          <span class="text-bold">{{ amountOfPeopleNotVoted ?? '?' }}</span>
+          Person{{ amountOfPeopleNotVoted === 1 ? ' hat' : 'en haben' }}
           nicht abgestimmt.
         </p>
 
