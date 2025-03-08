@@ -231,6 +231,8 @@ export async function getUserVoteCreatorStatus(voteId: number, token: string) {
 // when user enters vote lobby
 export async function connectUser(voteId: number, token: string) {
   const userId = await getUserIdFromToken(token);
+  if (!userId) throw new Error('UserId does not exist');
+
   const user: typeof userVotes.$inferInsert = {
     userId,
     voteId,
@@ -248,6 +250,8 @@ export async function connectUser(voteId: number, token: string) {
 // when user leaves vote lobby
 export async function disconnectUser(voteId: number, token: string) {
   const userId = await getUserIdFromToken(token);
+  if (!userId) throw new Error('UserId does not exist');
+
   await db
     .update(userVotes)
     .set({ isConnected: false })
@@ -274,7 +278,7 @@ export async function setBlockStatus(voteId: number, userId: string, blockStatus
 }
 
 // whether a user is allowed to participate in a vote
-export async function getVoteEntitlementStatus(voteId: number, token: string) {
+export async function getUserVoteEntitlementStatus(voteId: number, token: string) {
   const result = await db
     .select()
     .from(userVotes)
