@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, shallowRef, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, ref, shallowRef, watchEffect } from 'vue';
 import { connectToVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/vote';
@@ -20,20 +20,23 @@ const { isLoggedIn } = useAuthState();
 
 const isLoading = ref(true);
 
-const componentToUse = shallowRef<VoteComponent>(); // Vue error message suggested to use shallowRef
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
+
+const componentToUse = computed(() => {
+  if (!voteData.value) return;
+  const { isPersonVote } = voteData.value;
+  const voteComponent = defineAsyncComponent<VoteComponent>(
+    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+  );
+  return voteComponent;
+});
 
 async function assignVoteData() {
   if (!isLoggedIn.value) return;
   const voteDataResponse = await getVoteData(voteId.value);
   if (!voteDataResponse) return;
   voteData.value = voteDataResponse;
-  const { isPersonVote } = voteDataResponse;
-  const voteComponent = defineAsyncComponent<VoteComponent>(
-    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
-  );
-  componentToUse.value = voteComponent;
 }
 
 async function assignBlockStatus() {
@@ -71,7 +74,7 @@ function goToResults() {
 
 function broadcastSubmit() {
   send(webSocketMessages.vote);
-  router.push(`/watch/${voteId.value}`);
+  router.replace(`/watch/${voteId.value}`);
 }
 </script>
 
