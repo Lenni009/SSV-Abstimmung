@@ -54,7 +54,6 @@ const sortedResults = computed(() => {
 
 <template>
   <main>
-    <!-- TODO: add proper section headings -->
     <article v-if="sortedResults">
       <div class="results-header">
         <h2>Ergebnisse</h2>
@@ -63,17 +62,18 @@ const sortedResults = computed(() => {
           :vote-data="sortedResults"
         />
       </div>
-      <ResultsTitle v-bind="sortedResults" />
-      <hr />
-      <GeneralResults v-bind="sortedResults" />
+
+      <div class="results-meta">
+        <GeneralResults v-bind="sortedResults" />
+
+        <ResultsTitle v-bind="sortedResults" />
+      </div>
 
       <ResultsCharts v-bind="sortedResults" />
 
       <VoteDetails v-bind="sortedResults" />
 
       <VoteVerification :resultsHash />
-
-      <hr />
 
       <RouterLink
         role="button"
@@ -100,6 +100,16 @@ const sortedResults = computed(() => {
 
   h2 {
     margin: 0;
+  }
+}
+
+.results-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+
+  & > * {
+    flex-grow: 1;
   }
 }
 </style>
