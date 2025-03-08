@@ -26,12 +26,24 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
             <td>{{ option }}</td>
             <td>{{ votes }}</td>
           </tr>
-          <tr v-if="!isPersonVote">
+          <tr v-if="!isPersonVote && autoAbstainAmount">
             <td>Davon automatische Enthaltungen (nicht abgestimmt)</td>
             <td>{{ autoAbstainAmount }}</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p
+      v-if="isPersonVote && autoAbstainAmount"
+      class="auto-abstain-amount"
+    >
+      Automatische Enthaltungen (nicht abgestimmt): {{ autoAbstainAmount }}
+    </p>
   </article>
 </template>
+
+<style scoped>
+.auto-abstain-amount {
+  margin-block: 0.5rem 0;
+}
+</style>
