@@ -1,10 +1,11 @@
-import type { normalVotes, personVotes } from '@/api/db/schema';
+import type { normalVotes, personVotes, voteData } from '@/api/db/schema';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
 
 export type NormalVote = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 export type PersonVote = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
+export type VoteData = Omit<typeof voteData.$inferSelect, 'id'>;
 
 // submits a normal vote with yes/no/abstain
 export const NormalVoteSubmission = z.object({
