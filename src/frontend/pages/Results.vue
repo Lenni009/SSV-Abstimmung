@@ -7,24 +7,27 @@ import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
 import type { VoteResultsResponse } from '@/shared/types/results';
 import { computed, onMounted, ref } from 'vue';
-import { getVoteResults } from '../helpers/api';
+import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import ErrorNotFound from './ErrorNotFound.vue';
+import ErrorForbidden from './ErrorForbidden.vue';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
+const isLoading = ref(true);
 
 const results = ref<VoteResultsResponse>();
 
 onMounted(async () => {
-  const resultsResponse = await getVoteResults(voteId.value);
-  notFound.value = !resultsResponse;
-  if (!resultsResponse) return;
-  results.value = resultsResponse;
+  isLoading.value ||= true;
+  const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
+  notFound.value = !voteMeta;
+  if (resultsResponse && voteMeta) results.value = resultsResponse;
+  isLoading.value = false;
 });
 
 const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
@@ -58,6 +61,17 @@ const sortedResults = computed(() => {
 
 <template>
   <ErrorNotFound v-if="notFound" />
+
+  <ErrorForbidden v-else-if="!results && !isLoading">
+    <p>Abstimmung läuft noch.</p>
+
+    <RouterLink
+      :to="`/watch/${voteId}`"
+      role="button"
+      replace
+      >Zuschauen</RouterLink
+    >
+  </ErrorForbidden>
 
   <main v-else>
     <article v-if="sortedResults">
