@@ -11,13 +11,15 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
 </script>
 
 <template>
-  <label>
-    <span>Verifikationscode:</span>
-    <input
-      v-model="userHash"
-      :aria-invalid="userHash ? !hashesMatch : undefined"
-      type="text"
-    />
-  </label>
-  <p>Hash dieser Abstimmung: {{ resultsHash }}</p>
+  <section>
+    <label>
+      <span>Verifikationscode:</span>
+      <input
+        v-model="userHash"
+        :aria-invalid="userHash ? !hashesMatch : undefined"
+        type="text"
+      />
+    </label>
+    <p>Hash dieser Abstimmung: {{ resultsHash }}</p>
+  </section>
 </template>
