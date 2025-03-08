@@ -58,7 +58,7 @@ const app = new Elysia({ prefix: '/api' })
     async ({ body, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
       const userId = await getUserIdFromToken(token.value);
-      if (!userId) return error('Not Found');
+      if (!userId) return error('Unauthorized');
       const voteId = await createVote(body, userId);
       return { voteId };
     },
@@ -68,8 +68,7 @@ const app = new Elysia({ prefix: '/api' })
   )
   .post(
     '/login',
-    async ({ body, cookie: { token }, error }) => {
-      const { userName } = body;
+    async ({ body: { userName }, cookie: { token }, error }) => {
       const hashedUserName = await Bun.password.hash(userName);
       const userToken = btoa(hashedUserName);
       await storeToken(userName, userToken);
@@ -92,6 +91,7 @@ const app = new Elysia({ prefix: '/api' })
   .get('/auth', async ({ cookie: { token }, error }) => {
     if (!token.value) return error('Unauthorized');
     const userId = await getUserIdFromToken(token.value);
+    if (!userId) return error('Unauthorized');
     return { userId };
   })
   // get vote result for a single voteId
@@ -307,6 +307,7 @@ const app = new Elysia({ prefix: '/api' })
         return error('Not Found');
       }
 
+      // block user if they just joined and are not in the allow list
       if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
         await setBlockStatus(voteId, userId, true);
       }
