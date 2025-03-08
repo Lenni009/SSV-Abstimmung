@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, shallowRef, watchEffect } from 'vue';
-import { connectToVote, getBlockStatus, getUserEntitledStatus, getVoteData } from '../helpers/api';
+import { computed, defineAsyncComponent, ref, watchEffect } from 'vue';
+import { connectToVote, getBlockStatus, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
