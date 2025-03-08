@@ -31,6 +31,7 @@ import {
   getVoteStartedStatus,
   getUserExistsForVote,
   getUserVoteEntitlementStatus,
+  getNotificationEvent,
 } from './db';
 import {
   VoteCreationRequest,
@@ -387,6 +388,12 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
+
+  .get('/notification', async ({ cookie: { token }, error }) => {
+    if (!token.value) return error('Unauthorized');
+    const notification = await getNotificationEvent(token.value);
+    return notification;
+  })
   .ws('/ws/:id', {
     body: t.String(),
     params: TypeBox(Id),

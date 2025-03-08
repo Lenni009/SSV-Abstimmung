@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, type SQL } from 'drizzle-orm';
+import { and, asc, between, or, desc, eq, like, type SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -363,4 +363,52 @@ export async function getEntitledPeople(voteId: number) {
     .from(userVotes)
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return result.map(({ userId }) => userId);
+}
+
+export async function getNotificationEvent(token: string) {
+  // votes that the user created but has not started
+  const voteCreatedQuery = db
+    .select({ voteId: voteData.id, userId: voteData.createdBy, token: users.token, hasStarted: voteData.hasStarted })
+    .from(voteData)
+    .innerJoin(users, eq(users.userId, voteData.createdBy))
+    .where(and(eq(voteData.hasStarted, false), eq(users.token, token)))
+    .as('vote_created');
+
+  // votes that the user started but not closed
+  const voteStartedQuery = db
+    .select({ voteId: voteData.id, userId: voteData.createdBy, isClosed: voteData.isClosed })
+    .from(voteData)
+    .innerJoin(users, eq(users.userId, voteData.createdBy))
+    .where(and(eq(voteData.hasStarted, true), eq(voteData.isClosed, false), eq(users.token, token)))
+    .as('vote_started');
+
+  // votes that the user is entitled to vote on but has not voted yet
+  const voteEntitledQuery = db
+    .select({ voteId: userVotes.voteId, userId: userVotes.userId, hasVoted: userVotes.hasVoted })
+    .from(userVotes)
+    .innerJoin(users, eq(users.userId, userVotes.userId))
+    .where(and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(users.token, token)))
+    .as('vote_entitled');
+
+  // votes that the user created AND has not started OR votes that the user started AND not closed OR votes that the user can vote in AND has not voted
+  const result = await db
+    .selectDistinct({
+      voteId: voteCreatedQuery.voteId,
+      hasStarted: voteCreatedQuery.hasStarted,
+      isClosed: voteStartedQuery.isClosed,
+      hasVoted: voteEntitledQuery.hasVoted,
+    })
+    .from(voteCreatedQuery)
+    .fullJoin(
+      voteStartedQuery,
+      or(eq(voteStartedQuery.userId, voteCreatedQuery.userId), eq(voteStartedQuery.voteId, voteCreatedQuery.voteId))
+    )
+    .fullJoin(
+      voteEntitledQuery,
+      or(eq(voteCreatedQuery.userId, voteEntitledQuery.userId), eq(voteCreatedQuery.voteId, voteEntitledQuery.voteId))
+    )
+    .where(eq(voteCreatedQuery.token, token))
+    .orderBy(asc(voteStartedQuery.userId));
+  console.log(result)
+  return result.at(0);
 }

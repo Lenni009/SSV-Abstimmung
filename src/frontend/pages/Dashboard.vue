@@ -2,6 +2,7 @@
 import VoteCreator from '../components/VoteCreator.vue';
 import VoteTable from '../components/VoteTable.vue';
 import VoteJoin from '../components/VoteJoin.vue';
+import Notification from '../components/Notification.vue';
 </script>
 
 <template>
@@ -9,5 +10,6 @@ import VoteJoin from '../components/VoteJoin.vue';
     <VoteCreator />
     <VoteJoin />
     <VoteTable />
+    <Notification />
   </main>
 </template>
