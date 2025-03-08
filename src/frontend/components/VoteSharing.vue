@@ -34,7 +34,6 @@ function copyUrl() {
       <button
         :class="{ outline: !isCopied }"
         :title="copyBtnText"
-        class="copy-btn"
         @click="copyUrl"
       >
         <Icon
