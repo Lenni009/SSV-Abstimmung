@@ -6,11 +6,13 @@ import VoteDetails from '../components/VoteDetails.vue';
 import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
 import type { VoteResultsResponse } from '@/shared/types/results';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
+import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
+import { voteOptions } from '@/shared/variables/voteOptions';
 
 const { voteId } = useVoteId();
 
@@ -22,26 +24,52 @@ onMounted(async () => {
 });
 
 const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
+
+const sortedVoteNumbers = computed(() => {
+  if (!results.value) return {};
+
+  const isPersonVote = results.value.isPersonVote;
+  const sortedVoteNumbers = isPersonVote
+    ? sortObjectByValue(results.value.voteNumbers)
+    : sortObjectBasedOnArray(results.value.voteNumbers, Object.values(voteOptions));
+  return sortedVoteNumbers;
+});
+
+const sortedPresentPeople = computed(() => results.value?.presentPeople.toSorted((a, b) => a.localeCompare(b)) ?? []);
+const sortedVoteDetails = computed(() =>
+  results.value?.voteDetails?.toSorted((a, b) => (a.userId ?? '').localeCompare(b.userId ?? ''))
+);
+
+const sortedResults = computed(() => {
+  if (!results.value) return;
+  const reactiveSortedResults: VoteResultsResponse = {
+    ...results.value,
+    voteNumbers: sortedVoteNumbers.value,
+    presentPeople: sortedPresentPeople.value,
+    voteDetails: sortedVoteDetails.value,
+  };
+  return reactiveSortedResults;
+});
 </script>
 
 <template>
   <main>
     <!-- TODO: add proper section headings -->
-    <article v-if="results">
+    <article v-if="sortedResults">
       <div class="results-header">
         <h2>Ergebnisse</h2>
         <ExportButton
           :resultsHash
-          :vote-data="results"
+          :vote-data="sortedResults"
         />
       </div>
-      <ResultsTitle v-bind="results" />
+      <ResultsTitle v-bind="sortedResults" />
       <hr />
-      <GeneralResults v-bind="results" />
+      <GeneralResults v-bind="sortedResults" />
 
-      <ResultsCharts v-bind="results" />
+      <ResultsCharts v-bind="sortedResults" />
 
-      <VoteDetails v-bind="results" />
+      <VoteDetails v-bind="sortedResults" />
 
       <VoteVerification :resultsHash />
 
