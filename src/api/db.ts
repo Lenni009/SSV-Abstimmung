@@ -183,12 +183,6 @@ export async function getClosedVotes(
   return result;
 }
 
-// get the userId of the person who created a vote
-export async function getVoteCreator(voteId: number) {
-  const result = await db.select({ userId: voteData.createdBy }).from(voteData).where(eq(voteData.id, voteId));
-  return result.at(0)?.userId;
-}
-
 // get block status for a user on a specific vote
 export async function getUserBlockStatus(voteId: number, token: string) {
   const result = await db
@@ -218,7 +212,6 @@ export async function startVote(voteId: number) {
 
 // whether a user has created a vote and is therefore authorised to edit it
 // checks whether the vote with the given voteId was created by the user the given token belongs to
-// TODO: this seems kinda redundant with getVoteCreator(), merge the two
 export async function getUserVoteCreatorStatus(voteId: number, token: string) {
   const result = await db
     .select()
