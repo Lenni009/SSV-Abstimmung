@@ -13,10 +13,17 @@ import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../variables/animate';
 import BlockButton from '../components/BlockButton.vue';
 import { errorMessages } from '../variables/toastMessages';
+import { useAuthState } from '../composables/useAuthState';
+import ErrorUnauthorized from './ErrorUnauthorized.vue';
+import ErrorForbidden from './ErrorForbidden.vue';
 
 const router = useRouter();
 const toast = useToast();
 const { voteId } = useVoteId();
+const { isLoggedIn } = useAuthState();
+
+const hasStarted = ref(false);
+const isClosed = ref(false);
 
 const voteTitle = ref('');
 
@@ -41,13 +48,9 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 onMounted(async () => {
   const voteData = await getVoteData(voteId.value);
   if (!voteData) return;
-  if (voteData.isClosed) {
-    router.replace(`/results/${voteId.value}`);
-  } else if (voteData.hasStarted) {
-    router.replace(`/watch/${voteId.value}`);
-  } else {
-    voteTitle.value = voteData.title;
-  }
+  hasStarted.value = voteData.hasStarted;
+  isClosed.value = voteData.isClosed;
+  voteTitle.value = voteData.title;
 });
 
 const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
@@ -90,7 +93,35 @@ async function startVote() {
 </script>
 
 <template>
-  <main>
+  <ErrorUnauthorized v-if="!isLoggedIn">
+    Bitte logge dich ein.
+
+    <button role="button">Login</button>
+  </ErrorUnauthorized>
+
+  <ErrorForbidden v-else-if="isClosed">
+    <p>Die Abstimmung ist schon vorbei.</p>
+
+    <RouterLink
+      :to="`/results/${voteId}`"
+      role="button"
+      replace
+      >Ergebnisse ansehen</RouterLink
+    >
+  </ErrorForbidden>
+
+  <ErrorForbidden v-else-if="hasStarted">
+    <p>Die Abstimmung hat bereits angefangen.</p>
+
+    <RouterLink
+      :to="`/watch/${voteId}`"
+      role="button"
+      replace
+      >Zuschauen</RouterLink
+    >
+  </ErrorForbidden>
+
+  <main v-else>
     <article class="page-header">
       <h2 class="m-0">{{ voteTitle }}</h2>
       <button @click="startVote">Start</button>
