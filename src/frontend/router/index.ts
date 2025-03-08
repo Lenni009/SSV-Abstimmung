@@ -57,16 +57,6 @@ const router = createRouter({
       path: '/:catchAll(.*)*',
       component: () => import('../pages/ErrorNotFound.vue'),
     },
-    {
-      name: 'unauthorized',
-      path: '/:catchAll(.*)*',
-      component: () => import('../pages/ErrorUnauthorized.vue'),
-    },
-    {
-      name: 'forbidden',
-      path: '/:catchAll(.*)*',
-      component: () => import('../pages/ErrorForbidden.vue'),
-    },
   ],
 });
 
