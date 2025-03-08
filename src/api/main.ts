@@ -53,7 +53,7 @@ import { entitledPeoplePerBoard } from './entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
-const app = new Elysia()
+const app = new Elysia({ prefix: '/api' })
   .post(
     '/create',
     async ({ body, cookie: { token }, error }) => {

@@ -10,16 +10,19 @@ const isPersonVote = computed(() => props.isPersonVote);
 </script>
 
 <template>
-  <section class="chart-container">
-    <BarChart
-      :is-person-vote
-      :vote-numbers
-    />
-    <PieChart
-      :is-person-vote
-      :vote-numbers
-    />
-  </section>
+  <article>
+    <h3>Diagramme</h3>
+    <div class="chart-container">
+      <BarChart
+        :is-person-vote
+        :vote-numbers
+      />
+      <PieChart
+        :is-person-vote
+        :vote-numbers
+      />
+    </div>
+  </article>
 </template>
 
 <style scoped>

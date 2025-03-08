@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResultsTitle from '../components/ResultsTitle.vue';
+import ResultsMetadata from '../components/ResultsMetadata.vue';
 import GeneralResults from '../components/GeneralResults.vue';
 import ResultsCharts from '../components/ResultsCharts.vue';
 import VoteDetails from '../components/VoteDetails.vue';
@@ -54,26 +54,26 @@ const sortedResults = computed(() => {
 
 <template>
   <main>
-    <!-- TODO: add proper section headings -->
     <article v-if="sortedResults">
       <div class="results-header">
-        <h2>Ergebnisse</h2>
+        <h2 class="m-0">Ergebnisse</h2>
         <ExportButton
           :resultsHash
           :vote-data="sortedResults"
         />
       </div>
-      <ResultsTitle v-bind="sortedResults" />
-      <hr />
-      <GeneralResults v-bind="sortedResults" />
+
+      <div class="results-meta">
+        <GeneralResults v-bind="sortedResults" />
+
+        <ResultsMetadata v-bind="sortedResults" />
+      </div>
 
       <ResultsCharts v-bind="sortedResults" />
 
       <VoteDetails v-bind="sortedResults" />
 
       <VoteVerification :resultsHash />
-
-      <hr />
 
       <RouterLink
         role="button"
@@ -94,12 +94,18 @@ const sortedResults = computed(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   margin-block-end: 1rem;
+}
 
-  h2 {
-    margin: 0;
+.results-meta {
+  display: flex;
+  flex-flow: wrap-reverse;
+  gap: 0 1rem;
+
+  & > * {
+    flex-grow: 1;
   }
 }
 </style>

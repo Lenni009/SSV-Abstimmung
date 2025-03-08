@@ -42,29 +42,16 @@ async function submitVote() {
     <h2>Abstimmung</h2>
     <p class="text-bold">{{ title }}</p>
     <div class="vote-wrapper">
-      <label class="option-wrapper">
-        <span>Ja</span>
+      <label
+        v-for="option in voteOptions"
+        :key="option"
+        class="option-wrapper"
+      >
+        <span>{{ option }}</span>
         <input
           v-model="selectedOption"
-          :value="voteOptions.agree"
-          name="vote"
-          type="radio"
-        />
-      </label>
-      <label class="option-wrapper">
-        <span>Nein</span>
-        <input
-          v-model="selectedOption"
-          :value="voteOptions.disagree"
-          name="vote"
-          type="radio"
-        />
-      </label>
-      <label class="option-wrapper">
-        <span>Enthaltung</span>
-        <input
-          v-model="selectedOption"
-          :value="voteOptions.abstain"
+          :value="option"
+          class="m-0"
           name="vote"
           type="radio"
         />
@@ -90,10 +77,6 @@ async function submitVote() {
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
-
-    input {
-      margin: 0;
-    }
   }
 }
 </style>

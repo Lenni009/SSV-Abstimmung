@@ -4,7 +4,7 @@ import { errorMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
 
-const client = treaty<App>(`${window.location.origin}/api`, {
+const { api: client } = treaty<App>(window.location.origin, {
   fetch: {
     credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
   },

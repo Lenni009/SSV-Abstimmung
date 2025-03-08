@@ -14,7 +14,10 @@ watchEffect(() => emit('input', board.value));
 const boardInput = ref<HTMLInputElement | null>(null);
 const { focused: isBoardInputFocused } = useFocus(boardInput);
 
-const isBoardTableVisible = computed(() => isBoardInputFocused.value && !availableBoards.includes(board.value));
+// using .some instead of .includes here because otherwise TS would complain
+const isBoardTableVisible = computed(
+  () => isBoardInputFocused.value && !availableBoards.some((item) => item === board.value)
+);
 
 const filteredBoards = computed(() =>
   availableBoards.filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
@@ -46,6 +49,7 @@ function selectItem() {
   <label for="board">Gremium:</label>
   <input
     v-model.trim="board"
+    autocomplete="off"
     class="board-input"
     id="board"
     placeholder="StuRa, FSR <fak>"
@@ -92,7 +96,6 @@ function selectItem() {
   overflow: hidden;
   background-color: var(--pico-background-color) !important;
   z-index: 2;
-  margin: 0;
   width: 100cqw;
   border-bottom-left-radius: var(--pico-border-radius);
   border-bottom-right-radius: var(--pico-border-radius);
