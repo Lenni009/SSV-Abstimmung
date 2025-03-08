@@ -10,59 +10,62 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
 </script>
 
 <template>
-  <section class="overflow-auto">
-    <table class="striped">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <template v-if="!isSecret">
-            <th>Stimme</th>
-            <template v-if="isPersonVote">
+  <article>
+    <h3>Details</h3>
+    <div class="overflow-auto">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <template v-if="!isSecret">
               <th>Stimme</th>
-              <th>Stimme</th>
+              <template v-if="isPersonVote">
+                <th>Stimme</th>
+                <th>Stimme</th>
+              </template>
             </template>
-          </template>
-        </tr>
-      </thead>
-      <tbody v-if="!isSecret">
-        <tr
-          v-if="!isPersonVote"
-          v-for="[userId, hasVoted, vote] in voteMapping"
-        >
-          <td>
-            <span>{{ userId }}</span>
-            <span
-              v-if="!hasVoted"
-              class="text-italic not-voted"
-              >(nicht abgestimmt)</span
-            >
-          </td>
-          <td>{{ vote }}</td>
-        </tr>
-        <tr
-          v-else
-          v-for="[userId, hasVoted, vote0, vote1, vote2] in voteMapping"
-        >
-          <td>
-            <span>{{ userId }}</span>
-            <span
-              v-if="!hasVoted"
-              class="text-italic not-voted"
-              >(nicht abgestimmt)</span
-            >
-          </td>
-          <td>{{ vote0 }}</td>
-          <td>{{ vote1 }}</td>
-          <td>{{ vote2 }}</td>
-        </tr>
-      </tbody>
-      <tbody v-else>
-        <tr v-for="person in presentPeople">
-          <td>{{ person }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
+          </tr>
+        </thead>
+        <tbody v-if="!isSecret">
+          <tr
+            v-if="!isPersonVote"
+            v-for="[userId, hasVoted, vote] in voteMapping"
+          >
+            <td>
+              <span>{{ userId }}</span>
+              <span
+                v-if="!hasVoted"
+                class="text-italic not-voted"
+                >(nicht abgestimmt)</span
+              >
+            </td>
+            <td>{{ vote }}</td>
+          </tr>
+          <tr
+            v-else
+            v-for="[userId, hasVoted, vote0, vote1, vote2] in voteMapping"
+          >
+            <td>
+              <span>{{ userId }}</span>
+              <span
+                v-if="!hasVoted"
+                class="text-italic not-voted"
+                >(nicht abgestimmt)</span
+              >
+            </td>
+            <td>{{ vote0 }}</td>
+            <td>{{ vote1 }}</td>
+            <td>{{ vote2 }}</td>
+          </tr>
+        </tbody>
+        <tbody v-else>
+          <tr v-for="person in presentPeople">
+            <td>{{ person }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
 </template>
 
 <style scoped>

@@ -11,7 +11,8 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
 </script>
 
 <template>
-  <section>
+  <article>
+    <h3>Verifikation</h3>
     <label>
       <span>Verifikationscode:</span>
       <input
@@ -21,5 +22,5 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
       />
     </label>
     <p>Hash dieser Abstimmung: {{ resultsHash }}</p>
-  </section>
+  </article>
 </template>

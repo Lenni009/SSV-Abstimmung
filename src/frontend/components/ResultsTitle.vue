@@ -9,32 +9,17 @@ const formattedDate = computed(() => formatTimestamp(props.voteCreationTimestamp
 </script>
 
 <template>
-  <section class="title-section">
-    <h3>{{ title }}</h3>
-    <div class="vote-meta">
-      <p>Erstellt von: {{ voteCreator }}</p>
-      <p>Erstellt am: {{ formattedDate }}</p>
-      <p>Geheim: {{ isSecret ? 'Ja' : 'Nein' }}</p>
-    </div>
-  </section>
+  <article>
+    <h3>Metadaten</h3>
+    <p>Titel: {{ title }}</p>
+    <p>Erstellt von: {{ voteCreator }}</p>
+    <p>Erstellt am: {{ formattedDate }}</p>
+    <p>Geheim: {{ isSecret ? 'Ja' : 'Nein' }}</p>
+  </article>
 </template>
 
 <style scoped>
-.title-section {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-
-  h3,
-  p {
-    margin: 0;
-  }
-
-  .vote-meta {
-    display: flex;
-    flex-direction: column;
-  }
+p {
+  margin: 0;
 }
 </style>
