@@ -14,6 +14,10 @@ export const NormalVoteSubmission = z.object({
 });
 export type NormalVoteSubmission = z.infer<typeof NormalVoteSubmission>;
 
+// this is horrible. I hate this. If you can improve this, please do.
+const LooseNormalVoteSubmission = NormalVoteSubmission.partial({ vote: true });
+export type LooseNormalVoteSubmission = z.infer<typeof LooseNormalVoteSubmission>;
+
 // submits a ballot for a person
 export const PersonVoteSubmission = z.object({
   voteType: z.literal('person'),

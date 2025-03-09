@@ -1,40 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useVoteId } from '../composables/useVoteId';
-import { sendVote } from '../helpers/api';
+import { reactive, ref } from 'vue';
 import { voteOptions } from '../../shared/variables/voteOptions';
-import type { NormalVoteSubmission } from '@/shared/types/vote';
+import type { LooseNormalVoteSubmission } from '@/shared/types/vote';
 import type { ValueOf } from '@/shared/types/utility';
-import { useToast } from 'vue-toastification';
-import { errorMessages } from '../variables/toastMessages';
+import SubmitButton from './SubmitButton.vue';
 
 defineProps<{
   title: string;
 }>();
 
-const toast = useToast();
-const { voteId } = useVoteId();
-
 const emit = defineEmits(['submit']);
 
-const selectedOption = ref<ValueOf<typeof voteOptions> | ''>('');
+const selectedOption = ref<ValueOf<typeof voteOptions>>();
 
-async function submitVote() {
-  if (!selectedOption.value) {
-    toast.error(errorMessages.nothingSelected);
-    return;
-  }
-  const voteSubmission: NormalVoteSubmission = {
-    voteType: 'normal',
-    vote: selectedOption.value,
-  };
-  try {
-    await sendVote(voteId.value, voteSubmission);
-    emit('submit');
-  } catch (e) {
-    console.error(e);
-  }
-}
+const voteSubmission: LooseNormalVoteSubmission = reactive({
+  voteType: 'normal',
+  vote: selectedOption,
+});
 </script>
 
 <template>
@@ -57,12 +39,11 @@ async function submitVote() {
         />
       </label>
     </div>
-    <button
+    <SubmitButton
       :disabled="!selectedOption"
-      @click="submitVote"
-    >
-      Abschicken
-    </button>
+      :vote-submission
+      @submit="emit('submit')"
+    />
   </article>
 </template>
 

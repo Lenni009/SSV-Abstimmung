@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useVoteId } from '../composables/useVoteId';
+import { computed, reactive, ref } from 'vue';
 import type { PersonVoteSubmission } from '@/shared/types/vote';
-import { sendVote } from '../helpers/api';
 import { amountOfValidVotes } from '@/shared/variables/vote';
-
-const { voteId } = useVoteId();
+import SubmitButton from './SubmitButton.vue';
 
 defineProps<{
   title: string;
@@ -18,23 +15,18 @@ const boxes = ref<string[]>([]);
 
 const disableBoxes = computed(() => boxes.value.length >= amountOfValidVotes);
 
-async function submitVote() {
+const voteData = computed(() => {
   const nullArray = Array.from({ length: amountOfValidVotes }, () => null);
   const validVotes = [...boxes.value.map((item) => item.split('-').slice(0, -1).join('-')), ...nullArray].slice(
     0,
     amountOfValidVotes
   );
-  const voteSubmission: PersonVoteSubmission = {
-    voteType: 'person',
-    votes: validVotes,
-  };
-  try {
-    await sendVote(voteId.value, voteSubmission);
-    emit('submit');
-  } catch (e) {
-    console.error(e);
-  }
-}
+  return validVotes;
+});
+const voteSubmission: PersonVoteSubmission = reactive({
+  voteType: 'person',
+  votes: voteData,
+});
 </script>
 
 <template>
@@ -59,7 +51,10 @@ async function submitVote() {
         />
       </div>
     </article>
-    <button @click="submitVote">Abschicken</button>
+    <SubmitButton
+      :vote-submission
+      @submit="emit('submit')"
+    />
   </article>
 </template>
 
