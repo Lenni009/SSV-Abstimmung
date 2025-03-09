@@ -14,7 +14,7 @@
   border-color: red;
   height: var(--size);
   width: var(--size);
-  padding-block: var(--size);
+  padding: var(--size);
   box-shadow: none;
 
   &:hover,
