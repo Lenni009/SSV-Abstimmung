@@ -20,6 +20,7 @@ export const errorMessages = {
   voteStartFailed: 'Abstimmung konnte nicht gestartet werden',
   onlyCreatorCanClose: 'Nur die erstellende Person kann die Abstimmung beenden',
   voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
+  notificationsFailed: 'Benachrichtungen konnten nicht geladen werden',
 };
 
 export const infoMessages = {
