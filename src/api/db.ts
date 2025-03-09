@@ -366,52 +366,7 @@ export async function getEntitledPeople(voteId: number) {
 }
 
 export async function getNotificationEvent(token: string) {
-  // votes that the user created but has not started
-  const voteCreatedQuery = db
-    .select({ userId: users.userId, token: users.token, voteId: voteData.id, hasStarted: voteData.hasStarted })
-    .from(voteData)
-    .innerJoin(users, eq(users.userId, voteData.createdBy))
-    .where(eq(voteData.hasStarted, false))
-    .groupBy(voteData.id)
-    .orderBy(voteData.id)
-    .as('vote_created');
-
-  // votes that the user started but not closed
-  const voteStartedQuery = db
-    .select({ userId: users.userId, token: users.token, voteId: voteData.id, isClosed: voteData.isClosed })
-    .from(voteData)
-    .innerJoin(users, eq(users.userId, voteData.createdBy))
-    .where(eq(voteData.isClosed, false))
-    .groupBy(voteData.id)
-    .orderBy(voteData.id)
-    .as('vote_started');
-
-  // votes that the user is entitled to vote on but has not voted yet
-  const voteEntitledQuery = db
-    .select({ userId: users.userId, token: users.token, voteId: voteData.id, hasVoted: userVotes.hasVoted })
-    .from(voteData)
-    .innerJoin(users, eq(users.userId, voteData.createdBy))
-    .leftJoin(userVotes, and(eq(users.userId, userVotes.userId), eq(userVotes.voteId, voteData.id)))
-    .where(and(eq(userVotes.isEntitled, true), eq(voteData.isClosed, false)))
-    .groupBy(voteData.id)
-    .orderBy(voteData.id)
-    .as('vote_entitled');
-
-  // votes that the user created AND has not started OR votes that the user started AND not closed OR votes that the user can vote in AND has not voted
-  const oldresult = await db
-    .selectDistinct({
-      voteId: voteCreatedQuery.voteId,
-      hasStarted: voteCreatedQuery.hasStarted,
-      isClosed: voteStartedQuery.isClosed,
-      hasVoted: voteEntitledQuery.hasVoted,
-    })
-    .from(voteCreatedQuery)
-    .fullJoin(voteStartedQuery, eq(voteStartedQuery.userId, voteCreatedQuery.userId))
-    .fullJoin(voteEntitledQuery, eq(voteCreatedQuery.userId, voteEntitledQuery.userId))
-    .where(eq(voteCreatedQuery.token, token))
-    .groupBy(voteStartedQuery.voteId)
-    .orderBy(asc(voteStartedQuery.voteId));
-
+  // votes that the (user created AND has not started) OR (votes that the user started AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet)
   const result = await db
     .select({
       voteId: voteData.id,
@@ -419,9 +374,9 @@ export async function getNotificationEvent(token: string) {
       isClosed: voteData.isClosed,
       hasVoted: userVotes.hasVoted,
     })
-    .from(voteData)
-    .fullJoin(userVotes, and(eq(voteData.id, userVotes.voteId), eq(voteData.createdBy, userVotes.userId)))
-    .innerJoin(users, eq(voteData.createdBy, users.userId))
+    .from(users)
+    .leftJoin(userVotes, eq(users.userId, userVotes.userId))
+    .fullJoin(voteData, or(eq(voteData.createdBy, users.userId), eq(voteData.id, userVotes.voteId)))
     .where(
       and(
         eq(users.token, token),
@@ -435,6 +390,5 @@ export async function getNotificationEvent(token: string) {
     .groupBy(voteData.id)
     .orderBy(asc(voteData.id));
 
-  console.log(result);
-  return result.at(0);
+  return result;
 }
