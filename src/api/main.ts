@@ -31,6 +31,7 @@ import {
   getVoteStartedStatus,
   getUserExistsForVote,
   getUserVoteEntitlementStatus,
+  getNotificationEvent,
 } from './db';
 import {
   VoteCreationRequest,
@@ -48,7 +49,7 @@ import { amountOfValidVotes } from '@/shared/variables/vote';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
-import { entitledPeoplePerBoard } from './entitledToVote';
+import { entitledPeoplePerBoard } from './variables/entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
@@ -387,6 +388,12 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
+
+  .get('/notification', async ({ cookie: { token }, error }) => {
+    if (!token.value) return error('Unauthorized');
+    const notification = await getNotificationEvent(token.value);
+    return notification;
+  })
   .ws('/ws/:id', {
     body: t.String(),
     params: TypeBox(Id),

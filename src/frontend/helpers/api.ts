@@ -126,3 +126,14 @@ export async function getVoteResults(voteId: number) {
 
   return voteResultResponse;
 }
+
+export async function getNotification() {
+  const { data, error } = await client.notification.get();
+
+  if (!data && error?.value !== 'Unauthorized') {
+    toast.error(errorMessages.notificationsFailed);
+    return;
+  }
+
+  return data;
+}

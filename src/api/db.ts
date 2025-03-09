@@ -364,3 +364,31 @@ export async function getEntitledPeople(voteId: number) {
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return result.map(({ userId }) => userId);
 }
+
+export async function getNotificationEvent(token: string) {
+  // votes that the (user created AND has not started) OR (votes that the user started AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet)
+  const result = await db
+    .select({
+      voteId: voteData.id,
+      hasStarted: voteData.hasStarted,
+      isClosed: voteData.isClosed,
+      hasVoted: userVotes.hasVoted,
+    })
+    .from(userVotes)
+    .fullJoin(voteData, eq(voteData.id, userVotes.voteId))
+    .innerJoin(users, or(eq(users.userId, userVotes.userId), eq(users.userId, voteData.createdBy)))
+    .where(
+      and(
+        eq(users.token, token),
+        or(
+          eq(voteData.hasStarted, false),
+          eq(voteData.isClosed, false),
+          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
+        )
+      )
+    )
+    .groupBy(voteData.id)
+    .orderBy(voteData.id);
+
+  return result;
+}
