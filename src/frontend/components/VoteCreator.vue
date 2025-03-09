@@ -112,7 +112,10 @@ async function requestVoteCreation() {
               v-for="(person, index) in peopleToVote"
               class="candidate"
             >
-              <BlockButton @click="removePerson(index)" />
+              <BlockButton
+                title="Entfernen"
+                @click="removePerson(index)"
+              />
               <span>{{ person }}</span>
             </div>
           </div>
