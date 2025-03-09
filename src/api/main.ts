@@ -49,7 +49,7 @@ import { amountOfValidVotes } from '@/shared/variables/vote';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from './helpers/dataTransform';
 import { QueryObject } from '@/shared/types/voteList';
 import { Id } from '@/shared/types/id';
-import { entitledPeoplePerBoard } from './entitledToVote';
+import { entitledPeoplePerBoard } from './variables/entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
