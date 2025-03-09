@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { getNotification } from '../helpers/api';
 
 const notificationModal = ref<HTMLDialogElement | null>(null);
+const openModal = () => notificationModal.value?.showModal();
 
 // I do not like this code, but I'm too lazy to make it better
 const notificationObject = reactive({
@@ -17,8 +18,6 @@ onMounted(async () => {
   if (!notification?.at(0)) return;
   Object.assign(notificationObject, notification.at(0));
 });
-
-const openModal = () => notificationModal.value?.showModal();
 
 watch(notificationObject, openModal);
 
@@ -48,18 +47,11 @@ const targetRoute = computed(() => {
       </header>
 
       <div>
-        <p>ID: {{ notificationObject.voteId }}</p>
-        <p>hasStarted: {{ notificationObject.hasStarted }}</p>
-        <p>isClosed: {{ notificationObject.isClosed }}</p>
-        <p>hasVoted: {{ notificationObject.hasVoted }}</p>
-
-        <p>{{ notificationObject.hasStarted ? '' : `Nicht gestartet: ${notificationObject.voteId}` }}</p>
-        <p>{{ notificationObject.isClosed ? '' : `Nicht geschlossen: ${notificationObject.voteId}` }}</p>
-        <p>{{ notificationObject.hasVoted ? '' : `Nicht abgestimmt: ${notificationObject.voteId}` }}</p>
+        <p>Du hast noch eine offene Abstimmung!</p>
       </div>
 
       <form
-        class="confirm-options"
+        class="dialog-options"
         id="close-notification-form"
         method="dialog"
       >
