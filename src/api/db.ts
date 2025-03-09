@@ -374,9 +374,9 @@ export async function getNotificationEvent(token: string) {
       isClosed: voteData.isClosed,
       hasVoted: userVotes.hasVoted,
     })
-    .from(users)
-    .leftJoin(userVotes, eq(users.userId, userVotes.userId))
-    .fullJoin(voteData, or(eq(voteData.createdBy, users.userId), eq(voteData.id, userVotes.voteId)))
+    .from(userVotes)
+    .fullJoin(voteData, eq(voteData.id, userVotes.voteId))
+    .innerJoin(users, or(eq(users.userId, userVotes.userId), eq(users.userId, voteData.createdBy)))
     .where(
       and(
         eq(users.token, token),
