@@ -22,14 +22,16 @@ const openModal = () => notificationModal.value?.showModal();
 
 watch(notificationObject, openModal);
 
+const routes = {
+  notStarted: 'create',
+  notVoted: 'vote',
+  notClosed: 'watch',
+} as const;
+
 const targetRoute = computed(() => {
-  if (!notificationObject.hasStarted) {
-    return 'create';
-  } else if (!notificationObject.hasVoted) {
-    return 'vote';
-  } else {
-    return 'watch';
-  }
+  if (!notificationObject.hasStarted) return routes.notStarted;
+  if (!notificationObject.hasVoted) return routes.notVoted;
+  return routes.notClosed;
 });
 </script>
 
