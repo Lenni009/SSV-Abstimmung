@@ -70,7 +70,7 @@ async function requestVoteCreation() {
               v-model="isPersonVote"
               type="checkbox"
             />
-            <span>Personenwahl ({{amountOfValidVotes}} Stimmen)</span>
+            <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
           </label>
           <label>
             <input
@@ -170,7 +170,7 @@ async function requestVoteCreation() {
   margin-block-start: var(--pico-spacing);
 
   & + * {
-    margin-block-start: var(--pico-spacing);
+    margin-block: var(--pico-spacing) 0;
   }
 }
 </style>
