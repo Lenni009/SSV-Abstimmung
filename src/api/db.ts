@@ -368,30 +368,37 @@ export async function getEntitledPeople(voteId: number) {
 export async function getNotificationEvent(token: string) {
   // votes that the user created but has not started
   const voteCreatedQuery = db
-    .select({ voteId: voteData.id, userId: voteData.createdBy, token: users.token, hasStarted: voteData.hasStarted })
+    .select({ userId: users.userId, token: users.token, voteId: voteData.id, hasStarted: voteData.hasStarted })
     .from(voteData)
     .innerJoin(users, eq(users.userId, voteData.createdBy))
-    .where(and(eq(voteData.hasStarted, false), eq(users.token, token)))
+    .where(eq(voteData.hasStarted, false))
+    .groupBy(voteData.id)
+    .orderBy(voteData.id)
     .as('vote_created');
 
   // votes that the user started but not closed
   const voteStartedQuery = db
-    .select({ voteId: voteData.id, userId: voteData.createdBy, isClosed: voteData.isClosed })
+    .select({ userId: users.userId, token: users.token, voteId: voteData.id, isClosed: voteData.isClosed })
     .from(voteData)
     .innerJoin(users, eq(users.userId, voteData.createdBy))
-    .where(and(eq(voteData.hasStarted, true), eq(voteData.isClosed, false), eq(users.token, token)))
+    .where(eq(voteData.isClosed, false))
+    .groupBy(voteData.id)
+    .orderBy(voteData.id)
     .as('vote_started');
 
   // votes that the user is entitled to vote on but has not voted yet
   const voteEntitledQuery = db
-    .select({ voteId: userVotes.voteId, userId: userVotes.userId, hasVoted: userVotes.hasVoted })
-    .from(userVotes)
-    .innerJoin(users, eq(users.userId, userVotes.userId))
-    .where(and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(users.token, token)))
+    .select({ userId: users.userId, token: users.token, voteId: voteData.id, hasVoted: userVotes.hasVoted })
+    .from(voteData)
+    .innerJoin(users, eq(users.userId, voteData.createdBy))
+    .leftJoin(userVotes, and(eq(users.userId, userVotes.userId), eq(userVotes.voteId, voteData.id)))
+    .where(and(eq(userVotes.isEntitled, true), eq(voteData.isClosed, false)))
+    .groupBy(voteData.id)
+    .orderBy(voteData.id)
     .as('vote_entitled');
 
   // votes that the user created AND has not started OR votes that the user started AND not closed OR votes that the user can vote in AND has not voted
-  const result = await db
+  const oldresult = await db
     .selectDistinct({
       voteId: voteCreatedQuery.voteId,
       hasStarted: voteCreatedQuery.hasStarted,
@@ -399,16 +406,35 @@ export async function getNotificationEvent(token: string) {
       hasVoted: voteEntitledQuery.hasVoted,
     })
     .from(voteCreatedQuery)
-    .fullJoin(
-      voteStartedQuery,
-      or(eq(voteStartedQuery.userId, voteCreatedQuery.userId), eq(voteStartedQuery.voteId, voteCreatedQuery.voteId))
-    )
-    .fullJoin(
-      voteEntitledQuery,
-      or(eq(voteCreatedQuery.userId, voteEntitledQuery.userId), eq(voteCreatedQuery.voteId, voteEntitledQuery.voteId))
-    )
+    .fullJoin(voteStartedQuery, eq(voteStartedQuery.userId, voteCreatedQuery.userId))
+    .fullJoin(voteEntitledQuery, eq(voteCreatedQuery.userId, voteEntitledQuery.userId))
     .where(eq(voteCreatedQuery.token, token))
-    .orderBy(asc(voteStartedQuery.userId));
-  console.log(result)
+    .groupBy(voteStartedQuery.voteId)
+    .orderBy(asc(voteStartedQuery.voteId));
+
+  const result = await db
+    .select({
+      voteId: voteData.id,
+      hasStarted: voteData.hasStarted,
+      isClosed: voteData.isClosed,
+      hasVoted: userVotes.hasVoted,
+    })
+    .from(voteData)
+    .fullJoin(userVotes, and(eq(voteData.id, userVotes.voteId), eq(voteData.createdBy, userVotes.userId)))
+    .innerJoin(users, eq(voteData.createdBy, users.userId))
+    .where(
+      and(
+        eq(users.token, token),
+        or(
+          eq(voteData.hasStarted, false),
+          eq(voteData.isClosed, false),
+          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
+        )
+      )
+    )
+    .groupBy(voteData.id)
+    .orderBy(asc(voteData.id));
+
+  console.log(result);
   return result.at(0);
 }
