@@ -148,6 +148,7 @@ async function requestVoteCreation() {
   .candidate {
     display: flex;
     gap: 1rem;
+    align-items: baseline;
   }
 }
 

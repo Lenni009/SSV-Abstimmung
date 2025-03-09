@@ -4,14 +4,17 @@
 
 <style scoped>
 .block-button {
+  --size: 1rem;
   aspect-ratio: 1;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   font-family: sans-serif;
   color: red;
   border-color: red;
-  width: 1rem;
+  height: var(--size);
+  width: var(--size);
+  padding-block: var(--size);
   box-shadow: none;
 
   &:hover,
