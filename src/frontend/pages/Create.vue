@@ -3,7 +3,7 @@ import VoteSharing from '../components/VoteSharing.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { client, getUsers, getVoteData, getBlockStatusUpdate } from '../helpers/api';
+import { client, getUsers, getBlockStatusUpdate, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
@@ -52,7 +52,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 onMounted(async () => {
-  const voteData = await getVoteData(voteId.value);
+  const voteData = await getVoteMeta(voteId.value);
   notFound.value = !voteData;
   isLoading.value = false;
   if (!voteData) return;

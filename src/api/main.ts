@@ -35,8 +35,8 @@ import {
 } from './db';
 import {
   VoteCreationRequest,
+  VoteDataResponse,
   VoteSubmission,
-  type VoteDataResponse,
   type PersonVote,
   type VoteObject,
 } from '../shared/types/vote';
@@ -53,6 +53,7 @@ import { entitledPeoplePerBoard } from './variables/entitledToVote';
 
 // TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
 
+const port = 8001;
 const app = new Elysia({ prefix: '/api' })
   .post(
     '/create',
@@ -178,10 +179,11 @@ const app = new Elysia({ prefix: '/api' })
       if (!voteMeta) return error('Not Found');
       const { isPersonVote, isSecret } = voteMeta;
       const autoAbstainEntries = peopleNotVoted.map((userId) => {
+        const userIdToEnterInDB = isSecret ? null : userId;
         if (isPersonVote) {
-          return enterPersonAutoAbstain(voteId, isSecret ? null : userId);
+          return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
         } else {
-          return enterNormalAutoAbstain(voteId, isSecret ? null : userId);
+          return enterNormalAutoAbstain(voteId, userIdToEnterInDB);
         }
       });
       await Promise.all(autoAbstainEntries);
@@ -195,12 +197,14 @@ const app = new Elysia({ prefix: '/api' })
   // get vote data for voting
   .get(
     '/vote/:id',
-    async ({ params: { id: voteId }, error }) => {
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
       const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
       if (!voteMeta) return error('Not Found');
 
-      const result: VoteDataResponse = { ...voteMeta, candidates };
-      return result;
+      const data = VoteDataResponse.parse({ ...voteMeta, candidates });
+
+      return data;
     },
     {
       params: TypeBox(Id),
@@ -211,11 +215,14 @@ const app = new Elysia({ prefix: '/api' })
     async ({ body: voteData, params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
 
-      const [voteMeta, isAllowedToVote, userId] = await Promise.all([
+      const [voteMeta, isAllowedToVote, userId, hasVoted] = await Promise.all([
         getVoteMeta(voteId),
         getUserVoteEntitlementStatus(voteId, token.value),
         getUserIdFromToken(token.value),
+        getUserVoteStatus(voteId, token.value),
       ]);
+
+      if (hasVoted) return error('Conflict');
 
       if (!voteMeta || !userId) return error('Not Found');
       const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
@@ -282,9 +289,9 @@ const app = new Elysia({ prefix: '/api' })
         getUserExistsForVote(voteId, token.value),
         getVoteMeta(voteId),
       ]);
+      if (!voteMeta) return error('Not Found');
       if (!userId) return error('Unauthorized');
-      const board = voteMeta?.board;
-      if (!board) return error('Not Found');
+      const { board } = voteMeta;
 
       try {
         await connectUser(voteId, token.value);
@@ -339,15 +346,21 @@ const app = new Elysia({ prefix: '/api' })
   )
   .get(
     '/users/:id',
-    async ({ params: { id: voteId } }) => {
-      const connectedUsers = await getConnectedUsers(voteId);
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const [connectedUsers, isVoteCreator] = await Promise.all([
+        getConnectedUsers(voteId),
+        getUserVoteCreatorStatus(voteId, token.value),
+      ]);
+      if (!isVoteCreator) return error('Forbidden');
+
       return connectedUsers;
     },
     {
       params: TypeBox(Id),
     }
   )
-  // get users who have voted (x users have voted, y users have not voted)
+  // get amount of users who have voted (x users have voted, y users have not voted)
   .get(
     '/uservotes/:id',
     async ({ params: { id: voteId } }) => {
@@ -401,10 +414,18 @@ const app = new Elysia({ prefix: '/api' })
     open(ws) {
       ws.subscribe(ws.data.params.id.toString());
     },
-    message(ws, message) {
+    async message(ws, message) {
       if (message === webSocketMessages.heartBeatMessage) {
         ws.send(webSocketMessages.heartBeatResponse);
       } else {
+        // only the vote creator can announce start and end
+        if (message === webSocketMessages.start || message === webSocketMessages.end) {
+          const voteId = ws.data.params.id;
+          const token = ws.data.cookie.token.value;
+          if (!token || voteId <= 0) return;
+          const isVoteCreator = await getUserVoteCreatorStatus(voteId, token);
+          if (!isVoteCreator) return;
+        }
         ws.publish(ws.data.params.id.toString(), message);
       }
     },
@@ -418,6 +439,6 @@ const app = new Elysia({ prefix: '/api' })
       ws.unsubscribe(ws.data.params.id.toString());
     },
   })
-  .listen(8001);
+  .listen(port);
 
 export type App = typeof app;
