@@ -16,6 +16,11 @@
 
       <h4>Nutzung der App</h4>
 
+      <p>Folgende personenbezogenen Daten werden gespeichert:</p>
+      <ul>
+        <li>Name</li>
+      </ul>
+
       <p>
         Für den Login wird der Name übertragen und dauerhaft gespeichert, um später die Person wieder zuordnen zu
         können. Bei Stimmabgabe wird der Name der Person, sowie die abgegebene Stimme übertragen. Falls die Abstimmung
