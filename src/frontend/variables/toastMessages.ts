@@ -4,7 +4,7 @@ export const errorMessages = {
   loginFailed: 'Anmeldung fehlgeschlagen',
   logoutFailed: 'Abmeldung fehlgeschlagen',
   authFailed: 'Authentifizierung fehlgeschlagen',
-  nothingSelected: 'Etwas muss ausgewählt sein',
+  badVoteFormat: 'Datenformat ungültig',
   voteDoesntExist: 'Die Abstimmung existiert nicht',
   voteLoadFailed: 'Abstimmung konnte nicht geladen werden',
   multiVoteLoadFailed: 'Abstimmungen konnten nicht geladen werden',
@@ -26,4 +26,8 @@ export const errorMessages = {
 export const infoMessages = {
   voteAlreadyClosed: 'Abstimmung ist bereits beendet',
   mustBeLoggedIn: 'Du musst angemeldet sein, um teilzunehmen',
+};
+
+export const successMessages = {
+  voteSuccess: 'Stimme erfolgreich eingetragen',
 };
