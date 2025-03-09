@@ -24,6 +24,8 @@ const toast = useToast();
 const { voteId } = useVoteId();
 const { isLoggedIn } = useAuthState();
 
+const isLoading = ref(true);
+
 const hasStarted = ref(false);
 const isClosed = ref(false);
 
@@ -52,6 +54,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 onMounted(async () => {
   const voteData = await getVoteData(voteId.value);
   notFound.value = !voteData;
+  isLoading.value = false;
   if (!voteData) return;
   hasStarted.value = voteData.hasStarted;
   isClosed.value = voteData.isClosed;
@@ -85,10 +88,12 @@ const requestBlockStatusChange = async (user: UserObj) => {
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
 async function startVote() {
+  isLoading.value = true;
   const { data } = await client.start({ id: voteId.value }).patch();
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanStart);
+    isLoading.value = false;
     return;
   }
 
@@ -136,7 +141,13 @@ async function startVote() {
   <main v-else>
     <article class="page-header">
       <h2 class="m-0">{{ voteTitle }}</h2>
-      <button @click="startVote">Start</button>
+      <button
+        :aria-busy="isLoading"
+        :disabled="isLoading"
+        @click="startVote"
+      >
+        Start
+      </button>
     </article>
 
     <div class="main-content">
