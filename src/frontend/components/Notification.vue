@@ -73,3 +73,11 @@ const targetRoute = computed(() => {
     </article>
   </dialog>
 </template>
+
+<style scoped>
+.dialog-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+</style>
