@@ -70,7 +70,7 @@ async function requestVoteCreation() {
               v-model="isPersonVote"
               type="checkbox"
             />
-            <span>Personenwahl ({{amountOfValidVotes}} Stimmen)</span>
+            <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
           </label>
           <label>
             <input
@@ -112,7 +112,10 @@ async function requestVoteCreation() {
               v-for="(person, index) in peopleToVote"
               class="candidate"
             >
-              <BlockButton @click="removePerson(index)" />
+              <BlockButton
+                title="Entfernen"
+                @click="removePerson(index)"
+              />
               <span>{{ person }}</span>
             </div>
           </div>
@@ -148,6 +151,7 @@ async function requestVoteCreation() {
   .candidate {
     display: flex;
     gap: 1rem;
+    align-items: baseline;
   }
 }
 
@@ -169,7 +173,7 @@ async function requestVoteCreation() {
   margin-block-start: var(--pico-spacing);
 
   & + * {
-    margin-block-start: var(--pico-spacing);
+    margin-block: var(--pico-spacing) 0;
   }
 }
 </style>

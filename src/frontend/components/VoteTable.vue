@@ -178,7 +178,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
         &gt;
       </button>
     </div>
-    <p class="text-center">
+    <p class="text-center m-0">
       Ergebnisse {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalAmountOfVotes) }} von
       {{ totalAmountOfVotes }}
     </p>

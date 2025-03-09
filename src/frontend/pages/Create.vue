@@ -17,6 +17,7 @@ import { useAuthState } from '../composables/useAuthState';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
+import AddButton from '../components/AddButton.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -151,7 +152,10 @@ async function startVote() {
               :key="user.userId"
               class="user-item"
             >
-              <BlockButton @click="requestBlockStatusChange(user)" />
+              <BlockButton
+                title="Blockieren"
+                @click="requestBlockStatusChange(user)"
+              />
               <span> {{ user.userId }}</span>
             </div>
           </div>
@@ -168,13 +172,11 @@ async function startVote() {
               :key="user.userId"
               class="user-item"
             >
-              <span>{{ user.userId }}</span>
-              <button
-                class="outline"
+              <AddButton
+                title="Entblocken"
                 @click="requestBlockStatusChange(user)"
-              >
-                Entblocken
-              </button>
+              />
+              <span>{{ user.userId }}</span>
             </div>
           </div>
         </article>
@@ -221,8 +223,8 @@ async function startVote() {
 
     .user-item {
       display: flex;
+      align-items: baseline;
       gap: 1rem;
-      align-items: center;
     }
   }
 }
