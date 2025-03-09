@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { getNotification } from '../helpers/api';
 
 const notificationModal = ref<HTMLDialogElement | null>(null);
 
+// I do not like this code, but I'm too lazy to make it better
 const notificationObject = reactive({
   voteId: 0,
   hasStarted: true,
@@ -13,17 +14,23 @@ const notificationObject = reactive({
 
 onMounted(async () => {
   const notification = await getNotification();
-  if (!notification) return;
-  Object.assign(notificationObject, notification);
-  // const { id, hasStarted, isClosed, hasVoted } = notification;
-  // const firstItem = notification.id;
-  // affectedId.value = firstItem;
+  if (!notification?.at(0)) return;
+  Object.assign(notificationObject, notification.at(0));
 });
 
 const openModal = () => notificationModal.value?.showModal();
-// const closeModal = () => notificationModal.value?.close();
 
 watch(notificationObject, openModal);
+
+const targetRoute = computed(() => {
+  if (!notificationObject.hasStarted) {
+    return 'create';
+  } else if (!notificationObject.hasVoted) {
+    return 'vote';
+  } else {
+    return 'watch';
+  }
+});
 </script>
 
 <template>
@@ -44,9 +51,9 @@ watch(notificationObject, openModal);
         <p>isClosed: {{ notificationObject.isClosed }}</p>
         <p>hasVoted: {{ notificationObject.hasVoted }}</p>
 
-        <p>{{ !notificationObject.hasStarted ? '' : `Nicht gestartet: ${notificationObject.voteId}` }}</p>
-        <p>{{ !notificationObject.isClosed ? '' : `Nicht geschlossen: ${notificationObject.voteId}` }}</p>
-        <p>{{ !notificationObject.hasVoted ? '' : `Nicht abgestimmt: ${notificationObject.voteId}` }}</p>
+        <p>{{ notificationObject.hasStarted ? '' : `Nicht gestartet: ${notificationObject.voteId}` }}</p>
+        <p>{{ notificationObject.isClosed ? '' : `Nicht geschlossen: ${notificationObject.voteId}` }}</p>
+        <p>{{ notificationObject.hasVoted ? '' : `Nicht abgestimmt: ${notificationObject.voteId}` }}</p>
       </div>
 
       <form
@@ -55,7 +62,7 @@ watch(notificationObject, openModal);
         method="dialog"
       >
         <RouterLink
-          :to="`/create/${notificationObject.voteId}`"
+          :to="`/${targetRoute}/${notificationObject.voteId}`"
           role="button"
           >Zur Abstimmung</RouterLink
         >
