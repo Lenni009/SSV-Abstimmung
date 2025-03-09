@@ -1,6 +1,6 @@
 import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission } from '@/shared/types/vote';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../variables/toastMessages';
+import { errorMessages, successMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
 
@@ -78,7 +78,12 @@ export async function getUsers(voteId: number) {
 
 export async function sendVote(voteId: number, data: VoteSubmission) {
   const { error } = await client.vote({ id: voteId }).post(data);
-  if (error) toast.error(errorMessages.voteFailed);
+  if (error) {
+    toast.error(errorMessages.voteFailed);
+  } else {
+    toast.success(successMessages.voteSuccess);
+  }
+  return !error;
 }
 
 export async function getUserVoteData(voteId: number) {
