@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../composables/useAuthState';
-import { getVoteData } from '../helpers/api';
+import { getVoteMeta } from '../helpers/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../variables/toastMessages';
 
@@ -17,7 +17,7 @@ const isLoading = ref(false);
 
 async function joinVote() {
   isLoading.value = true;
-  const voteData = await getVoteData(inputVoteId.value ?? 0);
+  const voteData = await getVoteMeta(inputVoteId.value ?? 0);
   if (!voteData) {
     isLoading.value = false;
     return;
