@@ -62,3 +62,9 @@
     </section>
   </main>
 </template>
+
+<style scoped>
+main {
+  padding-block-end: 5rem;
+}
+</style>
