@@ -4,6 +4,7 @@ import { useVoteId } from '../composables/useVoteId';
 import { sendVote } from '../helpers/api';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
   voteSubmission: PersonVoteSubmission | LooseNormalVoteSubmission;
@@ -12,9 +13,12 @@ const props = defineProps<{
 const toast = useToast();
 const { voteId } = useVoteId();
 
+const isLoading = ref(false);
+
 const emit = defineEmits(['submit']);
 
 async function submitVote() {
+  isLoading.value = true;
   const submissionStructure = props.voteSubmission.voteType === 'normal' ? NormalVoteSubmission : PersonVoteSubmission;
 
   const { data, success } = submissionStructure.safeParse(props.voteSubmission);
@@ -25,11 +29,22 @@ async function submitVote() {
   }
 
   const voteRecorded = await sendVote(voteId.value, data);
-  if (!voteRecorded) return;
+  if (voteRecorded) {
+    isLoading.value = false;
+    return;
+  }
   emit('submit');
 }
+
+const buttonText = computed(() => (isLoading.value ? '' : 'Abschicken'));
 </script>
 
 <template>
-  <button @click="submitVote">Abschicken</button>
+  <button
+    :aria-busy="isLoading"
+    :disabled="isLoading"
+    @click="submitVote"
+  >
+    {{ buttonText }}
+  </button>
 </template>

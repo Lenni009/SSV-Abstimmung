@@ -50,7 +50,7 @@ async function joinVote() {
         />
         <button
           :aria-busy="isLoading"
-          :disabled="(inputVoteId ?? 0) < 1"
+          :disabled="(inputVoteId ?? 0) < 1 || isLoading"
         >
           Beitreten
         </button>

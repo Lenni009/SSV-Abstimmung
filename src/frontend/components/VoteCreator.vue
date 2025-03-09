@@ -13,6 +13,8 @@ import { amountOfValidVotes } from '@/shared/variables/vote';
 const router = useRouter();
 
 const { isLoggedIn } = useAuthState();
+const isLoading = ref(false);
+
 const voteTitle = ref('');
 const board = ref('');
 
@@ -32,6 +34,7 @@ function removePerson(personIndex: number) {
 }
 
 async function requestVoteCreation() {
+  isLoading.value = true;
   const voteData: VoteCreationRequest = {
     isPersonVote: isPersonVote.value,
     board: board.value,
@@ -40,9 +43,12 @@ async function requestVoteCreation() {
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
   const createVoteResponse = await createVote(voteData);
-  if (!createVoteResponse) return;
-  const generatedVoteId = createVoteResponse?.voteId;
-  router.push(`/create/${generatedVoteId}`);
+  if (!createVoteResponse) {
+    isLoading.value = false;
+    return;
+  }
+  const { voteId } = createVoteResponse;
+  router.push(`/create/${voteId}`);
 }
 </script>
 
@@ -81,7 +87,8 @@ async function requestVoteCreation() {
           </label>
         </div>
         <button
-          :disabled="!board || !voteTitle"
+          :aria-busy="isLoading"
+          :disabled="!board || !voteTitle || isLoading"
           @click="requestVoteCreation"
         >
           Abstimmung erstellen

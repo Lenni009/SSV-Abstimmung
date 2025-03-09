@@ -119,7 +119,7 @@ function broadcastSubmit() {
   <main v-else>
     <article
       v-if="isLoading"
-      :aria-busy="isLoading"
+      aria-busy="true"
     ></article>
 
     <article v-else-if="isBlocked">

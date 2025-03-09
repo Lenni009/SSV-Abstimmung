@@ -83,10 +83,12 @@ const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
+  isLoading.value = true;
   const { data } = await client.close({ id: voteId.value }).patch();
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanClose);
+    isLoading.value = false;
     return;
   }
 
@@ -114,7 +116,7 @@ function goToResults() {
 
     <article
       v-if="isLoading"
-      :aria-busy="isLoading"
+      aria-busy="true"
     ></article>
 
     <article v-else-if="!voteHasStarted">
