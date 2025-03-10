@@ -251,6 +251,16 @@ import TransparencySection from '../components/TransparencySection.vue';
       </ul>
       <p>Basierend darauf, welcher Wert wahr ist, zeigt der angezeigte Link auf die entsprechende Seite.</p>
     </TransparencySection>
+
+    <TransparencySection title="Login">
+      <!-- TODO: adjust when OAuth is implemented -->
+      <p>
+        Wenn man einen Namen eingibt, wird dieser an den Server gesendet, dort kryptografisch sicher gehasht und als
+        Token in einem Cookie zurückgeschickt. Name und Token werden in der Datenbank gespeichert.
+      </p>
+      <p>Bei allen Anfragen an den Server wird der Token mitgeschickt.</p>
+      <p>Wenn man sich erneut einloggt, wird der Token invalidiert und durch einen neuen ersetzt.</p>
+    </TransparencySection>
   </main>
 </template>
 
