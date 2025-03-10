@@ -36,6 +36,14 @@ const router = createRouter({
       component: () => import('../pages/Results.vue'),
     },
     {
+      path: '/dataflow',
+      name: 'dataflow',
+      component: () => import('../pages/Dataflow.vue'),
+      meta: {
+        isInfoPage: true,
+      },
+    },
+    {
       path: '/imprint',
       name: 'imprint',
       component: () => import('../pages/Imprint.vue'),
