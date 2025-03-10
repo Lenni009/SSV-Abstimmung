@@ -5,11 +5,11 @@ stages:
   - deploy
 
 test:
-  image: node:lts
+  image: oven/bun:alpine
   stage: test
   script:
-    - npm install
-    - npm run test-ci
+    - bun install --frozen-lockfile
+    - bun run test-ci
 
 include:
   - local: 'charts/ci-build-deploy.yml'
