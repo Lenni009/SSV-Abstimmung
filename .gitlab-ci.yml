@@ -5,7 +5,7 @@ stages:
   - deploy
 
 test:
-  image: nikolaik/python-nodejs:latest
+  image: node:lts
   stage: test
   script:
     - npm install
