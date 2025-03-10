@@ -14,7 +14,7 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
   <template v-if="!isLegalPage">
     <hr />
     <footer class="footer">
-      <RouterLink to="/dataflow">Datenfluss</RouterLink>
+      <RouterLink to="/transparency">Transparenz</RouterLink>
       <span>|</span>
       <RouterLink to="/imprint">Impressum</RouterLink>
       <span>|</span>

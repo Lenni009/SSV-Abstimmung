@@ -36,9 +36,9 @@ const router = createRouter({
       component: () => import('../pages/Results.vue'),
     },
     {
-      path: '/dataflow',
-      name: 'dataflow',
-      component: () => import('../pages/Dataflow.vue'),
+      path: '/transparency',
+      name: 'transparency',
+      component: () => import('../pages/Transparency.vue'),
       meta: {
         isInfoPage: true,
       },

@@ -31,7 +31,7 @@
 
       <p>
         Für detaillierte Informationen zum Datenfluss innerhalb der App, siehe die
-        <RouterLink to="/dataflow">Datenfluss Seite</RouterLink>.
+        <RouterLink to="/transparency">Transparenz Seite</RouterLink>.
       </p>
 
       <h4>Hosting</h4>
