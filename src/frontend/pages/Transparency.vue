@@ -1,0 +1,271 @@
+<script setup lang="ts">
+import { dbSchemaExplanation } from '../variables/dbSchemaExplanation';
+import TransparencySection from '../components/TransparencySection.vue';
+</script>
+
+<template>
+  <main>
+    <h2>Transparenz</h2>
+
+    <section>
+      <p>
+        Diese Seite dient dazu, die grundlegenden Datenflüsse innerhalb der App zu erklären, um Transparenz und
+        Vertrauen zu schaffen.
+      </p>
+      <p>
+        Der gesamte Source Code ist öffentlich im
+        <a
+          href="https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung"
+          rel="noopener noreferrer"
+          target="_blank"
+          >HTWK GitLab</a
+        >
+        einsehbar.
+      </p>
+      <p>Das Hosting erfolgt über den Server des FSR IM im Zuse-Bau der HTWK.</p>
+    </section>
+
+    <TransparencySection title="Datenbank Struktur">
+      <template v-for="table in dbSchemaExplanation">
+        <h4>{{ table.name }}</h4>
+        <p>{{ table.description }}</p>
+        <div class="overflow-auto">
+          <table class="striped">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Datentyp</th>
+                <th>Beschreibung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="field in table.fields">
+                <td>{{ field.name }}</td>
+                <td>{{ field.type }} {{ field.nullable ? '/ Leer' : '' }}</td>
+                <td>{{ field.description }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+    </TransparencySection>
+
+    <TransparencySection title="Begriffe und Konzepte">
+      <h4>Begriffe</h4>
+      <ul>
+        <li>Client: Webbrowser einer Person, die die App benutzt</li>
+        <li>Server: Zentraler Computer um die Daten der App zu verwalten</li>
+        <li>Datenbank: Dauerhafter Speicher für alle Daten der App</li>
+        <li>Erstellende Person: Die Person, die die Abstimmung erstellt hat</li>
+        <li>
+          Teilnehmende / Stimmberechtigte Person: Personen, die abstimmen können. Muss nicht mit den stimmberechtigten
+          Personen des Gremiums übereinstimmen.
+        </li>
+        <li>Zuschauende Person: Nicht stimmberechtigte Personen, die nur zuschauen können</li>
+      </ul>
+
+      <h4>Konzepte</h4>
+      <p>
+        Alle Daten werden dauerhaft in der Datenbank gespeichert und validiert, sodass durch einen Serverabsturz oder
+        einen Verbindungsabbruch bei den Nutzenden keine Daten verloren gehen. Der Server hat immer die Autorität über
+        die Daten.
+      </p>
+      <p>Die App unterscheidet mehrere Gruppen:</p>
+      <ul>
+        <li>Die Person, die die Abstimmung erstellt hat</li>
+        <li>Personen, die an der Abstimmung teilnehmen</li>
+        <li>Personen, die nur zuschauen</li>
+      </ul>
+      <p>Je nach Gruppe gibt es unterschiedliche Rechte.</p>
+      <p>
+        Als erstellende Person kann man alle administrativen Aktionen während der Abstimmung ausführen, solange sie vom
+        Abstimmungsfluss vorgesehen sind (man kann z. B. keine Personen blockieren, nachdem die Abstimmung gestartet
+        wurde). Man kann auch selber abstimmen.
+      </p>
+      <p>
+        Als teilnehmende Person kann man an der Abstimmung teilnehmen. Dafür muss man eingeloggt sein. Andere Aktionen
+        geben einen Fehler zurück.
+      </p>
+      <p>Wenn man nur zuschaut, gibt der Server bei den meisten irregulären Anfragen direkt einen Fehler zurück.</p>
+    </TransparencySection>
+
+    <TransparencySection title="Datenfluss bei einer Abstimmung">
+      <h4>Erstellen der Abstimmung</h4>
+      <p>
+        Die auf der Startseite eingegebenen Daten werden an den Server übermittelt. Dieser erstellt daraufhin einen
+        neuen Eintrag in der Datenbank und schickt die neu generierte ID der Abstimmung zurück an die erstellende
+        Person.
+      </p>
+      <p>Sobald die Daten vom Client empfangen wurden, wird automatisch auf die "Lobby" Seite weitergeleitet.</p>
+      <p>
+        Hier werden die Metadaten der Abstimmung vom Server abgefragt, um festzustellen, ob die Abstimmung evtl. schon
+        gestartet wurde.
+      </p>
+      <p>
+        Wenn sich andere Personen mit der Seite verbinden, wird ein neuer Eintrag für Metadaten dieser Person in dieser
+        Abstimmung in der Datenbank erstellt.
+      </p>
+      <p>
+        Der erstellende Client fragt automatisch den Block-Status der neuen Personen ab und zeigt diese entsprechend an.
+        Nur der erstellende Client kann auf diese Daten zugreifen, für alle anderen verweigert der Server die Anfrage.
+      </p>
+
+      <h4>Abstimmung</h4>
+      <p>
+        Sobald die Abstimmung gestartet wird, bekommen alle aktuell verbundenen und nicht blockierten Personen ein
+        Stimmrecht (isEntitled = true in der Datenbank). Wer kein Stimmrecht hat, kann auch nicht auf die
+        Abstimmungsseite zugreifen.
+      </p>
+      <p>
+        Die Abstimmungsseite bekommt alle Abstimmungsrelevanten Daten vom Server, z. B. ob es eine Personenwahl ist, und
+        wer die kandidierenden Personen sind.
+      </p>
+      <p>
+        Wenn eine Stimme abgegeben wird, wird sie in der Datenbank mit dem Namen der Person vermerkt. Im Falle einer
+        geheimen Wahl wird der Name nicht gespeichert. In jedem Fall wird aber vermerkt, dass die Person abgestimmt hat
+        (hasVoted = true).
+      </p>
+      <p>
+        Die zuschauenden Clients fragen daraufhin die Abstimmungszahlen vom Server ab und zeigen diese an (wie viele
+        haben abgestimmt, wie viele haben nicht abgestimmt). Hierbei werden nur diese beiden Zahlen gesendet, es werden
+        keine Details zu individuellen Stimmen übertragen.
+      </p>
+
+      <h4>Beenden der Abstimmung</h4>
+      <p>
+        Sobald alle stimmberechtigten Personen abgestimmt haben, wird durch den erstellenden Client automatisch die
+        Schließung der Abstimmung vom Server angefragt. Die Abstimmung auch während der Abstimmung durch die erstellende
+        Person geschlossen werden.
+      </p>
+      <p>
+        Im Falle einer manuellen Schließung werden die Stimmen aller stimmberechtigten Personen, die nicht abgestimmt
+        haben, auf Enthaltung gesetzt. Der "hasVoted" Wert bleibt false.
+      </p>
+      <p>
+        Sobald der Server die Schließung in die Datenbank eingetragen hat, werden alle Clients auf die Ergebnis Seite
+        weitergeleitet.
+      </p>
+    </TransparencySection>
+
+    <TransparencySection title="Personen Blockieren">
+      <p>Blockierte Personen können nicht auf die Abstimmungsseite zugreifen und können nur zuschauen.</p>
+      <p>
+        Personen werden automatisch durch den Server blockiert, wenn sie nicht in der Liste der stimmberechtigten
+        Personen stehen. Falls diese Liste leer ist, wird niemand blockiert.
+      </p>
+      <p>
+        Wenn eine Person durch die erstellende Person blockiert wird, ändert der Server den Eintrag dieser Person
+        entsprechend in der Datenbank (isBlocked = true). Beim Entblocken wird der Eintrag entsprechend wieder
+        zurückgesetzt.
+      </p>
+    </TransparencySection>
+
+    <TransparencySection title="Ergebnisse">
+      <h4>Anzeige der Ergebnisse</h4>
+      <p>Die Ergebnisse werden aus der Datenbank abgefragt und in zwei Abfragen an die Clients geschickt:</p>
+      <ul>
+        <li>Metadaten</li>
+        <li>Abstimmungsergebnisse</li>
+      </ul>
+      <p>In den Abstimmungsergebnissen sind folgende Daten gelistet:</p>
+      <ul>
+        <li>Namen der stimmberechtigten Personen</li>
+        <li>Anzahl der Stimmen für jede Option / jede kandidierende Person</li>
+        <li>Anzahl an Personen, die nicht abgestimmt haben, falls die Abstimmung vorzeitig beendet wurde</li>
+        <li>Wenn die Abstimmung nicht geheim war: Welche Person wie gestimmt hat</li>
+      </ul>
+      <p>
+        Die Ergebniszahlen werden sortiert. Bei Personenwahlen wird nach Anzahl der Stimmen sortiert, bei normalen
+        Abstimmungen gilt die Reihenfolge "Ja-Nein-Enthaltung". Diese Sortierung wird auch für die Erstellung der
+        Graphen genutzt.
+      </p>
+      <p>
+        Die Details-Liste wird alphabetisch nach Personenname sortiert. Falls die Abstimmung geheim war, werden nur die
+        Personen gelistet, da keine Ergebnisse zugeordnet werden können.
+      </p>
+      <p>
+        Wenn die Anzahl an Personen, die nicht abgestimmt haben, nicht 0 ist, wird die Abstimmung als vorzeitig beendet
+        markiert.
+      </p>
+
+      <h4>Verifikation von Ergebnissen</h4>
+      <p>
+        Auf den Ergebnis Seiten und in der exportierten CSV ist ein Verifikationscode gelistet. Dieser kann genutzt
+        werden, um die Gültigkeit der Ergebnisse zu überprüfen.
+      </p>
+      <p>
+        Die Metadaten und die Ergebnisse der Abstimmung werden kombiniert und durch einen SHA-1 Hash Algorithmus in eine
+        40-stellige Zeichenfolge konvertiert. Diese Konvertierung kann nicht rückgängig gemacht werden.
+      </p>
+      <p>
+        Die Konvertierung erfolgt vor der Sortierung und Verarbeitung der Daten durch die App, d. h. es werden die rohen
+        Daten verwendet, die vom Server gesendet wurden.
+      </p>
+      <p>
+        Jede kleine Änderung der Quelldaten, wie z. B. eine Änderung der Reihenfolge der Ergebnisse, würde einen
+        unterschiedlichen Wert produzieren. Dadurch kann zu einem späteren Zeitpunkt sichergestellt werden, dass die
+        Abstimmungsergebnisse in der Datenbank unverändert sind.
+      </p>
+    </TransparencySection>
+
+    <TransparencySection title="Absicherung gegen bösartige Anfragen">
+      <p>Die App ist durch mehrere Sicherheitsmechanismen gegen Anfragen mit inkorrekten Daten geschützt.</p>
+      <ul>
+        <li>Datenvalidierung durch den Server</li>
+        <li>Überprüfung auf Rechte und korrekten Abstimmungs-Ablauf</li>
+        <li>Daten in Datenbankoperationen werden automatisch unschädlich gemacht</li>
+        <li>Vorgaben und Einschränkungen in der Datenbank zu Datentypen und Werten</li>
+      </ul>
+      <p>
+        Der Server validiert jede eingehende Anfrage auf korrekte Form. Wenn die Form nicht eingehalten wird, wird ein
+        Fehler zurückgegeben.
+      </p>
+      <p>
+        Wenn dem anfragenden Client die nötigen Rechte fehlen oder die Anfrage nicht in den Ablauf der aktuellen
+        Abstimmung passt (z. B. Personen blockieren nachdem die Abstimmung gestartet hat), wird ein Fehler
+        zurückgegeben.
+      </p>
+      <p>
+        Das verwendete Datenbanksystem "Drizzle" maskiert automatisch alle Parameter, sodass keine SQL Injection möglich
+        ist.
+      </p>
+      <p>
+        Die Datenbank selbst hat strikte Vorgaben zu Datentypen, die in bestimmte Felder eingetragen werden können.
+        Außerdem können manche Werte oder Kombination von Werten nur 1x in der gesamten Datenbank auftreten.
+      </p>
+    </TransparencySection>
+
+    <TransparencySection title="Benachrichtigung zu offenen Abstimmungen">
+      <p>
+        Es Abstimmungen gibt, in denen man noch nicht abgestimmt hat oder die man noch nicht gestartet oder beebdet hat,
+        bekommt man auf der Startseite der App eine Popup-Benachrichtigung.
+      </p>
+      <p>
+        Dafür werden beim Laden der Seite alle noch ausstehenden Abstimmungen nach folgenden Kriterien geladen. Wenn
+        eines der Kriterien wahr ist, wird die Benachrichtigung angezeigt.
+      </p>
+      <ul>
+        <li>Von der Person erstellt UND noch nicht gestartet</li>
+        <li>Von der Person erstellt UND noch nicht beendet</li>
+        <li>Person ist stimmberechtigt UND hat nicht abgestimmt UND die Abstimmung ist noch nicht beendet</li>
+      </ul>
+      <p>Basierend darauf, welcher Wert wahr ist, zeigt der angezeigte Link auf die entsprechende Seite.</p>
+    </TransparencySection>
+
+    <TransparencySection title="Login">
+      <!-- TODO: adjust when OAuth is implemented -->
+      <p>
+        Wenn man einen Namen eingibt, wird dieser an den Server gesendet, dort kryptografisch sicher gehasht und als
+        Token in einem Cookie zurückgeschickt. Name und Token werden in der Datenbank gespeichert.
+      </p>
+      <p>Bei allen Anfragen an den Server wird der Token mitgeschickt.</p>
+      <p>Wenn man sich erneut einloggt, wird der Token invalidiert und durch einen neuen ersetzt.</p>
+    </TransparencySection>
+  </main>
+</template>
+
+<style scoped>
+main {
+  margin-block-end: 5rem;
+}
+</style>

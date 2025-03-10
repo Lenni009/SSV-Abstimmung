@@ -21,8 +21,6 @@ import { voteAdminEndpoints } from './endpoints/voteAdmin';
 import { blockEndpoints } from './endpoints/block';
 import { socketEndpoints } from './endpoints/socket';
 
-// TODO: The error handling can maybe be improved by grouping endpoints. See https://elysiajs.com/essential/route.html#group
-
 const port = 8001;
 const app = new Elysia({ prefix: '/api' })
   .use(authEndpoints)
@@ -50,8 +48,12 @@ const app = new Elysia({ prefix: '/api' })
         return error('Not Found');
       }
 
-      // block user if they just joined and are not in the allow list
-      if (!userExistsInDb && !entitledPeoplePerBoard[board].includes(userId)) {
+      // block user if they just joined and are not in the allow list (and allow list is not empty)
+      if (
+        entitledPeoplePerBoard[board]?.length &&
+        !userExistsInDb &&
+        !entitledPeoplePerBoard[board]?.includes(userId)
+      ) {
         await setBlockStatus(voteId, userId, true);
       }
 

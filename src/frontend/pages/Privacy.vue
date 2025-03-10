@@ -1,7 +1,7 @@
 <template>
-  <h2>Datenschutzerklärung</h2>
-
   <main>
+    <h2>Datenschutzerklärung</h2>
+
     <section>
       <p>
         Diese Datenschutzerklärung informiert Sie über die Art, den Umfang und den Zweck der Erhebung und Verwendung
@@ -27,6 +27,11 @@
         geheim ist, wird der Name nicht mit der Stimme gespeichert. In dem Fall dient die Speicherung dazu, keine
         doppelten Stimmabgaben zuzulassen. Die gespeicherten Daten sind ausschließlich innerhalb der App einsehbar und
         werden nicht mit Dritten geteilt. Es werden keine analytischen Daten erhoben.
+      </p>
+
+      <p>
+        Für detaillierte Informationen zum Datenfluss innerhalb der App, siehe die
+        <RouterLink to="/transparency">Transparenz Seite</RouterLink>.
       </p>
 
       <h4>Hosting</h4>

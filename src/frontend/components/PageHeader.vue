@@ -5,20 +5,20 @@ import { computed } from 'vue';
 
 const route = useRoute();
 
-const isLegalPage = computed(() => route.meta.isLegalPage);
+const isInfoPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
   <header>
     <nav>
-      <ul v-if="isLegalPage">
+      <ul v-if="isInfoPage">
         <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
       </ul>
       <ul>
         <li><h1 class="m-0">SSV-Abstimmung</h1></li>
       </ul>
       <ul>
-        <li v-if="!isLegalPage">
+        <li v-if="!isInfoPage">
           <LoginButton />
         </li>
       </ul>

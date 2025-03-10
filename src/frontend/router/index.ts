@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 declare module 'vue-router' {
   interface RouteMeta {
-    isLegalPage?: boolean;
+    isInfoPage?: boolean;
   }
 }
 
@@ -36,11 +36,19 @@ const router = createRouter({
       component: () => import('../pages/Results.vue'),
     },
     {
+      path: '/transparency',
+      name: 'transparency',
+      component: () => import('../pages/Transparency.vue'),
+      meta: {
+        isInfoPage: true,
+      },
+    },
+    {
       path: '/imprint',
       name: 'imprint',
       component: () => import('../pages/Imprint.vue'),
       meta: {
-        isLegalPage: true,
+        isInfoPage: true,
       },
     },
     {
@@ -48,7 +56,7 @@ const router = createRouter({
       name: 'privacy',
       component: () => import('../pages/Privacy.vue'),
       meta: {
-        isLegalPage: true,
+        isInfoPage: true,
       },
     },
 

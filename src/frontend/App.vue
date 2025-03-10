@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 
 const route = useRoute();
 
-const isLegalPage = computed(() => route.meta.isLegalPage);
+const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
@@ -14,6 +14,8 @@ const isLegalPage = computed(() => route.meta.isLegalPage);
   <template v-if="!isLegalPage">
     <hr />
     <footer class="footer">
+      <RouterLink to="/transparency">Transparenz</RouterLink>
+      <span>|</span>
       <RouterLink to="/imprint">Impressum</RouterLink>
       <span>|</span>
       <RouterLink to="/privacy">Datenschutz</RouterLink>
