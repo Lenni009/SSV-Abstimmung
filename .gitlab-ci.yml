@@ -5,7 +5,7 @@ stages:
   - deploy
 
 test:
-  image: oven/bun:alpine
+  image: oven/bun:debian
   stage: test
   script:
     - bun install --frozen-lockfile
