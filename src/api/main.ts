@@ -3,7 +3,6 @@ import { TypeBox } from '@sinclair/typemap';
 import {
   getUserIdFromToken,
   getUserVoteCreatorStatus,
-  disconnectUser,
   connectUser,
   setBlockStatus,
   getConnectedUsers,
