@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue';
-import { connectToVote, getBlockStatus, getVoteData } from '../helpers/api';
+import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
@@ -26,6 +26,7 @@ const isLoading = ref(true);
 
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
+const hasVoted = ref(false);
 
 const componentToUse = computed(() => {
   if (!voteData.value) return;
@@ -37,7 +38,11 @@ const componentToUse = computed(() => {
 });
 
 async function assignVoteData() {
-  const voteDataResponse = await getVoteData(voteId.value);
+  const [voteDataResponse, userVoteData] = await Promise.all([
+    getVoteData(voteId.value),
+    getUserVoteData(voteId.value),
+  ]);
+  hasVoted.value ||= userVoteData?.hasVoted ?? false;
   notFound.value = !voteDataResponse;
   if (!voteDataResponse) return;
   voteData.value = voteDataResponse;
@@ -73,13 +78,17 @@ watchEffect(() => {
   if (isLoggedIn.value) open();
 });
 
+watchEffect(() => {
+  if (hasVoted.value) router.replace(`/watch/${voteId.value}`);
+});
+
 function goToResults() {
   router.replace(`/results/${voteId.value}`);
 }
 
 function broadcastSubmit() {
   send(webSocketMessages.vote);
-  router.replace(`/watch/${voteId.value}`);
+  hasVoted.value = true;
 }
 </script>
 
