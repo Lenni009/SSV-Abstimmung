@@ -5,7 +5,7 @@ stages:
   - deploy
 
 test:
-  image: node:lts
+  image: node:lts-alpine
   stage: test
   script:
     - npm install
