@@ -366,7 +366,7 @@ export async function getEntitledPeople(voteId: number) {
 }
 
 export async function getNotificationEvent(token: string) {
-  // votes that the (user created AND has not started) OR (votes that the user started AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet)
+  // (votes that the user created AND has not started) OR (votes that the user started AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet)
   const result = await db
     .select({
       voteId: voteData.id,
