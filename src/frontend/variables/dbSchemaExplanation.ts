@@ -53,7 +53,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       {
         name: 'createdBy',
         type: 'Wort',
-        description: 'Name der erstellenden Person',
+        description: 'Name der Person, die die Abstimmung erstellt hat',
       },
       {
         name: 'createdAt',
