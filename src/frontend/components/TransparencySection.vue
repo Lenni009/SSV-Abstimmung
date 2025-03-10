@@ -25,5 +25,7 @@ details > :not(summary) {
 
 summary h3 {
   display: inline;
+  font-weight: 600;
+  font-size: 1.25rem;
 }
 </style>
