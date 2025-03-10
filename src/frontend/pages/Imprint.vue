@@ -5,8 +5,9 @@ const isDark = useDark();
 </script>
 
 <template>
-  <h2>Impressum</h2>
   <main>
+    <h2>Impressum</h2>
+
     <section>
       <h3>Postanschrift</h3>
 
