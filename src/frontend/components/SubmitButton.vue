@@ -29,7 +29,7 @@ async function submitVote() {
   }
 
   const voteRecorded = await sendVote(voteId.value, data);
-  if (voteRecorded) {
+  if (!voteRecorded) {
     isLoading.value = false;
     return;
   }
