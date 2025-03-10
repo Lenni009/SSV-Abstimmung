@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router';
 
 const route = useRoute();
 
-const isLegalPage = computed(() => route.meta.isLegalPage);
+const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
