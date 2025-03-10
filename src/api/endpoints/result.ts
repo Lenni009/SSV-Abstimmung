@@ -10,7 +10,7 @@ import {
 } from '../db';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '../helpers/dataTransform';
 import { voteOptions } from '@/shared/variables/voteOptions';
-import type { PersonVote, VoteObject } from '@/shared/types/vote';
+import { VoteObject, type PersonVote } from '@/shared/types/vote';
 import type { VoteResultsResponse } from '@/shared/types/results';
 import { QueryObject } from '@/shared/types/voteList';
 import { TypeBox } from '@sinclair/typemap';
@@ -76,13 +76,9 @@ export const resultEndpoints = new Elysia({ name: 'result' })
   .get(
     '/results',
     async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
-      const closedVotes: VoteObject[] = await getClosedVotes(
-        searchText,
-        board,
-        date || undefined,
-        myVotes,
-        token.value
-      );
+      const closedVotesResponse = await getClosedVotes(searchText, board, date || undefined, myVotes, token.value);
+      const closedVotes = VoteObject.array().parse(closedVotesResponse);
+
       const totalVotes = closedVotes.length;
       const votes = closedVotes.slice(offset, offset + pageSize + 1);
       return { totalVotes, votes };
