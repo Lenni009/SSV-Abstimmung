@@ -62,23 +62,6 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
-  .patch(
-    '/checkout/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-
-      try {
-        await disconnectUser(voteId, token.value);
-      } catch {
-        return error('Not Found');
-      }
-
-      return error('OK');
-    },
-    {
-      params: TypeBox(Id),
-    }
-  )
   .get(
     '/users/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
