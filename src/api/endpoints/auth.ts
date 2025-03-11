@@ -5,7 +5,8 @@ import { LoginRequest } from '@/shared/types/auth';
 import { oauth2 } from 'elysia-oauth2';
 import { authDataDev, authDataProd } from '../variables/auth';
 
-const authProvider = 'KeyCloak';
+// const authProvider = 'KeyCloak';
+const authProvider = 'GitLab';
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
     oauth2({
@@ -13,7 +14,7 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     })
   )
   .get('/auth', async ({ oauth2 }) => {
-    const url = oauth2.createURL(authProvider, ['profile', 'email']);
+    const url = oauth2.createURL(authProvider, ['openid', 'profile', 'email']);
     console.log(url);
 
     return url.href;
