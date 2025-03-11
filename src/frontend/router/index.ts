@@ -44,6 +44,11 @@ const router = createRouter({
       },
     },
     {
+      path: '/callback',
+      name: 'callback',
+      component: () => import('../pages/LoginCallback.vue'),
+    },
+    {
       path: '/imprint',
       name: 'imprint',
       component: () => import('../pages/Imprint.vue'),
