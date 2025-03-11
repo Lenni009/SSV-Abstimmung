@@ -6,6 +6,7 @@ import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
+import router from '../router';
 
 const userName = ref(''); // TODO: use proper dynamic user name
 const { isLoggedIn } = useAuthState();
@@ -16,36 +17,49 @@ const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 const toast = useToast();
 
 async function changeLoginStatus() {
-  // if (!isDevEnv) return;
-  if (!isLoggedIn.value) {
-    const loginRequestBody: LoginRequest = {
-      userName: userName.value,
-    };
-
-    const { error } = await client.login.post(loginRequestBody);
-
-    if (!error) {
-      isLoggedIn.value = !isLoggedIn.value;
-    } else {
-      toast.error(errorMessages.loginFailed);
-    }
-  } else {
-    const { error } = await client.logout.post(undefined);
-    if (!error) {
-      isLoggedIn.value = !isLoggedIn.value;
-      userName.value = '';
-    } else {
-      toast.error(errorMessages.logoutFailed);
-    }
+  const { data: res, error } = await client.auth.get();
+  if (!res) {
+    toast.error('Login Failed');
+    console.error(error);
+    return;
   }
+
+  // console.log(res.headers.get('location'));
+
+  // router.push(url);
+
+  window.open(res, '_self');
+
+  // if (!isDevEnv) return;
+  // if (!isLoggedIn.value) {
+  //   const loginRequestBody: LoginRequest = {
+  //     userName: userName.value,
+  //   };
+
+  //   const { error } = await client.login.post(loginRequestBody);
+
+  //   if (!error) {
+  //     isLoggedIn.value = !isLoggedIn.value;
+  //   } else {
+  //     toast.error(errorMessages.loginFailed);
+  //   }
+  // } else {
+  //   const { error } = await client.logout.post(undefined);
+  //   if (!error) {
+  //     isLoggedIn.value = !isLoggedIn.value;
+  //     userName.value = '';
+  //   } else {
+  //     toast.error(errorMessages.logoutFailed);
+  //   }
+  // }
 }
 
-onMounted(async () => {
-  const { data } = await client.auth.get();
+// onMounted(async () => {
+//   const { error } = await client.auth.get();
 
-  isLoggedIn.value = Boolean(data);
-  userName.value = data?.userId ?? '';
-});
+//   // isLoggedIn.value = Boolean(data);
+//   // userName.value = data?.userId ?? '';
+// });
 </script>
 
 <template>
@@ -62,12 +76,12 @@ onMounted(async () => {
       <span>{{ loginText }}</span>
     </button>
     <!-- TODO: when HTWK login is ready, make this dev only -->
-    <input
+    <!-- <input
       v-model.trim="userName"
       autocomplete="off"
       placeholder="Fake Username"
       type="text"
-    />
+    /> -->
   </form>
 </template>
 
