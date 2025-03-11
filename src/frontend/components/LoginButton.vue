@@ -17,8 +17,8 @@ const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 const toast = useToast();
 
 async function changeLoginStatus() {
-  const { data: res, error } = await client.auth.get();
-  if (!res) {
+  const { data: url, error } = await client.auth.get();
+  if (!url) {
     toast.error('Login Failed');
     console.error(error);
     return;
@@ -28,7 +28,7 @@ async function changeLoginStatus() {
 
   // router.push(url);
 
-  window.open(res, '_self');
+  window.open(url, '_self');
 
   // if (!isDevEnv) return;
   // if (!isLoggedIn.value) {
