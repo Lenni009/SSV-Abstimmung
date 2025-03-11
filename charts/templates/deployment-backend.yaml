@@ -37,6 +37,8 @@ spec:
               value: drizzle
             - name: DB_FILE_NAME
               value: /db/votes.db
+            - name: NODE_ENV
+              value: production
 
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
