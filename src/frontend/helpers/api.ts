@@ -6,7 +6,7 @@ import type { App } from '@/api/main';
 
 const { api: client } = treaty<App>(window.location.origin, {
   fetch: {
-    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
+    credentials: 'same-origin', // TODO: review whether this is necessary after proper auth has been implemented
   },
 });
 export { client };
