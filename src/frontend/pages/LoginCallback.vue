@@ -2,6 +2,10 @@
 import { onMounted } from 'vue';
 import { client } from '../helpers/api';
 import router from '../router';
+import { useToast } from 'vue-toastification';
+import { errorMessages } from '../variables/toastMessages';
+
+const toast = useToast();
 
 const urlParams = new URLSearchParams(window.location.search);
 const code = urlParams.get('code');
@@ -14,7 +18,7 @@ console.log(queryObj);
 onMounted(async () => {
   const { error } = await client.callback.get({ query: queryObj });
   console.log(error);
-  if (error) return;
+  if (error) toast.error(errorMessages.authFailed);
   router.replace('/');
 });
 </script>
