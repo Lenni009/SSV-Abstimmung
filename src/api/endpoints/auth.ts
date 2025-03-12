@@ -3,9 +3,8 @@ import { TypeBox } from '@sinclair/typemap';
 import { revokeToken, storeToken } from '../db';
 import { LoginRequest } from '@/shared/types/auth';
 import { oauth2 } from 'elysia-oauth2';
-import { authData } from '../variables/auth';
+import { authData, authProvider } from '../variables/auth';
 
-const authProvider = 'KeyCloak';
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
     oauth2({

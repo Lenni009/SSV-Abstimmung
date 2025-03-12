@@ -16,6 +16,7 @@ const authDataProd: KeyCloakAuthData = [
   'https://vote.fsr.imn.htwk-leipzig.de/callback',
 ];
 
+export const authProvider = 'KeyCloak';
 export const authData = process.env.NODE_ENV === 'production' ? authDataProd : authDataDev;
 
 // the double comma is intended since we don't need to destructure the clientsecret
