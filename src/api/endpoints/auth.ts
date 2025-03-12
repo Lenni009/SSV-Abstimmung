@@ -1,9 +1,8 @@
 import { Elysia } from 'elysia';
-import { TypeBox } from '@sinclair/typemap';
-import { revokeToken, storeToken } from '../db';
-import { LoginRequest } from '@/shared/types/auth';
 import { oauth2 } from 'elysia-oauth2';
 import { authData, authProvider } from '../variables/auth';
+import { verifyJwt } from '../helpers/jwt';
+import { bearer } from '@elysiajs/bearer';
 
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
@@ -11,7 +10,8 @@ export const authEndpoints = new Elysia({ name: 'auth' })
       [authProvider]: authData,
     })
   )
-  .get('/auth', async ({ oauth2 }) => {
+  .use(bearer())
+  .get('/login', async ({ oauth2 }) => {
     const url = oauth2.createURL(authProvider, ['openid', 'profile', 'email']);
 
     return url.href;
@@ -20,39 +20,29 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     const tokens = await oauth2.authorize(authProvider);
 
     const idToken = tokens.idToken();
+    const tokenContent = await verifyJwt(idToken);
 
-    // const token = JSON.parse(atob(idToken.split('.')[1]));
+    if (!tokenContent) return error('Unauthorized');
 
-    console.log(idToken);
+    // TODO: enter data into DB
+    // console.log(tokenContent);
 
+    return idToken;
+  })
+  .post('/logout', async ({ oauth2, bearer, error }) => {
+    if (!bearer || typeof bearer !== 'string') return error('Unauthorized');
+
+    // TODO: revoke access token (not jwt)
+
+    // oauth2.revoke();
+    // await revokeToken(token.value);
+    // token.remove();
     return error('OK');
   })
-
-  .post(
-    '/login',
-    async ({ body: { userName }, cookie: { token }, error }) => {
-      const hashedUserName = await Bun.password.hash(userName);
-      const userToken = btoa(hashedUserName);
-      await storeToken(userName, userToken);
-      token.set({
-        value: userToken,
-        maxAge: 60 * 60 * 24, // 24h,
-      });
-      return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
-    },
-    {
-      body: TypeBox(LoginRequest),
-    }
-  )
-  .post('/logout', async ({ cookie: { token }, error }) => {
-    if (!token.value) return error('Unauthorized');
-    await revokeToken(token.value);
-    token.remove();
-    return error('OK'); // this is here because otherwise the cookie wouldn't be sent for some reason I guess
+  .get('/auth', async ({ bearer, error }) => {
+    if (!bearer || typeof bearer !== 'string') return error('Unauthorized');
+    // const userId = await getUserIdFromToken(token.value);
+    // if (!userId) return error('Unauthorized');
+    // return { userId };
+    return error('OK');
   });
-// .get('/auth', async ({ cookie: { token }, error }) => {
-//   if (!token.value) return error('Unauthorized');
-//   const userId = await getUserIdFromToken(token.value);
-//   if (!userId) return error('Unauthorized');
-//   return { userId };
-// });
