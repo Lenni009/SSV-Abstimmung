@@ -1,8 +1,9 @@
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
 import { oauth2 } from 'elysia-oauth2';
 import { authData, authProvider } from '../variables/auth';
 import { verifyJwt } from '../helpers/jwt';
 import { bearer } from '@elysiajs/bearer';
+import { getBearerData } from '../helpers/bearer';
 
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
@@ -30,7 +31,8 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     return idToken;
   })
   .post('/logout', async ({ oauth2, bearer, error }) => {
-    if (!bearer || typeof bearer !== 'string') return error('Unauthorized');
+    const bearerData = await getBearerData(bearer);
+    if (!bearerData) return error('Unauthorized');
 
     // TODO: revoke access token (not jwt)
 
@@ -40,7 +42,8 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     return error('OK');
   })
   .get('/auth', async ({ bearer, error }) => {
-    if (!bearer || typeof bearer !== 'string') return error('Unauthorized');
+    const bearerData = await getBearerData(bearer);
+    if (!bearerData) return error('Unauthorized');
     // const userId = await getUserIdFromToken(token.value);
     // if (!userId) return error('Unauthorized');
     // return { userId };
