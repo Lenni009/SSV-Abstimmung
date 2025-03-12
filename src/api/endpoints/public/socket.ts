@@ -1,7 +1,7 @@
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
-import { disconnectUser, getUserVoteCreatorStatus } from '../db';
+import { disconnectUser, getUserVoteCreatorStatus } from '../../db';
 import { Id } from '@/shared/types/id';
 
 export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {

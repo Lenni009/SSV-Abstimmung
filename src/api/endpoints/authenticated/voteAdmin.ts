@@ -11,7 +11,7 @@ import {
   getVoteMeta,
   setEntitlement,
   startVote,
-} from '../db';
+} from '../../db';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { VoteCreationRequest } from '@/shared/types/vote';
@@ -71,6 +71,22 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       await Promise.all(autoAbstainEntries);
       await closeVote(voteId);
       return error('OK'); // this is here so SonarQube doesn't complain
+    },
+    {
+      params: TypeBox(Id),
+    }
+  )
+  .get(
+    '/users/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const [connectedUsers, isVoteCreator] = await Promise.all([
+        getConnectedUsers(voteId),
+        getUserVoteCreatorStatus(voteId, token.value),
+      ]);
+      if (!isVoteCreator) return error('Forbidden');
+
+      return connectedUsers;
     },
     {
       params: TypeBox(Id),

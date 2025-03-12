@@ -2,33 +2,23 @@ import { Elysia } from 'elysia';
 import { TypeBox } from '@sinclair/typemap';
 import {
   getUserIdFromToken,
-  getUserVoteCreatorStatus,
   connectUser,
   setBlockStatus,
-  getConnectedUsers,
   getUserVoteStates,
-  getUserVoteStatus,
   getVoteMeta,
   getUserExistsForVote,
-  getNotificationEvent,
 } from './db';
 import { Id } from '@/shared/types/id';
 import { entitledPeoplePerBoard } from './variables/entitledToVote';
+import { authenticatedEndpoints } from './endpoints/authenticated';
+import { publicEndpoints } from './endpoints/public';
 import { authEndpoints } from './endpoints/auth';
-import { voteEndpoints } from './endpoints/vote';
-import { resultEndpoints } from './endpoints/result';
-import { voteAdminEndpoints } from './endpoints/voteAdmin';
-import { blockEndpoints } from './endpoints/block';
-import { socketEndpoints } from './endpoints/socket';
 
 const port = 8001;
 const app = new Elysia({ prefix: '/api' })
   .use(authEndpoints)
-  .use(voteEndpoints)
-  .use(resultEndpoints)
-  .use(voteAdminEndpoints)
-  .use(blockEndpoints)
-  .use(socketEndpoints)
+  .use(publicEndpoints)
+  .use(authenticatedEndpoints)
   .post(
     '/checkin/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
@@ -63,22 +53,6 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
-  .get(
-    '/users/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const [connectedUsers, isVoteCreator] = await Promise.all([
-        getConnectedUsers(voteId),
-        getUserVoteCreatorStatus(voteId, token.value),
-      ]);
-      if (!isVoteCreator) return error('Forbidden');
-
-      return connectedUsers;
-    },
-    {
-      params: TypeBox(Id),
-    }
-  )
   // get amount of users who have voted (x users have voted, y users have not voted)
   .get(
     '/uservotes/:id',
@@ -93,37 +67,6 @@ const app = new Elysia({ prefix: '/api' })
       params: TypeBox(Id),
     }
   )
-  .get(
-    '/meta/:id',
-    async ({ params: { id: voteId }, error }) => {
-      const voteMeta = await getVoteMeta(voteId);
-      if (!voteMeta) return error('Not Found');
-      return voteMeta;
-    },
-    {
-      params: TypeBox(Id),
-    }
-  )
-  // whether user x has voted yet and whether user x has created the vote
-  .get(
-    '/uservote/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const [hasVoted, isCreator] = await Promise.all([
-        getUserVoteStatus(voteId, token.value),
-        getUserVoteCreatorStatus(voteId, token.value),
-      ]);
-      return { hasVoted, isCreator };
-    },
-    {
-      params: TypeBox(Id),
-    }
-  )
-  .get('/notification', async ({ cookie: { token }, error }) => {
-    if (!token.value) return error('Unauthorized');
-    const notification = await getNotificationEvent(token.value);
-    return notification;
-  })
   .listen(port);
 
 export type App = typeof app;

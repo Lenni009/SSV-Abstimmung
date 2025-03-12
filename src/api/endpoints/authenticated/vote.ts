@@ -5,11 +5,12 @@ import {
   addPersonBallot,
   getCandidates,
   getUserIdFromToken,
+  getUserVoteCreatorStatus,
   getUserVoteEntitlementStatus,
   getUserVoteStatus,
   getVoteMeta,
   setUserVoteStatus,
-} from '../db';
+} from '@/api/db';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { amountOfValidVotes } from '@/shared/variables/vote';
@@ -68,6 +69,21 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
     },
     {
       body: TypeBox(VoteSubmission),
+      params: TypeBox(Id),
+    }
+  )
+  // whether user x has voted yet and whether user x has created the vote
+  .get(
+    '/uservote/:id',
+    async ({ params: { id: voteId }, cookie: { token }, error }) => {
+      if (!token.value) return error('Unauthorized');
+      const [hasVoted, isCreator] = await Promise.all([
+        getUserVoteStatus(voteId, token.value),
+        getUserVoteCreatorStatus(voteId, token.value),
+      ]);
+      return { hasVoted, isCreator };
+    },
+    {
       params: TypeBox(Id),
     }
   );

@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { getUserBlockStatus, getUserVoteCreatorStatus, getVoteStartedStatus, setBlockStatus } from '../db';
+import { getUserBlockStatus, getUserVoteCreatorStatus, getVoteStartedStatus, setBlockStatus } from '../../db';
 import { Id } from '@/shared/types/id';
 import { TypeBox } from '@sinclair/typemap';
 
