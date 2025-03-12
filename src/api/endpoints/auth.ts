@@ -3,13 +3,13 @@ import { TypeBox } from '@sinclair/typemap';
 import { revokeToken, storeToken } from '../db';
 import { LoginRequest } from '@/shared/types/auth';
 import { oauth2 } from 'elysia-oauth2';
-import { authDataDev, authDataProd } from '../variables/auth';
+import { authData } from '../variables/auth';
 
 const authProvider = 'KeyCloak';
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
     oauth2({
-      [authProvider]: process.env.NODE_ENV === 'production' ? authDataProd : authDataDev,
+      [authProvider]: authData,
     })
   )
   .get('/auth', async ({ oauth2 }) => {
