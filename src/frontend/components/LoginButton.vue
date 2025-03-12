@@ -1,14 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
-import type { LoginRequest } from '@/shared/types/auth';
+// import type { LoginRequest } from '@/shared/types/auth';
 import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../variables/toastMessages';
-import router from '../router';
+import { useJwt } from '../composables/useJwt';
+// import { errorMessages } from '../variables/toastMessages';
+// import router from '../router';
 
-const userName = ref(''); // TODO: use proper dynamic user name
+const { token } = useJwt();
+
+const userName = computed(() => {
+  const dataSection = token.value?.split('.')?.at(1);
+  if (!dataSection) return '';
+  const jsonString = atob(dataSection);
+  const jsonData: unknown = JSON.parse(jsonString);
+  if (!jsonData || typeof jsonData !== 'object' || !('name' in jsonData) || typeof jsonData.name !== 'string')
+    return '';
+  return jsonData.name;
+});
+
 const { isLoggedIn } = useAuthState();
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
@@ -17,19 +29,25 @@ const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 const toast = useToast();
 
 async function changeLoginStatus() {
-  const { data: url, error } = await client.auth.get();
-  if (!url) {
-    toast.error('Login Failed');
-    console.error(error);
-    return;
+  if (!isLoggedIn.value) {
+    const { data: url, error } = await client.login.get();
+    if (!url) {
+      toast.error('Login Failed');
+      console.error(error);
+      return;
+    }
+
+    // console.log(res.headers.get('location'));
+
+    // router.push(url);
+
+    window.open(url, '_self');
+  } else {
+    const { error } = await client.logout.post();
+    if (error) return;
+    token.value = null;
+    isLoggedIn.value = false;
   }
-
-  // console.log(res.headers.get('location'));
-
-  // router.push(url);
-
-  window.open(url, '_self');
-
   // if (!isDevEnv) return;
   // if (!isLoggedIn.value) {
   //   const loginRequestBody: LoginRequest = {

@@ -4,8 +4,13 @@ import { client } from '../helpers/api';
 import router from '../router';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
+import { useAuthState } from '../composables/useAuthState';
+import { useJwt } from '../composables/useJwt';
 
 const toast = useToast();
+
+const { isLoggedIn } = useAuthState();
+const { token } = useJwt();
 
 const urlParams = new URLSearchParams(window.location.search);
 const code = urlParams.get('code');
@@ -13,12 +18,14 @@ const state = urlParams.get('state');
 
 const queryEntries = urlParams.entries();
 const queryObj = Object.fromEntries(queryEntries);
-console.log(queryObj);
 
 onMounted(async () => {
-  const { error } = await client.callback.get({ query: queryObj });
-  console.log(error);
-  if (error) toast.error(errorMessages.authFailed);
+  const { data, error } = await client.callback.get({ query: queryObj });
+  if (error) {
+    toast.error(errorMessages.authFailed);
+  }
+  isLoggedIn.value = !error;
+  token.value = data;
   router.replace('/');
 });
 </script>
