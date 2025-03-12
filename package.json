@@ -36,6 +36,7 @@
     "zod": "^3.24.2"
   },
   "dependencies": {
+    "@elysiajs/bearer": "^1.2.0",
     "@elysiajs/cors": "^1.2.0",
     "@elysiajs/eden": "^1.2.0",
     "@formkit/auto-animate": "^0.8.2",
@@ -48,6 +49,7 @@
     "drizzle-orm": "^0.40.0",
     "elysia": "^1.2.24",
     "elysia-oauth2": "^2.0.0",
+    "jose": "^6.0.10",
     "qrcode.vue": "^3.6.0",
     "vue-router": "^4.5.0",
     "vue-toastification": "^2.0.0-rc.5"
