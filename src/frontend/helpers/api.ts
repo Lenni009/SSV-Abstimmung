@@ -3,10 +3,14 @@ import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
+import { useJwt } from '../composables/useJwt';
 
 const { api: client } = treaty<App>(window.location.origin, {
-  fetch: {
-    credentials: 'same-origin', // TODO: review whether this is necessary after proper auth has been implemented
+  headers() {
+    const { token } = useJwt();
+    return {
+      Authorization: `Bearer ${token.value}`,
+    };
   },
 });
 export { client };
