@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { clientId, realmURL } from '../variables/auth';
+import { realmURL } from '../variables/auth';
 import { certUrlStore } from '../store/cert';
 
 export async function verifyJwt(jwt: string) {
@@ -9,7 +9,7 @@ export async function verifyJwt(jwt: string) {
 
   const { payload } = await jwtVerify(jwt, JWKS, {
     issuer: realmURL,
-    audience: clientId,
+    audience: 'account',  // for refresh tokens, this is the same as realmURL
   });
 
   return payload;

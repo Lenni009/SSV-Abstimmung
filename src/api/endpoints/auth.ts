@@ -20,25 +20,29 @@ export const authEndpoints = new Elysia({ name: 'auth' })
   .get('/callback', async ({ oauth2, error }) => {
     const tokens = await oauth2.authorize(authProvider);
 
-    const idToken = tokens.idToken();
-    const tokenContent = await verifyJwt(idToken);
+    const accessToken = tokens.accessToken();
+    const tokenContent = await verifyJwt(accessToken);
+
+    // console.log(tokens.accessToken());
+    // console.log('----------------------');
+    // console.log(tokens.refreshToken());
+    // console.log('----------------------');
+    // console.log(tokens.idToken());
 
     if (!tokenContent) return error('Unauthorized');
 
     // TODO: enter data into DB
     // console.log(tokenContent);
 
-    return idToken;
+    return accessToken;
   })
   .post('/logout', async ({ oauth2, bearer, error }) => {
     const bearerData = await getBearerData(bearer);
     if (!bearerData) return error('Unauthorized');
 
-    // TODO: revoke access token (not jwt)
-
-    // oauth2.revoke();
-    // await revokeToken(token.value);
-    // token.remove();
+    await oauth2.revoke(authProvider, bearer);
+    const data = verifyJwt(bearer);
+    console.log(Boolean(data));
     return error('OK');
   })
   .get('/auth', async ({ bearer, error }) => {
