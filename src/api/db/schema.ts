@@ -36,7 +36,7 @@ export const userVotes = sqliteTable(
   (t) => [unique().on(t.userName, t.voteId)]
 );
 
-// usernames and their unique id number (hashed email)
+// usernames and their unique id (hashed email)
 export const users = sqliteTable('users', {
   userName: text().primaryKey(),
   userId: text().unique(),
