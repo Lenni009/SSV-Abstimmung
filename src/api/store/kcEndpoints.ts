@@ -1,32 +1,41 @@
 import { realmURL } from '../variables/auth';
+import { z } from 'zod';
 
 const convertMinutesToSeconds = (minutes: number) => minutes * 60;
 const convertSecondsToMilliseconds = (seconds: number) => seconds * 1000;
 
+const KcEndpoints = z.object({
+  introspection_endpoint: z.string().url(),
+  jwks_uri: z.string().url(),
+});
+type KcEndpoints = z.infer<typeof KcEndpoints>;
+
 // 10 minute cached variable
-class CertUrlStore {
+class KeycloakUrlStore {
   readonly #maxAgeInMinutes = 10;
   readonly #maxAgeInSeconds = convertMinutesToSeconds(this.#maxAgeInMinutes);
   readonly #maxAge = convertSecondsToMilliseconds(this.#maxAgeInSeconds);
 
-  #url = '';
+  #urls: KcEndpoints = {
+    introspection_endpoint: '',
+    jwks_uri: '',
+  };
   #updatedAt = 0;
 
-  async getCertUrl(): Promise<string | undefined> {
-    if (Date.now() - this.#updatedAt > this.#maxAge && this.#url) return this.#url;
+  async getUrls(): Promise<KcEndpoints> {
+    if (Date.now() - this.#updatedAt < this.#maxAge) return this.#urls;
     const configUrl = `${realmURL}/.well-known/openid-configuration`;
 
     const response = await fetch(configUrl);
     const jsonData: unknown = await response.json();
 
-    if (!jsonData || typeof jsonData !== 'object' || !('jwks_uri' in jsonData) || typeof jsonData.jwks_uri !== 'string')
-      return;
+    const data = KcEndpoints.parse(jsonData);
 
-    this.#url = jsonData.jwks_uri;
+    this.#urls = data;
     this.#updatedAt = Date.now();
 
-    return this.#url;
+    return this.#urls;
   }
 }
 
-export const certUrlStore = new CertUrlStore();
+export const keycloakUrlStore = new KeycloakUrlStore();
