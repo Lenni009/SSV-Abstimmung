@@ -1,4 +1,4 @@
-import { Elysia, t } from 'elysia';
+import { Elysia } from 'elysia';
 import { blockEndpoints } from './block';
 import { notificationEndpoints } from './notification';
 import { voteEndpoints } from './vote';
