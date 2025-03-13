@@ -17,7 +17,7 @@ import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { pageSize } from '@/shared/variables/pagination';
 
-export const resultEndpoints = new Elysia({ name: 'result' })
+export const resultsEndpoints = new Elysia({ name: 'results' })
 
   // get vote result for a single voteId
   .get(
