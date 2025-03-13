@@ -15,6 +15,7 @@ import {
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { VoteCreationRequest } from '@/shared/types/vote';
+import { ConnectedUser } from '@/shared/types/user';
 
 export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   .post(
@@ -34,12 +35,14 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
     '/start/:id',
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const [isVoteCreator, connectedPeople] = await Promise.all([
+      const [isVoteCreator, connectedUsers] = await Promise.all([
         getUserVoteCreatorStatus(voteId, token.value),
         getConnectedUsers(voteId),
       ]);
       if (!isVoteCreator) return error('Forbidden');
-      const entitledPeople = connectedPeople
+
+      const entitledPeople = ConnectedUser.array()
+        .parse(connectedUsers)
         .filter(({ isBlocked }) => !isBlocked)
         .map(({ userId }) => setEntitlement(voteId, userId));
       await Promise.all(entitledPeople);
@@ -86,7 +89,8 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       ]);
       if (!isVoteCreator) return error('Forbidden');
 
-      return connectedUsers;
+      const returnData = ConnectedUser.omit({ userId: true }).array().parse(connectedUsers);
+      return returnData;
     },
     {
       params: TypeBox(Id),

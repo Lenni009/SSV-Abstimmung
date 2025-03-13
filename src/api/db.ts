@@ -6,6 +6,7 @@ import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } 
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
 import { dayInMs } from '@/shared/variables/time';
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
+import type { ConnectedUser } from '@/shared/types/user';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -235,8 +236,8 @@ export async function disconnectUser(voteId: number, userId: string) {
 
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
-  const result = await db
-    .select({ userIndex: users.id, userName: users.userName, isBlocked: userVotes.isBlocked })
+  const result: ConnectedUser[] = await db
+    .select({ userId: users.userId, userIndex: users.id, userName: users.userName, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)))
