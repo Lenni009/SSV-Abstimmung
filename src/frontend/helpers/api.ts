@@ -16,7 +16,7 @@ const { api: client } = treaty<App>(window.location.origin, {
     const expiryTimeframe = 10 * 1000; // 10 seconds;
     const hasExpired = (exp ?? 0) <= Date.now() + expiryTimeframe;
     return {
-      Authorization: `Bearer ${hasExpired ? refreshToken.value : accessToken.value}`,
+      authorization: `Bearer ${hasExpired ? refreshToken.value : accessToken.value}`,
     };
   },
 });

@@ -21,8 +21,8 @@ export async function getJwtActiveState(token: string) {
   const authString = btoa(`${clientId}:${clientSecret}`);
 
   const headers = new Headers();
-  headers.append('Authorization', `Basic ${authString}`);
-  headers.append('Content-Type', 'application/x-www-form-urlencoded');
+  headers.append('authorization', `Basic ${authString}`);
+  headers.append('content-type', 'application/x-www-form-urlencoded');
 
   const constructBody = (token: string) =>
     new URLSearchParams({
