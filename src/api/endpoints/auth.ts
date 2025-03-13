@@ -1,9 +1,11 @@
 import { Elysia, t } from 'elysia';
 import { oauth2 } from 'elysia-oauth2';
 import { authData, authProvider } from '../variables/auth';
-import { verifyJwt } from '../helpers/jwt';
 import { bearer } from '@elysiajs/bearer';
-import { getBearerData } from '../helpers/bearer';
+import { validateBearer } from '../helpers/keycloak';
+import { decodeJwt } from 'jose';
+import { z } from 'zod';
+import { storeUser } from '../db';
 
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(
@@ -21,33 +23,34 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     const tokens = await oauth2.authorize(authProvider);
 
     const accessToken = tokens.accessToken();
-    const tokenContent = await verifyJwt(accessToken);
+    const refreshToken = tokens.refreshToken();
+    const tokenContent = decodeJwt(accessToken);
 
-    // console.log(tokens.accessToken());
-    // console.log('----------------------');
-    // console.log(tokens.refreshToken());
-    // console.log('----------------------');
-    // console.log(tokens.idToken());
+    const UserData = z.object({
+      name: z.string().trim().min(1),
+      email: z.string().email(),
+    });
 
-    if (!tokenContent) return error('Unauthorized');
+    const { data, success } = UserData.safeParse(tokenContent);
+    if (!success) return error('Unauthorized');
 
-    // TODO: enter data into DB
-    // console.log(tokenContent);
+    const { name: userName, email } = data;
+    // hashes the email to a 32-bit number, converts that to a hex number and makes it 8 digits long
+    const userId = Bun.hash.crc32(email).toString(16).padStart(8, '0');
+    await storeUser(userName, userId);
 
-    return accessToken;
+    return { accessToken, refreshToken };
   })
   .post('/logout', async ({ oauth2, bearer, error }) => {
-    const bearerData = await getBearerData(bearer);
-    if (!bearerData) return error('Unauthorized');
+    const { isValid, jwt } = await validateBearer(bearer);
+    if (!isValid || !jwt) return error('Unauthorized');
 
-    await oauth2.revoke(authProvider, bearer);
-    const data = verifyJwt(bearer);
-    console.log(Boolean(data));
+    await oauth2.revoke(authProvider, jwt);
     return error('OK');
   })
   .get('/auth', async ({ bearer, error }) => {
-    const bearerData = await getBearerData(bearer);
-    if (!bearerData) return error('Unauthorized');
+    const { isValid } = await validateBearer(bearer);
+    if (!isValid) return error('Unauthorized');
     // const userId = await getUserIdFromToken(token.value);
     // if (!userId) return error('Unauthorized');
     // return { userId };
