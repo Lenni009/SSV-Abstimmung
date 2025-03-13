@@ -43,36 +43,26 @@ export async function getJwtActiveState(token: string) {
 }
 
 /**
- * Checks with the Keycloak public key whether a jwt is valid or not
- * @param jwt the jwt to validate
+ * Checks with the Keycloak public key whether a jwt is valid or not.
+ * Only accepts access tokens
+ * @param jwt the jwt to validate (access token)
  * @returns object with a boolean whether the data is valid and if yes also the jwt payload
  */
 export async function validateJwtSignature(jwt: string): Promise<JwtValidation> {
   const { jwks_uri: certUrl } = await keycloakUrlStore.getUrls();
   const JWKS = createRemoteJWKSet(new URL(certUrl));
 
-  const audiences: Record<string, string> = {
-    Bearer: 'account',
-    Refresh: realmURL,
-    ID: clientId,
-  };
-
   try {
     // verify signature and expire timestamp
     const { payload } = await jwtVerify(jwt, JWKS, {
       issuer: realmURL,
+      audience: 'account',
     });
 
-    // verify audience
-    // audience differs between token types
-    const audience = payload.aud;
-    const type = payload.typ;
-    const isValid = typeof type === 'string' && type in audiences && audience === audiences[type];
-
     return {
-      isValid,
-      payload: isValid ? payload : null,
-      jwt: isValid ? jwt : null,
+      isValid: true,
+      payload,
+      jwt,
     };
   } catch (e) {
     // the jwtVerify() function throws if it's invalid
