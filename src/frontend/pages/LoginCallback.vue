@@ -4,12 +4,10 @@ import { client } from '../helpers/api';
 import router from '../router';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
-import { useAuthState } from '../composables/useAuthState';
 import { useJwt } from '../composables/useJwt';
 
 const toast = useToast();
 
-const { isLoggedIn } = useAuthState();
 const { accessToken, refreshToken } = useJwt();
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -24,7 +22,6 @@ onMounted(async () => {
   if (error) {
     toast.error(errorMessages.authFailed);
   }
-  isLoggedIn.value = !error;
   accessToken.value = data?.accessToken;
   refreshToken.value = data?.refreshToken;
   router.replace('/');

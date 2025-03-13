@@ -34,57 +34,21 @@ async function changeLoginStatus() {
       return;
     }
 
-    // console.log(res.headers.get('location'));
-
-    // router.push(url);
-
     window.open(url, '_self');
   } else {
     const { error } = await client.logout.post({ token: refreshToken.value });
     if (error) return;
     accessToken.value = null;
     refreshToken.value = null;
-    isLoggedIn.value = false;
   }
-
-  // if (!isDevEnv) return;
-  // if (!isLoggedIn.value) {
-  //   const loginRequestBody: LoginRequest = {
-  //     userName: userName.value,
-  //   };
-
-  //   const { error } = await client.login.post(loginRequestBody);
-
-  //   if (!error) {
-  //     isLoggedIn.value = !isLoggedIn.value;
-  //   } else {
-  //     toast.error(errorMessages.loginFailed);
-  //   }
-  // } else {
-  //   const { error } = await client.logout.post(undefined);
-  //   if (!error) {
-  //     isLoggedIn.value = !isLoggedIn.value;
-  //     userName.value = '';
-  //   } else {
-  //     toast.error(errorMessages.logoutFailed);
-  //   }
-  // }
 }
 
-// onMounted(async () => {
-//   const { error } = await client.auth.get();
-
-//   // isLoggedIn.value = Boolean(data);
-//   // userName.value = data?.userId ?? '';
-// });
-
 onMounted(async () => {
-  const { data, error } = await client.refresh.post({
+  const { data } = await client.refresh.post({
     token: refreshToken.value,
   });
   accessToken.value = data?.accessToken;
   refreshToken.value = data?.refreshToken;
-  isLoggedIn.value = !error;
 });
 </script>
 
