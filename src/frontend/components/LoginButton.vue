@@ -1,24 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 // import type { LoginRequest } from '@/shared/types/auth';
 import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../composables/useJwt';
+import { decodeJwt } from 'jose';
 // import { errorMessages } from '../variables/toastMessages';
 // import router from '../router';
 
-const { token } = useJwt();
+const { accessToken } = useJwt();
 
 const userName = computed(() => {
-  const dataSection = token.value?.split('.')?.at(1);
-  if (!dataSection) return '';
-  const jsonString = atob(dataSection);
-  const jsonData: unknown = JSON.parse(jsonString);
-  if (!jsonData || typeof jsonData !== 'object' || !('name' in jsonData) || typeof jsonData.name !== 'string')
-    return '';
-  return jsonData.name;
+  const { name } = decodeJwt(accessToken.value);
+  return typeof name === 'string' ? name : '';
 });
 
 const { isLoggedIn } = useAuthState();
