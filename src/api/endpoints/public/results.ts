@@ -16,9 +16,11 @@ import { QueryObject } from '@/shared/types/voteList';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { pageSize } from '@/shared/variables/pagination';
+import bearer from '@elysiajs/bearer';
+import { getUserIdFromToken } from '@/api/helpers/userId';
 
 export const resultsEndpoints = new Elysia({ name: 'results' })
-
+  .use(bearer())
   // get vote result for a single voteId
   .get(
     '/result/:id',
@@ -75,8 +77,9 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
   // get all closed votes (for dashboard table)
   .get(
     '/results',
-    async ({ query: { offset, searchText, board, date, myVotes }, cookie: { token } }) => {
-      const closedVotesResponse = await getClosedVotes(searchText, board, date || undefined, myVotes, token.value);
+    async ({ query: { offset, searchText, board, date, myVotes }, bearer }) => {
+      const userId = getUserIdFromToken(bearer);
+      const closedVotesResponse = await getClosedVotes(searchText, board, date || undefined, myVotes, userId);
       const closedVotes = VoteObject.array().parse(closedVotesResponse);
 
       const totalVotes = closedVotes.length;
