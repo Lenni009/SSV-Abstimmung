@@ -160,14 +160,14 @@ async function startVote() {
           >
             <div
               v-for="user in validUsers"
-              :key="user.userId"
+              :key="user.userIndex"
               class="user-item"
             >
               <BlockButton
                 title="Blockieren"
                 @click="requestBlockStatusChange(user)"
               />
-              <span> {{ user.userId }}</span>
+              <span> {{ user.userIndex }}</span>
             </div>
           </div>
         </article>
@@ -180,14 +180,14 @@ async function startVote() {
           >
             <div
               v-for="user in blockedUsers"
-              :key="user.userId"
+              :key="user.userIndex"
               class="user-item"
             >
               <AddButton
                 title="Entblocken"
                 @click="requestBlockStatusChange(user)"
               />
-              <span>{{ user.userId }}</span>
+              <span>{{ user.userIndex }}</span>
             </div>
           </div>
         </article>
