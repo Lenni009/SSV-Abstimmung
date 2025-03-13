@@ -79,11 +79,3 @@ export const authEndpoints = new Elysia({ name: 'auth' })
       body: t.Object({ token: t.String({ minLength: 1 }) }),
     }
   );
-// .get('/auth', async ({ bearer, error }) => {
-//   const { isValid } = await validateBearer(bearer);
-//   if (!isValid) return error('Unauthorized');
-//   // const userId = await getUserIdFromToken(token.value);
-//   // if (!userId) return error('Unauthorized');
-//   // return { userId };
-//   return error('OK');
-// });
