@@ -74,8 +74,9 @@ export async function validateJwtSignature(jwt: string): Promise<JwtValidation> 
       payload: isValid ? payload : null,
       jwt: isValid ? jwt : null,
     };
-  } catch {
+  } catch (e) {
     // the jwtVerify() function throws if it's invalid
+    console.error(e);
     return {
       isValid: false,
       payload: null,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { Icon } from '@iconify/vue';
 // import type { LoginRequest } from '@/shared/types/auth';
 import { client } from '../helpers/api';
@@ -10,7 +10,7 @@ import { decodeJwt } from 'jose';
 // import { errorMessages } from '../variables/toastMessages';
 // import router from '../router';
 
-const { accessToken } = useJwt();
+const { accessToken, refreshToken } = useJwt();
 
 const userName = computed(() => {
   if (!accessToken.value) return '';
@@ -40,11 +40,13 @@ async function changeLoginStatus() {
 
     window.open(url, '_self');
   } else {
-    const { error } = await client.logout.post();
+    const { error } = await client.logout.post({ token: refreshToken.value });
     if (error) return;
-    token.value = null;
+    accessToken.value = null;
+    refreshToken.value = null;
     isLoggedIn.value = false;
   }
+
   // if (!isDevEnv) return;
   // if (!isLoggedIn.value) {
   //   const loginRequestBody: LoginRequest = {
@@ -75,6 +77,15 @@ async function changeLoginStatus() {
 //   // isLoggedIn.value = Boolean(data);
 //   // userName.value = data?.userId ?? '';
 // });
+
+onMounted(async () => {
+  const { data, error } = await client.refresh.post({
+    token: refreshToken.value,
+  });
+  accessToken.value = data?.accessToken;
+  refreshToken.value = data?.refreshToken;
+  isLoggedIn.value = !error;
+});
 </script>
 
 <template>

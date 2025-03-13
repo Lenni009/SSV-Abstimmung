@@ -2,7 +2,6 @@ import { Elysia, t } from 'elysia';
 import { oauth2 } from 'elysia-oauth2';
 import { authData, authProvider } from '../variables/auth';
 import { bearer } from '@elysiajs/bearer';
-import { validateBearer } from '../helpers/keycloak';
 import { decodeJwt } from 'jose';
 import { storeUser } from '../db';
 import { generateUserId, getUserData } from '../helpers/userId';
@@ -36,18 +35,46 @@ export const authEndpoints = new Elysia({ name: 'auth' })
 
     return { accessToken, refreshToken };
   })
-  .post('/logout', async ({ oauth2, bearer, error }) => {
-    const { jwt } = await validateBearer(bearer);
-    if (!jwt) return error('Unauthorized');
+  .post(
+    '/logout',
+    async ({ oauth2, body: { token: refreshToken }, error }) => {
+      try {
+        decodeJwt(refreshToken);
+      } catch (e) {
+        console.error(e);
+        return error('Bad Request');
+      }
+      await oauth2.revoke(authProvider, refreshToken);
+      return error('OK');
+    },
+    {
+      body: t.Object({ token: t.String({ minLength: 1 }) }),
+    }
+  )
+  .post(
+    '/refresh',
+    async ({ oauth2, body: { token: refreshToken }, error }) => {
+      try {
+        decodeJwt(refreshToken);
+      } catch (e) {
+        console.error(e);
+        return error('Bad Request');
+      }
+      const tokens = await oauth2.refresh(authProvider, refreshToken);
+      const accessToken = tokens.accessToken();
+      const newRefreshToken = tokens.refreshToken();
 
-    await oauth2.revoke(authProvider, jwt);
-    return error('OK');
-  })
-  .get('/auth', async ({ bearer, error }) => {
-    const { isValid } = await validateBearer(bearer);
-    if (!isValid) return error('Unauthorized');
-    // const userId = await getUserIdFromToken(token.value);
-    // if (!userId) return error('Unauthorized');
-    // return { userId };
-    return error('OK');
-  });
+      return { accessToken, refreshToken: newRefreshToken };
+    },
+    {
+      body: t.Object({ token: t.String({ minLength: 1 }) }),
+    }
+  );
+// .get('/auth', async ({ bearer, error }) => {
+//   const { isValid } = await validateBearer(bearer);
+//   if (!isValid) return error('Unauthorized');
+//   // const userId = await getUserIdFromToken(token.value);
+//   // if (!userId) return error('Unauthorized');
+//   // return { userId };
+//   return error('OK');
+// });
