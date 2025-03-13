@@ -13,6 +13,7 @@ import { decodeJwt } from 'jose';
 const { accessToken } = useJwt();
 
 const userName = computed(() => {
+  if (!accessToken.value) return '';
   const { name } = decodeJwt(accessToken.value);
   return typeof name === 'string' ? name : '';
 });
