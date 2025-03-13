@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
-// import type { LoginRequest } from '@/shared/types/auth';
 import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../composables/useJwt';
 import { decodeJwt } from 'jose';
-// import { errorMessages } from '../variables/toastMessages';
-// import router from '../router';
+import { expiryTimeRange } from '../variables/jwt';
+import { useTimestamp, watchThrottled } from '@vueuse/core';
 
 const { accessToken, refreshToken } = useJwt();
 
@@ -20,8 +19,6 @@ const userName = computed(() => {
 
 const { isLoggedIn } = useAuthState();
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
-
-// const isDevEnv = import.meta.env.DEV;
 
 const toast = useToast();
 
@@ -43,13 +40,29 @@ async function changeLoginStatus() {
   }
 }
 
-onMounted(async () => {
-  const { data } = await client.refresh.post({
-    token: refreshToken.value,
-  });
-  accessToken.value = data?.accessToken;
-  refreshToken.value = data?.refreshToken;
-});
+const { timestamp, pause, resume } = useTimestamp({ controls: true });
+// checks every 5 seconds whether the token should be renewed
+watchThrottled(
+  [timestamp, accessToken],
+  async ([currentTimestamp, token]) => {
+    if (!token) {
+      pause();
+      return;
+    }
+    resume();
+    const payload = decodeJwt(token);
+    const tokenExpiry = payload.exp ?? 0;
+    // if expiry is more than expiryTimeRange seconds away, don't do anything
+    if (tokenExpiry * 1000 > currentTimestamp + expiryTimeRange) return;
+    // else refresh token
+    const { data } = await client.refresh.post({
+      token: refreshToken.value,
+    });
+    accessToken.value = data?.accessToken;
+    refreshToken.value = data?.refreshToken;
+  },
+  { throttle: 5000 }
+);
 </script>
 
 <template>
