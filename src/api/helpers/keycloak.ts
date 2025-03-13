@@ -98,8 +98,8 @@ export async function validateBearer(bearer: unknown): Promise<JwtValidation> {
   const bearerIsString = verifyBearerType(bearer);
   if (!bearerIsString)
     return {
-      payload: null,
       isValid: false,
+      payload: null,
       jwt: null,
     };
   return await validateJwt(bearer);
