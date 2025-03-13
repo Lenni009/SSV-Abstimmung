@@ -1,4 +1,4 @@
-const clientSecret = process.env.OIDC_CLIENT_SECRET ?? '';
+export const clientSecret = process.env.OIDC_CLIENT_SECRET ?? '';
 
 type KeyCloakAuthData = [realmURL: string, clientId: string, clientSecret: string, redirectURI: string];
 
