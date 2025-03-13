@@ -18,6 +18,7 @@ import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import AddButton from '../components/AddButton.vue';
+import LoginButton from '../components/LoginButton.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -108,7 +109,7 @@ async function startVote() {
   <ErrorUnauthorized v-else-if="!isLoggedIn">
     <p>Bitte logge dich ein.</p>
 
-    <button role="button">Login</button>
+    <LoginButton />
     <RouterLink
       role="button"
       to="/"
