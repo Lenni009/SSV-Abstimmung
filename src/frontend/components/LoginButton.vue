@@ -8,7 +8,10 @@ import { useJwt } from '../composables/useJwt';
 import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../variables/jwt';
 import { useTimestamp, watchThrottled } from '@vueuse/core';
+import { errorMessages } from '../variables/toastMessages';
 
+const toast = useToast();
+const { isLoggedIn } = useAuthState();
 const { accessToken, refreshToken } = useJwt();
 
 const userName = computed(() => {
@@ -17,16 +20,13 @@ const userName = computed(() => {
   return typeof name === 'string' ? name : '';
 });
 
-const { isLoggedIn } = useAuthState();
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
-
-const toast = useToast();
 
 async function changeLoginStatus() {
   if (!isLoggedIn.value) {
     const { data: url, error } = await client.login.get();
     if (!url) {
-      toast.error('Login Failed');
+      toast.error(errorMessages.loginFailed);
       console.error(error);
       return;
     }
@@ -34,7 +34,11 @@ async function changeLoginStatus() {
     window.open(url, '_self');
   } else {
     const { error } = await client.logout.post({ token: refreshToken.value });
-    if (error) return;
+    if (error) {
+      toast.error(errorMessages.logoutFailed);
+      console.error(error);
+      return;
+    }
     accessToken.value = null;
     refreshToken.value = null;
   }
@@ -42,15 +46,16 @@ async function changeLoginStatus() {
 
 const { timestamp, pause, resume } = useTimestamp({ controls: true });
 // checks every 5 seconds whether the token should be renewed
+const checkInterval = expiryTimeRange / 2;
 watchThrottled(
-  [timestamp, accessToken],
-  async ([currentTimestamp, token]) => {
-    if (!token) {
+  [timestamp, isLoggedIn],
+  async ([currentTimestamp, hasValidRefreshToken]) => {
+    if (!hasValidRefreshToken) {
       pause();
       return;
     }
     resume();
-    const payload = decodeJwt(token);
+    const payload = decodeJwt(accessToken.value);
     const tokenExpiry = payload.exp ?? 0;
     // if expiry is more than expiryTimeRange seconds away, don't do anything
     if (tokenExpiry * 1000 > currentTimestamp + expiryTimeRange) return;
@@ -61,7 +66,7 @@ watchThrottled(
     accessToken.value = data?.accessToken;
     refreshToken.value = data?.refreshToken;
   },
-  { throttle: 5000 }
+  { throttle: checkInterval, immediate: true }
 );
 </script>
 
@@ -78,13 +83,6 @@ watchThrottled(
       <Icon icon="codicon:account" />
       <span>{{ loginText }}</span>
     </button>
-    <!-- TODO: when HTWK login is ready, make this dev only -->
-    <!-- <input
-      v-model.trim="userName"
-      autocomplete="off"
-      placeholder="Fake Username"
-      type="text"
-    /> -->
   </form>
 </template>
 
