@@ -70,7 +70,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
-    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
+    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userIndex, !user.isBlocked);
     changeBlockStatus(user);
     const isBlocked = await newBlockStatus; // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));

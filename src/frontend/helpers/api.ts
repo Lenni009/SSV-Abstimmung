@@ -53,8 +53,8 @@ export async function getBlockStatus(voteId: number) {
   return isBlocked;
 }
 
-export async function getBlockStatusUpdate(voteId: number, userId: string, blockStatus: boolean) {
-  const { data } = await client.block({ id: voteId }).patch({ userId, blockStatus });
+export async function getBlockStatusUpdate(voteId: number, userIndex: number, blockStatus: boolean) {
+  const { data } = await client.block({ id: voteId }).patch({ userIndex, blockStatus });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
