@@ -10,3 +10,8 @@ export const ConnectedUser = z.object({
   isBlocked: z.boolean(),
 });
 export type ConnectedUser = z.infer<typeof ConnectedUser>;
+
+export const UserData = z.object({
+  name: z.string().trim().min(1),
+  email: z.string().email(),
+});
