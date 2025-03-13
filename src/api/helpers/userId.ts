@@ -1,4 +1,5 @@
 import { UserData } from '@/shared/types/user';
+import { validateBearer } from './keycloak';
 
 /**
  * Hashes the given email to a 32-bit number, converts that to a hex number and makes it 8 digits long
@@ -27,5 +28,11 @@ export function getUserIdFromToken(payload: unknown) {
   if (!data) return;
   const { email } = data;
   const userId = generateUserId(email);
+  return userId;
+}
+
+export async function bearerToUserId(bearer: unknown) {
+  const { payload } = await validateBearer(bearer);
+  const userId = getUserIdFromToken(payload);
   return userId;
 }

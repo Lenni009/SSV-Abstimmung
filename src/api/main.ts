@@ -6,9 +6,8 @@ import { entitledPeoplePerBoard } from './variables/entitledToVote';
 import { authenticatedEndpoints } from './endpoints/authenticated';
 import { publicEndpoints } from './endpoints/public';
 import { authEndpoints } from './endpoints/auth';
-import bearer from '@elysiajs/bearer';
-import { validateBearer } from './helpers/keycloak';
-import { getUserIdFromToken } from './helpers/userId';
+import { bearer } from '@elysiajs/bearer';
+import { bearerToUserId } from './helpers/userId';
 
 const port = 8001;
 const app = new Elysia({ prefix: '/api' })
@@ -19,8 +18,7 @@ const app = new Elysia({ prefix: '/api' })
   .post(
     '/checkin/:id',
     async ({ params: { id: voteId }, bearer, error }) => {
-      const { payload } = await validateBearer(bearer);
-      const userId = getUserIdFromToken(payload);
+      const userId = await bearerToUserId(bearer);
       if (!userId) return error('Unauthorized');
 
       const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);

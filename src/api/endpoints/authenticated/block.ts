@@ -8,13 +8,17 @@ import {
 } from '../../db';
 import { Id } from '@/shared/types/id';
 import { TypeBox } from '@sinclair/typemap';
+import { bearer } from '@elysiajs/bearer';
+import { bearerToUserId } from '@/api/helpers/userId';
 
 export const blockEndpoints = new Elysia({ name: 'block' })
+  .use(bearer())
   .get(
     '/block/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const isBlocked = await getUserBlockStatus(voteId, token.value);
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+      const isBlocked = await getUserBlockStatus(voteId, userId);
       return { isBlocked };
     },
     {
@@ -23,16 +27,17 @@ export const blockEndpoints = new Elysia({ name: 'block' })
   )
   .patch(
     '/block/:id',
-    async ({ params: { id: voteId }, body: { userIndex, blockStatus }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const [isVoteCreator, hasVoteStarted, userId] = await Promise.all([
-        getUserVoteCreatorStatus(voteId, token.value),
+    async ({ params: { id: voteId }, body: { userIndex, blockStatus }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+      const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
+        getUserVoteCreatorStatus(voteId, userId),
         getVoteStartedStatus(voteId),
         getUserIdFromIndex(userIndex),
       ]);
       if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
-      if (!userId) return error('Not Found');
-      const isBlocked = await setBlockStatus(voteId, userId, blockStatus);
+      if (!blockUserId) return error('Not Found');
+      const isBlocked = await setBlockStatus(voteId, blockUserId, blockStatus);
       return { isBlocked };
     },
     {

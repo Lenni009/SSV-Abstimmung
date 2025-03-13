@@ -16,7 +16,7 @@ import { QueryObject } from '@/shared/types/voteList';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { pageSize } from '@/shared/variables/pagination';
-import bearer from '@elysiajs/bearer';
+import { bearer } from '@elysiajs/bearer';
 import { getUserIdFromToken } from '@/api/helpers/userId';
 
 export const resultsEndpoints = new Elysia({ name: 'results' })

@@ -3,9 +3,8 @@ import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
 import { disconnectUser, getUserVoteCreatorStatus } from '../../db';
 import { Id } from '@/shared/types/id';
-import bearer from '@elysiajs/bearer';
-import { validateBearer } from '@/api/helpers/keycloak';
-import { getUserIdFromToken } from '@/api/helpers/userId';
+import { bearer } from '@elysiajs/bearer';
+import { bearerToUserId } from '@/api/helpers/userId';
 
 export const socketEndpoints = new Elysia({ name: 'socket' }).use(bearer()).ws('/ws/:id', {
   body: t.String(),
@@ -22,8 +21,7 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).use(bearer()).ws('
       if (message === webSocketMessages.start || message === webSocketMessages.end) {
         const voteId = ws.data.params.id;
         const bearer = ws.data.bearer;
-        const { payload } = await validateBearer(bearer);
-        const userId = getUserIdFromToken(payload);
+        const userId = await bearerToUserId(bearer);
         if (!userId || voteId <= 0) return;
         const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
         if (!isVoteCreator) return;
@@ -34,8 +32,7 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).use(bearer()).ws('
   close: async (ws) => {
     const voteId = ws.data.params.id;
     const bearer = ws.data.bearer;
-    const { payload } = await validateBearer(bearer);
-    const userId = getUserIdFromToken(payload);
+    const userId = await bearerToUserId(bearer);
     if (userId && voteId > 0) {
       await disconnectUser(voteId, userId);
       ws.publish(ws.data.params.id.toString(), webSocketMessages.user);

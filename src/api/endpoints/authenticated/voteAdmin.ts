@@ -6,7 +6,6 @@ import {
   enterPersonAutoAbstain,
   getAutoAbstainVoters,
   getConnectedUsers,
-  getUserNameFromId,
   getUserVoteCreatorStatus,
   getVoteMeta,
   setEntitlement,
@@ -16,14 +15,17 @@ import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { VoteCreationRequest } from '@/shared/types/vote';
 import { ConnectedUser } from '@/shared/types/user';
+import { bearerToUserId } from '@/api/helpers/userId';
+import { bearer } from '@elysiajs/bearer';
 
 export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
+  .use(bearer())
   .post(
     '/create',
-    async ({ body, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const userId = await getUserNameFromId(token.value);
+    async ({ body, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
       if (!userId) return error('Unauthorized');
+
       const voteId = await createVote(body, userId);
       return { voteId };
     },
@@ -33,10 +35,12 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   )
   .patch(
     '/start/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+
       const [isVoteCreator, connectedUsers] = await Promise.all([
-        getUserVoteCreatorStatus(voteId, token.value),
+        getUserVoteCreatorStatus(voteId, userId),
         getConnectedUsers(voteId),
       ]);
       if (!isVoteCreator) return error('Forbidden');
@@ -44,7 +48,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       const entitledPeople = ConnectedUser.array()
         .parse(connectedUsers)
         .filter(({ isBlocked }) => !isBlocked)
-        .map(({ userId }) => setEntitlement(voteId, userId));
+        .map(({ userId: entitledUserId }) => setEntitlement(voteId, entitledUserId));
       await Promise.all(entitledPeople);
       await startVote(voteId);
       return error('OK');
@@ -56,9 +60,11 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   // close vote
   .patch(
     '/close/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const isVoteCreator = await getUserVoteCreatorStatus(voteId, token.value);
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+
+      const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
       if (!isVoteCreator) return error('Forbidden');
       const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
       if (!voteMeta) return error('Not Found');
@@ -81,11 +87,13 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   )
   .get(
     '/users/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+
       const [connectedUsers, isVoteCreator] = await Promise.all([
         getConnectedUsers(voteId),
-        getUserVoteCreatorStatus(voteId, token.value),
+        getUserVoteCreatorStatus(voteId, userId),
       ]);
       if (!isVoteCreator) return error('Forbidden');
 
