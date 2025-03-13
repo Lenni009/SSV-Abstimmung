@@ -38,8 +38,8 @@ export const userVotes = sqliteTable(
 
 // usernames and their unique id (hashed email)
 export const users = sqliteTable('users', {
-  userName: text().primaryKey(),
-  userId: text().unique(),
+  userId: text().primaryKey(),
+  userName: text().notNull(),
 });
 
 // people that can be voted for
