@@ -96,25 +96,17 @@ export async function getVoteStartedStatus(voteId: number) {
 }
 
 // store user access token
-export async function storeToken(userId: string, token: string) {
+export async function storeUser(userName: string, userId: string) {
   const userObj = {
     userId,
-    token,
+    userName,
   };
-  await db.insert(users).values(userObj).onConflictDoUpdate({
-    target: users.userId,
-    set: { token },
-  });
+  await db.insert(users).values(userObj).onConflictDoNothing();
 }
 
-// revoke user access token
-export async function revokeToken(token: string) {
-  await db.update(users).set({ token: null }).where(eq(users.token, token));
-}
-
-export async function getUserIdFromToken(token: string) {
-  const result = await db.select({ userId: users.userId }).from(users).where(eq(users.token, token));
-  return result.at(0)?.userId;
+export async function getUserNameFromId(userId: string) {
+  const result = await db.select({ userName: users.userName }).from(users).where(eq(users.userId, userId));
+  return result.at(0)?.userName;
 }
 
 // get metadata for closed votes, optionally with filters applied
@@ -214,7 +206,7 @@ export async function getUserVoteCreatorStatus(voteId: number, token: string) {
 
 // when user enters vote lobby
 export async function connectUser(voteId: number, token: string) {
-  const userId = await getUserIdFromToken(token);
+  const userId = await getUserNameFromId(token);
   if (!userId) throw new Error('UserId does not exist');
 
   const user: typeof userVotes.$inferInsert = {
@@ -233,7 +225,7 @@ export async function connectUser(voteId: number, token: string) {
 
 // when user leaves vote lobby
 export async function disconnectUser(voteId: number, token: string) {
-  const userId = await getUserIdFromToken(token);
+  const userId = await getUserNameFromId(token);
   if (!userId) throw new Error('UserId does not exist');
 
   await db
