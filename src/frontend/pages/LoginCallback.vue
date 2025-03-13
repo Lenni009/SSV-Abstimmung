@@ -10,7 +10,7 @@ import { useJwt } from '../composables/useJwt';
 const toast = useToast();
 
 const { isLoggedIn } = useAuthState();
-const { token } = useJwt();
+const { accessToken, refreshToken } = useJwt();
 
 const urlParams = new URLSearchParams(window.location.search);
 const code = urlParams.get('code');
@@ -25,7 +25,8 @@ onMounted(async () => {
     toast.error(errorMessages.authFailed);
   }
   isLoggedIn.value = !error;
-  token.value = data;
+  accessToken.value = data?.accessToken;
+  refreshToken.value = data?.refreshToken;
   router.replace('/');
 });
 </script>
