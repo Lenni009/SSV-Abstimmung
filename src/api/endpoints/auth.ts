@@ -60,7 +60,16 @@ export const authEndpoints = new Elysia({ name: 'auth' })
         console.error(e);
         return error('Bad Request');
       }
+      // get new tokens
       const tokens = await oauth2.refresh(authProvider, refreshToken);
+
+      // invalidate old tokens
+      try {
+        await oauth2.refresh(authProvider, refreshToken);
+      } catch (e) {
+        console.error('failed to invalidate old token');
+      }
+
       const accessToken = tokens.accessToken();
       const newRefreshToken = tokens.refreshToken();
 
