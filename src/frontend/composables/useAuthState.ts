@@ -8,7 +8,7 @@ export const useAuthState = createGlobalState(() => {
   const isLoggedIn = computed(() => {
     if (!refreshToken.value) return false;
     const payload = decodeJwt(refreshToken.value);
-    return (payload.exp ?? 0) > Date.now();
+    return (payload.exp ?? 0) * 1000 > Date.now();
   });
   return { isLoggedIn };
 });
