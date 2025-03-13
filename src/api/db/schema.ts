@@ -11,7 +11,7 @@ export const voteData = sqliteTable('vote_data', {
   isClosed: integer({ mode: 'boolean' }).notNull().default(false),
   createdBy: text()
     .notNull()
-    .references(() => users.userId),
+    .references(() => users.userName),
   createdAt: integer()
     .notNull()
     .default(sql`(unixepoch())`),
@@ -22,9 +22,9 @@ export const userVotes = sqliteTable(
   'user_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text()
+    userName: text()
       .notNull()
-      .references(() => users.userId),
+      .references(() => users.userName),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -33,13 +33,13 @@ export const userVotes = sqliteTable(
     hasVoted: integer({ mode: 'boolean' }).notNull().default(false), // not necessarily true if the person participated in the vote but did not send their ballot (auto-abstain)
     isBlocked: integer({ mode: 'boolean' }).notNull().default(false),
   },
-  (t) => [unique().on(t.userId, t.voteId)]
+  (t) => [unique().on(t.userName, t.voteId)]
 );
 
-// usernames and their auth tokens
+// usernames and their unique id number (hashed email)
 export const users = sqliteTable('users', {
-  userId: text().primaryKey(),
-  token: text().unique(),
+  userName: text().primaryKey(),
+  userId: text().unique(),
 });
 
 // people that can be voted for
@@ -60,7 +60,7 @@ export const normalVotes = sqliteTable(
   'normal_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text().references(() => users.userId),
+    userName: text().references(() => users.userName),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -68,7 +68,7 @@ export const normalVotes = sqliteTable(
     disagree: integer({ mode: 'boolean' }).notNull().default(false),
     abstain: integer({ mode: 'boolean' }).notNull().default(false),
   },
-  (t) => [unique().on(t.userId, t.voteId)]
+  (t) => [unique().on(t.userName, t.voteId)]
 );
 
 // ballots for person votes
@@ -76,7 +76,7 @@ export const personVotes = sqliteTable(
   'person_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text().references(() => users.userId),
+    userName: text().references(() => users.userName),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -84,5 +84,5 @@ export const personVotes = sqliteTable(
     vote1: text().references(() => voteCandidates.candidate),
     vote2: text().references(() => voteCandidates.candidate),
   },
-  (t) => [unique().on(t.userId, t.voteId)]
+  (t) => [unique().on(t.userName, t.voteId)]
 );
