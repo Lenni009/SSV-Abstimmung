@@ -4,12 +4,19 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
 import { useJwt } from '../composables/useJwt';
+import { decodeJwt } from 'jose';
 
 const { api: client } = treaty<App>(window.location.origin, {
   headers() {
-    const { token } = useJwt();
+    const { accessToken, refreshToken } = useJwt();
+    if (!accessToken.value) return;
+    const { exp } = decodeJwt(accessToken.value);
+
+    // checks whether the token has already expired or will expire within the next 10s
+    const expiryTimeframe = 10 * 1000; // 10 seconds;
+    const hasExpired = (exp ?? 0) <= Date.now() + expiryTimeframe;
     return {
-      Authorization: `Bearer ${token.value}`,
+      Authorization: `Bearer ${hasExpired ? refreshToken.value : accessToken.value}`,
     };
   },
 });
