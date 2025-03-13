@@ -4,7 +4,7 @@ import {
   addNormalBallot,
   addPersonBallot,
   getCandidates,
-  getUserIdFromToken,
+  getUserNameFromId,
   getUserVoteCreatorStatus,
   getUserVoteEntitlementStatus,
   getUserVoteStatus,
@@ -41,7 +41,7 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
       const [voteMeta, isAllowedToVote, userId, hasVoted] = await Promise.all([
         getVoteMeta(voteId),
         getUserVoteEntitlementStatus(voteId, token.value),
-        getUserIdFromToken(token.value),
+        getUserNameFromId(token.value),
         getUserVoteStatus(voteId, token.value),
       ]);
 

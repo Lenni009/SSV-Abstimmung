@@ -6,7 +6,7 @@ import {
   enterPersonAutoAbstain,
   getAutoAbstainVoters,
   getConnectedUsers,
-  getUserIdFromToken,
+  getUserNameFromId,
   getUserVoteCreatorStatus,
   getVoteMeta,
   setEntitlement,
@@ -21,7 +21,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
     '/create',
     async ({ body, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
-      const userId = await getUserIdFromToken(token.value);
+      const userId = await getUserNameFromId(token.value);
       if (!userId) return error('Unauthorized');
       const voteId = await createVote(body, userId);
       return { voteId };

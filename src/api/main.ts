@@ -1,7 +1,7 @@
 import { Elysia } from 'elysia';
 import { TypeBox } from '@sinclair/typemap';
 import {
-  getUserIdFromToken,
+  getUserNameFromId,
   connectUser,
   setBlockStatus,
   getUserVoteStates,
@@ -24,7 +24,7 @@ const app = new Elysia({ prefix: '/api' })
     async ({ params: { id: voteId }, cookie: { token }, error }) => {
       if (!token.value) return error('Unauthorized');
       const [userId, userExistsInDb, voteMeta] = await Promise.all([
-        getUserIdFromToken(token.value),
+        getUserNameFromId(token.value),
         getUserExistsForVote(voteId, token.value),
         getVoteMeta(voteId),
       ]);
