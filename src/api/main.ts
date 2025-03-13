@@ -1,39 +1,34 @@
 import { Elysia } from 'elysia';
 import { TypeBox } from '@sinclair/typemap';
-import {
-  getUserNameFromId,
-  connectUser,
-  setBlockStatus,
-  getUserVoteStates,
-  getVoteMeta,
-  getUserExistsForVote,
-} from './db';
+import { connectUser, setBlockStatus, getUserVoteStates, getVoteMeta, getUserExistsForVote } from './db';
 import { Id } from '@/shared/types/id';
 import { entitledPeoplePerBoard } from './variables/entitledToVote';
 import { authenticatedEndpoints } from './endpoints/authenticated';
 import { publicEndpoints } from './endpoints/public';
 import { authEndpoints } from './endpoints/auth';
+import bearer from '@elysiajs/bearer';
+import { validateBearer } from './helpers/keycloak';
+import { getUserIdFromToken } from './helpers/userId';
 
 const port = 8001;
 const app = new Elysia({ prefix: '/api' })
+  .use(bearer())
   .use(authEndpoints)
   .use(publicEndpoints)
   .use(authenticatedEndpoints)
   .post(
     '/checkin/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
-      const [userId, userExistsInDb, voteMeta] = await Promise.all([
-        getUserNameFromId(token.value),
-        getUserExistsForVote(voteId, token.value),
-        getVoteMeta(voteId),
-      ]);
-      if (!voteMeta) return error('Not Found');
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const { payload } = await validateBearer(bearer);
+      const userId = getUserIdFromToken(payload);
       if (!userId) return error('Unauthorized');
+
+      const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);
+      if (!voteMeta) return error('Not Found');
       const { board } = voteMeta;
 
       try {
-        await connectUser(voteId, token.value);
+        await connectUser(voteId, userId);
       } catch {
         return error('Not Found');
       }
