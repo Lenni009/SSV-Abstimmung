@@ -7,7 +7,7 @@ import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
 import type { VoteResults } from '@/shared/types/results';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { client, getVoteMeta, getVoteResults } from '../helpers/api';
+import { getPreferredUserNames, getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
@@ -41,7 +41,7 @@ onMounted(async () => {
   const voteCreatorIndex = voteMeta.userIndex;
   if (!presentPeopleIndices.includes(voteCreatorIndex)) presentPeopleIndices.push(voteCreatorIndex);
 
-  const { data } = await client.useralias.get({ query: { indices: presentPeopleIndices } });
+  const data = await getPreferredUserNames(presentPeopleIndices);
   if (!data) return;
 
   Object.assign(nameMapping, data);

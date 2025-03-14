@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import VoteSharing from '../components/VoteSharing.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, reactive } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { client, getUsers, getBlockStatusUpdate, getVoteMeta } from '../helpers/api';
+import { client, getUsers, getBlockStatusUpdate, getVoteMeta, getPreferredUserNames } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
@@ -19,6 +19,7 @@ import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import AddButton from '../components/AddButton.vue';
 import LoginButton from '../components/LoginButton.vue';
+import { overrideName } from '../helpers/nameOverride';
 
 const router = useRouter();
 const toast = useToast();
@@ -35,10 +36,21 @@ const voteTitle = ref('');
 const notFound = ref(false);
 
 const connectedUsers = ref<UserObj[]>([]);
+const nameMapping: Record<number, string> = reactive({});
 
 async function updateConnectedUsers() {
   const connectedUsersResponse = await getUsers(voteId.value);
-  if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
+  if (!connectedUsersResponse) return;
+  const userIndices = connectedUsersResponse.map(({ userIndex }) => userIndex);
+  const data = await getPreferredUserNames(userIndices);
+  if (!data) return;
+  Object.assign(nameMapping, data);
+  const mappedConnectedUsers = connectedUsersResponse.map(({ userIndex, userName, isBlocked }) => ({
+    userName: overrideName(userIndex, nameMapping) ?? userName,
+    userIndex,
+    isBlocked,
+  }));
+  connectedUsers.value = mappedConnectedUsers;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {

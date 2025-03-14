@@ -147,3 +147,14 @@ export async function getNotification() {
 
   return data;
 }
+
+export async function getPreferredUserNames(indices: number[]) {
+  const { data } = await client.useralias.get({ query: { indices } });
+
+  if (!data) {
+    toast.error(errorMessages.userNameMappingFailed);
+    return;
+  }
+
+  return data;
+}
