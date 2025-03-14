@@ -13,7 +13,6 @@ backend:
   env:
     DB_MIGRATIONS_FOLDER: "drizzle"
     DB_FILE_NAME: "/db/votes.db"
-    NODE_ENV: "production"
     OIDC_CLIENT_SECRET: "$OIDC_CLIENT_SECRET"
 
 frontend:

@@ -19,7 +19,6 @@ services:
     environment:
       - DB_MIGRATIONS_FOLDER=drizzle
       - DB_FILE_NAME=/db/votes.db
-      - NODE_ENV=production
 
   rproxy:
     image: bitnami/nginx:1.25
