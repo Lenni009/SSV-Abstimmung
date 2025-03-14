@@ -13,6 +13,7 @@ const props = defineProps<{
 
 const votingOptions = computed(() => Object.keys(props.voteNumbers));
 const isSinglePersonVote = computed(() => votingOptions.value.length === 1);
+const actualVotes = computed(() => props.voteNumbers[votingOptions.value[0]] ?? 0);
 const colouredOptions = computed(() => {
   if (props.isPersonVote) return chartColours.blue;
   return normalVoteChartColours;
@@ -30,7 +31,7 @@ const chartData = computed<ChartData<'bar', number[]>>(() => {
   if (isSinglePersonVote.value)
     datasets.push({
       backgroundColor: chartColours.grey,
-      data: [props.possibleVotes],
+      data: [props.possibleVotes - actualVotes.value],
     });
 
   return {
