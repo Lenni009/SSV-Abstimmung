@@ -297,31 +297,13 @@ export async function getVoteMeta(voteId: number) {
 
 // returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
-  const result = await db
-    .select({
-      userId: users.userName,
-      agree: normalVotes.agree,
-      disagree: normalVotes.disagree,
-      abstain: normalVotes.abstain,
-    })
-    .from(normalVotes)
-    .innerJoin(users, or(eq(users.userId, normalVotes.userId), isNull(normalVotes.userId)))
-    .where(eq(normalVotes.voteId, voteId));
+  const result = await db.select().from(normalVotes).where(eq(normalVotes.voteId, voteId));
   return result;
 }
 
 // returns the raw results of a person vote
 export async function getPersonVoteResults(voteId: number) {
-  const result = await db
-    .select({
-      userId: users.userName,
-      vote0: personVotes.vote0,
-      vote1: personVotes.vote1,
-      vote2: personVotes.vote2,
-    })
-    .from(personVotes)
-    .innerJoin(users, or(eq(users.userId, personVotes.userId), isNull(personVotes.userId)))
-    .where(eq(personVotes.voteId, voteId));
+  const result = await db.select().from(personVotes).where(eq(personVotes.voteId, voteId));
   return result;
 }
 
