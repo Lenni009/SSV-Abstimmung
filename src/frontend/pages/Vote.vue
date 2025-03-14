@@ -58,7 +58,9 @@ async function assignBlockStatus() {
 
 // adding the token as query param is not exactly nice.
 // TODO: find a better way
-const socketUrl = computed(() => `${getWebSocketUrl(voteId.value)}?token=${accessToken.value}`);
+const socketUrl = computed(() =>
+  isLoggedIn.value ? `${getWebSocketUrl(voteId.value)}?token=${accessToken.value}` : undefined
+);
 
 const { send, open } = useWebSocket(socketUrl, {
   immediate: false,

@@ -7,7 +7,11 @@ export const chartOptions = {
 export const barChartOptions = {
   ...chartOptions,
   scales: {
+    x: {
+      stacked: true,
+    },
     y: {
+      stacked: true,
       ticks: {
         stepSize: 1,
       },
@@ -28,3 +32,4 @@ export const chartColours = {
 } as const;
 
 export const normalVoteChartColours = [chartColours.green, chartColours.red, chartColours.grey];
+export const singlePersonChartColours = [chartColours.blue, chartColours.grey];
