@@ -3,10 +3,12 @@ import type { VoteResults } from '@/shared/types/results';
 import BarChart from './BarChart.vue';
 import PieChart from './PieChart.vue';
 import { computed } from 'vue';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 
 const props = defineProps<VoteResults>();
 
 const isPersonVote = computed(() => props.isPersonVote);
+const possibleVotes = computed(() => props.presentPeople.length * amountOfValidVotes);
 </script>
 
 <template>
@@ -15,10 +17,12 @@ const isPersonVote = computed(() => props.isPersonVote);
     <div class="chart-container">
       <BarChart
         :is-person-vote
+        :possible-votes
         :vote-numbers
       />
       <PieChart
         :is-person-vote
+        :possible-votes
         :vote-numbers
       />
     </div>
