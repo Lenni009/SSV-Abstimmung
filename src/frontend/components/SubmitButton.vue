@@ -4,7 +4,7 @@ import { useVoteId } from '../composables/useVoteId';
 import { sendVote } from '../helpers/api';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 const props = defineProps<{
   voteSubmission: PersonVoteSubmission | LooseNormalVoteSubmission;
