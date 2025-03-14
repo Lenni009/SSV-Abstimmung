@@ -11,6 +11,7 @@ export const barChartOptions = {
       stacked: true,
     },
     y: {
+      stacked: true,
       ticks: {
         stepSize: 1,
       },
