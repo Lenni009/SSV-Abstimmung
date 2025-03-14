@@ -35,8 +35,6 @@ async function submitVote() {
   }
   emit('submit');
 }
-
-const buttonText = computed(() => (isLoading.value ? '' : 'Abschicken'));
 </script>
 
 <template>
@@ -45,6 +43,6 @@ const buttonText = computed(() => (isLoading.value ? '' : 'Abschicken'));
     :disabled="isLoading"
     @click="submitVote"
   >
-    {{ buttonText }}
+    Abschicken
   </button>
 </template>
