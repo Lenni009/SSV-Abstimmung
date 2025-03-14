@@ -2,7 +2,7 @@ FROM oven/bun:alpine AS build
 WORKDIR /app
 COPY package.json ./
 COPY bun.lock ./
-RUN bun install --frozen-lockfile --omit=optional
+RUN bun install --frozen-lockfile --production
 COPY . ./
 RUN bun run build-front
 

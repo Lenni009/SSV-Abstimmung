@@ -2,7 +2,7 @@ FROM oven/bun:slim AS build
 WORKDIR /app
 COPY package.json ./
 COPY bun.lock ./
-RUN bun install --frozen-lockfile --production --omit=optional
+RUN bun install --frozen-lockfile --production
 COPY . ./
 RUN bun run build-back --outfile main
 
