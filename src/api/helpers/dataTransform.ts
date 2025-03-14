@@ -48,8 +48,8 @@ export function convertToPersonVoteStructure(vote: NormalVoteWithIndex): PersonV
 export function generateDetailItem(vote: PersonVoteWithIndex, autoAbstainVoters: string[]): VoteResultDetails {
   if (!vote.userId || !vote.userName || !vote.userIndex) throw new Error('userId is null on a public vote');
   const resultVoteObj: VoteResultDetails = {
-    userName: vote.userName,
     userIndex: vote.userIndex,
+    userName: vote.userName,
     hasVoted: !autoAbstainVoters.includes(vote.userId),
     vote: [vote.vote0, vote.vote1, vote.vote2],
   };

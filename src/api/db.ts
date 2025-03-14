@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, isNotNull, type SQL } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -420,5 +420,13 @@ export async function getNotificationEvent(userId: string) {
     .groupBy(voteData.id)
     .orderBy(voteData.id);
 
+  return result;
+}
+
+export async function getPreferredUserNames(userIndices: number[]) {
+  const result = await db
+    .select({ userIndex: users.id, userId: users.userId })
+    .from(users)
+    .where(inArray(users.id, userIndices));
   return result;
 }
