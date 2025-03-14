@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-export const UserObj = z.object({ userName: z.string(), isBlocked: z.boolean(), userIndex: z.number().int().positive() });
+export const UserObj = z.object({
+  userName: z.string(),
+  isBlocked: z.boolean(),
+  userIndex: z.number().int().positive(),
+});
 export type UserObj = z.infer<typeof UserObj>;
 
 export const ConnectedUser = z.object({
