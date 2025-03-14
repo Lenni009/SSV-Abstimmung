@@ -92,6 +92,7 @@ package-helm-chart-prod:
     FALLBACK_TAG: latest
   script:
     - yq e -i '(.production) = true' $VALUES_FILE
+    - yq e -i '(.backend.env.oidcClientSecret) = env(OIDC_CLIENT_SECRET)' $VALUES_FILE
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
