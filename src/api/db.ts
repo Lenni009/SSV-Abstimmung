@@ -314,7 +314,7 @@ export async function getNormalVoteResults(voteId: number) {
 export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select({
-      userId: users.userId,
+      userId: users.userName,
       vote0: personVotes.vote0,
       vote1: personVotes.vote1,
       vote2: personVotes.vote2,
