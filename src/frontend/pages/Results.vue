@@ -44,9 +44,11 @@ const sortedVoteNumbers = computed(() => {
   return sortedVoteNumbers;
 });
 
-const sortedPresentPeople = computed(() => results.value?.presentPeople.toSorted((a, b) => a.localeCompare(b)) ?? []);
+const sortedPresentPeople = computed(
+  () => results.value?.presentPeople.toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
+);
 const sortedVoteDetails = computed(() =>
-  results.value?.voteDetails?.toSorted((a, b) => (a.userId ?? '').localeCompare(b.userId ?? ''))
+  results.value?.voteDetails?.toSorted((a, b) => (a.userName ?? '').localeCompare(b.userName ?? ''))
 );
 
 const sortedResults = computed(() => {

@@ -1,9 +1,9 @@
-import type { NormalVote, PersonVote } from '@/shared/types/vote';
+import type { NormalVoteWithIndex, PersonVoteWithIndex } from '@/shared/types/vote';
 import type { VoteResultDetails } from '@/shared/types/results';
 import { voteOptions } from '@/shared/variables/voteOptions';
 
 // gives the amount of occurrences of each option
-export function generateNumberResults(votes: PersonVote[]): Record<string, number> {
+export function generateNumberResults(votes: PersonVoteWithIndex[]): Record<string, number> {
   const results = new Map<string, number>();
 
   for (const vote of votes) {
@@ -22,7 +22,7 @@ export function generateNumberResults(votes: PersonVote[]): Record<string, numbe
 }
 
 // converts a normal vote to a person vote object for better internal data handling. Only the first item is filled, the other two items are null
-export function convertToPersonVoteStructure(vote: NormalVote): PersonVote {
+export function convertToPersonVoteStructure(vote: NormalVoteWithIndex): PersonVoteWithIndex {
   let voteOption: string | null = null;
 
   if (vote.agree) {
@@ -35,6 +35,8 @@ export function convertToPersonVoteStructure(vote: NormalVote): PersonVote {
 
   return {
     userId: vote.userId,
+    userName: vote.userName,
+    userIndex: vote.userIndex,
     vote0: voteOption,
     vote1: null,
     vote2: null,
@@ -43,10 +45,11 @@ export function convertToPersonVoteStructure(vote: NormalVote): PersonVote {
 
 // gives the vote detail item for a specific user containing data about one specific vote
 // this is only used for public votes. Secret votes will not call this function, but we need to guard for them regardless
-export function generateDetailItem(vote: PersonVote, autoAbstainVoters: string[]): VoteResultDetails {
-  if (!vote.userId) throw new Error('userId is null on a public vote');
+export function generateDetailItem(vote: PersonVoteWithIndex, autoAbstainVoters: string[]): VoteResultDetails {
+  if (!vote.userId || !vote.userName || !vote.userIndex) throw new Error('userId is null on a public vote');
   const resultVoteObj: VoteResultDetails = {
-    userId: vote.userId,
+    userName: vote.userName,
+    userIndex: vote.userIndex,
     hasVoted: !autoAbstainVoters.includes(vote.userId),
     vote: [vote.vote0, vote.vote1, vote.vote2],
   };

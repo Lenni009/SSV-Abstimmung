@@ -14,7 +14,7 @@ import {
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { VoteCreationRequest } from '@/shared/types/vote';
-import { ConnectedUser } from '@/shared/types/user';
+import { ConnectedUser, UserObj } from '@/shared/types/user';
 import { bearerToUserId } from '@/api/helpers/userId';
 import { bearer } from '@elysiajs/bearer';
 
@@ -69,7 +69,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
       if (!voteMeta) return error('Not Found');
       const { isPersonVote, isSecret } = voteMeta;
-      const autoAbstainEntries = peopleNotVoted.map((userId) => {
+      const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
         const userIdToEnterInDB = isSecret ? null : userId;
         if (isPersonVote) {
           return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
@@ -97,7 +97,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       ]);
       if (!isVoteCreator) return error('Forbidden');
 
-      const returnData = ConnectedUser.omit({ userId: true }).array().parse(connectedUsers);
+      const returnData = UserObj.array().parse(connectedUsers);
       return returnData;
     },
     {

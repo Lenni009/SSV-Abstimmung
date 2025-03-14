@@ -7,11 +7,8 @@ export const UserObj = z.object({
 });
 export type UserObj = z.infer<typeof UserObj>;
 
-export const ConnectedUser = z.object({
+export const ConnectedUser = UserObj.extend({
   userId: z.string(),
-  userIndex: z.number(),
-  userName: z.string(),
-  isBlocked: z.boolean(),
 });
 export type ConnectedUser = z.infer<typeof ConnectedUser>;
 
