@@ -1,7 +1,14 @@
 import { createGlobalState } from '@vueuse/core';
-import { ref } from 'vue';
+import { computed } from 'vue';
+import { useJwt } from './useJwt';
+import { decodeJwt } from 'jose';
 
 export const useAuthState = createGlobalState(() => {
-  const isLoggedIn = ref(false);
+  const { refreshToken } = useJwt();
+  const isLoggedIn = computed(() => {
+    if (!refreshToken.value) return false;
+    const payload = decodeJwt(refreshToken.value);
+    return (payload.exp ?? 0) * 1000 > Date.now();
+  });
   return { isLoggedIn };
 });

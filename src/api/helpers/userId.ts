@@ -1,0 +1,38 @@
+import { UserData } from '@/shared/types/user';
+import { validateBearer } from './keycloak';
+
+/**
+ * Hashes the given email to a 32-bit number, converts that to a hex number and makes it 8 digits long
+ * @param email email address to generate the ID from
+ * @returns the ID as an 8 digit long hex string
+ */
+export const generateUserId = (email: string) => Bun.hash.crc32(email).toString(16).padStart(8, '0');
+
+/**
+ * gets the personal user data for the app from the token
+ * @param payload The parsed token object in JSON form (not string)
+ * @returns name and email data from the token
+ */
+export const getUserData = (payload: unknown) => {
+  const { data } = UserData.safeParse(payload);
+  return data;
+};
+
+/**
+ * Generates a unique userId from a token
+ * @param payload The parsed token object in JSON form (not string)
+ * @returns the userId as a string, or undefined if something went wrong
+ */
+export function getUserIdFromToken(payload: unknown) {
+  const data = getUserData(payload);
+  if (!data) return;
+  const { email } = data;
+  const userId = generateUserId(email);
+  return userId;
+}
+
+export async function bearerToUserId(bearer: unknown) {
+  const { payload } = await validateBearer(bearer);
+  const userId = getUserIdFromToken(payload);
+  return userId;
+}

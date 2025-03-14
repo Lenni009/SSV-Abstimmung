@@ -18,6 +18,7 @@ import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import AddButton from '../components/AddButton.vue';
+import LoginButton from '../components/LoginButton.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -70,7 +71,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
-    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userId, !user.isBlocked);
+    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userIndex, !user.isBlocked);
     changeBlockStatus(user);
     const isBlocked = await newBlockStatus; // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
@@ -108,7 +109,7 @@ async function startVote() {
   <ErrorUnauthorized v-else-if="!isLoggedIn">
     <p>Bitte logge dich ein.</p>
 
-    <button role="button">Login</button>
+    <LoginButton />
     <RouterLink
       role="button"
       to="/"
@@ -160,14 +161,14 @@ async function startVote() {
           >
             <div
               v-for="user in validUsers"
-              :key="user.userId"
+              :key="user.userIndex"
               class="user-item"
             >
               <BlockButton
                 title="Blockieren"
                 @click="requestBlockStatusChange(user)"
               />
-              <span> {{ user.userId }}</span>
+              <span> {{ user.userName }}</span>
             </div>
           </div>
         </article>
@@ -180,14 +181,14 @@ async function startVote() {
           >
             <div
               v-for="user in blockedUsers"
-              :key="user.userId"
+              :key="user.userIndex"
               class="user-item"
             >
               <AddButton
                 title="Entblocken"
                 @click="requestBlockStatusChange(user)"
               />
-              <span>{{ user.userId }}</span>
+              <span>{{ user.userName }}</span>
             </div>
           </div>
         </article>

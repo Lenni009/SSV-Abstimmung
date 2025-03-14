@@ -36,10 +36,11 @@ export const userVotes = sqliteTable(
   (t) => [unique().on(t.userId, t.voteId)]
 );
 
-// usernames and their auth tokens
+// usernames and their unique id (hashed email)
 export const users = sqliteTable('users', {
-  userId: text().primaryKey(),
-  token: text().unique(),
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: text().notNull().unique(),
+  userName: text().notNull(),
 });
 
 // people that can be voted for

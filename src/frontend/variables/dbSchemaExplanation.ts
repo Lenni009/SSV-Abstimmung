@@ -74,7 +74,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       {
         name: 'userId',
         type: 'Wort',
-        description: 'Name der Person. Kommt in Kombination mit `voteId` nur 1x vor.',
+        description: 'userId der Person. Kommt in Kombination mit `voteId` nur 1x vor.',
       },
       {
         name: 'voteId',
@@ -117,7 +117,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         name: 'userId',
         type: 'Wort',
         nullable: true,
-        description: 'Name der Person, die die Stimme abgegeben hat. Wird bei geheimen Abstimmungen leer gelassen.',
+        description: 'userId der Person, die die Stimme abgegeben hat. Wird bei geheimen Abstimmungen leer gelassen.',
       },
       {
         name: 'voteId',
@@ -155,7 +155,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         name: 'userId',
         type: 'Wort',
         nullable: true,
-        description: 'Name der Person, die die Stimme abgegeben hat. Wird bei geheimen Abstimmungen leer gelassen.',
+        description: 'userId der Person, die die Stimme abgegeben hat. Wird bei geheimen Abstimmungen leer gelassen.',
       },
       {
         name: 'voteId',
@@ -204,20 +204,25 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     ],
   },
   {
-    // TODO: adjust this after OAuth has been implemented
     name: 'users',
-    description: 'Alle angemeldeten Personen und ihre Authentifizierungs Token',
+    description: 'Alle angemeldeten Personen',
     fields: [
       {
-        name: 'userId',
+        name: 'id',
+        type: 'Zahl',
+        description:
+          'Eindeutige Identifikation der Zeile in der Tabelle. Wenn Informationen mit anderen Personen geteilt werden, wird diese Zahl genutzt.',
+      },
+      {
+        name: 'userName',
         type: 'Wort',
         description: 'Name der Person',
       },
       {
-        name: 'token',
+        name: 'userId',
         type: 'Wort',
         description:
-          'Einzigartige Zeichenkombination für diese Person. Kann nicht ohne Weiteres erraten werden (kryptografisch sicher). Wird bei Anfragen an den Server zur Authentifizierung verwendet.',
+          'Einzigartige Zeichenkombination für diese Person, basierend auf der E-Mail Adresse. Wird zur Identifizierung der Person innerhalb der Datenbank genutzt.',
       },
     ],
   },

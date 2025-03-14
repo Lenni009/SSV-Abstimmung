@@ -8,6 +8,41 @@
       "when": 1741268355928,
       "tag": "0000_melted_silver_centurion",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1741871186709,
+      "tag": "0001_quick_tyger_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1741871305608,
+      "tag": "0002_nifty_la_nuit",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1741872502704,
+      "tag": "0003_adorable_maddog",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1741872695195,
+      "tag": "0004_brown_spirit",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1741876645205,
+      "tag": "0005_serious_ozymandias",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { handleLogin, removeQueryParams } from './guards';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -14,6 +15,7 @@ const router = createRouter({
       path: '/',
       name: 'dashboard',
       component: () => import('../pages/Dashboard.vue'),
+      beforeEnter: [handleLogin, removeQueryParams],
     },
     {
       path: '/create/:id',
@@ -42,6 +44,10 @@ const router = createRouter({
       meta: {
         isInfoPage: true,
       },
+    },
+    {
+      path: '/callback',
+      redirect: '/',
     },
     {
       path: '/imprint',

@@ -4,7 +4,7 @@ import { useVoteId } from '../composables/useVoteId';
 import { sendVote } from '../helpers/api';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 const props = defineProps<{
   voteSubmission: PersonVoteSubmission | LooseNormalVoteSubmission;
@@ -35,8 +35,6 @@ async function submitVote() {
   }
   emit('submit');
 }
-
-const buttonText = computed(() => (isLoading.value ? '' : 'Abschicken'));
 </script>
 
 <template>
@@ -45,6 +43,6 @@ const buttonText = computed(() => (isLoading.value ? '' : 'Abschicken'));
     :disabled="isLoading"
     @click="submitVote"
   >
-    {{ buttonText }}
+    Abschicken
   </button>
 </template>

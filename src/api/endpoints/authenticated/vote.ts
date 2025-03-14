@@ -4,23 +4,29 @@ import {
   addNormalBallot,
   addPersonBallot,
   getCandidates,
-  getUserIdFromToken,
+  getUserVoteCreatorStatus,
   getUserVoteEntitlementStatus,
   getUserVoteStatus,
   getVoteMeta,
   setUserVoteStatus,
-} from '../db';
+} from '@/api/db';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 import { voteOptions } from '@/shared/variables/voteOptions';
+import { bearerToUserId } from '@/api/helpers/userId';
+import { bearer } from '@elysiajs/bearer';
+import { validateBearer } from '@/api/helpers/keycloak';
 
 export const voteEndpoints = new Elysia({ name: 'vote' })
+  .use(bearer())
   // get vote data for voting
   .get(
     '/vote/:id',
-    async ({ params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const { isValid } = await validateBearer(bearer);
+      if (!isValid) return error('Unauthorized');
+
       const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
       if (!voteMeta) return error('Not Found');
 
@@ -34,14 +40,14 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
   )
   .post(
     '/vote/:id',
-    async ({ body: voteData, params: { id: voteId }, cookie: { token }, error }) => {
-      if (!token.value) return error('Unauthorized');
+    async ({ body: voteData, params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
 
-      const [voteMeta, isAllowedToVote, userId, hasVoted] = await Promise.all([
+      const [voteMeta, isAllowedToVote, hasVoted] = await Promise.all([
         getVoteMeta(voteId),
-        getUserVoteEntitlementStatus(voteId, token.value),
-        getUserIdFromToken(token.value),
-        getUserVoteStatus(voteId, token.value),
+        getUserVoteEntitlementStatus(voteId, userId),
+        getUserVoteStatus(voteId, userId),
       ]);
 
       if (hasVoted) return error('Conflict');
@@ -68,6 +74,23 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
     },
     {
       body: TypeBox(VoteSubmission),
+      params: TypeBox(Id),
+    }
+  )
+  // whether user x has voted yet and whether user x has created the vote
+  .get(
+    '/uservote/:id',
+    async ({ params: { id: voteId }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+
+      const [hasVoted, isCreator] = await Promise.all([
+        getUserVoteStatus(voteId, userId),
+        getUserVoteCreatorStatus(voteId, userId),
+      ]);
+      return { hasVoted, isCreator };
+    },
+    {
       params: TypeBox(Id),
     }
   );

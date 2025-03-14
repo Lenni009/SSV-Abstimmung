@@ -13,6 +13,7 @@ import NormalVote from '../components/NormalVote.vue';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
+import LoginButton from '../components/LoginButton.vue';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
@@ -111,9 +112,9 @@ function broadcastSubmit() {
   <!-- not logged in -->
   <ErrorUnauthorized v-else-if="!isLoggedIn">
     <article>
-      <p>Bitte logge dich ein um abzustimmen.</p>
+      <p>Bitte logge dich ein, um abzustimmen.</p>
 
-      <button role="button">Login</button>
+      <LoginButton />
 
       <p>Alternativ kannst du zuschauen:</p>
       <RouterLink

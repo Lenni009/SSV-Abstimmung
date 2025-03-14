@@ -253,13 +253,38 @@ import TransparencySection from '../components/TransparencySection.vue';
     </TransparencySection>
 
     <TransparencySection title="Login">
-      <!-- TODO: adjust when OAuth is implemented -->
       <p>
-        Wenn man einen Namen eingibt, wird dieser an den Server gesendet, dort kryptografisch sicher gehasht und als
-        Token in einem Cookie zurückgeschickt. Name und Token werden in der Datenbank gespeichert.
+        Der Login erfolgt über die HTWK Server. Das Passwort wird dabei direkt an den HTWK Server übergeben, nicht an
+        die Abstimmungs-App. (OAuth)
       </p>
-      <p>Bei allen Anfragen an den Server wird der Token mitgeschickt.</p>
-      <p>Wenn man sich erneut einloggt, wird der Token invalidiert und durch einen neuen ersetzt.</p>
+      <p>
+        Die App bekommt nach erfolgreicher Anmeldung einen Schlüssel mit bestimmten Daten der Person, wie Name,
+        Nutzername und E-Mail.
+      </p>
+      <p>
+        Dieser Schlüssel wird nur auf dem Client gespeichert, nicht auf dem Server der App. Bei jeder Anfrage an den
+        Server wird dieser Schlüssel mitgeschickt und authentifiziert den Client.
+      </p>
+      <p>
+        Der Schlüssel ist durch den HTWK Server signiert. Diese Signatur kann zwar von jeder anderen Person verifiziert,
+        allerdings nicht nachgemacht werden. Dadurch ist die Sicherheit des Schlüssels gewährleistet.
+      </p>
+      <p>
+        Der Schlüssel ist nur für 5 Minuten gültig. Danach kann er nicht mehr verwendet werden. Es gibt noch einen
+        zweiten Schlüssel, der 30 Minuten lang gültig ist, aber nur zur Erstellung eines neuen 5-Minuten-Schlüssels
+        genutzt werden kann.
+      </p>
+      <p>
+        Bei aktiver Nutzung erneuert die App automatisch den Schlüssel kurz vor Ablauf der 5 Minuten und deaktiviert die
+        alten Schlüssel, sodass sie nicht mehr genutzt werden können.
+      </p>
+      <p>Beim Ausloggen wird der aktuelle Schlüssel deaktiviert.</p>
+      <p>
+        Um Personen innerhalb der App eindeutig zu identifizieren, wird die E-Mail Adresse mit dem md5 Algorithmus
+        gehasht, in eine 8-stellige Hexadezimalzahl konvertiert und in der Datenbank neben dem Namen der Person
+        gespeichert. Dadurch werden keine unnötigen privaten Daten direkt gespeichert, allerdings kann die Person
+        trotzdem noch mit relativ wenig Aufwand identifiziert werden.
+      </p>
     </TransparencySection>
   </main>
 </template>

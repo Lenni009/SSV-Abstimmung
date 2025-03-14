@@ -20,7 +20,7 @@ const isBoardTableVisible = computed(
 );
 
 const filteredBoards = computed(() =>
-  availableBoards.filter((item) => item.toLowerCase().includes(board.value.toLowerCase()))
+  availableBoards.filter((item) => item.toLowerCase().includes(board.value?.toLowerCase()))
 );
 
 const selectBoard = (selectedBoard: string) => (board.value = selectedBoard);

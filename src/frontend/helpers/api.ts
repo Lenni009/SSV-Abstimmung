@@ -3,10 +3,15 @@ import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
+import { useJwt } from '../composables/useJwt';
 
 const { api: client } = treaty<App>(window.location.origin, {
-  fetch: {
-    credentials: 'include', // TODO: review whether this is necessary after proper auth has been implemented
+  headers() {
+    const { accessToken } = useJwt();
+    if (!accessToken.value) return;
+    return {
+      authorization: `Bearer ${accessToken.value}`,
+    };
   },
 });
 export { client };
@@ -48,8 +53,8 @@ export async function getBlockStatus(voteId: number) {
   return isBlocked;
 }
 
-export async function getBlockStatusUpdate(voteId: number, userId: string, blockStatus: boolean) {
-  const { data } = await client.block({ id: voteId }).patch({ userId, blockStatus });
+export async function getBlockStatusUpdate(voteId: number, userIndex: number, blockStatus: boolean) {
+  const { data } = await client.block({ id: voteId }).patch({ userIndex, blockStatus });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
