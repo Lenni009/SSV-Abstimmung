@@ -1,10 +1,26 @@
 <script setup lang="ts">
 import type { VoteResults } from '@/shared/types/results';
+import { amountOfValidVotes } from '@/shared/variables/vote';
 import { computed } from 'vue';
 
 const props = defineProps<VoteResults>();
 
 const autoAbstainAmount = computed(() => props.autoAbstainAmount);
+const options = computed(() => Object.keys(props.voteNumbers));
+const isSinglePersonVote = computed(() => options.value.length === 1);
+
+const potentialVotes = computed(() => props.presentPeople.length * amountOfValidVotes);
+const actualVotes = computed<number>(() => props.voteNumbers[options.value[0]] ?? 0); // quite unsafe access, but should be fine
+const isMoreThanHalf = computed(() => actualVotes.value > potentialVotes.value / 2);
+const moreThanHalfText = computed(() => (isMoreThanHalf.value ? 'Ja' : 'Nein'));
+
+const voteResultData = computed(() => {
+  if (!isSinglePersonVote.value) return props.voteNumbers;
+  return {
+    'Erhaltene Stimmen': actualVotes.value,
+    'Mögliche Stimmen': potentialVotes.value,
+  };
+});
 </script>
 
 <template>
@@ -20,7 +36,7 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
         </thead>
         <tbody>
           <tr
-            v-for="(votes, option) in voteNumbers"
+            v-for="(votes, option) in voteResultData"
             :key="option"
           >
             <td>{{ option }}</td>
@@ -29,6 +45,10 @@ const autoAbstainAmount = computed(() => props.autoAbstainAmount);
           <tr v-if="!isPersonVote && autoAbstainAmount">
             <td>Davon automatische Enthaltungen (nicht abgestimmt)</td>
             <td>{{ autoAbstainAmount }}</td>
+          </tr>
+          <tr v-if="isSinglePersonVote">
+            <td>Mehr als 50%</td>
+            <td>{{ moreThanHalfText }}</td>
           </tr>
         </tbody>
       </table>
