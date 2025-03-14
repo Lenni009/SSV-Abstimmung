@@ -7,6 +7,9 @@ export const chartOptions = {
 export const barChartOptions = {
   ...chartOptions,
   scales: {
+    x: {
+      stacked: true,
+    },
     y: {
       ticks: {
         stepSize: 1,
