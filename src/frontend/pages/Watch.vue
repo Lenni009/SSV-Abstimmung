@@ -51,6 +51,7 @@ async function assignVoteMeta() {
   const { hasStarted, isClosed } = voteMeta;
   voteHasStarted.value ||= hasStarted;
   voteIsClosed.value ||= isClosed;
+  isLoading.value = false;
 }
 
 watchEffect(() => {

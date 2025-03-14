@@ -13,6 +13,7 @@ import NormalVote from '../components/NormalVote.vue';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import LoginButton from '../components/LoginButton.vue';
+import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
@@ -21,6 +22,7 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 
 const { isLoggedIn } = useAuthState();
+const { accessToken } = useJwt();
 
 const isLoading = ref(true);
 
@@ -54,7 +56,11 @@ async function assignBlockStatus() {
   if (blockStatus !== undefined) isBlocked.value = blockStatus;
 }
 
-const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
+// adding the token as query param is not exactly nice.
+// TODO: find a better way
+const socketUrl = computed(() => `${getWebSocketUrl(voteId.value)}?token=${accessToken.value}`);
+
+const { send, open } = useWebSocket(socketUrl, {
   immediate: false,
   autoReconnect: true,
   heartbeat: {
