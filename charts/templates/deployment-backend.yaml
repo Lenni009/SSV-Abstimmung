@@ -37,6 +37,8 @@ spec:
               value: drizzle
             - name: DB_FILE_NAME
               value: /db/votes.db
+            - name: OIDC_CLIENT_SECRET
+              value: $OIDC_CLIENT_SECRET
 
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:

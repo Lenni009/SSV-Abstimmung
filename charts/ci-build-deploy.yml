@@ -26,7 +26,6 @@
     BUILD_TARGET: "prod"
     BUILD_PATH: "./"
     DOCKERFILE: "./src/api/Dockerfile"
-    OIDC_CLIENT_SECRET: "$OIDC_CLIENT_SECRET"
   after_script:
     - echo "export BACKEND_IMAGE=$IMAGE_TAG" >> .env_file
 
