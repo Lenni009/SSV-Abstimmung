@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { client } from '../helpers/api';
 import { useAuthState } from '../composables/useAuthState';
@@ -14,6 +14,8 @@ const toast = useToast();
 const { isLoggedIn } = useAuthState();
 const { accessToken, refreshToken } = useJwt();
 
+const isLoading = ref(false);
+
 const userName = computed(() => {
   if (!accessToken.value) return '';
   const { name } = decodeJwt(accessToken.value);
@@ -23,8 +25,10 @@ const userName = computed(() => {
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
 async function changeLoginStatus() {
+  isLoading.value = true;
   if (!isLoggedIn.value) {
     const { data: url, error } = await client.login.get();
+    isLoading.value = false;
     if (!url) {
       toast.error(errorMessages.loginFailed);
       console.error(error);
@@ -34,6 +38,7 @@ async function changeLoginStatus() {
     window.open(url, '_self');
   } else {
     const { error } = await client.logout.post({ token: refreshToken.value });
+    isLoading.value = false;
     if (error) {
       toast.error(errorMessages.logoutFailed);
       console.error(error);
@@ -76,6 +81,7 @@ watchThrottled(
     @submit.prevent="changeLoginStatus"
   >
     <button
+      :aria-busy="isLoading"
       :data-tooltip="isLoggedIn ? userName : undefined"
       class="outline login-button"
       data-placement="bottom"
