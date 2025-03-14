@@ -94,7 +94,8 @@ watchThrottled(
 
 <style scoped>
 .login-wrapper {
-  display: flex;
+  display: inline-flex;
+  margin-inline: auto;
   gap: 0.5rem;
 
   .login-button {

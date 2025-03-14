@@ -11,9 +11,9 @@ import { useAuthState } from '../composables/useAuthState';
 import PersonVote from '../components/PersonVote.vue';
 import NormalVote from '../components/NormalVote.vue';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
-import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import LoginButton from '../components/LoginButton.vue';
+import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
@@ -22,6 +22,7 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 
 const { isLoggedIn } = useAuthState();
+const { accessToken } = useJwt();
 
 const isLoading = ref(true);
 
@@ -55,8 +56,12 @@ async function assignBlockStatus() {
   if (blockStatus !== undefined) isBlocked.value = blockStatus;
 }
 
-const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
-  autoConnect: false,
+// adding the token as query param is not exactly nice.
+// TODO: find a better way
+const socketUrl = computed(() => `${getWebSocketUrl(voteId.value)}?token=${accessToken.value}`);
+
+const { send, open } = useWebSocket(socketUrl, {
+  immediate: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -69,9 +74,8 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     isLoading.value = false;
   },
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start) assignVoteData();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) assignVoteData();
     if (data === webSocketMessages.block) assignBlockStatus();
-    if (data === webSocketMessages.end) goToResults();
   },
 });
 
@@ -80,8 +84,16 @@ watchEffect(() => {
 });
 
 watchEffect(() => {
-  if (hasVoted.value) router.replace(`/watch/${voteId.value}`);
+  if (hasVoted.value) goToWatch();
 });
+
+watchEffect(() => {
+  if (voteData.value?.isClosed) goToResults();
+});
+
+function goToWatch() {
+  router.replace(`/watch/${voteId.value}`);
+}
 
 function goToResults() {
   router.replace(`/results/${voteId.value}`);
@@ -95,19 +107,6 @@ function broadcastSubmit() {
 
 <template>
   <ErrorNotFound v-if="notFound" />
-
-  <!-- vote already closed -->
-  <ErrorForbidden v-else-if="voteData?.isClosed">
-    <article>
-      <p>Die Abstimmung ist schon beendet.</p>
-      <RouterLink
-        :to="`/results/${voteId}`"
-        role="button"
-        replace
-        >Ergebnisse ansehen</RouterLink
-      >
-    </article>
-  </ErrorForbidden>
 
   <!-- not logged in -->
   <ErrorUnauthorized v-else-if="!isLoggedIn">

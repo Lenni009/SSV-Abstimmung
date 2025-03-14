@@ -20,6 +20,7 @@ const currentRoute = computed(() => window.location.href);
 const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
 const voteHasStarted = ref(false);
+const voteIsClosed = ref(false);
 
 const isLoading = ref(true);
 const notFound = ref(false);
@@ -42,33 +43,34 @@ async function assignVoteNumbers() {
   const { voted, notVoted } = voteNumbers;
   amountOfPeopleVoted.value = voted;
   amountOfPeopleNotVoted.value = notVoted;
-  voteHasStarted.value ||= true;
 }
 
-async function initVoteData() {
-  isLoading.value ||= true;
+async function assignVoteMeta() {
   const voteMeta = await getVoteMeta(voteId.value);
   if (!voteMeta) return;
-
   const { hasStarted, isClosed } = voteMeta;
-
-  if (hasStarted && !isClosed) {
-    await assignVoteNumbers();
-    isLoading.value = false;
-  } else if (isClosed) {
-    goToResults();
-  }
+  voteHasStarted.value ||= hasStarted;
+  voteIsClosed.value ||= isClosed;
+  isLoading.value = false;
 }
+
+watchEffect(() => {
+  if (voteHasStarted.value && !voteIsClosed.value) assignVoteNumbers();
+});
+
+watchEffect(() => {
+  if (voteIsClosed.value) goToResults();
+});
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
   },
-  onConnected: initVoteData,
+  onConnected: assignVoteMeta,
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start || data === webSocketMessages.vote) assignVoteNumbers();
-    if (data === webSocketMessages.end) goToResults();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) assignVoteMeta();
+    if (data === webSocketMessages.vote) assignVoteNumbers();
   },
 });
 
