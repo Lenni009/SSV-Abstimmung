@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Pie } from 'vue-chartjs';
-import { Chart as ChartJS, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js';
+import {
+  Chart as ChartJS,
+  Tooltip,
+  Legend,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  ArcElement,
+  type ChartData,
+} from 'chart.js';
 import { computed } from 'vue';
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/frontend/variables/chart';
 import { getRandomColour } from '../helpers/colours';
@@ -22,18 +31,14 @@ const chartColours = computed(() => {
   if (props.isPersonVote) return votingOptions.value.map(getRandomColour);
   return normalVoteChartColours;
 });
-const chartLabels = computed(() => {
-  if (isSinglePersonVote.value) return [...votingOptions.value, 'Mögliche Stimmen'];
-  return votingOptions.value;
-});
 const chartNumbers = computed(() => {
   const actualVotes = Object.values(props.voteNumbers);
   if (isSinglePersonVote.value) return [...actualVotes, props.possibleVotes - actualVotes[0]];
   return actualVotes;
 });
 
-const chartData = computed(() => ({
-  labels: chartLabels.value,
+const chartData = computed<ChartData<'pie', number[], unknown>>(() => ({
+  labels: votingOptions.value,
   datasets: [
     {
       label: 'Stimmen',
