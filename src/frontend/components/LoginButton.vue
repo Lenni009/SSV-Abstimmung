@@ -28,10 +28,10 @@ async function changeLoginStatus() {
   isLoading.value = true;
   if (!isLoggedIn.value) {
     const { data: url, error } = await client.login.get();
-    isLoading.value = false;
     if (!url) {
       toast.error(errorMessages.loginFailed);
       console.error(error);
+      isLoading.value = false;
       return;
     }
 
