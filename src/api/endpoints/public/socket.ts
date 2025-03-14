@@ -1,10 +1,9 @@
 import { webSocketMessages } from '@/shared/variables/websocket';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
-import { disconnectUser, getUserVoteCreatorStatus } from '../../db';
+import { disconnectUser } from '../../db';
 import { Id } from '@/shared/types/id';
 import { bearer } from '@elysiajs/bearer';
-import { bearerToUserId } from '@/api/helpers/userId';
 
 export const socketEndpoints = new Elysia({ name: 'socket' }).use(bearer()).ws('/ws/:id', {
   body: t.String(),
@@ -17,22 +16,12 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).use(bearer()).ws('
     if (message === webSocketMessages.heartBeatMessage) {
       ws.send(webSocketMessages.heartBeatResponse);
     } else {
-      // only the vote creator can announce start and end
-      if (message === webSocketMessages.start || message === webSocketMessages.end) {
-        const voteId = ws.data.params.id;
-        const bearer = ws.data.bearer;
-        const userId = await bearerToUserId(bearer);
-        if (!userId || voteId <= 0) return;
-        const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
-        if (!isVoteCreator) return;
-      }
       ws.publish(ws.data.params.id.toString(), message);
     }
   },
   close: async (ws) => {
     const voteId = ws.data.params.id;
-    const bearer = ws.data.bearer;
-    const userId = await bearerToUserId(bearer);
+    const userId = 'test'; //FIXME: make this work
     if (userId && voteId > 0) {
       await disconnectUser(voteId, userId);
       ws.publish(ws.data.params.id.toString(), webSocketMessages.user);
