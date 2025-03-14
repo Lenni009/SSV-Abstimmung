@@ -56,7 +56,7 @@ async function assignBlockStatus() {
 }
 
 const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
-  autoConnect: false,
+  immediate: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
