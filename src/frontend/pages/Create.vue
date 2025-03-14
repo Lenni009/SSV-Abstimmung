@@ -168,7 +168,7 @@ async function startVote() {
                 title="Blockieren"
                 @click="requestBlockStatusChange(user)"
               />
-              <span> {{ user.userIndex }}</span>
+              <span> {{ user.userName }}</span>
             </div>
           </div>
         </article>
@@ -188,7 +188,7 @@ async function startVote() {
                 title="Entblocken"
                 @click="requestBlockStatusChange(user)"
               />
-              <span>{{ user.userIndex }}</span>
+              <span>{{ user.userName }}</span>
             </div>
           </div>
         </article>

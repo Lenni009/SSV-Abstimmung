@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, type SQL } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, type SQL, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -284,19 +284,44 @@ export async function getUserVoteStates(voteId: number) {
 
 // get vote metadata
 export async function getVoteMeta(voteId: number) {
-  const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
-  return result.at(0);
+  const result = await db
+    .select({
+      // this is super ugly, but I couldn't get it to work any other way without breaking the rest of the code
+      voteData: { ...voteData, createdBy: users.userName },
+    })
+    .from(voteData)
+    .innerJoin(users, eq(users.userId, voteData.createdBy))
+    .where(eq(voteData.id, voteId));
+  return result.at(0)?.voteData;
 }
 
 // returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
-  const result = await db.select().from(normalVotes).where(eq(normalVotes.voteId, voteId));
+  const result = await db
+    .select({
+      userId: users.userName,
+      agree: normalVotes.agree,
+      disagree: normalVotes.disagree,
+      abstain: normalVotes.abstain,
+    })
+    .from(normalVotes)
+    .innerJoin(users, or(eq(users.userId, normalVotes.userId), isNull(normalVotes.userId)))
+    .where(eq(normalVotes.voteId, voteId));
   return result;
 }
 
 // returns the raw results of a person vote
 export async function getPersonVoteResults(voteId: number) {
-  const result = await db.select().from(personVotes).where(eq(personVotes.voteId, voteId));
+  const result = await db
+    .select({
+      userId: users.userName,
+      vote0: personVotes.vote0,
+      vote1: personVotes.vote1,
+      vote2: personVotes.vote2,
+    })
+    .from(personVotes)
+    .innerJoin(users, or(eq(users.userId, personVotes.userId), isNull(personVotes.userId)))
+    .where(eq(personVotes.voteId, voteId));
   return result;
 }
 
