@@ -21,6 +21,11 @@ const voteResultData = computed(() => {
     'Mögliche Stimmen': potentialVotes.value,
   };
 });
+
+const tableHeaderLabel = computed(() => {
+  if (isSinglePersonVote.value) return options.value[0];
+  return props.isPersonVote ? 'Name' : 'Option';
+});
 </script>
 
 <template>
@@ -30,7 +35,7 @@ const voteResultData = computed(() => {
       <table class="striped">
         <thead>
           <tr>
-            <th>{{ isPersonVote ? 'Name' : 'Option' }}</th>
+            <th>{{ tableHeaderLabel }}</th>
             <th>Stimmen</th>
           </tr>
         </thead>
