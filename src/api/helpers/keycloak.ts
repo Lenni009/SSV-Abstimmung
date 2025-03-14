@@ -6,7 +6,7 @@ import { verifyBearerType } from '../typeGuards/bearer';
 import type { JwtValidation } from '../types/validation';
 
 const KcIntrospectResponse = z.object({
-  isActive: z.boolean(),
+  active: z.boolean(),
 });
 
 /**
@@ -39,7 +39,7 @@ export async function getJwtActiveState(token: string) {
 
   const { data } = KcIntrospectResponse.safeParse(responseData);
 
-  return data?.isActive ?? false;
+  return data?.active ?? false;
 }
 
 /**
@@ -81,7 +81,7 @@ export async function validateJwt(jwt: string): Promise<JwtValidation> {
   return {
     isValid: isTokenValid,
     jwt: isTokenValid ? jwt : null,
-    payload,
+    payload: isTokenValid ? payload : null,
   };
 }
 
