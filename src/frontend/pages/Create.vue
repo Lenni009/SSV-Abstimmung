@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import VoteSharing from '../components/VoteSharing.vue';
-import { computed, onMounted, ref, reactive } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { client, getUsers, getBlockStatusUpdate, getVoteMeta, getPreferredUserNames } from '../helpers/api';
+import { client, getUsers, getBlockStatusUpdate, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
@@ -20,6 +20,7 @@ import ErrorNotFound from './ErrorNotFound.vue';
 import AddButton from '../components/AddButton.vue';
 import LoginButton from '../components/LoginButton.vue';
 import { overrideName } from '../helpers/nameOverride';
+import { useNameMapping } from '../composables/useNameMapping';
 
 const router = useRouter();
 const toast = useToast();
@@ -36,21 +37,20 @@ const voteTitle = ref('');
 const notFound = ref(false);
 
 const connectedUsers = ref<UserObj[]>([]);
-const nameMapping: Record<number, string> = reactive({});
+const indices = computed(() => connectedUsers.value.map(({ userIndex }) => userIndex));
+const { nameMapping } = useNameMapping(indices);
+
+const mappedConnectedUsers = computed(() =>
+  connectedUsers.value.map(({ userIndex, userName, isBlocked }) => ({
+    userName: overrideName(userIndex, nameMapping.value) ?? userName,
+    userIndex,
+    isBlocked,
+  }))
+);
 
 async function updateConnectedUsers() {
   const connectedUsersResponse = await getUsers(voteId.value);
-  if (!connectedUsersResponse) return;
-  const userIndices = connectedUsersResponse.map(({ userIndex }) => userIndex);
-  const data = await getPreferredUserNames(userIndices);
-  if (!data) return;
-  Object.assign(nameMapping, data);
-  const mappedConnectedUsers = connectedUsersResponse.map(({ userIndex, userName, isBlocked }) => ({
-    userName: overrideName(userIndex, nameMapping) ?? userName,
-    userIndex,
-    isBlocked,
-  }));
-  connectedUsers.value = mappedConnectedUsers;
+  if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
 }
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -74,8 +74,8 @@ onMounted(async () => {
   voteTitle.value = voteData.title;
 });
 
-const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
+const validUsers = computed(() => mappedConnectedUsers.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => mappedConnectedUsers.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 

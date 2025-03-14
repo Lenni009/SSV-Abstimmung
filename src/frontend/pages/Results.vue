@@ -6,8 +6,8 @@ import VoteDetails from '../components/VoteDetails.vue';
 import ExportButton from '../components/ExportButton.vue';
 import VoteVerification from '../components/VoteVerification.vue';
 import type { VoteResults } from '@/shared/types/results';
-import { computed, onMounted, reactive, ref } from 'vue';
-import { getPreferredUserNames, getVoteMeta, getVoteResults } from '../helpers/api';
+import { computed, onMounted, ref } from 'vue';
+import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashString } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
@@ -16,13 +16,21 @@ import { voteOptions } from '@/shared/variables/voteOptions';
 import ErrorNotFound from './ErrorNotFound.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import { overrideName } from '../helpers/nameOverride';
+import { useNameMapping } from '../composables/useNameMapping';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
 const results = ref<VoteResults>();
-const nameMapping: Record<number, string> = reactive({});
+const userIndices = computed(() => {
+  if (!results.value) return [];
+  const presentPeopleIndices = results.value.presentPeople.map(({ userIndex }) => userIndex);
+  const voteCreatorIndex = results.value.userIndex;
+  if (!presentPeopleIndices.includes(voteCreatorIndex)) presentPeopleIndices.push(voteCreatorIndex);
+  return presentPeopleIndices;
+});
+const { nameMapping } = useNameMapping(userIndices);
 
 onMounted(async () => {
   isLoading.value ||= true;
@@ -30,21 +38,8 @@ onMounted(async () => {
   // kinda messy, I know, but that's what we have now
   const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
   notFound.value = !voteMeta;
-  if (!resultsResponse || !voteMeta) {
-    isLoading.value = false;
-    return;
-  }
-  results.value = { ...voteMeta, ...resultsResponse };
+  if (resultsResponse && voteMeta) results.value = { ...voteMeta, ...resultsResponse };
   isLoading.value = false;
-
-  const presentPeopleIndices = resultsResponse.presentPeople.map(({ userIndex }) => userIndex);
-  const voteCreatorIndex = voteMeta.userIndex;
-  if (!presentPeopleIndices.includes(voteCreatorIndex)) presentPeopleIndices.push(voteCreatorIndex);
-
-  const data = await getPreferredUserNames(presentPeopleIndices);
-  if (!data) return;
-
-  Object.assign(nameMapping, data);
 });
 
 const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
@@ -62,7 +57,10 @@ const sortedVoteNumbers = computed(() => {
 const sortedPresentPeople = computed(
   () =>
     results.value?.presentPeople
-      .map(({ userIndex, userName }) => ({ userIndex, userName: overrideName(userIndex, nameMapping) ?? userName }))
+      .map(({ userIndex, userName }) => ({
+        userIndex,
+        userName: overrideName(userIndex, nameMapping.value) ?? userName,
+      }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
 // the order of items in the object in this mapping function is important for an array destructure operation in the VoteDetails component!
@@ -71,7 +69,7 @@ const sortedVoteDetails = computed(
     results.value?.voteDetails
       ?.map(({ userIndex, userName, hasVoted, vote }) => ({
         userIndex,
-        userName: overrideName(userIndex, nameMapping) ?? userName,
+        userName: overrideName(userIndex, nameMapping.value) ?? userName,
         hasVoted,
         vote,
       }))
@@ -82,7 +80,7 @@ const sortedResults = computed(() => {
   if (!results.value) return;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
-    createdBy: overrideName(results.value.userIndex, nameMapping) ?? results.value.createdBy,
+    createdBy: overrideName(results.value.userIndex, nameMapping.value) ?? results.value.createdBy,
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
     voteDetails: sortedVoteDetails.value,
