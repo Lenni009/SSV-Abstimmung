@@ -37,8 +37,6 @@ spec:
               value: drizzle
             - name: DB_FILE_NAME
               value: /db/votes.db
-            - name: NODE_ENV
-              value: production
             - name: OIDC_CLIENT_SECRET
               value: $OIDC_CLIENT_SECRET
 
