@@ -13,7 +13,7 @@ const authDataProd: KeyCloakAuthData = [
   'https://keycloak.imn.htwk-leipzig.de/realms/vote',
   'vote',
   clientSecret,
-  'https://vote.fsr.imn.htwk-leipzig.de/callback',
+  'https://vote.fsr.imn.htwk-leipzig.de',
 ];
 
 export const authProvider = 'KeyCloak';
