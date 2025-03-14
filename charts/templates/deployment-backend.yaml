@@ -34,9 +34,11 @@ spec:
           image: "{{ .Values.backend.image.name }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
-              value: drizzle
+              value: {{ .Values.backend.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
-              value: /db/votes.db
+              value: {{ .Values.backend.env.dbFileName }}
+            - name: OIDC_CLIENT_SECRET
+              value: {{ .Values.backend.env.oidcClientSecret }}
 
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
