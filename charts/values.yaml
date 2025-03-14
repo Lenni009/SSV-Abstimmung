@@ -13,7 +13,7 @@ backend:
   env:
     dbMigrationsFolder: "drizzle"
     dbFileName: "/db/votes.db"
-    oidcClientSecret: $OIDC_CLIENT_SECRET
+    oidcClientSecret: "PLACEHOLDER"
 
 frontend:
   name: frontend
