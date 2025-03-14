@@ -18,15 +18,28 @@
 
       <p>Folgende personenbezogenen Daten werden gespeichert:</p>
       <ul>
-        <li>Name</li>
+        <li>Vorname</li>
+        <li>Nachname</li>
+        <li>E-Mail als md5 Hash</li>
       </ul>
 
+      <p>Der Login erfolgt über den Keycloak Server der HTWK über das OpenID Connect Protokoll.</p>
       <p>
-        Für den Login wird der Name übertragen und dauerhaft gespeichert, um später die Person wieder zuordnen zu
-        können. Bei Stimmabgabe wird der Name der Person, sowie die abgegebene Stimme übertragen. Falls die Abstimmung
-        geheim ist, wird der Name nicht mit der Stimme gespeichert. In dem Fall dient die Speicherung dazu, keine
-        doppelten Stimmabgaben zuzulassen. Die gespeicherten Daten sind ausschließlich innerhalb der App einsehbar und
-        werden nicht mit Dritten geteilt. Es werden keine analytischen Daten erhoben.
+        Der Server der App speichert den Namen der Person, um sie später wieder zuordnen zu können. Die E-Mail Adresse
+        wird vor der Speicherung mit dem md5 Algorithmus gehasht und in eine Hexadezimalzahl umgewandelt. Dieser Hash
+        wird nur innerhalb des Servers verwendet und nicht an andere Personen weitergegeben.
+      </p>
+      <p>
+        Bei jeder Anfrage an den Server wird der Token (JWT) des Nutzers übertragen. Dieser enthält den vollständigen
+        Namen, den Benutzernamen, sowie die E-Mail Adresse der Person.
+      </p>
+      <p>
+        Bei geheimen Abstimmungen wird der Name nicht mit der Stimme zusammen gespeichert. In dem Fall dient die
+        Speicherung dazu, keine doppelten Stimmabgaben zuzulassen.
+      </p>
+      <p>
+        Die gespeicherten Daten sind ausschließlich innerhalb der App einsehbar und werden nicht mit Dritten geteilt. Es
+        werden keine analytischen Daten erhoben.
       </p>
 
       <p>
