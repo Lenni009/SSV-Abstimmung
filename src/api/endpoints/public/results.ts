@@ -42,17 +42,14 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
           getCandidates(voteId),
           getPersonVoteResults(voteId),
         ]);
-        return await generateVoteData(personVoteResults, candidates);
+        return generateVoteData(personVoteResults, candidates);
       } else {
         const normalVoteResults = await getNormalVoteResults(voteId);
         const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
-        return await generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
+        return generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
       }
 
-      async function generateVoteData(
-        voteResults: PersonVote[],
-        votingOptions: string[]
-      ): Promise<VoteResultsResponse> {
+      function generateVoteData(voteResults: PersonVote[], votingOptions: string[]): VoteResultsResponse {
         const voteNumbers = generateNumberResults(voteResults);
 
         for (const option of votingOptions) {
@@ -66,7 +63,7 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
         };
 
         if (!isSecret) {
-          const voteDetails = await Promise.all(voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoters)));
+          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoters));
           voteData.voteDetails = voteDetails;
         }
 

@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, type SQL } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -297,13 +297,32 @@ export async function getVoteMeta(voteId: number) {
 
 // returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
-  const result = await db.select().from(normalVotes).where(eq(normalVotes.voteId, voteId));
+  const result = await db
+    .select({
+      userId: users.userName,
+      agree: normalVotes.agree,
+      disagree: normalVotes.disagree,
+      abstain: normalVotes.abstain,
+    })
+    .from(normalVotes)
+    .leftJoin(users, and(eq(normalVotes.userId, users.userId), isNotNull(normalVotes.userId)))
+    .where(eq(normalVotes.voteId, voteId));
   return result;
 }
 
 // returns the raw results of a person vote
 export async function getPersonVoteResults(voteId: number) {
-  const result = await db.select().from(personVotes).where(eq(personVotes.voteId, voteId));
+  const result = await db
+    .select({
+      userId: users.userId,
+      vote0: personVotes.vote0,
+      vote1: personVotes.vote1,
+      vote2: personVotes.vote2,
+    })
+    .from(personVotes)
+    .leftJoin(users, and(eq(personVotes.userId, users.userId), isNotNull(personVotes.userId)))
+
+    .where(eq(personVotes.voteId, voteId));
   return result;
 }
 

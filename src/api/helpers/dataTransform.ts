@@ -1,7 +1,6 @@
 import type { NormalVote, PersonVote } from '@/shared/types/vote';
 import type { VoteResultDetails } from '@/shared/types/results';
 import { voteOptions } from '@/shared/variables/voteOptions';
-import { getUserNameFromId } from '../db';
 
 // gives the amount of occurrences of each option
 export function generateNumberResults(votes: PersonVote[]): Record<string, number> {
@@ -44,11 +43,10 @@ export function convertToPersonVoteStructure(vote: NormalVote): PersonVote {
 
 // gives the vote detail item for a specific user containing data about one specific vote
 // this is only used for public votes. Secret votes will not call this function, but we need to guard for them regardless
-export async function generateDetailItem(vote: PersonVote, autoAbstainVoters: string[]): Promise<VoteResultDetails> {
+export function generateDetailItem(vote: PersonVote, autoAbstainVoters: string[]): VoteResultDetails {
   if (!vote.userId) throw new Error('userId is null on a public vote');
-  const userName = await getUserNameFromId(vote.userId);
   const resultVoteObj: VoteResultDetails = {
-    userId: userName ?? null,
+    userId: vote.userId,
     hasVoted: !autoAbstainVoters.includes(vote.userId),
     vote: [vote.vote0, vote.vote1, vote.vote2],
   };
