@@ -28,3 +28,4 @@ export const chartColours = {
 } as const;
 
 export const normalVoteChartColours = [chartColours.green, chartColours.red, chartColours.grey];
+export const singlePersonChartColours = [chartColours.blue, chartColours.grey];
