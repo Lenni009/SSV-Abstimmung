@@ -63,8 +63,8 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
         };
 
         if (!isSecret) {
-          const autoAbstainVoterNames = autoAbstainVoters.map(({ userName }) => userName);
-          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoterNames));
+          const autoAbstainVoterIds = autoAbstainVoters.map(({ userId }) => userId);
+          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoterIds));
           voteData.voteDetails = voteDetails;
         }
 
