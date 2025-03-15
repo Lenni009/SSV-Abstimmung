@@ -6,7 +6,7 @@ import { validateBearer } from './keycloak';
  * @param email email address to generate the ID from
  * @returns the ID as an 8 digit long hex string
  */
-export const generateUserId = (email: string) => Bun.hash.crc32(email).toString(16).padStart(8, '0');
+export const generateUserId = (email: string) => new Bun.CryptoHasher('sha256').update(email).digest('base64');
 
 /**
  * gets the personal user data for the app from the token

@@ -280,10 +280,10 @@ import TransparencySection from '../components/TransparencySection.vue';
       </p>
       <p>Beim Ausloggen wird der aktuelle Schlüssel deaktiviert.</p>
       <p>
-        Um Personen innerhalb der App eindeutig zu identifizieren, wird die E-Mail Adresse mit dem md5 Algorithmus
-        gehasht, in eine 8-stellige Hexadezimalzahl konvertiert und in der Datenbank neben dem Namen der Person
-        gespeichert. Dadurch werden keine unnötigen privaten Daten direkt gespeichert, allerdings kann die Person
-        trotzdem noch mit relativ wenig Aufwand identifiziert werden.
+        Um Personen innerhalb der App eindeutig zu identifizieren, wird die E-Mail Adresse mit dem SHA256 Algorithmus
+        gehasht und als base64 Zeichenkette (z. B. "mmhc1cXL1Bbxv1aCCSnvX/ex2TmtutXcWT94TFNTYgg=") in der Datenbank
+        neben dem Namen der Person gespeichert. Dadurch werden keine unnötigen privaten Daten direkt gespeichert,
+        allerdings kann die Person trotzdem noch mit relativ wenig Aufwand identifiziert werden.
       </p>
     </TransparencySection>
   </main>
