@@ -18,7 +18,7 @@ const voteResultData = computed(() => {
   if (!isSinglePersonVote.value) return props.voteNumbers;
   return {
     'Erhaltene Stimmen': actualVotes.value,
-    'Mögliche Stimmen': potentialVotes.value,
+    'Erreichbare Stimmen': potentialVotes.value,
   };
 });
 
