@@ -1,6 +1,7 @@
 import { getPreferredUserNames, getVoteMeta } from '@/api/db';
 import { nameOverrides } from '@/api/variables/nameOverrides';
 import { Id } from '@/shared/types/id';
+import { UserPublicId } from '@/shared/types/user';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
 
@@ -18,16 +19,16 @@ export const metaEndpoints = new Elysia({ name: 'meta' })
   )
   .get(
     '/useralias',
-    async ({ query: { indices: userIndices } }) => {
-      const userObjects = await getPreferredUserNames(userIndices);
-      const userMapping = userObjects.map<[number, string]>(({ userIndex, userId }) => [
-        userIndex,
+    async ({ query: { userPublicIds } }) => {
+      const userObjects = await getPreferredUserNames(userPublicIds);
+      const userMapping = userObjects.map<[UserPublicId, string]>(({ userPublicId, userId }) => [
+        userPublicId,
         nameOverrides[userId],
       ]);
       const returnObj = Object.fromEntries(userMapping);
       return returnObj;
     },
     {
-      query: t.Object({ indices: t.Array(t.Number({ minimum: 1 })) }),
+      query: t.Object({ userPublicIds: t.Array(TypeBox(UserPublicId)) }),
     }
   );

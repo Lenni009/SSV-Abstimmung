@@ -1,16 +1,15 @@
 import { toValue, type Reactive, type Ref, ref, watchEffect } from 'vue';
 import { getPreferredUserNames } from '../helpers/api';
+import type { UserPublicId } from '@/shared/types/user';
 
-export function useNameMapping(indices: Ref<number[]> | Reactive<number[]>): {
-  nameMapping: Ref<Record<number, string>>;
-} {
-  const nameMapping = ref<Record<number, string>>({});
+export function useNameMapping(userPublicIds: Ref<UserPublicId[]> | Reactive<UserPublicId[]>) {
+  const nameMapping = ref<Record<UserPublicId, string>>({});
 
   watchEffect(async () => {
-    const indicesValue = toValue(indices);
-    if (!indicesValue.length) return;
+    const publicIds = toValue(userPublicIds);
+    if (!publicIds.length) return;
 
-    const data = await getPreferredUserNames(indicesValue);
+    const data = await getPreferredUserNames(publicIds);
     if (!data) return;
 
     nameMapping.value = data;

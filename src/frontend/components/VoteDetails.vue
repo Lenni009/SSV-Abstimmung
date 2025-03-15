@@ -5,11 +5,6 @@ import { computed } from 'vue';
 const props = defineProps<VoteResults>();
 
 const isPersonVote = computed(() => props.isPersonVote);
-
-// You may be wondering: What is this for?! I hate this!
-// You're totally right. This depends heavily on the order of items in the sortedVoteDetails variable in Results.vue and the generateDetailItem() function in the backend/datatransform file.
-// When this was written, the expected order was as follows: [userIndex, userName, hasVoted, vote]
-const voteMapping = computed(() => props.voteDetails?.map((item) => Object.values(item).flat().slice(1)));
 </script>
 
 <template>
@@ -32,7 +27,7 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
         <tbody v-if="!isSecret">
           <tr
             v-if="!isPersonVote"
-            v-for="[userName, hasVoted, vote] in voteMapping"
+            v-for="{ userName, hasVoted, vote: [vote] } in voteDetails"
           >
             <td>
               <span>{{ userName }}</span>
@@ -46,7 +41,7 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
           </tr>
           <tr
             v-else
-            v-for="[userName, hasVoted, vote0, vote1, vote2] in voteMapping"
+            v-for="{ userName, hasVoted, vote: [vote0, vote1, vote2] } in voteDetails"
           >
             <td>
               <span>{{ userName }}</span>

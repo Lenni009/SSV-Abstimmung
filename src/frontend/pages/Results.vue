@@ -23,14 +23,14 @@ const notFound = ref(false);
 const isLoading = ref(true);
 
 const results = ref<VoteResults>();
-const userIndices = computed(() => {
+const userPublicIds = computed(() => {
   if (!results.value) return [];
-  const presentPeopleIndices = results.value.presentPeople.map(({ userIndex }) => userIndex);
-  const voteCreatorIndex = results.value.userIndex;
-  if (!presentPeopleIndices.includes(voteCreatorIndex)) presentPeopleIndices.push(voteCreatorIndex);
-  return presentPeopleIndices;
+  const presentPeoplePublicIds = results.value.presentPeople.map(({ userPublicId }) => userPublicId);
+  const voteCreatorPublicId = results.value.userPublicId;
+  if (!presentPeoplePublicIds.includes(voteCreatorPublicId)) presentPeoplePublicIds.push(voteCreatorPublicId);
+  return presentPeoplePublicIds;
 });
-const { nameMapping } = useNameMapping(userIndices);
+const { nameMapping } = useNameMapping(userPublicIds);
 
 onMounted(async () => {
   isLoading.value ||= true;
@@ -57,19 +57,18 @@ const sortedVoteNumbers = computed(() => {
 const sortedPresentPeople = computed(
   () =>
     results.value?.presentPeople
-      .map(({ userIndex, userName }) => ({
-        userIndex,
-        userName: overrideName(userIndex, nameMapping.value) ?? userName,
+      .map(({ userPublicId, userName }) => ({
+        userPublicId,
+        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
-// the order of items in the object in this mapping function is important for an array destructure operation in the VoteDetails component!
 const sortedVoteDetails = computed(
   () =>
     results.value?.voteDetails
-      ?.map(({ userIndex, userName, hasVoted, vote }) => ({
-        userIndex,
-        userName: overrideName(userIndex, nameMapping.value) ?? userName,
+      ?.map(({ userPublicId, userName, hasVoted, vote }) => ({
+        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+        userPublicId,
         hasVoted,
         vote,
       }))
@@ -80,7 +79,7 @@ const sortedResults = computed(() => {
   if (!results.value) return;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
-    createdBy: overrideName(results.value.userIndex, nameMapping.value) ?? results.value.createdBy,
+    createdBy: overrideName(results.value.userPublicId, nameMapping.value) ?? results.value.createdBy,
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
     voteDetails: sortedVoteDetails.value,

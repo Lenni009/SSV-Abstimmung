@@ -37,13 +37,13 @@ const voteTitle = ref('');
 const notFound = ref(false);
 
 const connectedUsers = ref<UserObj[]>([]);
-const indices = computed(() => connectedUsers.value.map(({ userIndex }) => userIndex));
-const { nameMapping } = useNameMapping(indices);
+const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId }) => userPublicId));
+const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed(() =>
-  connectedUsers.value.map(({ userIndex, userName, isBlocked }) => ({
-    userName: overrideName(userIndex, nameMapping.value) ?? userName,
-    userIndex,
+  connectedUsers.value.map(({ userPublicId, userName, isBlocked }) => ({
+    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+    userPublicId,
     isBlocked,
   }))
 );
@@ -83,7 +83,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
-    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userIndex, !user.isBlocked);
+    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userPublicId, !user.isBlocked);
     changeBlockStatus(user);
     const isBlocked = await newBlockStatus; // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
@@ -173,7 +173,7 @@ async function startVote() {
           >
             <div
               v-for="user in validUsers"
-              :key="user.userIndex"
+              :key="user.userPublicId"
               class="user-item"
             >
               <BlockButton
@@ -193,7 +193,7 @@ async function startVote() {
           >
             <div
               v-for="user in blockedUsers"
-              :key="user.userIndex"
+              :key="user.userPublicId"
               class="user-item"
             >
               <AddButton

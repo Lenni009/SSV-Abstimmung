@@ -1,9 +1,12 @@
 import { z } from 'zod';
 
+export const UserPublicId = z.string().uuid();
+export type UserPublicId = z.infer<typeof UserPublicId>;
+
 export const UserObj = z.object({
   userName: z.string(),
   isBlocked: z.boolean(),
-  userIndex: z.number().int().positive(),
+  userPublicId: UserPublicId,
 });
 export type UserObj = z.infer<typeof UserObj>;
 

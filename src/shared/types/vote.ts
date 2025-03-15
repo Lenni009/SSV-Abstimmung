@@ -2,23 +2,24 @@ import type { normalVotes, personVotes, voteData } from '@/api/db/schema';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
+import type { UserPublicId } from './user';
 
 type NormalVote = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 type PersonVote = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
 type VoteData = Omit<typeof voteData.$inferSelect, 'id'>;
 
 export interface VoteDataWithIndex extends VoteData {
-  userIndex: number;
+  userPublicId: UserPublicId;
 }
 
 export interface NormalVoteWithIndex extends NormalVote {
   userName: string | null;
-  userIndex: number | null;
+  userPublicId: UserPublicId | null;
 }
 
 export interface PersonVoteWithIndex extends PersonVote {
   userName: string | null;
-  userIndex: number | null;
+  userPublicId: UserPublicId | null;
 }
 
 // submits a normal vote with yes/no/abstain

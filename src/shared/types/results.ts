@@ -1,10 +1,11 @@
+import type { UserPublicId } from './user';
 import type { VoteDataWithIndex } from './vote';
 
 interface PublicUserObj {
   // Firstname Lastname
   userName: string;
   // index in the DB
-  userIndex: number;
+  userPublicId: UserPublicId;
 }
 
 export interface VoteResultDetails extends PublicUserObj {

@@ -4,6 +4,7 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import { treaty } from '@elysiajs/eden';
 import type { App } from '@/api/main';
 import { useJwt } from '../composables/useJwt';
+import type { UserPublicId } from '@/shared/types/user';
 
 const { api: client } = treaty<App>(window.location.origin, {
   headers() {
@@ -53,8 +54,8 @@ export async function getBlockStatus(voteId: number) {
   return isBlocked;
 }
 
-export async function getBlockStatusUpdate(voteId: number, userIndex: number, blockStatus: boolean) {
-  const { data } = await client.block({ id: voteId }).patch({ userIndex, blockStatus });
+export async function getBlockStatusUpdate(voteId: number, userPublicId: UserPublicId, blockStatus: boolean) {
+  const { data } = await client.block({ id: voteId }).patch({ userPublicId, blockStatus });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
@@ -148,8 +149,8 @@ export async function getNotification() {
   return data;
 }
 
-export async function getPreferredUserNames(indices: number[]) {
-  const { data } = await client.useralias.get({ query: { indices } });
+export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
+  const { data } = await client.useralias.get({ query: { userPublicIds } });
 
   if (!data) {
     toast.error(errorMessages.userNameMappingFailed);
