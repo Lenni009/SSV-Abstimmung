@@ -20,7 +20,7 @@ URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
 const createVoterList = ({ presentPeople }: VoteResults) => `Anwesende Stimmberechtigte:
-  ${presentPeople.join('\n')}`;
+  ${presentPeople.map((person) => person.userName).join('\n')}`;
 
 // 0123456789abcdef
 const createResultsHash = (
