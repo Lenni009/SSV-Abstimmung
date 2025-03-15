@@ -38,13 +38,15 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
       if (connections[userId].size === 1) {
         // delete whole object to save memory
         delete connections[userId];
+
+        // if it was the last connection for that user, also set them to disconnected in the DB
+        const userExistsForVote = await getUserExistsForVote(voteId, userId);
+        if (userExistsForVote && voteId > 0) {
+          await disconnectUser(voteId, userId);
+          ws.publishText(ws.data.params.id.toString(), webSocketMessages.user);
+        }
       } else {
         connections[userId].delete(socketId);
-      }
-      const userExistsForVote = await getUserExistsForVote(voteId, userId);
-      if (userExistsForVote && voteId > 0) {
-        await disconnectUser(voteId, userId);
-        ws.publishText(ws.data.params.id.toString(), webSocketMessages.user);
       }
     }
     ws.unsubscribe(ws.data.params.id.toString());
