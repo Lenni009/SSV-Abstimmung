@@ -6,7 +6,7 @@ import type { VoteDataResponse } from '@/shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import { useRouter } from 'vue-router';
-import { getWebSocketUrl } from '../helpers/websocket';
+import { buildSocketAuthMessage, getWebSocketUrl } from '../helpers/websocket';
 import { useAuthState } from '../composables/useAuthState';
 import PersonVote from '../components/PersonVote.vue';
 import NormalVote from '../components/NormalVote.vue';
@@ -56,20 +56,16 @@ async function assignBlockStatus() {
   if (blockStatus !== undefined) isBlocked.value = blockStatus;
 }
 
-// adding the token as query param is not exactly nice.
-// TODO: find a better way
-const socketUrl = computed(() =>
-  isLoggedIn.value ? `${getWebSocketUrl(voteId.value)}?token=${accessToken.value}` : undefined
-);
-
-const { send, open } = useWebSocket(socketUrl, {
+const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
   immediate: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
+    responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
     isLoading.value = true;
+    send(buildSocketAuthMessage(accessToken.value));
     await Promise.all([assignVoteData(), connectToVote(voteId.value)]);
     await assignBlockStatus();
     send(webSocketMessages.user);
