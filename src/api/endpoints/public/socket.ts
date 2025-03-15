@@ -43,12 +43,12 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
         const userExistsForVote = await getUserExistsForVote(voteId, userId);
         if (userExistsForVote && voteId > 0) {
           await disconnectUser(voteId, userId);
-          ws.publishText(ws.data.params.id.toString(), webSocketMessages.user);
+          ws.publishText(voteId.toString(), webSocketMessages.user);
         }
       } else {
         connections[userId].delete(socketId);
       }
     }
-    ws.unsubscribe(ws.data.params.id.toString());
+    ws.unsubscribe(voteId.toString());
   },
 });
