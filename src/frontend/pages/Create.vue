@@ -57,6 +57,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
+    responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: updateConnectedUsers,
   onMessage: (_ws, { data }) => {
@@ -74,8 +75,8 @@ onMounted(async () => {
   voteTitle.value = voteData.title;
 });
 
-const validUsers = computed(() => mappedConnectedUsers.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => mappedConnectedUsers.value.filter((item) => item.isBlocked));
+const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 

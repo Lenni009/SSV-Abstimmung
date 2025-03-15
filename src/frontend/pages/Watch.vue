@@ -66,6 +66,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
+    responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: assignVoteMeta,
   onMessage: (_ws, { data }) => {
