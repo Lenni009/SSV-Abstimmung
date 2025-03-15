@@ -6,7 +6,7 @@ export async function hashString(inputString: string) {
 
   // Use the subtle crypto API to perform a SHA256 Sum of the file's
   // Array Buffer. The resulting hash is stored in an array buffer
-  const hashAsArrayBuffer = await crypto.subtle.digest('SHA-1', byteArray);
+  const hashAsArrayBuffer = await crypto.subtle.digest('SHA-256', byteArray);
 
   // To display it as a string we will get the hexadecimal value of
   // each byte of the array buffer. This gets us an array where each byte
