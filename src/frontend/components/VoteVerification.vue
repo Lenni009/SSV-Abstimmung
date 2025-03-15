@@ -22,7 +22,7 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
         type="text"
       />
     </label>
-    <p class="m-0 vote-hash">Hash dieser Abstimmung: {{ resultsHash }}</p>
+    <p class="m-0 vote-hash">Berechneter Hash dieser Abstimmung: {{ resultsHash }}</p>
   </article>
 </template>
 
