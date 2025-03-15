@@ -11,7 +11,7 @@ export const errorMessages = {
   voteCreationFailed: 'Abstimmung konnte nicht erstellt werden',
   blockStatusRequestFailed: 'Block-Status konnte nicht abgefragt werden',
   serverConnectionFailed: 'Verbindung zum Server fehlgeschlagen',
-  participantsListLoadFailed: 'Teilnehmerliste konnte nicht geladen werden',
+  participantsListLoadFailed: 'Liste der Teilnehmenden konnte nicht geladen werden',
   voteFailed: 'Stimmabgabe fehlgeschlagen',
   metaFailed: 'Metadaten konnten nicht geladen werden',
   voteCountFailed: 'Stimmzahlen konnten nicht geladen werden',
