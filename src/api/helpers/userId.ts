@@ -1,5 +1,6 @@
 import { UserData } from '@/shared/types/user';
 import { validateBearer } from './keycloak';
+import type { Connections } from '../types/socket';
 
 /**
  * Hashes the given email to a 32-bit number, converts that to a hex number and makes it 8 digits long
@@ -35,4 +36,10 @@ export async function bearerToUserId(bearer: unknown) {
   const { payload } = await validateBearer(bearer);
   const userId = getUserIdFromToken(payload);
   return userId;
+}
+
+export function findUserIdFromConnection(socketId: string, connections: Connections) {
+  const connectionItems = Object.entries(connections);
+  const userConnection = connectionItems.find((item) => item[1]?.has(socketId));
+  return userConnection?.[0];
 }
