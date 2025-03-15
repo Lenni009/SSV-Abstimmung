@@ -43,6 +43,13 @@
       "when": 1741876645205,
       "tag": "0005_serious_ozymandias",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1742033859325,
+      "tag": "0006_wealthy_zemo",
+      "breakpoints": true
     }
   ]
 }

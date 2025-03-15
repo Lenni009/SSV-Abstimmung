@@ -45,8 +45,8 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResults) {
   return `Detaillierte Ergebnisse:
   Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? amountOfValidVotes : 1)}
     ${voteDetails
-      .map(({ userId, vote, hasVoted }) => [
-        userId,
+      .map(({ userName, vote, hasVoted }) => [
+        userName,
         ...vote.slice(0, isPersonVote ? amountOfValidVotes - 1 : 1),
         hasVoted ? '' : '(nicht abgestimmt)',
       ])

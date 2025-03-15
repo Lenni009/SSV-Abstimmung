@@ -1,0 +1,518 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "565d09f6-14b3-48a2-9b90-e94a1146125f",
+  "prevId": "a6df07ff-fc9f-41d7-a3b0-b5e177b3266b",
+  "tables": {
+    "normal_votes": {
+      "name": "normal_votes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vote_id": {
+          "name": "vote_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agree": {
+          "name": "agree",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "disagree": {
+          "name": "disagree",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "abstain": {
+          "name": "abstain",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "normal_votes_userId_voteId_unique": {
+          "name": "normal_votes_userId_voteId_unique",
+          "columns": [
+            "user_id",
+            "vote_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "normal_votes_user_id_users_user_id_fk": {
+          "name": "normal_votes_user_id_users_user_id_fk",
+          "tableFrom": "normal_votes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "normal_votes_vote_id_vote_data_id_fk": {
+          "name": "normal_votes_vote_id_vote_data_id_fk",
+          "tableFrom": "normal_votes",
+          "tableTo": "vote_data",
+          "columnsFrom": [
+            "vote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "person_votes": {
+      "name": "person_votes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vote_id": {
+          "name": "vote_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "vote0": {
+          "name": "vote0",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vote1": {
+          "name": "vote1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vote2": {
+          "name": "vote2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "person_votes_userId_voteId_unique": {
+          "name": "person_votes_userId_voteId_unique",
+          "columns": [
+            "user_id",
+            "vote_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "person_votes_user_id_users_user_id_fk": {
+          "name": "person_votes_user_id_users_user_id_fk",
+          "tableFrom": "person_votes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "person_votes_vote_id_vote_data_id_fk": {
+          "name": "person_votes_vote_id_vote_data_id_fk",
+          "tableFrom": "person_votes",
+          "tableTo": "vote_data",
+          "columnsFrom": [
+            "vote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "person_votes_vote0_vote_candidates_candidate_fk": {
+          "name": "person_votes_vote0_vote_candidates_candidate_fk",
+          "tableFrom": "person_votes",
+          "tableTo": "vote_candidates",
+          "columnsFrom": [
+            "vote0"
+          ],
+          "columnsTo": [
+            "candidate"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "person_votes_vote1_vote_candidates_candidate_fk": {
+          "name": "person_votes_vote1_vote_candidates_candidate_fk",
+          "tableFrom": "person_votes",
+          "tableTo": "vote_candidates",
+          "columnsFrom": [
+            "vote1"
+          ],
+          "columnsTo": [
+            "candidate"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "person_votes_vote2_vote_candidates_candidate_fk": {
+          "name": "person_votes_vote2_vote_candidates_candidate_fk",
+          "tableFrom": "person_votes",
+          "tableTo": "vote_candidates",
+          "columnsFrom": [
+            "vote2"
+          ],
+          "columnsTo": [
+            "candidate"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "user_votes": {
+      "name": "user_votes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "vote_id": {
+          "name": "vote_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_connected": {
+          "name": "is_connected",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "is_entitled": {
+          "name": "is_entitled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "has_voted": {
+          "name": "has_voted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_blocked": {
+          "name": "is_blocked",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "user_votes_userId_voteId_unique": {
+          "name": "user_votes_userId_voteId_unique",
+          "columns": [
+            "user_id",
+            "vote_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "user_votes_user_id_users_user_id_fk": {
+          "name": "user_votes_user_id_users_user_id_fk",
+          "tableFrom": "user_votes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "user_votes_vote_id_vote_data_id_fk": {
+          "name": "user_votes_vote_id_vote_data_id_fk",
+          "tableFrom": "user_votes",
+          "tableTo": "vote_data",
+          "columnsFrom": [
+            "vote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_name": {
+          "name": "user_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "users_userId_unique": {
+          "name": "users_userId_unique",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "vote_candidates": {
+      "name": "vote_candidates",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "vote_id": {
+          "name": "vote_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "candidate": {
+          "name": "candidate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "vote_candidates_voteId_candidate_unique": {
+          "name": "vote_candidates_voteId_candidate_unique",
+          "columns": [
+            "vote_id",
+            "candidate"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "vote_candidates_vote_id_vote_data_id_fk": {
+          "name": "vote_candidates_vote_id_vote_data_id_fk",
+          "tableFrom": "vote_candidates",
+          "tableTo": "vote_data",
+          "columnsFrom": [
+            "vote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "vote_data": {
+      "name": "vote_data",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "board": {
+          "name": "board",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_person_vote": {
+          "name": "is_person_vote",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_secret": {
+          "name": "is_secret",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "has_started": {
+          "name": "has_started",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_closed": {
+          "name": "is_closed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "vote_data_created_by_users_user_id_fk": {
+          "name": "vote_data_created_by_users_user_id_fk",
+          "tableFrom": "vote_data",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "user_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

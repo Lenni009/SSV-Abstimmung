@@ -1,7 +1,7 @@
 import { Elysia, t } from 'elysia';
 import {
   getUserBlockStatus,
-  getUserIdFromIndex,
+  getUserIdFromPublicId,
   getUserVoteCreatorStatus,
   getVoteStartedStatus,
   setBlockStatus,
@@ -10,6 +10,7 @@ import { Id } from '@/shared/types/id';
 import { TypeBox } from '@sinclair/typemap';
 import { bearer } from '@elysiajs/bearer';
 import { bearerToUserId } from '@/api/helpers/userId';
+import { UserPublicId } from '@/shared/types/user';
 
 export const blockEndpoints = new Elysia({ name: 'block' })
   .use(bearer())
@@ -27,13 +28,13 @@ export const blockEndpoints = new Elysia({ name: 'block' })
   )
   .patch(
     '/block/:id',
-    async ({ params: { id: voteId }, body: { userIndex, blockStatus }, bearer, error }) => {
+    async ({ params: { id: voteId }, body: { userPublicId, blockStatus }, bearer, error }) => {
       const userId = await bearerToUserId(bearer);
       if (!userId) return error('Unauthorized');
       const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
         getUserVoteCreatorStatus(voteId, userId),
         getVoteStartedStatus(voteId),
-        getUserIdFromIndex(userIndex),
+        getUserIdFromPublicId(userPublicId),
       ]);
       if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
       if (!blockUserId) return error('Not Found');
@@ -41,7 +42,7 @@ export const blockEndpoints = new Elysia({ name: 'block' })
       return { isBlocked };
     },
     {
-      body: t.Object({ userIndex: t.Number({ minimum: 1 }), blockStatus: t.Boolean() }),
+      body: t.Object({ userPublicId: TypeBox(UserPublicId), blockStatus: t.Boolean() }),
       params: TypeBox(Id),
     }
   );

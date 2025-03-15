@@ -19,6 +19,8 @@ import ErrorForbidden from './ErrorForbidden.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import AddButton from '../components/AddButton.vue';
 import LoginButton from '../components/LoginButton.vue';
+import { overrideName } from '../helpers/nameOverride';
+import { useNameMapping } from '../composables/useNameMapping';
 
 const router = useRouter();
 const toast = useToast();
@@ -35,6 +37,16 @@ const voteTitle = ref('');
 const notFound = ref(false);
 
 const connectedUsers = ref<UserObj[]>([]);
+const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId }) => userPublicId));
+const { nameMapping } = useNameMapping(userPublicIds);
+
+const mappedConnectedUsers = computed(() =>
+  connectedUsers.value.map(({ userPublicId, userName, isBlocked }) => ({
+    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+    userPublicId,
+    isBlocked,
+  }))
+);
 
 async function updateConnectedUsers() {
   const connectedUsersResponse = await getUsers(voteId.value);
@@ -62,8 +74,8 @@ onMounted(async () => {
   voteTitle.value = voteData.title;
 });
 
-const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
+const validUsers = computed(() => mappedConnectedUsers.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => mappedConnectedUsers.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 
@@ -71,7 +83,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
-    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userIndex, !user.isBlocked);
+    const newBlockStatus = getBlockStatusUpdate(voteId.value, user.userPublicId, !user.isBlocked);
     changeBlockStatus(user);
     const isBlocked = await newBlockStatus; // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
@@ -161,7 +173,7 @@ async function startVote() {
           >
             <div
               v-for="user in validUsers"
-              :key="user.userIndex"
+              :key="user.userPublicId"
               class="user-item"
             >
               <BlockButton
@@ -181,7 +193,7 @@ async function startVote() {
           >
             <div
               v-for="user in blockedUsers"
-              :key="user.userIndex"
+              :key="user.userPublicId"
               class="user-item"
             >
               <AddButton

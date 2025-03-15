@@ -10,7 +10,7 @@ import {
 } from '../../db';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '../../helpers/dataTransform';
 import { voteOptions } from '@/shared/variables/voteOptions';
-import { VoteObject, type PersonVote } from '@/shared/types/vote';
+import { VoteObject, type PersonVoteWithIndex } from '@/shared/types/vote';
 import type { VoteResultsResponse } from '@/shared/types/results';
 import { QueryObject } from '@/shared/types/voteList';
 import { TypeBox } from '@sinclair/typemap';
@@ -49,7 +49,7 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
         return generateVoteData(transformedNormalVoteResults, Object.values(voteOptions));
       }
 
-      function generateVoteData(voteResults: PersonVote[], votingOptions: string[]): VoteResultsResponse {
+      function generateVoteData(voteResults: PersonVoteWithIndex[], votingOptions: string[]): VoteResultsResponse {
         const voteNumbers = generateNumberResults(voteResults);
 
         for (const option of votingOptions) {
@@ -63,7 +63,8 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
         };
 
         if (!isSecret) {
-          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoters));
+          const autoAbstainVoterNames = autoAbstainVoters.map(({ userName }) => userName);
+          const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoterNames));
           voteData.voteDetails = voteDetails;
         }
 

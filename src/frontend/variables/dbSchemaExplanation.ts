@@ -209,9 +209,9 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     fields: [
       {
         name: 'id',
-        type: 'Zahl',
+        type: 'Wort',
         description:
-          'Eindeutige Identifikation der Zeile in der Tabelle. Wenn Informationen mit anderen Personen geteilt werden, wird diese Zahl genutzt.',
+          'Eindeutige Identifikation der Zeile in der Tabelle. Nutzt eine zufällige UUIDv7 (z. B. "0192ce11-26d5-7dc3-9305-1426de888c5a"). Wenn Informationen mit anderen Personen geteilt werden, wird dieses Feld genutzt.',
       },
       {
         name: 'userName',

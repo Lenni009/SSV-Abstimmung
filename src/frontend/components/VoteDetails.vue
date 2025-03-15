@@ -5,8 +5,6 @@ import { computed } from 'vue';
 const props = defineProps<VoteResults>();
 
 const isPersonVote = computed(() => props.isPersonVote);
-
-const voteMapping = computed(() => props.voteDetails?.map((item) => Object.values(item).flat()));
 </script>
 
 <template>
@@ -29,10 +27,10 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
         <tbody v-if="!isSecret">
           <tr
             v-if="!isPersonVote"
-            v-for="[userId, hasVoted, vote] in voteMapping"
+            v-for="{ userName, hasVoted, vote: [vote] } in voteDetails"
           >
             <td>
-              <span>{{ userId }}</span>
+              <span>{{ userName }}</span>
               <span
                 v-if="!hasVoted"
                 class="text-italic not-voted"
@@ -43,10 +41,10 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
           </tr>
           <tr
             v-else
-            v-for="[userId, hasVoted, vote0, vote1, vote2] in voteMapping"
+            v-for="{ userName, hasVoted, vote: [vote0, vote1, vote2] } in voteDetails"
           >
             <td>
-              <span>{{ userId }}</span>
+              <span>{{ userName }}</span>
               <span
                 v-if="!hasVoted"
                 class="text-italic not-voted"
@@ -59,8 +57,8 @@ const voteMapping = computed(() => props.voteDetails?.map((item) => Object.value
           </tr>
         </tbody>
         <tbody v-else>
-          <tr v-for="person in presentPeople">
-            <td>{{ person }}</td>
+          <tr v-for="{ userName } in presentPeople">
+            <td>{{ userName }}</td>
           </tr>
         </tbody>
       </table>

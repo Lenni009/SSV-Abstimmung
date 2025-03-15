@@ -1,17 +1,17 @@
 import { z } from 'zod';
 
+export const UserPublicId = z.string().uuid();
+export type UserPublicId = z.infer<typeof UserPublicId>;
+
 export const UserObj = z.object({
   userName: z.string(),
   isBlocked: z.boolean(),
-  userIndex: z.number().int().positive(),
+  userPublicId: UserPublicId,
 });
 export type UserObj = z.infer<typeof UserObj>;
 
-export const ConnectedUser = z.object({
+export const ConnectedUser = UserObj.extend({
   userId: z.string(),
-  userIndex: z.number(),
-  userName: z.string(),
-  isBlocked: z.boolean(),
 });
 export type ConnectedUser = z.infer<typeof ConnectedUser>;
 
