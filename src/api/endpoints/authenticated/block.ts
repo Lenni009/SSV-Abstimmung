@@ -28,7 +28,7 @@ export const blockEndpoints = new Elysia({ name: 'block' })
   )
   .patch(
     '/block/:id',
-    async ({ params: { id: voteId }, body: { userPublicId, blockStatus }, bearer, error }) => {
+    async ({ params: { id: voteId }, body: { userPublicId, newBlockStatus }, bearer, error }) => {
       const userId = await bearerToUserId(bearer);
       if (!userId) return error('Unauthorized');
       const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
@@ -38,11 +38,11 @@ export const blockEndpoints = new Elysia({ name: 'block' })
       ]);
       if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
       if (!blockUserId) return error('Not Found');
-      const isBlocked = await setBlockStatus(voteId, blockUserId, blockStatus);
+      const isBlocked = await setBlockStatus(voteId, blockUserId, newBlockStatus);
       return { isBlocked };
     },
     {
-      body: t.Object({ userPublicId: TypeBox(UserPublicId), blockStatus: t.Boolean() }),
+      body: t.Object({ userPublicId: TypeBox(UserPublicId), newBlockStatus: t.Boolean() }),
       params: TypeBox(Id),
     }
   );

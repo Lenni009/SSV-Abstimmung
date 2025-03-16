@@ -31,11 +31,10 @@ const app = new Elysia({ prefix: '/api' })
         return error('Not Found');
       }
 
-      // block user if they just joined and are not in the allow list (and allow list is not empty)
+      // block user if (joining is disabled) OR (they just joined AND are not in the allow list AND allow list is not empty)
       if (
-        entitledPeoplePerBoard[board]?.length &&
-        !userExistsInDb &&
-        !entitledPeoplePerBoard[board]?.includes(userId)
+        !voteMeta.isJoinEnabled ||
+        (!userExistsInDb && entitledPeoplePerBoard[board]?.length && !entitledPeoplePerBoard[board]?.includes(userId))
       ) {
         await setBlockStatus(voteId, userId, true);
       }

@@ -48,9 +48,10 @@ const sortedVoteNumbers = computed(() => {
   if (!results.value) return {};
 
   const isPersonVote = results.value.isPersonVote;
+  // the weird spread syntax here is required because otherwise it would throw a "proxy object cannot be cloned" error
   const sortedVoteNumbers = isPersonVote
-    ? sortObjectByValue(results.value.voteNumbers)
-    : sortObjectBasedOnArray(results.value.voteNumbers, Object.values(voteOptions));
+    ? sortObjectByValue({ ...results.value.voteNumbers })
+    : sortObjectBasedOnArray({ ...results.value.voteNumbers }, Object.values(voteOptions));
   return sortedVoteNumbers;
 });
 

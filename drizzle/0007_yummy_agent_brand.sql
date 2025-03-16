@@ -1,0 +1,1 @@
+ALTER TABLE `vote_data` ADD `join_enabled` integer DEFAULT true NOT NULL;

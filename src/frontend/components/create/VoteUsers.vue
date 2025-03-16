@@ -5,19 +5,21 @@ import { overrideName } from '../../helpers/nameOverride';
 import type { UserObj } from '@/shared/types/user';
 import { useNameMapping } from '../../composables/useNameMapping';
 import { useCloned } from '@vueuse/core';
-import { getBlockStatusUpdate } from '../../helpers/api';
+import { blockUser } from '../../helpers/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';
 import { useVoteId } from '../../composables/useVoteId';
 import BlockButton from '../shared/BlockButton.vue';
 import AddButton from '../shared/AddButton.vue';
+import FreezeJoinToggle from './FreezeJoinToggle.vue';
 
 const toast = useToast();
 const { voteId } = useVoteId();
 
 const props = defineProps<{
   connectedUsers: UserObj[];
+  isJoinEnabled: boolean;
 }>();
 
 const userPublicIds = computed(() => props.connectedUsers.map(({ userPublicId }) => userPublicId));
@@ -41,27 +43,31 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const emit = defineEmits(['block']);
 
 // optimistic rendering for better UX
-const requestBlockStatusChange = async (user: UserObj) => {
+async function requestBlockStatusChange(user: UserObj) {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
     changeBlockStatus(user);
-    const isBlocked = await getBlockStatusUpdate(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
+    const isBlocked = await blockUser(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
     if (isBlocked === !oldBlockStatus) {
       emit('block'); // if client and server agree on the correct state, broadcast the change
     } else {
+      changeBlockStatus(user, isBlocked); // if in doubt, use server state
       toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
   }
-};
+}
 </script>
 
 <template>
   <article class="user-sections">
-    <h3>Teilnehmende</h3>
+    <div class="section-header">
+      <h3>Teilnehmende</h3>
+      <FreezeJoinToggle :join-enabled="isJoinEnabled" />
+    </div>
     <article>
       <h4>Aktiv</h4>
       <div
@@ -107,6 +113,18 @@ const requestBlockStatusChange = async (user: UserObj) => {
 <style scoped>
 .user-sections {
   flex: 1;
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+
+    & > * {
+      margin-block-end: 0;
+    }
+  }
 
   .user-list {
     display: flex;

@@ -1,0 +1,1 @@
+ALTER TABLE `vote_data` RENAME COLUMN "join_enabled" TO "is_join_enabled";

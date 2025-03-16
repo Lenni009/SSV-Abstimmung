@@ -4,7 +4,7 @@ import VoteStarter from '../components/create/VoteStarter.vue';
 import VoteCreateErrors from '../components/create/VoteCreateErrors.vue';
 import VoteUsers from '../components/create/VoteUsers.vue';
 import VoteMetadata from '../components/create/VoteMetadata.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
 import { getUsers, getVoteMeta } from '../helpers/api';
@@ -32,24 +32,27 @@ async function updateConnectedUsers() {
   if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
 }
 
-const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
+const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
+  immediate: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: updateConnectedUsers,
+  onConnected: async () => {
+    const [voteData] = await Promise.all([getVoteMeta(voteId.value), updateConnectedUsers()]);
+    notFound.value = !voteData;
+    isLoading.value = false;
+    if (!voteData) return;
+    voteMeta.value = voteData;
+  },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.user) updateConnectedUsers();
   },
 });
 
-onMounted(async () => {
-  const voteData = await getVoteMeta(voteId.value);
-  notFound.value = !voteData;
-  isLoading.value = false;
-  if (!voteData) return;
-  voteMeta.value = voteData;
+watchEffect(() => {
+  if (isLoggedIn.value) open();
 });
 
 async function startVote() {
@@ -80,6 +83,7 @@ const block = () => send(webSocketMessages.block);
 
         <VoteUsers
           :connected-users
+          :is-join-enabled="voteMeta.isJoinEnabled"
           @block="block"
         />
       </div>
