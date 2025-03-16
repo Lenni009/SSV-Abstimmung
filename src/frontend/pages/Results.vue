@@ -9,7 +9,7 @@ import type { VoteResults } from '@/shared/types/results';
 import { computed, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
-import { hashString } from '../helpers/hash';
+import { hashStringToHex } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
@@ -33,7 +33,6 @@ const userPublicIds = computed(() => {
 const { nameMapping } = useNameMapping(userPublicIds);
 
 onMounted(async () => {
-  isLoading.value ||= true;
   // this is split into two queries so we can properly differentiate between a 404 and 503 error code
   // kinda messy, I know, but that's what we have now
   const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
@@ -42,7 +41,7 @@ onMounted(async () => {
   isLoading.value = false;
 });
 
-const resultsHash = computedAsync(async () => await hashString(JSON.stringify(results.value)), null, { lazy: true });
+const resultsHash = computedAsync(async () => await hashStringToHex(JSON.stringify(results.value)), null);
 
 const sortedVoteNumbers = computed(() => {
   if (!results.value) return {};

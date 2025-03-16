@@ -7,8 +7,10 @@ import { useToast } from 'vue-toastification';
 import { useJwt } from '../composables/useJwt';
 import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../variables/jwt';
-import { useTimestamp, watchThrottled } from '@vueuse/core';
+import { useTimestamp, watchThrottled, computedAsync } from '@vueuse/core';
 import { errorMessages } from '../variables/toastMessages';
+import { hashStringToBase64 } from '../helpers/hash';
+import { nameOverrides } from '@/shared/variables/nameOverrides';
 
 const toast = useToast();
 const { isLoggedIn } = useAuthState();
@@ -16,11 +18,14 @@ const { accessToken, refreshToken } = useJwt();
 
 const isLoading = ref(false);
 
-const userName = computed(() => {
+const userName = computedAsync(async () => {
   if (!accessToken.value) return '';
-  const { name } = decodeJwt(accessToken.value);
-  return typeof name === 'string' ? name : '';
-});
+  const { email, name } = decodeJwt(accessToken.value);
+  if (typeof name !== 'string' || typeof email !== 'string') return '';
+  const mailHash = await hashStringToBase64(email);
+  const preferredUserName = nameOverrides[mailHash] ?? name;
+  return preferredUserName;
+}, '');
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
@@ -78,7 +83,7 @@ watchThrottled(
 <template>
   <button
     :aria-busy="isLoading"
-    :data-tooltip="isLoggedIn ? userName : undefined"
+    :data-tooltip="isLoggedIn && userName && !isLoading ? userName : undefined"
     class="outline login-button"
     data-placement="bottom"
     @click="changeLoginStatus"

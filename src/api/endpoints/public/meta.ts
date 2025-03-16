@@ -1,5 +1,5 @@
 import { getPreferredUserNames, getVoteMeta } from '@/api/db';
-import { nameOverrides } from '@/api/variables/nameOverrides';
+import { nameOverrides } from '@/shared/variables/nameOverrides';
 import { Id } from '@/shared/types/id';
 import { UserPublicId } from '@/shared/types/user';
 import { TypeBox } from '@sinclair/typemap';
