@@ -7,8 +7,11 @@ import { useNameMapping } from '../../composables/useNameMapping';
 import { useCloned } from '@vueuse/core';
 import { getBlockStatusUpdate } from '../../helpers/api';
 import { errorMessages } from '../../variables/toastMessages';
+import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';
 import { useVoteId } from '../../composables/useVoteId';
+import BlockButton from '../shared/BlockButton.vue';
+import AddButton from '../shared/AddButton.vue';
 
 const toast = useToast();
 const { voteId } = useVoteId();
@@ -42,7 +45,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
     changeBlockStatus(user);
-    const isBlocked = await getBlockStatusUpdate(voteId.value, user.userPublicId, !user.isBlocked); // variable to store the actual state on the server
+    const isBlocked = await getBlockStatusUpdate(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
     if (isBlocked === !oldBlockStatus) {
       emit('block'); // if client and server agree on the correct state, broadcast the change
@@ -57,9 +60,10 @@ const requestBlockStatusChange = async (user: UserObj) => {
 </script>
 
 <template>
-  <div class="user-sections">
+  <article class="user-sections">
+    <h3>Teilnehmende</h3>
     <article>
-      <h3>Aktiv</h3>
+      <h4>Aktiv</h4>
       <div
         v-auto-animate="autoAnimateOptions"
         class="user-list"
@@ -79,7 +83,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
     </article>
 
     <article>
-      <h3>Blockiert</h3>
+      <h4>Blockiert</h4>
       <div
         v-auto-animate="autoAnimateOptions"
         class="user-list"
@@ -97,14 +101,13 @@ const requestBlockStatusChange = async (user: UserObj) => {
         </div>
       </div>
     </article>
-  </div>
+  </article>
 </template>
 
 <style scoped>
 .user-sections {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
   flex: 1;
 
   .user-list {
