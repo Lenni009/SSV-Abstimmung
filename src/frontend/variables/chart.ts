@@ -2,6 +2,11 @@ export const chartOptions = {
   responsive: true,
   maintainAspectRatio: true,
   aspectRatio: 2,
+  plugins: {
+    legend: {
+      position: 'bottom',
+    },
+  },
 };
 
 export const barChartOptions = {
