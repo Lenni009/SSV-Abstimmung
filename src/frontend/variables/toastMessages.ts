@@ -22,6 +22,7 @@ export const errorMessages = {
   voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
   notificationsFailed: 'Benachrichtungen konnten nicht geladen werden',
   userNameMappingFailed: 'Namenszuordnung konnte nicht geladen werden',
+  freezeFailed: 'Umschalten fehlgeschlagen',
 };
 
 export const infoMessages = {
