@@ -2,7 +2,7 @@ import { availableBoards } from '@/shared/variables/boards';
 
 type EntitledPeople = Record<(typeof availableBoards)[number], string[]>;
 
-export const entitledPeoplePerBoard: Readonly<Record<string, string[]>> = {
+const entitledPeoplePerBoardEncoded: Readonly<Record<string, string[]>> = {
   StuRa: [],
   'FSR IM': [],
   'FSR Bau': [],
@@ -11,3 +11,7 @@ export const entitledPeoplePerBoard: Readonly<Record<string, string[]>> = {
   'FSR DIT': [],
   'FSR WW': [],
 } satisfies EntitledPeople;
+
+export const entitledPeoplePerBoard: Readonly<Record<string, string[]>> = Object.fromEntries(
+  Object.entries(entitledPeoplePerBoardEncoded).map(([board, ids]) => [board, ids.map(atob)])
+);
