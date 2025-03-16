@@ -11,7 +11,7 @@ defineProps<VoteData>();
 const toast = useToast();
 
 const { voteId } = useVoteId();
-const isLoading = ref(true);
+const isLoading = ref(false);
 
 const emit = defineEmits(['start']);
 
