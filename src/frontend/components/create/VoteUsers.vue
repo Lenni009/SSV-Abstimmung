@@ -12,12 +12,14 @@ import { autoAnimateOptions } from '../../variables/animate';
 import { useVoteId } from '../../composables/useVoteId';
 import BlockButton from '../shared/BlockButton.vue';
 import AddButton from '../shared/AddButton.vue';
+import FreezeJoinToggle from './FreezeJoinToggle.vue';
 
 const toast = useToast();
 const { voteId } = useVoteId();
 
 const props = defineProps<{
   connectedUsers: UserObj[];
+  isJoinEnabled: boolean;
 }>();
 
 const userPublicIds = computed(() => props.connectedUsers.map(({ userPublicId }) => userPublicId));
@@ -41,7 +43,7 @@ const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocke
 const emit = defineEmits(['block']);
 
 // optimistic rendering for better UX
-const requestBlockStatusChange = async (user: UserObj) => {
+async function requestBlockStatusChange(user: UserObj) {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
     changeBlockStatus(user);
@@ -50,18 +52,20 @@ const requestBlockStatusChange = async (user: UserObj) => {
     if (isBlocked === !oldBlockStatus) {
       emit('block'); // if client and server agree on the correct state, broadcast the change
     } else {
+      changeBlockStatus(user, isBlocked); // if in doubt, use server state
       toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
   }
-};
+}
 </script>
 
 <template>
   <article class="user-sections">
     <h3>Teilnehmende</h3>
+    <FreezeJoinToggle :join-enabled="isJoinEnabled" />
     <article>
       <h4>Aktiv</h4>
       <div
