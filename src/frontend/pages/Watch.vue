@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
-import VoteSharing from '../components/VoteSharing.vue';
 import { useVoteId } from '../composables/useVoteId';
 import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
@@ -9,7 +8,9 @@ import { webSocketMessages } from '@/shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
+import VoteSharing from '../components/shared/VoteSharing.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
+import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -117,10 +118,7 @@ function goToResults() {
       <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
-    <article
-      v-if="isLoading"
-      aria-busy="true"
-    ></article>
+    <LoadingPanel v-if="isLoading" />
 
     <article v-else-if="!voteHasStarted">
       <p>Die Abstimmung startet bald.</p>
@@ -186,7 +184,6 @@ function goToResults() {
       <VoteSharing
         v-if="isVoteCreator"
         :url="currentRoute"
-        :vote-id
         title="Abstimmung verfolgen"
       />
     </div>

@@ -1,9 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`BoardInput > should render correctly 1`] = `
-"<label data-v-7677a3cd="" for="board">Gremium:</label>
-<input data-v-7677a3cd="" autocomplete="off" class="board-input" id="board" placeholder="StuRa, FSR <fak>" type="text">
-<transition-stub data-v-7677a3cd="" appear="false" persisted="false" css="true">
+"<label data-v-8a04960c="" for="board">Gremium:</label>
+<input data-v-8a04960c="" autocomplete="off" class="board-input" id="board" placeholder="StuRa, FSR <fak>" type="text">
+<transition-stub data-v-8a04960c="" appear="false" persisted="false" css="true">
   <!--v-if-->
 </transition-stub>"
 `;

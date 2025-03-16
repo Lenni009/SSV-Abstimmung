@@ -1,0 +1,36 @@
+<script setup lang="ts">
+import type { TableObj } from '../../types/metaTable';
+
+defineProps<{
+  tableData: TableObj[];
+}>();
+</script>
+
+<template>
+  <article>
+    <h3>Metadaten</h3>
+    <div class="meta-table">
+      <template v-for="{ heading, value } in tableData">
+        <p>{{ heading }}:</p>
+        <p>{{ value }}</p>
+      </template>
+    </div>
+  </article>
+</template>
+
+<style scoped>
+.meta-table {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0 0.5rem;
+
+  p {
+    margin: 0;
+
+    /* all "heading" items */
+    &:nth-child(2n-1) {
+      --pico-font-weight: 600;
+    }
+  }
+}
+</style>

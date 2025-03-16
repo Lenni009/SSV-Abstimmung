@@ -3,13 +3,15 @@ import { refAutoReset } from '@vueuse/core';
 import QrcodeVue from 'qrcode.vue';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import { useVoteId } from '../../composables/useVoteId';
 
 const props = defineProps<{
-  voteId: number | string;
   url: string;
   title: string;
   titleTag?: string;
 }>();
+
+const { voteId } = useVoteId();
 
 const isCopied = refAutoReset(false, 1500); // NoSonar reset message after 1.5s
 const copyBtnText = computed(() => (isCopied.value ? 'Kopiert!' : 'Kopieren'));

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
-import { client } from '../helpers/api';
-import { useAuthState } from '../composables/useAuthState';
+import { client } from '../../helpers/api';
+import { useAuthState } from '../../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { useJwt } from '../composables/useJwt';
+import { useJwt } from '../../composables/useJwt';
 import { decodeJwt } from 'jose';
-import { expiryTimeRange } from '../variables/jwt';
+import { expiryTimeRange } from '../../variables/jwt';
 import { useTimestamp, watchThrottled, computedAsync } from '@vueuse/core';
-import { errorMessages } from '../variables/toastMessages';
-import { hashStringToBase64 } from '../helpers/hash';
+import { errorMessages } from '../../variables/toastMessages';
+import { hashStringToBase64 } from '../../helpers/hash';
 import { nameOverrides } from '@/shared/variables/nameOverrides';
 
 const toast = useToast();

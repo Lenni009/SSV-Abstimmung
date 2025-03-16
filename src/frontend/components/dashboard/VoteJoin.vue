@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthState } from '../composables/useAuthState';
-import { getVoteMeta } from '../helpers/api';
+import { useAuthState } from '../../composables/useAuthState';
+import { getVoteMeta } from '../../helpers/api';
 import { useToast } from 'vue-toastification';
-import { infoMessages } from '../variables/toastMessages';
+import { infoMessages } from '../../variables/toastMessages';
 
 const router = useRouter();
 const toast = useToast();

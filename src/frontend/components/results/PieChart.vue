@@ -12,7 +12,7 @@ import {
 } from 'chart.js';
 import { computed } from 'vue';
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/frontend/variables/chart';
-import { getRandomColour } from '../helpers/colours';
+import { getRandomColour } from '../../helpers/colours';
 import ChartWrapper from './ChartWrapper.vue';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);

@@ -2,7 +2,7 @@
 import type { VoteResults } from '@/shared/types/results';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 import { computed } from 'vue';
-import { booleanToLanguage } from '../helpers/text';
+import { booleanToLanguage } from '../../helpers/text';
 
 const props = defineProps<VoteResults>();
 
