@@ -4,9 +4,9 @@ import { Elysia, t } from 'elysia';
 import { disconnectUser, getUserExistsForVote } from '../../db';
 import { Id } from '@/shared/types/id';
 import { bearerToUserId, findUserIdFromConnection } from '@/api/helpers/userId';
-import type { Connections } from '@/api/types/socket';
 
-const connections: Connections = {};
+const connections = new Map<string, Set<string>>();
+export type Connections = typeof connections;
 
 export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
   body: t.String(),
@@ -24,8 +24,9 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
       const token = message.split(' ').at(1);
       const userId = await bearerToUserId(token);
       if (!userId) return;
-      connections[userId] ??= new Set();
-      connections[userId].add(ws.id);
+      const connnectionSet = connections.get(userId) ?? new Set<string>();
+      connnectionSet.add(ws.id);
+      connections.set(userId, connnectionSet);
     } else {
       ws.publishText(ws.data.params.id.toString(), message);
     }
@@ -35,9 +36,9 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
     const socketId = ws.id;
     const userId = findUserIdFromConnection(socketId, connections);
     if (userId) {
-      if (connections[userId].size === 1) {
+      if (connections.get(userId)?.size === 1) {
         // delete whole object to save memory
-        delete connections[userId];
+        connections.delete(userId);
 
         // if it was the last connection for that user, also set them to disconnected in the DB
         const userExistsForVote = await getUserExistsForVote(voteId, userId);
@@ -46,7 +47,7 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
           ws.publishText(voteId.toString(), webSocketMessages.user);
         }
       } else {
-        connections[userId].delete(socketId);
+        connections.get(userId)?.delete(socketId);
       }
     }
     ws.unsubscribe(voteId.toString());
