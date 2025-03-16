@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import VoteSharing from '../components/VoteSharing.vue';
+import VoteSharing from '../components/shared/VoteSharing.vue';
+import VoteStarter from '../components/create/VoteStarter.vue';
+import VoteCreateErrors from '../components/create/VoteCreateErrors.vue';
+import VoteUsers from '../components/create/VoteUsers.vue';
+import VoteMetadata from '../components/create/VoteMetadata.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
@@ -7,12 +11,8 @@ import { getUsers, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
-import VoteStarter from '../components/VoteStarter.vue';
 import type { VoteData } from '@/shared/types/vote';
-import VoteCreateErrors from '../components/VoteCreateErrors.vue';
-import VoteUsers from '../components/VoteUsers.vue';
 import type { UserObj } from '@/shared/types/user';
-import VoteMetadata from '../components/VoteMetadata.vue';
 
 const router = useRouter();
 const { voteId } = useVoteId();

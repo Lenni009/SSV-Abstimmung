@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useToast } from 'vue-toastification';
 import { overrideName } from '../../helpers/nameOverride';
 import type { UserObj } from '@/shared/types/user';

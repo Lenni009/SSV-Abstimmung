@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ErrorWrapper from '../components/ErrorWrapper.vue';
+import ErrorWrapper from '../components/shared/ErrorWrapper.vue';
 </script>
 
 <template>

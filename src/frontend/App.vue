@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import PageHeader from './components/PageHeader.vue';
+import PageHeader from './components/shared/PageHeader.vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();

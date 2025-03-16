@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ErrorUnauthorized from '../pages/ErrorUnauthorized.vue';
-import ErrorForbidden from '../pages/ErrorForbidden.vue';
-import ErrorNotFound from '../pages/ErrorNotFound.vue';
-import LoginButton from './LoginButton.vue';
-import LoadingPanel from './LoadingPanel.vue';
+import ErrorForbidden from '@/frontend/pages/ErrorForbidden.vue';
+import ErrorNotFound from '@/frontend/pages/ErrorNotFound.vue';
+import ErrorUnauthorized from '@/frontend/pages/ErrorUnauthorized.vue';
+import LoginButton from '../shared/LoginButton.vue';
+import LoadingPanel from '../shared/LoadingPanel.vue';
 import { useAuthState } from '../../composables/useAuthState';
 import type { VoteData } from '@/shared/types/vote';
 import { useVoteId } from '../../composables/useVoteId';

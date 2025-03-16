@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import ResultsMetadata from '../components/ResultsMetadata.vue';
-import GeneralResults from '../components/GeneralResults.vue';
-import ResultsCharts from '../components/ResultsCharts.vue';
-import VoteDetails from '../components/VoteDetails.vue';
-import ExportButton from '../components/ExportButton.vue';
-import VoteVerification from '../components/VoteVerification.vue';
+import ResultsMetadata from '../components/results/ResultsMetadata.vue';
+import GeneralResults from '../components/results/GeneralResults.vue';
+import ResultsCharts from '../components/results/ResultsCharts.vue';
+import VoteDetails from '../components/results/VoteDetails.vue';
+import ExportButton from '../components/results/ExportButton.vue';
+import VoteVerification from '../components/results/VoteVerification.vue';
 import type { VoteResults } from '@/shared/types/results';
 import { computed, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../helpers/api';
@@ -17,7 +17,7 @@ import ErrorNotFound from './ErrorNotFound.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import { overrideName } from '../helpers/nameOverride';
 import { useNameMapping } from '../composables/useNameMapping';
-import LoadingPanel from '../components/LoadingPanel.vue';
+import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);

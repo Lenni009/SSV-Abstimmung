@@ -5,7 +5,7 @@ import { createVote } from '../../helpers/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../../composables/useAuthState';
-import BlockButton from './BlockButton.vue';
+import BlockButton from '../shared/BlockButton.vue';
 import { autoAnimateOptions } from '../../variables/animate';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { amountOfValidVotes } from '@/shared/variables/vote';
