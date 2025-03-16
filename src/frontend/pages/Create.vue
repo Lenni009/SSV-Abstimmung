@@ -13,9 +13,11 @@ import { webSocketMessages } from '../../shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
 import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';
+import { useAuthState } from '../composables/useAuthState';
 
 const router = useRouter();
 const { voteId } = useVoteId();
+const { isLoggedIn } = useAuthState();
 
 const isLoading = ref(true);
 const notFound = ref(false);
@@ -60,7 +62,7 @@ const block = () => send(webSocketMessages.block);
 
 <template>
   <VoteCreateErrors
-    v-if="isLoading || notFound || !voteMeta"
+    v-if="isLoading || notFound || !isLoggedIn || !voteMeta"
     :is-loading
     :not-found
     :vote-meta
@@ -73,12 +75,14 @@ const block = () => send(webSocketMessages.block);
     />
 
     <div class="main-content">
-      <VoteMetadata v-bind="voteMeta" />
+      <div class="col-left">
+        <VoteMetadata v-bind="voteMeta" />
 
-      <VoteUsers
-        :connected-users
-        @block="block"
-      />
+        <VoteUsers
+          :connected-users
+          @block="block"
+        />
+      </div>
 
       <VoteSharing
         :url="voteUrl"
@@ -93,6 +97,16 @@ const block = () => send(webSocketMessages.block);
 .main-content {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0 1rem;
+
+  & > * {
+    flex: 1;
+    min-width: 300px;
+  }
+
+  .col-left {
+    display: flex;
+    flex-direction: column;
+  }
 }
 </style>
