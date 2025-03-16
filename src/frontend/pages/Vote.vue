@@ -13,6 +13,7 @@ import NormalVote from '../components/NormalVote.vue';
 import ErrorUnauthorized from './ErrorUnauthorized.vue';
 import ErrorNotFound from './ErrorNotFound.vue';
 import LoginButton from '../components/LoginButton.vue';
+import LoadingPanel from '../components/LoadingPanel.vue';
 import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
@@ -122,10 +123,7 @@ function broadcastSubmit() {
   </ErrorUnauthorized>
 
   <main v-else>
-    <article
-      v-if="isLoading"
-      aria-busy="true"
-    ></article>
+    <LoadingPanel v-if="isLoading" />
 
     <article v-else-if="isBlocked">
       <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>

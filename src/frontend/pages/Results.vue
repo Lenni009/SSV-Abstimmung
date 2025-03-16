@@ -17,6 +17,7 @@ import ErrorNotFound from './ErrorNotFound.vue';
 import ErrorForbidden from './ErrorForbidden.vue';
 import { overrideName } from '../helpers/nameOverride';
 import { useNameMapping } from '../composables/useNameMapping';
+import LoadingPanel from '../components/LoadingPanel.vue';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
@@ -132,10 +133,7 @@ const sortedResults = computed(() => {
       >
     </article>
 
-    <article
-      v-else
-      aria-busy="true"
-    ></article>
+    <LoadingPanel v-else />
   </main>
 </template>
 

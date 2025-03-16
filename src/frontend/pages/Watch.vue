@@ -10,6 +10,7 @@ import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
 import ErrorNotFound from './ErrorNotFound.vue';
+import LoadingPanel from '../components/LoadingPanel.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -117,10 +118,7 @@ function goToResults() {
       <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
-    <article
-      v-if="isLoading"
-      aria-busy="true"
-    ></article>
+    <LoadingPanel v-if="isLoading" />
 
     <article v-else-if="!voteHasStarted">
       <p>Die Abstimmung startet bald.</p>
