@@ -54,7 +54,7 @@ export async function getBlockStatus(voteId: number) {
   return isBlocked;
 }
 
-export async function getBlockStatusUpdate(voteId: number, userPublicId: UserPublicId, blockStatus: boolean) {
+export async function blockUser(voteId: number, userPublicId: UserPublicId, blockStatus: boolean) {
   const { data } = await client.block({ id: voteId }).patch({ userPublicId, blockStatus });
 
   if (!data) {

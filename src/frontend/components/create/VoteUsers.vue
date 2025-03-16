@@ -5,7 +5,7 @@ import { overrideName } from '../../helpers/nameOverride';
 import type { UserObj } from '@/shared/types/user';
 import { useNameMapping } from '../../composables/useNameMapping';
 import { useCloned } from '@vueuse/core';
-import { getBlockStatusUpdate } from '../../helpers/api';
+import { blockUser } from '../../helpers/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';
@@ -45,7 +45,7 @@ const requestBlockStatusChange = async (user: UserObj) => {
   const oldBlockStatus = user.isBlocked; // temporary tracking variable
   try {
     changeBlockStatus(user);
-    const isBlocked = await getBlockStatusUpdate(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
+    const isBlocked = await blockUser(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
     if (isBlocked === !oldBlockStatus) {
       emit('block'); // if client and server agree on the correct state, broadcast the change
