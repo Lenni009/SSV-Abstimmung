@@ -247,10 +247,10 @@ export async function getConnectedUsers(voteId: number) {
 }
 
 // block/unblock a user from a vote
-export async function setBlockStatus(voteId: number, userId: string, blockStatus: boolean) {
+export async function setBlockStatus(voteId: number, userId: string, newBlockStatus: boolean) {
   const result = await db
     .update(userVotes)
-    .set({ isBlocked: blockStatus })
+    .set({ isBlocked: newBlockStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
     .returning({ isBlocked: userVotes.isBlocked });
   return result.at(0)?.isBlocked;
@@ -430,4 +430,21 @@ export async function getPreferredUserNames(userPublicIds: string[]) {
     .from(users)
     .where(inArray(users.id, userPublicIds));
   return result;
+}
+
+export async function getVoteJoinStatus(voteId: number) {
+  const result = await db
+    .select({ isJoinEnabled: voteData.isJoinEnabled })
+    .from(voteData)
+    .where(eq(voteData.id, voteId));
+  return result.at(0)?.isJoinEnabled;
+}
+
+export async function toggleVoteJoin(voteId: number, newIsJoinEnabled: boolean) {
+  const result = await db
+    .update(voteData)
+    .set({ isJoinEnabled: newIsJoinEnabled })
+    .where(eq(voteData.id, voteId))
+    .returning({ isJoinEnabled: voteData.isJoinEnabled });
+  return result.at(0)?.isJoinEnabled;
 }
