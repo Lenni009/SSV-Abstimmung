@@ -184,7 +184,6 @@ function goToResults() {
       <VoteSharing
         v-if="isVoteCreator"
         :url="currentRoute"
-        :vote-id
         title="Abstimmung verfolgen"
       />
     </div>
