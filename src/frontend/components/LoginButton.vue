@@ -76,32 +76,23 @@ watchThrottled(
 </script>
 
 <template>
-  <form
-    class="login-wrapper"
-    @submit.prevent="changeLoginStatus"
+  <button
+    :aria-busy="isLoading"
+    :data-tooltip="isLoggedIn ? userName : undefined"
+    class="outline login-button"
+    data-placement="bottom"
+    @click="changeLoginStatus"
   >
-    <button
-      :aria-busy="isLoading"
-      :data-tooltip="isLoggedIn ? userName : undefined"
-      class="outline login-button"
-      data-placement="bottom"
-    >
-      <Icon icon="codicon:account" />
-      <span>{{ loginText }}</span>
-    </button>
-  </form>
+    <Icon icon="codicon:account" />
+    <span>{{ loginText }}</span>
+  </button>
 </template>
 
 <style scoped>
-.login-wrapper {
-  display: inline-flex;
+.login-button {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   margin-inline: auto;
-  gap: 0.5rem;
-
-  .login-button {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
 }
 </style>
