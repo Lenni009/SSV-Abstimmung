@@ -15,6 +15,8 @@ const formattedDate = computed(() => formatTimestamp(props.createdAt));
     <div class="meta-table">
       <p>Titel:</p>
       <p>{{ title }}</p>
+      <p>Gremium:</p>
+      <p>{{ board }}</p>
       <p>Erstellt von:</p>
       <p>{{ createdBy }}</p>
       <p>Erstellt am:</p>
