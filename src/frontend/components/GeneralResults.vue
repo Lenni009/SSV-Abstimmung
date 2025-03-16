@@ -2,6 +2,7 @@
 import type { VoteResults } from '@/shared/types/results';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 import { computed } from 'vue';
+import { booleanToLanguage } from '../helpers/text';
 
 const props = defineProps<VoteResults>();
 
@@ -12,13 +13,13 @@ const isSinglePersonVote = computed(() => options.value.length === 1);
 const potentialVotes = computed(() => props.presentPeople.length * amountOfValidVotes);
 const actualVotes = computed<number>(() => props.voteNumbers[options.value[0]] ?? 0); // quite unsafe access, but should be fine
 const isMoreThanHalf = computed(() => actualVotes.value > potentialVotes.value / 2);
-const moreThanHalfText = computed(() => (isMoreThanHalf.value ? 'Ja' : 'Nein'));
+const moreThanHalfText = computed(() => (booleanToLanguage(isMoreThanHalf.value) ));
 
 const voteResultData = computed(() => {
   if (!isSinglePersonVote.value) return props.voteNumbers;
   return {
     'Erhaltene Stimmen': actualVotes.value,
-    'Mögliche Stimmen': potentialVotes.value,
+    'Erreichbare Stimmen': potentialVotes.value,
   };
 });
 

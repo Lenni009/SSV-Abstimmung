@@ -2,6 +2,7 @@ import type { VoteResults } from '@/shared/types/results';
 import { csvHead, csvSeparator } from '../variables/export';
 import { formatTimestamp } from './time';
 import { amountOfValidVotes } from '@/shared/variables/vote';
+import { booleanToLanguage } from './text';
 
 const createVoteMeta = ({
   isSecret,
@@ -14,13 +15,13 @@ const createVoteMeta = ({
 Gremium${csvSeparator}${board}
 Erstellt von${csvSeparator}${createdBy}
 Erstellt am${csvSeparator}${formatTimestamp(createdAt)}
-Geheim${csvSeparator}${isSecret ? 'Ja' : 'Nein'}
-Vorzeitig beendet${csvSeparator}${autoAbstainAmount ? 'Ja' : 'Nein'}
+Geheim${csvSeparator}${booleanToLanguage(isSecret)}
+Vorzeitig beendet${csvSeparator}${booleanToLanguage(Boolean(autoAbstainAmount))}
 URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
 const createVoterList = ({ presentPeople }: VoteResults) => `Anwesende Stimmberechtigte:
-  ${presentPeople.join('\n')}`;
+  ${presentPeople.map((person) => person.userName).join('\n')}`;
 
 // 0123456789abcdef
 const createResultsHash = (
@@ -29,12 +30,26 @@ const createResultsHash = (
   Verifikationscode:${csvSeparator}${resultsHash}`;
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
-const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount }: VoteResults) => {
+const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount, presentPeople }: VoteResults) => {
   const notVotedRow = `${isPersonVote ? 'A' : 'Davon a'}utomatische Enthaltungen (nicht abgestimmt)${csvSeparator}${autoAbstainAmount}`;
-  return `Ergebnisse:
-  ${Object.entries(voteNumbers)
-    .map((item) => item.join(csvSeparator))
-    .join('\n')}
+  const header = `Ergebnisse:`;
+
+  const voteNumberEntries = Object.entries(voteNumbers);
+  const voteNumberList = voteNumberEntries.map((item) => item.join(csvSeparator)).join('\n');
+  const isSinglePersonVote = voteNumberEntries.length === 1;
+
+  const personName = voteNumberEntries[0][0];
+  const achievedVotes = voteNumberEntries[0][1];
+  const possibleVotes = presentPeople.length * amountOfValidVotes;
+  const isOverHalf = achievedVotes > possibleVotes / 2;
+  const isOverHalfText = booleanToLanguage(isOverHalf);
+  const numbersForSinglePerson = `Name${csvSeparator}${personName}
+  Erhaltene Stimmen${csvSeparator}${achievedVotes}
+  Erreichbare Stimmen${csvSeparator}${possibleVotes}
+  Mehr als 50%${csvSeparator}${isOverHalfText}`;
+
+  return `${header}
+    ${isSinglePersonVote ? numbersForSinglePerson : voteNumberList}
     ${autoAbstainAmount ? notVotedRow : ''}`;
 };
 

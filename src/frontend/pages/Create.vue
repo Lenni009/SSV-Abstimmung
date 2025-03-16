@@ -4,7 +4,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
 import { client, getUsers, getBlockStatusUpdate, getVoteMeta } from '../helpers/api';
-import { useWebSocket } from '@vueuse/core';
+import { useWebSocket, useCloned } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import type { UserObj } from '@/shared/types/user';
 import { getWebSocketUrl } from '../helpers/websocket';
@@ -48,6 +48,8 @@ const mappedConnectedUsers = computed(() =>
   }))
 );
 
+const { cloned } = useCloned(mappedConnectedUsers);
+
 async function updateConnectedUsers() {
   const connectedUsersResponse = await getUsers(voteId.value);
   if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
@@ -75,8 +77,8 @@ onMounted(async () => {
   voteTitle.value = voteData.title;
 });
 
-const validUsers = computed(() => connectedUsers.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => connectedUsers.value.filter((item) => item.isBlocked));
+const validUsers = computed(() => cloned.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => cloned.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 

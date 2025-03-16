@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { formatTimestamp } from '../helpers/time';
 import type { VoteResults } from '@/shared/types/results';
+import { booleanToLanguage } from '../helpers/text';
 
 const props = defineProps<VoteResults>();
 
@@ -19,9 +20,9 @@ const formattedDate = computed(() => formatTimestamp(props.createdAt));
       <p>Erstellt am:</p>
       <p>{{ formattedDate }}</p>
       <p>Geheim:</p>
-      <p>{{ isSecret ? 'Ja' : 'Nein' }}</p>
+      <p>{{ booleanToLanguage(isSecret) }}</p>
       <p>Vorzeitig beendet:</p>
-      <p>{{ autoAbstainAmount ? 'Ja' : 'Nein' }}</p>
+      <p>{{ booleanToLanguage(Boolean(autoAbstainAmount)) }}</p>
     </div>
   </article>
 </template>

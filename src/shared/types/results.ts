@@ -1,5 +1,5 @@
 import type { UserPublicId } from './user';
-import type { VoteDataWithIndex } from './vote';
+import type { VoteData } from './vote';
 
 interface PublicUserObj {
   // Firstname Lastname
@@ -22,4 +22,4 @@ export interface VoteResultsResponse {
   voteDetails?: VoteResultDetails[];
 }
 
-export type VoteResults = VoteDataWithIndex & VoteResultsResponse;
+export type VoteResults = VoteData & VoteResultsResponse;
