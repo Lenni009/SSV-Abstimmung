@@ -41,6 +41,12 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description: 'Ob die Abstimmung geheim ist',
       },
       {
+        name: 'joinEnabled',
+        type: 'Wahr/Falsch',
+        description:
+          'Ob man der Abstimmung noch beitreten kann. Wenn falsch, werden alle neuen Personen automatisch blockiert.',
+      },
+      {
         name: 'hasStarted',
         type: 'Wahr/Falsch',
         description: 'Ob die Abstimmung gestartet wurde',
