@@ -35,7 +35,7 @@ const componentToUse = computed(() => {
   if (!voteData.value) return;
   const { isPersonVote } = voteData.value;
   const voteComponent = defineAsyncComponent<VoteComponent>(
-    () => import(`../components/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+    () => import(`../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
   );
   return voteComponent;
 });
