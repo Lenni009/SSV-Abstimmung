@@ -10,6 +10,7 @@ test:
   script:
     - npm install --omit=dev
     - npm run test-ci
+    - npm run build
 
 include:
   - local: 'charts/ci-build-deploy.yml'
