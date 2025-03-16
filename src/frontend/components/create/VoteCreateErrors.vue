@@ -23,7 +23,7 @@ const { voteId } = useVoteId();
 
   <ErrorNotFound v-else-if="notFound" />
 
-  <ErrorForbidden v-else-if="!voteMeta?.isClosed">
+  <ErrorForbidden v-else-if="voteMeta?.isClosed === true">
     <p>Die Abstimmung ist schon vorbei.</p>
 
     <template #links>
@@ -36,7 +36,7 @@ const { voteId } = useVoteId();
     </template>
   </ErrorForbidden>
 
-  <ErrorForbidden v-else-if="!voteMeta?.hasStarted">
+  <ErrorForbidden v-else-if="voteMeta?.hasStarted === true">
     <p>Die Abstimmung hat bereits angefangen.</p>
 
     <template #links>
