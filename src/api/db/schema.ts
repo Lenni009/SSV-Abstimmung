@@ -7,7 +7,7 @@ export const voteData = sqliteTable('vote_data', {
   board: text().notNull(),
   isPersonVote: integer({ mode: 'boolean' }).notNull(),
   isSecret: integer({ mode: 'boolean' }).notNull(),
-  joinEnabled: integer({ mode: 'boolean' }).notNull().default(true),
+  isJoinEnabled: integer({ mode: 'boolean' }).notNull().default(true),
   hasStarted: integer({ mode: 'boolean' }).notNull().default(false),
   isClosed: integer({ mode: 'boolean' }).notNull().default(false),
   createdBy: text()
