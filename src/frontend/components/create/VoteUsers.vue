@@ -106,8 +106,6 @@ const requestBlockStatusChange = async (user: UserObj) => {
 
 <style scoped>
 .user-sections {
-  display: flex;
-  flex-direction: column;
   flex: 1;
 
   .user-list {
