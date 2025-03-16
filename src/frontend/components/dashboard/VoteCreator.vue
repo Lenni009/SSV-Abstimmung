@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { VoteCreationRequest } from '@/shared/types/vote';
 import { ref } from 'vue';
-import { createVote } from '../helpers/api';
+import { createVote } from '../../helpers/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
-import { useAuthState } from '../composables/useAuthState';
+import { useAuthState } from '../../composables/useAuthState';
 import BlockButton from './BlockButton.vue';
-import { autoAnimateOptions } from '../variables/animate';
+import { autoAnimateOptions } from '../../variables/animate';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 

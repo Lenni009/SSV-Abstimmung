@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { availableBoards } from '../../shared/variables/boards';
-import { client } from '../helpers/api';
-import { formatTimestamp } from '../helpers/time';
+import { availableBoards } from '../../../shared/variables/boards';
+import { client } from '../../helpers/api';
+import { formatTimestamp } from '../../helpers/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
-import { pageSize } from '../../shared/variables/pagination';
+import { pageSize } from '../../../shared/variables/pagination';
 import { VoteObject } from '@/shared/types/vote';
-import { useAuthState } from '../composables/useAuthState';
+import { useAuthState } from '../../composables/useAuthState';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../variables/toastMessages';
+import { errorMessages } from '../../variables/toastMessages';
 import type { QueryObject } from '@/shared/types/voteList';
 
 const breakpoints = useBreakpoints({

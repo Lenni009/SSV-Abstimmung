@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { getNotification } from '../helpers/api';
+import { getNotification } from '../../helpers/api';
 
 const notificationModal = ref<HTMLDialogElement | null>(null);
 const openModal = () => notificationModal.value?.showModal();
