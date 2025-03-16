@@ -10,4 +10,4 @@ export const entitledPeoplePerBoard: Record<string, string[]> = {
   'FSR ING': [],
   'FSR DIT': [],
   'FSR WW': [],
-} satisfies EntitledPeople;
+} as const satisfies EntitledPeople;
