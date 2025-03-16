@@ -80,6 +80,7 @@ const block = () => send(webSocketMessages.block);
 
         <VoteUsers
           :connected-users
+          :is-join-enabled="voteMeta.isJoinEnabled"
           @block="block"
         />
       </div>
