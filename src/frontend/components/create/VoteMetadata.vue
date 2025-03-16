@@ -21,6 +21,10 @@ const tableData = computed<TableObj[]>(() => [
     value: props.createdBy,
   },
   {
+    heading: 'Personenwahl',
+    value: booleanToLanguage(props.isPersonVote),
+  },
+  {
     heading: 'Geheim',
     value: booleanToLanguage(props.isSecret),
   },
