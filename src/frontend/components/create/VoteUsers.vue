@@ -64,8 +64,10 @@ async function requestBlockStatusChange(user: UserObj) {
 
 <template>
   <article class="user-sections">
-    <h3>Teilnehmende</h3>
-    <FreezeJoinToggle :join-enabled="isJoinEnabled" />
+    <div class="section-header">
+      <h3>Teilnehmende</h3>
+      <FreezeJoinToggle :join-enabled="isJoinEnabled" />
+    </div>
     <article>
       <h4>Aktiv</h4>
       <div
@@ -111,6 +113,18 @@ async function requestBlockStatusChange(user: UserObj) {
 <style scoped>
 .user-sections {
   flex: 1;
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+
+    & > * {
+      margin-block-end: 0;
+    }
+  }
 
   .user-list {
     display: flex;

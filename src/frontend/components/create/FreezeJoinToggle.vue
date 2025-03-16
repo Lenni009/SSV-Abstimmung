@@ -32,7 +32,7 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
 </script>
 
 <template>
-  <label>
+  <label class="freeze-toggle">
     <span>Beitritt aktiviert</span>
     <input
       v-model="isJoinEnabled"
@@ -44,3 +44,15 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
     />
   </label>
 </template>
+
+<style scoped>
+.freeze-toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  input {
+    margin: 0;
+  }
+}
+</style>
