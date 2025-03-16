@@ -1,4 +1,4 @@
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
 import {
   closeVote,
   createVote,
@@ -8,8 +8,10 @@ import {
   getConnectedUsers,
   getUserVoteCreatorStatus,
   getVoteMeta,
+  getVoteStartedStatus,
   setEntitlement,
   startVote,
+  toggleVoteJoin,
 } from '../../db';
 import { TypeBox } from '@sinclair/typemap';
 import { Id } from '@/shared/types/id';
@@ -31,6 +33,25 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
     },
     {
       body: TypeBox(VoteCreationRequest),
+    }
+  )
+  .patch(
+    '/freeze/:id',
+    async ({ params: { id: voteId }, body: { newJoinStatus }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+      const [isVoteCreator, hasVoteStarted] = await Promise.all([
+        getUserVoteCreatorStatus(voteId, userId),
+        getVoteStartedStatus(voteId),
+      ]);
+      if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
+
+      const isJoinEnabled = await toggleVoteJoin(voteId, newJoinStatus);
+      return { isJoinEnabled };
+    },
+    {
+      params: TypeBox(Id),
+      body: t.Object({ newJoinStatus: t.Boolean() }),
     }
   )
   .patch(
