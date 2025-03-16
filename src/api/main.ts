@@ -23,7 +23,9 @@ const app = new Elysia({ prefix: '/api' })
 
       const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);
       if (!voteMeta) return error('Not Found');
-      const { board } = voteMeta;
+      const { board, hasStarted, isJoinEnabled } = voteMeta;
+
+      if (hasStarted && !userExistsInDb) return error('Forbidden');
 
       try {
         await connectUser(voteId, userId);
@@ -31,9 +33,9 @@ const app = new Elysia({ prefix: '/api' })
         return error('Not Found');
       }
 
-      // block user if (joining is disabled) OR (they just joined AND are not in the allow list AND allow list is not empty)
+      // block user if (joining is disabled AND the vote hasn't started yet) OR (they just joined AND are not in the allow list AND allow list is not empty)
       if (
-        !voteMeta.isJoinEnabled ||
+        (!isJoinEnabled && !hasStarted) ||
         (!userExistsInDb && entitledPeoplePerBoard[board]?.length && !entitledPeoplePerBoard[board]?.includes(userId))
       ) {
         await setBlockStatus(voteId, userId, true);
