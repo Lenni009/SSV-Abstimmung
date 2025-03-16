@@ -1,6 +1,10 @@
+<script setup lang="ts">
+import ErrorWrapper from '../components/ErrorWrapper.vue';
+</script>
+
 <template>
-  <main class="text-center">
+  <ErrorWrapper>
     <h2>403 - Forbidden!</h2>
     <slot></slot>
-  </main>
+  </ErrorWrapper>
 </template>
