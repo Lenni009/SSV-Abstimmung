@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import ErrorWrapper from '../components/ErrorWrapper.vue';
-import LoginButton from '../components/LoginButton.vue';
 </script>
 
 <template>
