@@ -94,12 +94,14 @@ const sortedResults = computed(() => {
   <ErrorForbidden v-else-if="!results && !isLoading">
     <p>Abstimmung läuft noch.</p>
 
-    <RouterLink
-      :to="`/watch/${voteId}`"
-      role="button"
-      replace
-      >Zuschauen</RouterLink
-    >
+    <template #links>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        replace
+        >Zuschauen</RouterLink
+      >
+    </template>
   </ErrorForbidden>
 
   <main v-else>

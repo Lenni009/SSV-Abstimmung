@@ -108,19 +108,17 @@ function broadcastSubmit() {
 
   <!-- not logged in -->
   <ErrorUnauthorized v-else-if="!isLoggedIn">
-    <article>
-      <p>Bitte logge dich ein, um abzustimmen.</p>
+    <p>Bitte logge dich ein, um abzustimmen. Alternativ kannst du zuschauen.</p>
 
+    <template #links>
       <LoginButton />
-
-      <p>Alternativ kannst du zuschauen:</p>
       <RouterLink
         :to="`/watch/${voteId}`"
         role="button"
         replace
         >Zuschauen</RouterLink
       >
-    </article>
+    </template>
   </ErrorUnauthorized>
 
   <main v-else>

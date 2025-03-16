@@ -124,34 +124,40 @@ async function startVote() {
   <ErrorUnauthorized v-else-if="!isLoggedIn">
     <p>Bitte logge dich ein.</p>
 
-    <LoginButton />
-    <RouterLink
-      role="button"
-      to="/"
-      >Zurück zur Hauptseite</RouterLink
-    >
+    <template #links>
+      <LoginButton />
+      <RouterLink
+        role="button"
+        to="/"
+        >Zurück zur Hauptseite</RouterLink
+      >
+    </template>
   </ErrorUnauthorized>
 
   <ErrorForbidden v-else-if="isClosed">
     <p>Die Abstimmung ist schon vorbei.</p>
 
-    <RouterLink
-      :to="`/results/${voteId}`"
-      role="button"
-      replace
-      >Ergebnisse ansehen</RouterLink
-    >
+    <template #links>
+      <RouterLink
+        :to="`/results/${voteId}`"
+        role="button"
+        replace
+        >Ergebnisse ansehen</RouterLink
+      >
+    </template>
   </ErrorForbidden>
 
   <ErrorForbidden v-else-if="hasStarted">
     <p>Die Abstimmung hat bereits angefangen.</p>
 
-    <RouterLink
-      :to="`/watch/${voteId}`"
-      role="button"
-      replace
-      >Zuschauen</RouterLink
-    >
+    <template #links>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        replace
+        >Zuschauen</RouterLink
+      >
+    </template>
   </ErrorForbidden>
 
   <main v-else>

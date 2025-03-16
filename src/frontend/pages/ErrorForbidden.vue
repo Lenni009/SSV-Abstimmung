@@ -6,5 +6,9 @@ import ErrorWrapper from '../components/ErrorWrapper.vue';
   <ErrorWrapper>
     <h2>403 - Forbidden!</h2>
     <slot></slot>
+
+    <template #links>
+      <slot name="links"></slot>
+    </template>
   </ErrorWrapper>
 </template>
