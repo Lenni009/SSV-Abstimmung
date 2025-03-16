@@ -93,6 +93,5 @@ watchThrottled(
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  margin-inline: auto;
 }
 </style>
