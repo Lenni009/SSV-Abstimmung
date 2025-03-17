@@ -12,7 +12,6 @@ export const socketEndpoints = new Elysia({ name: 'socket' }).ws('/ws/:id', {
   body: t.String(),
   params: TypeBox(Id),
   response: t.String(),
-  query: t.Object({ token: t.Optional(t.String()) }),
   open(ws) {
     ws.subscribe(ws.data.params.id.toString());
   },
