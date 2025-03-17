@@ -1,4 +1,4 @@
-import type { ValueOf } from '@/shared/types/utility';
+import { transformObj } from '../helpers/objectMutation';
 
 export const voteOptions = {
   agree: 'Ja',
@@ -6,9 +6,6 @@ export const voteOptions = {
   abstain: 'Enthaltung',
 } as const;
 
-// TODO: it would be better if a function did this and not a human
-export const invertedVoteOptions: Record<ValueOf<typeof voteOptions>, keyof typeof voteOptions> = {
-  Ja: 'agree',
-  Nein: 'disagree',
-  Enthaltung: 'abstain',
-} as const;
+export const invertedVoteOptions: Readonly<Record<string, string>> = transformObj<string>(voteOptions, (entries) =>
+  entries.map(([key, value]) => [value, key])
+);

@@ -3,6 +3,8 @@ import { computed, reactive, ref } from 'vue';
 import type { PersonVoteSubmission } from '@/shared/types/vote';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
+import Explanation from '../shared/Explanation.vue';
+import ExplanationHeader from '../shared/ExplanationHeader.vue';
 
 defineProps<{
   title: string;
@@ -31,24 +33,43 @@ const voteSubmission: PersonVoteSubmission = reactive({
 
 <template>
   <article>
-    <h2>Abstimmung</h2>
+    <ExplanationHeader>
+      <h2>Abstimmung</h2>
+      <Explanation title="Personenwahl">
+        <p>Bei einer Personenwahl hast du {{ amountOfValidVotes }} Stimmen.</p>
+        <p>
+          Diese Stimmen kannst du auf eine oder mehrere Person verteilen. Du kannst auch mehrere Stimmen an eine Person
+          geben.
+        </p>
+        <p>Du kannst auch weniger als 3 Stimmen abgeben.</p>
+        <p>
+          Wenn nur eine Person zur Wahl steht, muss sie über die Hälfte der erreichbaren Stimmen bekommen um gewählt zu
+          sein.
+        </p>
+        <p>Wenn mehrere Personen zur Wahl stehen, gewinnt die Person mit den meisten Stimmen.</p>
+      </Explanation>
+    </ExplanationHeader>
     <p>
       Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
     </p>
-    <p class="text-bold">{{ title }}</p>
-    <article
-      v-for="candidate in candidates"
-      class="person-vote-card"
-    >
-      <div>{{ candidate }}</div>
-      <div class="vote-boxes">
-        <input
-          v-for="n in amountOfValidVotes"
-          v-model="boxes"
-          :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-          :value="`${candidate}-${n}`"
-          type="checkbox"
-        />
+    <article>
+      <p class="text-bold">{{ title }}</p>
+      <div class="ballot">
+        <div
+          v-for="candidate in candidates"
+          class="person-vote-section"
+        >
+          <div>{{ candidate }}</div>
+          <div class="vote-boxes">
+            <input
+              v-for="n in amountOfValidVotes"
+              v-model="boxes"
+              :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+              :value="`${candidate}-${n}`"
+              type="checkbox"
+            />
+          </div>
+        </div>
       </div>
     </article>
     <SubmitButton
@@ -59,16 +80,22 @@ const voteSubmission: PersonVoteSubmission = reactive({
 </template>
 
 <style scoped>
-.person-vote-card {
+.ballot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: end;
+  flex-direction: column;
+  gap: 1.5rem;
 
-  .vote-boxes {
+  .person-vote-section {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 1rem;
+    align-items: end;
+
+    .vote-boxes {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
   }
 }
 </style>
