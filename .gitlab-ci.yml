@@ -30,6 +30,9 @@ run-tests:
   script:
     - npm install --omit=dev
     - npm run test-ci
+  only:
+    - merge_requests
+    - main
 
 test-build-front:
   image: oven/bun:alpine
@@ -37,6 +40,9 @@ test-build-front:
   script:
     - bun install --frozen-lockfile --production
     - bun run build-front
+  only:
+    - merge_requests
+    - main
 
 test-build-back:
   image: oven/bun:alpine
@@ -44,6 +50,9 @@ test-build-back:
   script:
     - bun install --frozen-lockfile --production
     - bun run build-back
+  only:
+    - merge_requests
+    - main
 
 include:
   - local: 'charts/ci-build-deploy.yml'
