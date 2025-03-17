@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import Explanation from '../shared/Explanation.vue';
+import ExplanationHeader from '../shared/ExplanationHeader.vue';
 
 const props = defineProps<{
   resultsHash: string | null;
@@ -13,7 +14,7 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
 
 <template>
   <article>
-    <div class="verification-heading">
+    <ExplanationHeader>
       <h3>Verifikation</h3>
       <Explanation title="Verifikation">
         <p>Hier kannst du feststellen, ob die Ergebnisse einer früheren Abstimmung auf dem Server verändert wurden.</p>
@@ -35,7 +36,7 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
           übereinstimmen, ist das Ergebnis gültig. Überschriebene Personennamen verändern den Hash nicht.
         </p>
       </Explanation>
-    </div>
+    </ExplanationHeader>
     <label for="verificationCode">Verifikationscode:</label>
     <input
       v-model="userHash"
@@ -49,16 +50,6 @@ const hashesMatch = computed(() => userHash.value === props.resultsHash);
 </template>
 
 <style scoped>
-.verification-heading {
-  display: flex;
-  gap: 1rem;
-  margin-block-end: var(--pico-typography-spacing-vertical);
-
-  & > * {
-    margin: 0;
-  }
-}
-
 .vote-hash {
   font-size: smaller;
 }
