@@ -194,8 +194,8 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         werden, um die Gültigkeit der Ergebnisse zu überprüfen.
       </p>
       <p>
-        Die Metadaten und die Ergebnisse der Abstimmung werden kombiniert und durch einen SHA-256 Hash Algorithmus in eine
-        40-stellige Zeichenfolge konvertiert. Diese Konvertierung kann nicht rückgängig gemacht werden.
+        Die Metadaten und die Ergebnisse der Abstimmung werden kombiniert und durch einen SHA-256 Hash Algorithmus in
+        eine 40-stellige Zeichenfolge konvertiert. Diese Konvertierung kann nicht rückgängig gemacht werden.
       </p>
       <p>
         Die Konvertierung erfolgt vor der Sortierung und Verarbeitung der Daten durch die App, d. h. es werden die rohen
@@ -237,8 +237,8 @@ import TransparencySection from '../components/info/TransparencySection.vue';
 
     <TransparencySection title="Benachrichtigung zu offenen Abstimmungen">
       <p>
-        Es Abstimmungen gibt, in denen man noch nicht abgestimmt hat oder die man noch nicht gestartet oder beebdet hat,
-        bekommt man auf der Startseite der App eine Popup-Benachrichtigung.
+        Wenn es Abstimmungen gibt, in denen man noch nicht abgestimmt hat oder die man noch nicht gestartet oder beendet
+        hat, bekommt man auf der Startseite der App eine Popup-Benachrichtigung.
       </p>
       <p>
         Dafür werden beim Laden der Seite alle noch ausstehenden Abstimmungen nach folgenden Kriterien geladen. Wenn
