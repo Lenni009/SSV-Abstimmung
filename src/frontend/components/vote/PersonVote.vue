@@ -3,6 +3,8 @@ import { computed, reactive, ref } from 'vue';
 import type { PersonVoteSubmission } from '@/shared/types/vote';
 import { amountOfValidVotes } from '@/shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
+import Explanation from '../shared/Explanation.vue';
+import ExplanationHeader from '../shared/ExplanationHeader.vue';
 
 defineProps<{
   title: string;
@@ -31,7 +33,22 @@ const voteSubmission: PersonVoteSubmission = reactive({
 
 <template>
   <article>
-    <h2>Abstimmung</h2>
+    <ExplanationHeader>
+      <h2>Abstimmung</h2>
+      <Explanation title="Personenwahl">
+        <p>Bei einer Personenwahl hast du {{ amountOfValidVotes }} Stimmen.</p>
+        <p>
+          Diese Stimmen kannst du auf eine oder mehrere Person verteilen. Du kannst auch mehrere Stimmen an eine Person
+          geben.
+        </p>
+        <p>Du kannst auch weniger als 3 Stimmen abgeben.</p>
+        <p>
+          Wenn nur eine Person zur Wahl steht, muss sie über die Hälfte der erreichbaren Stimmen bekommen um gewählt zu
+          sein.
+        </p>
+        <p>Wenn mehrere Personen zur Wahl stehen, gewinnt die Person mit den meisten Stimmen.</p>
+      </Explanation>
+    </ExplanationHeader>
     <p>
       Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
     </p>
