@@ -13,6 +13,8 @@ import { useVoteId } from '../../composables/useVoteId';
 import BlockButton from '../shared/BlockButton.vue';
 import AddButton from '../shared/AddButton.vue';
 import FreezeJoinToggle from './FreezeJoinToggle.vue';
+import Explanation from '../shared/Explanation.vue';
+import ExplanationHeader from '../shared/ExplanationHeader.vue';
 
 const toast = useToast();
 const { voteId } = useVoteId();
@@ -65,7 +67,21 @@ async function requestBlockStatusChange(user: UserObj) {
 <template>
   <article class="user-sections">
     <div class="section-header">
-      <h3>Teilnehmende</h3>
+      <ExplanationHeader>
+        <h3>Teilnehmende</h3>
+        <Explanation title="Blockieren">
+          <p>
+            Wenn nicht stimmberechtigte Personen beitreten, können diese hier aus der Abstimmung entfernt werden. Die
+            Blockierung gilt nur für diese Abstimmung, nicht für zukünftige.
+          </p>
+          <p>Blockierte Personen können immer noch zuschauen.</p>
+          <p>
+            Wenn der Beitritt per Schalter deaktiviert wird, werden alle neuen Verbindungen blockiert, inklusive denen
+            von stimmberechtigten Personen wenn sie sich neu verbinden. Bestehende Verbindungen werden nicht
+            beeinträchtigt. Personen können weiterhin manuell blockiert oder entblockt werden.
+          </p>
+        </Explanation>
+      </ExplanationHeader>
       <FreezeJoinToggle :join-enabled="isJoinEnabled" />
     </div>
     <article>
@@ -117,7 +133,7 @@ async function requestBlockStatusChange(user: UserObj) {
   .section-header {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem 1rem;
+    gap: 0.5rem 1rem;
     justify-content: space-between;
     margin-block-end: 1rem;
 
