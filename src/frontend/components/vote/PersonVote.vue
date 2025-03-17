@@ -52,20 +52,24 @@ const voteSubmission: PersonVoteSubmission = reactive({
     <p>
       Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
     </p>
-    <p class="text-bold">{{ title }}</p>
-    <article
-      v-for="candidate in candidates"
-      class="person-vote-card"
-    >
-      <div>{{ candidate }}</div>
-      <div class="vote-boxes">
-        <input
-          v-for="n in amountOfValidVotes"
-          v-model="boxes"
-          :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-          :value="`${candidate}-${n}`"
-          type="checkbox"
-        />
+    <article>
+      <p class="text-bold">{{ title }}</p>
+      <div class="ballot">
+        <div
+          v-for="candidate in candidates"
+          class="person-vote-section"
+        >
+          <div>{{ candidate }}</div>
+          <div class="vote-boxes">
+            <input
+              v-for="n in amountOfValidVotes"
+              v-model="boxes"
+              :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+              :value="`${candidate}-${n}`"
+              type="checkbox"
+            />
+          </div>
+        </div>
       </div>
     </article>
     <SubmitButton
@@ -76,16 +80,22 @@ const voteSubmission: PersonVoteSubmission = reactive({
 </template>
 
 <style scoped>
-.person-vote-card {
+.ballot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: end;
+  flex-direction: column;
+  gap: 1.5rem;
 
-  .vote-boxes {
+  .person-vote-section {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 1rem;
+    align-items: end;
+
+    .vote-boxes {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
   }
 }
 </style>
