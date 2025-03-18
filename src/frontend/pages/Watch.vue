@@ -157,7 +157,7 @@ const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
             <article>
               <header>
                 <button
-                  aria-label="Close"
+                  aria-label="Schließen"
                   class="close"
                   form="confirm-close-form"
                 ></button>

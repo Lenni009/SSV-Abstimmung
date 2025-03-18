@@ -39,7 +39,7 @@ const targetRoute = computed(() => {
     <article>
       <header>
         <button
-          aria-label="Close"
+          aria-label="Schließen"
           class="close"
           form="close-notification-form"
         ></button>

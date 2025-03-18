@@ -64,6 +64,7 @@ function selectItem() {
   <Transition>
     <table
       v-if="isBoardTableVisible && filteredBoards.length"
+      aria-label="Gremien"
       class="combobox-suggestions striped"
     >
       <tbody>

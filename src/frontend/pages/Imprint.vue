@@ -30,6 +30,7 @@ const isDark = useDark();
           Discord:
           <a
             href="https://discord.gg/Z3gcuy7ZB5"
+            rel="noopener"
             target="_blank"
             >HTWK Software Discord Server (Lenni)</a
           >
@@ -38,6 +39,7 @@ const isDark = useDark();
           GitLab:
           <a
             href="https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung"
+            rel="noopener"
             target="_blank"
             >GitLab Repository</a
           >
@@ -60,6 +62,7 @@ const isDark = useDark();
   <footer class="footer">
     <a
       href="https://fsrim.htwk-leipzig.de/der-fachschaftsrat"
+      rel="noopener"
       target="_blank"
     >
       <img

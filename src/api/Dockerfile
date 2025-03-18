@@ -7,7 +7,7 @@ COPY . ./
 RUN bun run build-back --outfile main
 
 # production stage
-FROM debian:stable-slim AS prod
+FROM bitnami/minideb:latest-amd64 AS prod
 
 # copy build files from build container
 COPY --from=build /app/main /main

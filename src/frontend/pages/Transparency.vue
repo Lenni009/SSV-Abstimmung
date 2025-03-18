@@ -16,7 +16,7 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         Der gesamte Source Code ist öffentlich im
         <a
           href="https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung"
-          rel="noopener noreferrer"
+          rel="noopener"
           target="_blank"
           >HTWK GitLab</a
         >
@@ -26,11 +26,14 @@ import TransparencySection from '../components/info/TransparencySection.vue';
     </section>
 
     <TransparencySection title="Datenbank Struktur">
-      <template v-for="table in dbSchemaExplanation">
-        <h4>{{ table.name }}</h4>
+      <template v-for="(table, index) in dbSchemaExplanation">
+        <h4 :id="`table-${index}`">{{ table.name }}</h4>
         <p>{{ table.description }}</p>
         <div class="overflow-auto">
-          <table class="striped">
+          <table
+            :aria-labelledby="`table-${index}`"
+            class="striped"
+          >
             <thead>
               <tr>
                 <th>Name</th>

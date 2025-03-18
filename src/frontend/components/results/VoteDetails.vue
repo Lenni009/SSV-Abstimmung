@@ -9,9 +9,12 @@ const isPersonVote = computed(() => props.isPersonVote);
 
 <template>
   <article>
-    <h3>{{ isSecret ? 'Anwesende Stimmberechtigte' : 'Details' }}</h3>
+    <h3 id="detailHeader">{{ isSecret ? 'Anwesende Stimmberechtigte' : 'Details' }}</h3>
     <div class="overflow-auto">
-      <table class="striped">
+      <table
+        aria-labelledby="detailHeader"
+        class="striped"
+      >
         <thead>
           <tr>
             <th>Name</th>
