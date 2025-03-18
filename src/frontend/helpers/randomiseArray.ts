@@ -1,6 +1,10 @@
 import { getRndIntExclusive } from './randomNumber';
 
-// randomises the order of items in an array
+/**
+ * Randomises the order of items in an array
+ * @param arr The array to shuffle
+ * @returns A new, deep cloned instance of the shuffled array
+ */
 export function randomiseArray<T>(arr: T[]): T[] {
   // cloning the array so we don't mutate the original array
   const orgArray = structuredClone(arr);

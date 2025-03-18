@@ -5,13 +5,16 @@ import { amountOfValidVotes } from '@/shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
+import { randomiseArray } from '@/frontend/helpers/randomiseArray';
 
-defineProps<{
+const props = defineProps<{
   title: string;
   candidates: string[];
 }>();
 
 const emit = defineEmits(['submit']);
+
+const shuffledCandidates = computed(() => randomiseArray(props.candidates));
 
 const boxes = ref<string[]>([]);
 
@@ -56,7 +59,7 @@ const voteSubmission: PersonVoteSubmission = reactive({
       <p class="text-bold">{{ title }}</p>
       <div class="ballot">
         <div
-          v-for="candidate in candidates"
+          v-for="candidate in shuffledCandidates"
           class="person-vote-section"
         >
           <div>{{ candidate }}</div>
