@@ -29,3 +29,6 @@ coverage
 
 *.db
 *.exe
+
+utils/*.txt
+utils/*.json
