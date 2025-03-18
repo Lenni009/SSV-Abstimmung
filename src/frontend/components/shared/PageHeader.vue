@@ -19,7 +19,7 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
         <li><h1 class="m-0">SSV-Abstimmung</h1></li>
       </ul>
       <ul>
-        <li v-if="!isInfoPage">
+        <li>
           <LoginButton />
         </li>
         <li>
