@@ -38,13 +38,13 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
   flex-wrap: wrap-reverse;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .backlink {
     order: 1;
   }
 }
 
-@media (max-width: 450px) {
+@media (max-width: 448px) {
   .action-buttons {
     order: 1;
   }
