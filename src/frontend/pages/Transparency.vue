@@ -150,8 +150,8 @@ import TransparencySection from '../components/info/TransparencySection.vue';
     <TransparencySection title="Personen Blockieren">
       <p>Blockierte Personen können nicht auf die Abstimmungsseite zugreifen und können nur zuschauen.</p>
       <p>
-        Personen werden automatisch durch den Server blockiert, wenn der Beitritt deaktiviert wurde oder sie nicht in der Liste der stimmberechtigten
-        Personen stehen. Falls diese Liste leer ist, wird niemand blockiert.
+        Personen werden automatisch durch den Server blockiert, wenn der Beitritt deaktiviert wurde oder sie nicht in
+        der Liste der stimmberechtigten Personen stehen. Falls diese Liste leer ist, wird niemand blockiert.
       </p>
       <p>
         Wenn eine Person durch die erstellende Person blockiert wird, ändert der Server den Eintrag dieser Person
@@ -284,6 +284,37 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         gehasht und als base64 Zeichenkette (z. B. "mmhc1cXL1Bbxv1aCCSnvX/ex2TmtutXcWT94TFNTYgg=") in der Datenbank
         neben dem Namen der Person gespeichert. Dadurch werden keine unnötigen privaten Daten direkt gespeichert,
         allerdings kann die Person trotzdem noch mit relativ wenig Aufwand identifiziert werden.
+      </p>
+    </TransparencySection>
+
+    <TransparencySection title="Statische Personenlisten">
+      <p>Die App beinhaltet zwei Listen von Personen:</p>
+      <ul>
+        <li>Namensüberschreibungen</li>
+        <li>Stimmberechtigte Personen pro Gremium</li>
+      </ul>
+      <p>
+        Die Liste mit Namensüberschreibungen erlaubt es, bestimmten Personen bestimmte Namen zuzuweisen, falls die
+        Person ihren offiziellen Namen nicht benutzen will. Die Zuweisung erfolgt beim Client, sodass keine
+        Ergebnis-Verifikations-Codes geändert werden.
+      </p>
+      <p>
+        Die Liste mit Stimmberechtigten erlaubt eine automatische Zulassung/Blockierung von Personen bei Abstimmungen.
+      </p>
+      <p>
+        Diese Listen sind statisch und müssen direkt im Quellcode geändert werden. Um in eine dieser Listen aufgenommen
+        zu werden, bitte die eigene HTWK E-Mail Adresse und gegebenenfalls den gewünschten Namen an die im
+        <RouterLink
+          to="/imprint"
+          target="_blank"
+          >Impressum</RouterLink
+        >
+        gelistete verantwortliche Person schicken.
+      </p>
+      <p>
+        Die Listen beinhalten die E-Mail Hashes der Personen, wie sie auch in der Datenbank vorhanden sind. Zum Schutz
+        vor Web-Scrapern und -Crawlern sind die Werte auch zusätzlich noch Base64 kodiert, sodass ein zusätzlicher
+        Schritt nötig ist, um die Daten zu lesen.
       </p>
     </TransparencySection>
   </main>
