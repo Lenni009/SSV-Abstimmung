@@ -3,9 +3,9 @@ import { validateBearer } from './keycloak';
 import type { Connections } from '../endpoints/public/socket';
 
 /**
- * Hashes the given email to a 32-bit number, converts that to a hex number and makes it 8 digits long
+ * Hashes the given email with SHA-256 and returns the base64 representation of the hash
  * @param email email address to generate the ID from
- * @returns the ID as an 8 digit long hex string
+ * @returns the ID as a base64 string, including potential padding "="
  */
 export const generateUserId = (email: string) => new Bun.CryptoHasher('sha256').update(email).digest('base64');
 
