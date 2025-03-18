@@ -50,13 +50,11 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
         getUserVoteStatus(voteId, userId),
       ]);
 
-      if (hasVoted) return error('Conflict');
-
-      if (!voteMeta || !userId) return error('Not Found');
+      if (!voteMeta) return error('Not Found');
       const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
       const isOpen = hasStarted && !isClosed;
-      if (!isOpen || !isAllowedToVote) return error('Forbidden');
+      if (!isOpen || !isAllowedToVote || hasVoted) return error('Forbidden');
 
       if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
         return error('Bad Request');
