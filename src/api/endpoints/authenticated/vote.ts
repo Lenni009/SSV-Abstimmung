@@ -62,12 +62,13 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
         return error('Bad Request');
 
       const userIdToEnterInDB = isSecret ? null : userId;
-      if (voteData.voteType === 'normal') {
-        if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
+      if (voteData.voteType === 'normal' && Object.values(voteOptions).includes(voteData.vote)) {
         await addNormalBallot(voteId, userIdToEnterInDB, voteData);
-      } else {
+      } else if (voteData.voteType === 'person') {
         voteData.votes = voteData.votes.slice(0, amountOfValidVotes).filter(Boolean);
         await addPersonBallot(voteId, userIdToEnterInDB, voteData);
+      } else {
+        return error('Bad Request');
       }
       await setUserVoteStatus(voteId, userId);
       return error('OK');
