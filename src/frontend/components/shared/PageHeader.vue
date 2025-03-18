@@ -19,7 +19,13 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
         <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
       </ul>
       <ul>
-        <li><h1 class="m-0">SSV-Abstimmung</h1></li>
+        <li>
+          <RouterLink
+            class="h1-link"
+            to="/"
+            ><h1 class="m-0">SSV-Abstimmung</h1></RouterLink
+          >
+        </li>
       </ul>
       <ul class="action-buttons">
         <li>
@@ -49,5 +55,9 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
   .action-buttons {
     order: 1;
   }
+}
+
+.h1-link {
+  text-decoration: none;
 }
 </style>
