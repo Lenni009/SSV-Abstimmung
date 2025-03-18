@@ -30,7 +30,10 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         <h4>{{ table.name }}</h4>
         <p>{{ table.description }}</p>
         <div class="overflow-auto">
-          <table class="striped">
+          <table
+            :aria-label="table.name"
+            class="striped"
+          >
             <thead>
               <tr>
                 <th>Name</th>
