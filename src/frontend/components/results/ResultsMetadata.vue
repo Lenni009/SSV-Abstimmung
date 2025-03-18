@@ -30,7 +30,7 @@ const tableData = computed<TableObj[]>(() => [
     value: booleanToLanguage(props.isSecret),
   },
   {
-    heading: 'Geheim',
+    heading: 'Vorzeitig beendet',
     value: booleanToLanguage(Boolean(props.autoAbstainAmount)),
   },
 ]);
