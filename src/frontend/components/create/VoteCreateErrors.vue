@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import ErrorForbidden from '@/frontend/pages/ErrorForbidden.vue';
-import ErrorNotFound from '@/frontend/pages/ErrorNotFound.vue';
-import ErrorUnauthorized from '@/frontend/pages/ErrorUnauthorized.vue';
+import ErrorForbiddenType from '@/frontend/pages/ErrorForbidden.vue';
+import ErrorNotFoundType from '@/frontend/pages/ErrorNotFound.vue';
+import ErrorUnauthorizedType from '@/frontend/pages/ErrorUnauthorized.vue';
 import LoginButton from '../shared/LoginButton.vue';
 import LoadingPanel from '../shared/LoadingPanel.vue';
 import { useAuthState } from '../../composables/useAuthState';
 import type { VoteData } from '@/shared/types/vote';
 import { useVoteId } from '../../composables/useVoteId';
+import { defineAsyncComponent } from 'vue';
 
 defineProps<{
   voteMeta?: VoteData;
@@ -16,6 +17,21 @@ defineProps<{
 
 const { isLoggedIn } = useAuthState();
 const { voteId } = useVoteId();
+
+const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
+  loader: () => import('@/frontend/pages/ErrorNotFound.vue'),
+  loadingComponent: LoadingPanel,
+});
+
+const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
+  loader: () => import('@/frontend/pages/ErrorForbidden.vue'),
+  loadingComponent: LoadingPanel,
+});
+
+const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
+  loader: () => import('@/frontend/pages/ErrorUnauthorized.vue'),
+  loadingComponent: LoadingPanel,
+});
 </script>
 
 <template>

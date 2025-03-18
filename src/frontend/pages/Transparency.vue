@@ -150,7 +150,7 @@ import TransparencySection from '../components/info/TransparencySection.vue';
     <TransparencySection title="Personen Blockieren">
       <p>Blockierte Personen können nicht auf die Abstimmungsseite zugreifen und können nur zuschauen.</p>
       <p>
-        Personen werden automatisch durch den Server blockiert, wenn sie nicht in der Liste der stimmberechtigten
+        Personen werden automatisch durch den Server blockiert, wenn der Beitritt deaktiviert wurde oder sie nicht in der Liste der stimmberechtigten
         Personen stehen. Falls diese Liste leer ist, wird niemand blockiert.
       </p>
       <p>

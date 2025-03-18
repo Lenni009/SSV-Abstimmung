@@ -36,7 +36,7 @@ export type LooseNormalVoteSubmission = z.infer<typeof LooseNormalVoteSubmission
 // submits a ballot for a person
 export const PersonVoteSubmission = z.object({
   voteType: z.literal('person'),
-  votes: z.string().nullable().array().length(amountOfValidVotes),
+  votes: z.string().trim().nonempty().nullable().array().length(amountOfValidVotes),
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 
@@ -50,11 +50,11 @@ export type VoteResponse = z.infer<typeof VoteResponse>;
 
 // data to create a new vote on the server
 export const VoteCreationRequest = z.object({
-  title: z.string(),
-  board: z.string(),
+  title: z.string().trim().nonempty(),
+  board: z.string().trim().nonempty(),
   isSecret: z.boolean(),
   isPersonVote: z.boolean(),
-  candidates: z.string().array(),
+  candidates: z.string().trim().nonempty().array(),
 });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
 
@@ -63,9 +63,9 @@ export type VoteCreationResponse = z.infer<typeof VoteCreationResponse>;
 
 // data that is needed for voting
 export const VoteDataResponse = z.object({
-  title: z.string(),
+  title: z.string().trim().nonempty(),
   isPersonVote: z.boolean(),
-  candidates: z.string().array(),
+  candidates: z.string().trim().nonempty().array(),
   hasStarted: z.boolean(),
   isClosed: z.boolean(),
 });
@@ -73,8 +73,8 @@ export type VoteDataResponse = z.infer<typeof VoteDataResponse>;
 
 export const VoteObject = z.object({
   id: z.number().int().positive(),
-  title: z.string(),
-  board: z.string(),
+  title: z.string().trim().nonempty(),
+  board: z.string().trim().nonempty(),
   timestamp: z.number().int().positive(),
 });
 export type VoteObject = z.infer<typeof VoteObject>;
