@@ -11,7 +11,7 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
 
 <template>
   <header>
-    <nav>
+    <nav class="nav-wrapper">
       <ul v-if="isInfoPage">
         <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
       </ul>
@@ -29,3 +29,9 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
     </nav>
   </header>
 </template>
+
+<style scoped>
+.nav-wrapper {
+  flex-wrap: wrap-reverse;
+}
+</style>
