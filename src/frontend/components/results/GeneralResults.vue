@@ -13,7 +13,7 @@ const isSinglePersonVote = computed(() => options.value.length === 1);
 const potentialVotes = computed(() => props.presentPeople.length * amountOfValidVotes);
 const actualVotes = computed<number>(() => props.voteNumbers[options.value[0]] ?? 0); // quite unsafe access, but should be fine
 const isMoreThanHalf = computed(() => actualVotes.value > potentialVotes.value / 2);
-const moreThanHalfText = computed(() => (booleanToLanguage(isMoreThanHalf.value) ));
+const moreThanHalfText = computed(() => booleanToLanguage(isMoreThanHalf.value));
 
 const voteResultData = computed(() => {
   if (!isSinglePersonVote.value) return props.voteNumbers;
@@ -31,9 +31,12 @@ const tableHeaderLabel = computed(() => {
 
 <template>
   <article class="section-wrapper">
-    <h3>Übersicht</h3>
+    <h3 id="overview">Übersicht</h3>
     <div class="overflow-auto">
-      <table class="striped">
+      <table
+        aria-labelledby="overview"
+        class="striped"
+      >
         <thead>
           <tr>
             <th>{{ tableHeaderLabel }}</th>

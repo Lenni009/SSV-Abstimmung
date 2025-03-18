@@ -69,7 +69,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 
 <template>
   <article>
-    <h2>Vergangene Abstimmungen</h2>
+    <h2 id="pastVotes">Vergangene Abstimmungen</h2>
     <component :is="isMobile ? 'details' : 'div'">
       <summary
         v-if="isMobile"
@@ -120,7 +120,10 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
     </component>
 
     <div class="overflow-auto">
-      <table class="striped">
+      <table
+        aria-labelledby="pastVotes"
+        class="striped"
+      >
         <thead>
           <tr>
             <th>Titel</th>

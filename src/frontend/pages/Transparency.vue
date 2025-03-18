@@ -26,12 +26,12 @@ import TransparencySection from '../components/info/TransparencySection.vue';
     </section>
 
     <TransparencySection title="Datenbank Struktur">
-      <template v-for="table in dbSchemaExplanation">
-        <h4>{{ table.name }}</h4>
+      <template v-for="(table, index) in dbSchemaExplanation">
+        <h4 :id="`table-${index}`">{{ table.name }}</h4>
         <p>{{ table.description }}</p>
         <div class="overflow-auto">
           <table
-            :aria-label="table.name"
+            :aria-labelledby="`table-${index}`"
             class="striped"
           >
             <thead>
