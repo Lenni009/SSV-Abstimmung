@@ -12,13 +12,16 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
 <template>
   <header>
     <nav class="nav-wrapper">
-      <ul v-if="isInfoPage">
+      <ul
+        v-if="isInfoPage"
+        class="backlink"
+      >
         <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
       </ul>
       <ul>
         <li><h1 class="m-0">SSV-Abstimmung</h1></li>
       </ul>
-      <ul>
+      <ul class="action-buttons">
         <li>
           <LoginButton />
         </li>
@@ -33,5 +36,17 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
 <style scoped>
 .nav-wrapper {
   flex-wrap: wrap-reverse;
+}
+
+@media (max-width: 768px) {
+  .backlink {
+    order: 1;
+  }
+}
+
+@media (max-width: 450px) {
+  .action-buttons {
+    order: 1;
+  }
 }
 </style>
