@@ -14,7 +14,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['submit']);
 
-const shuffledCandidates = computed(() => randomiseArray(props.candidates));
+const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
 
 const boxes = ref<string[]>([]);
 
