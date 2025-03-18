@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "oven.bun-vscode",
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
+    "sonarsource.sonarlint-vscode",
+    "vitest.explorer",
+    "vue.volar"
+  ]
+}
