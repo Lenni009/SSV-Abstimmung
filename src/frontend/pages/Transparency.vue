@@ -16,7 +16,7 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         Der gesamte Source Code ist öffentlich im
         <a
           href="https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung"
-          rel="noopener noreferrer"
+          rel="noopener"
           target="_blank"
           >HTWK GitLab</a
         >
