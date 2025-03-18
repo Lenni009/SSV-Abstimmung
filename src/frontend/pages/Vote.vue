@@ -10,10 +10,10 @@ import { buildSocketAuthMessage, getWebSocketUrl } from '../helpers/websocket';
 import { useAuthState } from '../composables/useAuthState';
 import PersonVote from '../components/vote/PersonVote.vue';
 import NormalVote from '../components/vote/NormalVote.vue';
-import ErrorUnauthorized from './ErrorUnauthorized.vue';
-import ErrorNotFound from './ErrorNotFound.vue';
 import LoginButton from '../components/shared/LoginButton.vue';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
+import ErrorUnauthorizedType from './ErrorUnauthorized.vue';
+import ErrorNotFoundType from './ErrorNotFound.vue';
 import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
@@ -102,6 +102,16 @@ function broadcastSubmit() {
   send(webSocketMessages.vote);
   hasVoted.value = true;
 }
+
+const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
+  loader: () => import('./ErrorNotFound.vue'),
+  loadingComponent: LoadingPanel,
+});
+
+const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
+  loader: () => import('./ErrorUnauthorized.vue'),
+  loadingComponent: LoadingPanel,
+});
 </script>
 
 <template>

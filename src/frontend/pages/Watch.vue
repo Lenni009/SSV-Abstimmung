@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
 import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../helpers/api';
@@ -9,7 +9,7 @@ import { getWebSocketUrl } from '../helpers/websocket';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
 import VoteSharing from '../components/shared/VoteSharing.vue';
-import ErrorNotFound from './ErrorNotFound.vue';
+import ErrorNotFoundType from './ErrorNotFound.vue';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
 const router = useRouter();
@@ -103,6 +103,11 @@ async function endVote() {
 function goToResults() {
   router.replace(`/results/${voteId.value}`);
 }
+
+const ErrorNotFound = defineAsyncComponent({
+  loader: () => import('./ErrorNotFound.vue'),
+  loadingComponent: LoadingPanel,
+});
 </script>
 
 <template>

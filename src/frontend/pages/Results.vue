@@ -6,15 +6,15 @@ import VoteDetails from '../components/results/VoteDetails.vue';
 import ExportButton from '../components/results/ExportButton.vue';
 import VoteVerification from '../components/results/VoteVerification.vue';
 import type { VoteResults } from '@/shared/types/results';
-import { computed, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashStringToHex } from '../helpers/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
-import ErrorNotFound from './ErrorNotFound.vue';
-import ErrorForbidden from './ErrorForbidden.vue';
+import ErrorNotFoundType from './ErrorNotFound.vue';
+import ErrorForbiddenType from './ErrorForbidden.vue';
 import { overrideName } from '../helpers/nameOverride';
 import { useNameMapping } from '../composables/useNameMapping';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
@@ -86,6 +86,16 @@ const sortedResults = computed(() => {
     voteDetails: sortedVoteDetails.value,
   };
   return reactiveSortedResults;
+});
+
+const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
+  loader: () => import('./ErrorNotFound.vue'),
+  loadingComponent: LoadingPanel,
+});
+
+const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
+  loader: () => import('./ErrorForbidden.vue'),
+  loadingComponent: LoadingPanel,
 });
 </script>
 
