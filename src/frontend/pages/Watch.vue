@@ -104,7 +104,7 @@ function goToResults() {
   router.replace(`/results/${voteId.value}`);
 }
 
-const ErrorNotFound = defineAsyncComponent({
+const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
   loader: () => import('./ErrorNotFound.vue'),
   loadingComponent: LoadingPanel,
 });

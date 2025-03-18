@@ -5,8 +5,8 @@ const convertMinutesToSeconds = (minutes: number) => minutes * 60;
 const convertSecondsToMilliseconds = (seconds: number) => seconds * 1000;
 
 const KcEndpoints = z.object({
-  introspection_endpoint: z.string().url(),
-  jwks_uri: z.string().url(),
+  introspection_endpoint: z.string().trim().nonempty().url(),
+  jwks_uri: z.string().trim().nonempty().url(),
 });
 type KcEndpoints = z.infer<typeof KcEndpoints>;
 
