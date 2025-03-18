@@ -38,6 +38,7 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
   flex-wrap: wrap-reverse;
 }
 
+/* I don't really like using media queries, but it seems necessary to achieve this specific stacking layout with this specific markup */
 @media (max-width: 767px) {
   .backlink {
     order: 1;
