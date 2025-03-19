@@ -14,6 +14,8 @@ import { getWebSocketUrl } from '../helpers/websocket';
 import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';
 import { useAuthState } from '../composables/useAuthState';
+import { useNameMapping } from '../composables/useNameMapping';
+import { overrideName } from '../helpers/nameOverride';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -25,6 +27,16 @@ const isCreator = ref(false);
 
 const voteMeta = ref<VoteData>();
 const connectedUsers = ref<UserObj[]>([]);
+const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId }) => userPublicId));
+const { nameMapping } = useNameMapping(userPublicIds);
+
+const mappedConnectedUsers = computed(() =>
+  connectedUsers.value.map(({ userPublicId, userName, isBlocked }) => ({
+    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+    userPublicId,
+    isBlocked,
+  }))
+);
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
@@ -64,7 +76,12 @@ async function startVote() {
   router.replace(`/watch/${voteId.value}`);
 }
 
-const block = () => send(webSocketMessages.block);
+function block(userPublicId: string) {
+  const userObj = connectedUsers.value.find((item) => item.userPublicId === userPublicId);
+  if (!userObj) return;
+  userObj.isBlocked = !userObj.isBlocked;
+  send(webSocketMessages.block);
+}
 </script>
 
 <template>
@@ -79,6 +96,7 @@ const block = () => send(webSocketMessages.block);
   <main v-else>
     <VoteStarter
       v-bind="voteMeta"
+      :connected-users="mappedConnectedUsers"
       @start="startVote"
     />
 
@@ -87,7 +105,7 @@ const block = () => send(webSocketMessages.block);
         <VoteMetadata v-bind="voteMeta" />
 
         <VoteUsers
-          :connected-users
+          :connected-users="mappedConnectedUsers"
           :is-join-enabled="voteMeta.isJoinEnabled"
           @block="block"
         />
