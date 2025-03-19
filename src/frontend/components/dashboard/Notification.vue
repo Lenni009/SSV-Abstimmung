@@ -50,18 +50,20 @@ const targetRoute = computed(() => {
         <p>Du hast noch eine offene Abstimmung!</p>
       </div>
 
-      <form
-        class="dialog-options"
-        id="close-notification-form"
-        method="dialog"
-      >
-        <RouterLink
-          :to="`/${targetRoute}/${notificationObject.voteId}`"
-          role="button"
-          >Zur Abstimmung</RouterLink
+      <footer>
+        <form
+          class="dialog-options"
+          id="close-notification-form"
+          method="dialog"
         >
-        <button class="secondary">Ignorieren</button>
-      </form>
+          <RouterLink
+            :to="`/${targetRoute}/${notificationObject.voteId}`"
+            role="button"
+            >Zur Abstimmung</RouterLink
+          >
+          <button class="secondary">Ignorieren</button>
+        </form>
+      </footer>
     </article>
   </dialog>
 </template>
