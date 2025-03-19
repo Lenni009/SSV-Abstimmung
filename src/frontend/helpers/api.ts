@@ -32,14 +32,14 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
 }
 
 export async function getVoteData(voteId: number) {
-  const { data: voteData } = await client.vote({ id: voteId }).get();
+  const { data: voteData, error } = await client.vote({ id: voteId }).get();
 
-  if (!voteData) {
+  if (!voteData && error.value !== 'Forbidden') {
     toast.error(errorMessages.voteLoadFailed);
     return;
   }
 
-  return voteData;
+  return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
 }
 
 export async function getBlockStatus(voteId: number) {

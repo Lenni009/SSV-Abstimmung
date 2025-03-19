@@ -16,7 +16,6 @@ import { amountOfValidVotes } from '@/shared/variables/vote';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { bearerToUserId } from '@/api/helpers/userId';
 import { bearer } from '@elysiajs/bearer';
-import { validateBearer } from '@/api/helpers/keycloak';
 
 export const voteEndpoints = new Elysia({ name: 'vote' })
   .use(bearer())
@@ -24,11 +23,16 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
   .get(
     '/vote/:id',
     async ({ params: { id: voteId }, bearer, error }) => {
-      const { isValid } = await validateBearer(bearer);
-      if (!isValid) return error('Unauthorized');
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
 
-      const [voteMeta, candidates] = await Promise.all([getVoteMeta(voteId), getCandidates(voteId)]);
+      const [isEntitled, voteMeta, candidates] = await Promise.all([
+        getUserVoteEntitlementStatus(voteId, userId),
+        getVoteMeta(voteId),
+        getCandidates(voteId),
+      ]);
       if (!voteMeta) return error('Not Found');
+      if (voteMeta.hasStarted && !isEntitled) return error('Forbidden');
 
       const data = VoteDataResponse.parse({ ...voteMeta, candidates });
 
