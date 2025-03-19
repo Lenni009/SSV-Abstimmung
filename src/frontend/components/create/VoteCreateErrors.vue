@@ -45,6 +45,7 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
     <template #links>
       <RouterLink
         :to="`/vote/${voteId}`"
+        role="button"
         replace
         >Zur Abstimmung</RouterLink
       >
