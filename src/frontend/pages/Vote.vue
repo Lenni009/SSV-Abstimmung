@@ -14,6 +14,7 @@ import LoginButton from '../components/shared/LoginButton.vue';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
 import ErrorUnauthorizedType from './ErrorUnauthorized.vue';
 import ErrorNotFoundType from './ErrorNotFound.vue';
+import ErrorForbiddenType from './ErrorForbidden.vue';
 import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
@@ -30,6 +31,7 @@ const isLoading = ref(true);
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
 const hasVoted = ref(false);
+const isEntitled = ref(false);
 
 const componentToUse = computed(() => {
   if (!voteData.value) return;
@@ -47,8 +49,12 @@ async function assignVoteData() {
   ]);
   hasVoted.value ||= userVoteData?.hasVoted ?? false;
   notFound.value = !voteDataResponse;
-  if (!voteDataResponse) return;
-  voteData.value = voteDataResponse;
+
+  if (!voteDataResponse) return; // 404
+  isEntitled.value = voteDataResponse.isEntitled; //403 handling
+
+  if (!voteDataResponse.data) return;
+  voteData.value = voteDataResponse.data;
 }
 
 async function assignBlockStatus() {
@@ -112,6 +118,11 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
   loader: () => import('./ErrorUnauthorized.vue'),
   loadingComponent: LoadingPanel,
 });
+
+const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
+  loader: () => import('./ErrorForbidden.vue'),
+  loadingComponent: LoadingPanel,
+});
 </script>
 
 <template>
@@ -131,6 +142,20 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
       >
     </template>
   </ErrorUnauthorized>
+
+  <!-- vote has started AND not entitled to vote -->
+  <ErrorForbidden v-else-if="!isEntitled">
+    <p>Die Abstimmung hat bereits angefangen.</p>
+
+    <template #links>
+      <RouterLink
+        :to="`/watch/${voteId}`"
+        role="button"
+        replace
+        >Zuschauen</RouterLink
+      >
+    </template>
+  </ErrorForbidden>
 
   <main v-else>
     <LoadingPanel v-if="isLoading" />
