@@ -13,6 +13,7 @@ defineProps<{
   voteMeta?: VoteData;
   isLoading: boolean;
   notFound: boolean;
+  isCreator: boolean;
 }>();
 
 const { isLoggedIn } = useAuthState();
@@ -38,6 +39,18 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
   <LoadingPanel v-if="isLoading" />
 
   <ErrorNotFound v-else-if="notFound" />
+
+  <ErrorForbidden v-else-if="!isCreator">
+    <p>Unzureichende Berechtigungen.</p>
+    <template #links>
+      <RouterLink
+        :to="`/vote/${voteId}`"
+        role="button"
+        replace
+        >Zur Abstimmung</RouterLink
+      >
+    </template>
+  </ErrorForbidden>
 
   <ErrorForbidden v-else-if="voteMeta?.isClosed === true">
     <p>Die Abstimmung ist schon vorbei.</p>
