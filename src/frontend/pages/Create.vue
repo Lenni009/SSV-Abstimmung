@@ -7,7 +7,7 @@ import VoteMetadata from '../components/create/VoteMetadata.vue';
 import { computed, ref, watchEffect } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
 import { useRouter } from 'vue-router';
-import { getUsers, getVoteMeta } from '../helpers/api';
+import { getUsers, getUserVoteData, getVoteMeta } from '../helpers/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
 import { getWebSocketUrl } from '../helpers/websocket';
@@ -21,6 +21,7 @@ const { isLoggedIn } = useAuthState();
 
 const isLoading = ref(true);
 const notFound = ref(false);
+const isCreator = ref(false);
 
 const voteMeta = ref<VoteData>();
 const connectedUsers = ref<UserObj[]>([]);
@@ -40,9 +41,15 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
-    const [voteData] = await Promise.all([getVoteMeta(voteId.value), updateConnectedUsers()]);
+    const [voteData, voteUserData] = await Promise.all([
+      getVoteMeta(voteId.value),
+      getUserVoteData(voteId.value),
+      updateConnectedUsers(),
+    ]);
     notFound.value = !voteData;
+    isCreator.value = voteUserData?.isCreator ?? false;
     isLoading.value = false;
+
     if (!voteData) return;
     voteMeta.value = voteData;
   },
@@ -65,7 +72,8 @@ const block = () => send(webSocketMessages.block);
 
 <template>
   <VoteCreateErrors
-    v-if="isLoading || notFound || !isLoggedIn || !voteMeta"
+    v-if="isLoading || !isCreator || notFound || !isLoggedIn || !voteMeta"
+    :is-creator
     :is-loading
     :not-found
     :vote-meta
