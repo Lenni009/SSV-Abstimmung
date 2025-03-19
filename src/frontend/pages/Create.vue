@@ -41,16 +41,13 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
-    const [voteData, voteUserData] = await Promise.all([
-      getVoteMeta(voteId.value),
-      getUserVoteData(voteId.value),
-      updateConnectedUsers(),
-    ]);
+    const [voteData, voteUserData] = await Promise.all([getVoteMeta(voteId.value), getUserVoteData(voteId.value)]);
     notFound.value = !voteData;
     isCreator.value = voteUserData?.isCreator ?? false;
     isLoading.value = false;
 
-    if (!voteData) return;
+    if (!voteData || !isCreator.value) return;
+    updateConnectedUsers();
     voteMeta.value = voteData;
   },
   onMessage: (_ws, { data }) => {
