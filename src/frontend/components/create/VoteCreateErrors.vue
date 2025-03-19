@@ -41,7 +41,7 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
   <ErrorNotFound v-else-if="notFound" />
 
   <ErrorForbidden v-else-if="!isCreator">
-    <p>Unzureichende Berechtigungen</p>
+    <p>Unzureichende Berechtigungen.</p>
     <template #links>
       <RouterLink
         :to="`/vote/${voteId}`"
