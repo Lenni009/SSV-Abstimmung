@@ -36,7 +36,20 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
 </script>
 
 <template>
-  <LoadingPanel v-if="isLoading" />
+  <ErrorUnauthorized v-if="!isLoggedIn">
+    <p>Bitte logge dich ein.</p>
+
+    <template #links>
+      <LoginButton />
+      <RouterLink
+        role="button"
+        to="/"
+        >Zurück zur Hauptseite</RouterLink
+      >
+    </template>
+  </ErrorUnauthorized>
+
+  <LoadingPanel v-else-if="isLoading" />
 
   <ErrorNotFound v-else-if="notFound" />
 
@@ -77,17 +90,4 @@ const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
       >
     </template>
   </ErrorForbidden>
-
-  <ErrorUnauthorized v-else-if="!isLoggedIn">
-    <p>Bitte logge dich ein.</p>
-
-    <template #links>
-      <LoginButton />
-      <RouterLink
-        role="button"
-        to="/"
-        >Zurück zur Hauptseite</RouterLink
-      >
-    </template>
-  </ErrorUnauthorized>
 </template>
