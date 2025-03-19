@@ -28,7 +28,10 @@ const close = () => explanationDialog.value?.close();
   >
     <article>
       <header>
-        <form method="dialog">
+        <form
+          method="dialog"
+          id="explanationClose"
+        >
           <button
             aria-label="Schließen"
             class="close"
@@ -41,6 +44,9 @@ const close = () => explanationDialog.value?.close();
       <div>
         <slot></slot>
       </div>
+      <footer class="explanation-footer">
+        <button form="explanationClose">Schließen</button>
+      </footer>
     </article>
   </dialog>
 </template>
@@ -56,5 +62,9 @@ const close = () => explanationDialog.value?.close();
     display: flex;
     padding-block-start: 3px;
   }
+}
+
+.explanation-footer {
+  text-align: unset;
 }
 </style>
