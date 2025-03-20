@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, toRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { type UserObj } from '@/shared/types/user';
 import { blockUser } from '../../helpers/api';
@@ -12,6 +12,7 @@ import AddButton from '../shared/AddButton.vue';
 import FreezeJoinToggle from './FreezeJoinToggle.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
+import { useCloned } from '@vueuse/core';
 
 const toast = useToast();
 const { voteId } = useVoteId();
@@ -26,7 +27,8 @@ const emit = defineEmits<{
   freeze: [isJoinEnabled: boolean];
 }>();
 
-const cloned = computed(() => structuredClone(props.connectedUsers));
+const connectedUsersRef = toRef(() => props.connectedUsers);
+const { cloned } = useCloned(connectedUsersRef);
 
 const validUsers = computed(() => cloned.value.filter((item) => !item.isBlocked));
 const blockedUsers = computed(() => cloned.value.filter((item) => item.isBlocked));
@@ -43,7 +45,7 @@ async function requestBlockStatusChange(user: UserObj) {
     if (isBlocked === !oldBlockStatus) {
       emit('block', user.userPublicId); // if client and server agree on the correct state, broadcast the change
     } else {
-      changeBlockStatus(user, isBlocked); // if in doubt, use server state
+      changeBlockStatus(user, Boolean(isBlocked)); // if in doubt, use server state
       toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
