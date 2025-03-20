@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watchEffect } from 'vue';
 import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/vote';
@@ -84,7 +84,7 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
-watchEffect(() => {
+onMounted(() => {
   if (isLoggedIn.value) open();
 });
 
