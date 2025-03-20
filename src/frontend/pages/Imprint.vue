@@ -78,6 +78,7 @@ const isDark = useDark();
 .footer {
   margin-inline: auto;
   width: 500px;
+  max-width: 100%;
   margin-block: 3rem;
 }
 
