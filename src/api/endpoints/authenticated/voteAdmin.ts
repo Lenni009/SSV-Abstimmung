@@ -28,6 +28,8 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       const userId = await bearerToUserId(bearer);
       if (!userId) return error('Unauthorized');
 
+      if (body.isPersonVote && body.candidates.length < 1) return error('Unprocessable Content');
+
       const voteId = await createVote(body, userId);
       return { voteId };
     },
