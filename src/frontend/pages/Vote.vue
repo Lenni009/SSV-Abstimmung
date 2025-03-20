@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue';
 import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '@/shared/types/vote';
@@ -84,9 +84,14 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
-watchEffect(() => {
-  if (isLoggedIn.value) open();
-});
+// using watch instead of watchEffect here to avoid a bug where the watcher would trigger again on page close
+watch(
+  isLoggedIn,
+  (newVal) => {
+    if (newVal) open();
+  },
+  { immediate: true }
+);
 
 watchEffect(() => {
   if (hasVoted.value) goToWatch();
