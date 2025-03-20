@@ -31,7 +31,7 @@ const isLoading = ref(true);
 const voteData = ref<VoteDataResponse>();
 const isBlocked = ref(false);
 const hasVoted = ref(false);
-const isEntitled = ref(false);
+const isEntitled = ref(true);
 
 const componentToUse = computed(() => {
   if (!voteData.value) return;
