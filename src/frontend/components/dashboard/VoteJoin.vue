@@ -39,7 +39,7 @@ async function joinVote() {
 <template>
   <article>
     <h2>Abstimmung beitreten/ansehen</h2>
-    <label for="idInput">Abstimmungs-ID:</label>
+    <label for="idInput">Abstimmungs-ID (Zahl):</label>
     <form @submit.prevent="joinVote">
       <fieldset role="group">
         <input

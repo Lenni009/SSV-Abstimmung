@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useToast } from 'vue-toastification';
-import { overrideName } from '../../helpers/nameOverride';
-import type { UserObj } from '@/shared/types/user';
-import { useNameMapping } from '../../composables/useNameMapping';
-import { useCloned } from '@vueuse/core';
+import { type UserObj } from '@/shared/types/user';
 import { blockUser } from '../../helpers/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
@@ -24,25 +21,17 @@ const props = defineProps<{
   isJoinEnabled: boolean;
 }>();
 
-const userPublicIds = computed(() => props.connectedUsers.map(({ userPublicId }) => userPublicId));
-const { nameMapping } = useNameMapping(userPublicIds);
+const emit = defineEmits<{
+  block: [UserPublicId: string];
+  freeze: [isJoinEnabled: boolean];
+}>();
 
-const mappedConnectedUsers = computed(() =>
-  props.connectedUsers.map(({ userPublicId, userName, isBlocked }) => ({
-    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
-    userPublicId,
-    isBlocked,
-  }))
-);
-
-const { cloned } = useCloned(mappedConnectedUsers);
+const cloned = computed(() => structuredClone(props.connectedUsers));
 
 const validUsers = computed(() => cloned.value.filter((item) => !item.isBlocked));
 const blockedUsers = computed(() => cloned.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
-
-const emit = defineEmits(['block']);
 
 // optimistic rendering for better UX
 async function requestBlockStatusChange(user: UserObj) {
@@ -52,7 +41,7 @@ async function requestBlockStatusChange(user: UserObj) {
     const isBlocked = await blockUser(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
     if (isBlocked === !oldBlockStatus) {
-      emit('block'); // if client and server agree on the correct state, broadcast the change
+      emit('block', user.userPublicId); // if client and server agree on the correct state, broadcast the change
     } else {
       changeBlockStatus(user, isBlocked); // if in doubt, use server state
       toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
@@ -82,7 +71,10 @@ async function requestBlockStatusChange(user: UserObj) {
           </p>
         </Explanation>
       </ExplanationHeader>
-      <FreezeJoinToggle :join-enabled="isJoinEnabled" />
+      <FreezeJoinToggle
+        :join-enabled="isJoinEnabled"
+        @change="(e) => emit('freeze', e)"
+      />
     </div>
     <article>
       <h4>Aktiv</h4>

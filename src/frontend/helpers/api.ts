@@ -159,3 +159,14 @@ export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
 
   return data;
 }
+
+export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
+  const { data } = await client.freeze({ id: voteId }).patch({ newJoinStatus });
+
+  if (!data) {
+    toast.error(errorMessages.freezeFailed);
+    return;
+  }
+
+  return data;
+}

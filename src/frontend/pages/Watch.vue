@@ -173,14 +173,16 @@ const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
                 <p>Nicht abgegebene Stimmen werden als "Enthaltung" eingetragen.</p>
                 <p>Willst du die Abstimmung wirklich vorzeitig beenden?</p>
               </div>
-              <form
-                class="confirm-options"
-                id="confirm-close-form"
-                method="dialog"
-              >
-                <button @click="endVote">Ja</button>
-                <button class="secondary">Nein</button>
-              </form>
+              <footer>
+                <form
+                  class="confirm-options"
+                  id="confirm-close-form"
+                  method="dialog"
+                >
+                  <button @click="endVote">Ja</button>
+                  <button class="secondary">Nein</button>
+                </form>
+              </footer>
             </article>
           </dialog>
         </template>
