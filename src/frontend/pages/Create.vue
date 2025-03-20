@@ -24,6 +24,7 @@ const { isLoggedIn } = useAuthState();
 const isLoading = ref(true);
 const notFound = ref(false);
 const isCreator = ref(false);
+const isJoinEnabled = ref(true);
 
 const voteMeta = ref<VoteData>();
 const connectedUsers = ref<UserObj[]>([]);
@@ -61,6 +62,7 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     if (!voteData || !isCreator.value) return;
     updateConnectedUsers();
     voteMeta.value = voteData;
+    isJoinEnabled.value = voteData.isJoinEnabled;
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.user) updateConnectedUsers();
@@ -82,6 +84,10 @@ function block(userPublicId: string) {
   userObj.isBlocked = !userObj.isBlocked;
   send(webSocketMessages.block);
 }
+
+function updateJoinEnabled(newIsJoinEnabled: boolean) {
+  isJoinEnabled.value = newIsJoinEnabled;
+}
 </script>
 
 <template>
@@ -97,6 +103,7 @@ function block(userPublicId: string) {
     <VoteStarter
       v-bind="voteMeta"
       :connected-users="mappedConnectedUsers"
+      :is-join-enabled
       @start="startVote"
     />
 
@@ -108,6 +115,7 @@ function block(userPublicId: string) {
           :connected-users="mappedConnectedUsers"
           :is-join-enabled="voteMeta.isJoinEnabled"
           @block="block"
+          @freeze="updateJoinEnabled"
         />
       </div>
 

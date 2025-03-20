@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVoteId } from '@/frontend/composables/useVoteId';
-import { freezeVoteJoin } from '@/frontend/helpers/api';
+import { toggleVoteJoin } from '@/frontend/helpers/api';
 import { errorMessages } from '@/frontend/variables/toastMessages';
 import { useToggle } from '@vueuse/core';
 import { ref, watch } from 'vue';
@@ -16,12 +16,19 @@ const { voteId } = useVoteId();
 const isJoinEnabled = ref(props.joinEnabled);
 const toggleJoinEnabled = useToggle(isJoinEnabled);
 
+const emit = defineEmits<{
+  change: [isJoinEnabled: boolean];
+}>();
+
 // using a watcher instead of an event handler to get access to the old and new status
 watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
   try {
-    const data = await freezeVoteJoin(voteId.value, newJoinStatus);
+    const data = await toggleVoteJoin(voteId.value, newJoinStatus);
 
-    if (data && newJoinStatus === data.isJoinEnabled) return;
+    if (data && newJoinStatus === data.isJoinEnabled) {
+      emit('change', newJoinStatus);
+      return;
+    }
     toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus); // if in doubt, use server status
     toast.error(errorMessages.freezeFailed); // if they don't agree, notify the user about the mismatch
   } catch (e) {

@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useToast } from 'vue-toastification';
 import { type UserObj } from '@/shared/types/user';
-import { useCloned } from '@vueuse/core';
 import { blockUser } from '../../helpers/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
@@ -24,9 +23,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   block: [UserPublicId: string];
+  freeze: [isJoinEnabled: boolean];
 }>();
 
-const { cloned } = useCloned(props.connectedUsers);
+const cloned = computed(() => structuredClone(props.connectedUsers));
 
 const validUsers = computed(() => cloned.value.filter((item) => !item.isBlocked));
 const blockedUsers = computed(() => cloned.value.filter((item) => item.isBlocked));
@@ -71,7 +71,10 @@ async function requestBlockStatusChange(user: UserObj) {
           </p>
         </Explanation>
       </ExplanationHeader>
-      <FreezeJoinToggle :join-enabled="isJoinEnabled" />
+      <FreezeJoinToggle
+        :join-enabled="isJoinEnabled"
+        @change="(e) => emit('freeze', e)"
+      />
     </div>
     <article>
       <h4>Aktiv</h4>

@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
-import { client, freezeVoteJoin } from '../../helpers/api';
+import { client, toggleVoteJoin } from '../../helpers/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';
 
-defineProps<
+const props = defineProps<
   VoteData & {
     connectedUsers: UserObj[];
+    isJoinEnabled: boolean;
   }
 >();
 
@@ -17,6 +18,7 @@ const toast = useToast();
 
 const { voteId } = useVoteId();
 const isLoading = ref(false);
+const activeUsers = computed(() => props.connectedUsers.filter((user) => !user.isBlocked));
 
 const voteStartModal = ref<HTMLDialogElement | null>(null);
 
@@ -24,11 +26,16 @@ const emit = defineEmits(['start']);
 
 async function openModal() {
   isLoading.value = true;
-  await freezeVoteJoin(voteId.value, true);
+  await toggleVoteJoin(voteId.value, false);
   isLoading.value = false;
   voteStartModal.value?.showModal();
 }
-const closeModal = () => voteStartModal.value?.close();
+const resetVoteJoinStatus = async () => await toggleVoteJoin(voteId.value, props.isJoinEnabled);
+
+async function closeModal() {
+  voteStartModal.value?.close();
+  await resetVoteJoinStatus();
+}
 
 async function startVote() {
   isLoading.value = true;
@@ -62,20 +69,25 @@ async function startVote() {
   >
     <article>
       <header>
-        <button
-          aria-label="Schließen"
-          class="close"
-          form="confirm-close-form"
-        ></button>
+        <form
+          id="cancelForm"
+          method="dialog"
+          @submit="resetVoteJoinStatus"
+        >
+          <button
+            aria-label="Schließen"
+            class="close"
+          ></button>
+        </form>
         <p class="text-bold">Abstimmung starten</p>
       </header>
 
       <div>
         <p>Wenn die Abstimmung gestartet wird, kann niemand mehr beitreten.</p>
-        <p>Die folgenden Personen sind stimmberechtigt:</p>
+        <p>Die folgenden Personen können abstimmen:</p>
         <ul>
           <li
-            v-for="{ userName, userPublicId } in connectedUsers"
+            v-for="{ userName, userPublicId } in activeUsers"
             :key="userPublicId"
           >
             {{ userName }}
@@ -83,20 +95,26 @@ async function startVote() {
         </ul>
       </div>
 
-      <form
-        class="confirm-options"
-        id="confirm-close-form"
-        method="dialog"
-      >
-        <button
-          :aria-busy="isLoading"
-          :disabled="isLoading"
-          @click="startVote"
+      <footer>
+        <form
+          class="confirm-options"
+          method="dialog"
         >
-          Starten
-        </button>
-        <button class="secondary">Abbrechen</button>
-      </form>
+          <button
+            :aria-busy="isLoading"
+            :disabled="isLoading"
+            @click="startVote"
+          >
+            Starten
+          </button>
+          <button
+            class="secondary"
+            form="cancelForm"
+          >
+            Abbrechen
+          </button>
+        </form>
+      </footer>
     </article>
   </dialog>
 </template>
