@@ -54,7 +54,7 @@ export const VoteCreationRequest = z.object({
   board: z.string().trim().nonempty(),
   isSecret: z.boolean(),
   isPersonVote: z.boolean(),
-  candidates: z.string().trim().nonempty().array(),
+  candidates: z.string().trim().nonempty().array().nonempty(),
 });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
 
