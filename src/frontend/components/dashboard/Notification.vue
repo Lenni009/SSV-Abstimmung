@@ -59,6 +59,7 @@ const targetRoute = computed(() => {
           <RouterLink
             :to="`/${targetRoute}/${notificationObject.voteId}`"
             role="button"
+            autofocus
             >Zur Abstimmung</RouterLink
           >
           <button class="secondary">Ignorieren</button>
