@@ -3,6 +3,7 @@ import { useToast } from 'vue-toastification';
 import { useJwt } from '../composables/useJwt';
 import { client } from '../helpers/api';
 import { errorMessages } from '../variables/toastMessages';
+import { useStorage } from '@vueuse/core';
 
 export function removeQueryParams(to: RouteLocationNormalizedGeneric) {
   if (!Object.keys(to.query).length) return;
@@ -17,4 +18,12 @@ export async function handleLogin(to: RouteLocationNormalizedGeneric) {
   if (error) toast.error(errorMessages.authFailed);
   accessToken.value = data?.accessToken;
   refreshToken.value = data?.refreshToken;
+  const redirectData = redirectToPrevPage(to);
+  return redirectData;
+}
+
+function redirectToPrevPage(to: RouteLocationNormalizedGeneric) {
+  const storedRoute = useStorage('loginRoute', '');
+  if (!storedRoute.value || storedRoute.value === to.path) return;
+  return { path: storedRoute.value };
 }

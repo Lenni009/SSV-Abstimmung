@@ -7,14 +7,17 @@ import { useToast } from 'vue-toastification';
 import { useJwt } from '../../composables/useJwt';
 import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../../variables/jwt';
-import { useTimestamp, watchThrottled, computedAsync } from '@vueuse/core';
+import { useTimestamp, watchThrottled, computedAsync, useStorage } from '@vueuse/core';
 import { errorMessages } from '../../variables/toastMessages';
 import { hashStringToBase64 } from '../../helpers/hash';
 import { nameOverrides } from '@/shared/variables/nameOverrides';
+import { useRoute } from 'vue-router';
 
 const toast = useToast();
 const { isLoggedIn } = useAuthState();
 const { accessToken, refreshToken } = useJwt();
+const storedRoute = useStorage('loginRoute', '');
+const route = useRoute();
 
 const isLoading = ref(false);
 
@@ -39,6 +42,7 @@ async function changeLoginStatus() {
       isLoading.value = false;
       return;
     }
+    storedRoute.value = route.path;
 
     window.open(url, '_self');
   } else {
