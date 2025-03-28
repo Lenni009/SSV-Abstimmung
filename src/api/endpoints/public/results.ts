@@ -84,7 +84,7 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
       const closedVotes = VoteObject.array().parse(closedVotesResponse);
 
       const totalVotes = closedVotes.length;
-      const votes = closedVotes.slice(offset, offset + pageSize + 1);
+      const votes = closedVotes.slice(offset, offset + pageSize);
       return { totalVotes, votes };
     },
     {
