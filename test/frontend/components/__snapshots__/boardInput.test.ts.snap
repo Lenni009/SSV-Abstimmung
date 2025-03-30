@@ -7,3 +7,23 @@ exports[`BoardInput > should render correctly 1`] = `
   <!--v-if-->
 </transition-stub>"
 `;
+
+exports[`BoardInput > should render correctly when focussed 1`] = `
+"<label data-v-8a04960c="" for="board">Gremium:</label>
+<input data-v-8a04960c="" autocomplete="off" class="board-input" id="board" placeholder="StuRa, FSR <fak>" type="text">
+<transition-stub data-v-8a04960c="" appear="false" persisted="false" css="true">
+  <table data-v-8a04960c="" aria-label="Gremien" class="combobox-suggestions striped">
+    <tbody data-v-8a04960c="">
+      <tr data-v-8a04960c="">
+        <td data-v-8a04960c="" class="board-option">Alpha</td>
+      </tr>
+      <tr data-v-8a04960c="">
+        <td data-v-8a04960c="" class="board-option">Bravo</td>
+      </tr>
+      <tr data-v-8a04960c="">
+        <td data-v-8a04960c="" class="board-option">Charlie</td>
+      </tr>
+    </tbody>
+  </table>
+</transition-stub>"
+`;
