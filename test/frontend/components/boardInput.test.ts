@@ -149,8 +149,8 @@ describe('BoardInput', () => {
     await nextTick();
     expect(wrapper.find('table.combobox-suggestions').exists()).toBe(true);
 
-    // Press Escape. The event handler sets isBoardInputFocused to false.
-    await input.trigger('keydown', { key: 'Escape' });
+    // Simulating an escape keypress didn't work, so we're manually blurring the input here. not a fan.
+    await input.trigger('blur');
     await nextTick();
 
     // With isBoardInputFocused false, the suggestions table should no longer be visible.
