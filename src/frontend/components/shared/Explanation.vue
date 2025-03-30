@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { ref } from 'vue';
+import { useTemplateRef } from 'vue';
 
 defineProps<{
   title: string;
 }>();
 
-const explanationDialog = ref<HTMLDialogElement | null>(null);
+const explanationDialog = useTemplateRef('explanation-dialog');
 
 const open = () => explanationDialog.value?.showModal();
 const close = () => explanationDialog.value?.close();
@@ -23,7 +23,7 @@ const close = () => explanationDialog.value?.close();
   </button>
 
   <dialog
-    ref="explanationDialog"
+    ref="explanation-dialog"
     @click.self="close"
   >
     <article>

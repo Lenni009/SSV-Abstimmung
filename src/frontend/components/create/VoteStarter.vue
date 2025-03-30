@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import { client, toggleVoteJoin } from '../../helpers/api';
@@ -20,7 +20,7 @@ const { voteId } = useVoteId();
 const isLoading = ref(false);
 const activeUsers = computed(() => props.connectedUsers.filter((user) => !user.isBlocked));
 
-const voteStartModal = ref<HTMLDialogElement | null>(null);
+const voteStartModal = useTemplateRef('vote-start-modal');
 
 const emit = defineEmits(['start']);
 
@@ -64,7 +64,7 @@ async function startVote() {
   </article>
 
   <dialog
-    ref="voteStartModal"
+    ref="vote-start-modal"
     @click.self="closeModal"
   >
     <article>
