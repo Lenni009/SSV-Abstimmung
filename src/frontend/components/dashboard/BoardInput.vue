@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFocus } from '@vueuse/core';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { availableBoards } from '../../../shared/variables/boards';
 
 const emit = defineEmits<{
@@ -11,7 +11,7 @@ const board = ref('');
 
 watchEffect(() => emit('input', board.value));
 
-const boardInput = ref<HTMLInputElement | null>(null);
+const boardInput = useTemplateRef('board-input');
 const { focused: isBoardInputFocused } = useFocus(boardInput);
 
 // using .some instead of .includes here because otherwise TS would complain
@@ -53,7 +53,7 @@ function selectItem() {
     class="board-input"
     id="board"
     placeholder="StuRa, FSR <fak>"
-    ref="boardInput"
+    ref="board-input"
     type="text"
     @blur="highlightedItem = 0"
     @keydown.down.up="(e) => highlightItem(e)"

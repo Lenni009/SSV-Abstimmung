@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { getNotification } from '../../helpers/api';
 
-const notificationModal = ref<HTMLDialogElement | null>(null);
+const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
 
 // I do not like this code, but I'm too lazy to make it better
@@ -35,7 +35,7 @@ const targetRoute = computed(() => {
 </script>
 
 <template>
-  <dialog ref="notificationModal">
+  <dialog ref="notification-modal">
     <article>
       <header>
         <button

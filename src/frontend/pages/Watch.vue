@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
 import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../helpers/api';
@@ -80,7 +80,7 @@ watchEffect(() => {
   if (amountOfPeopleNotVoted.value === 0) endVote(); // is initially undefined, so this must be compared to 0
 });
 
-const customLinkModal = ref<HTMLDialogElement | null>(null);
+const customLinkModal = useTemplateRef('custom-link-modal');
 
 const openModal = () => customLinkModal.value?.showModal();
 const closeModal = () => customLinkModal.value?.close();
@@ -151,7 +151,7 @@ const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
           <button @click="openModal">Abstimmung beenden</button>
 
           <dialog
-            ref="customLinkModal"
+            ref="custom-link-modal"
             @click.self="closeModal"
           >
             <article>
