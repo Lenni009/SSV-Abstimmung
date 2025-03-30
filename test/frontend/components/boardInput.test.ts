@@ -140,7 +140,7 @@ describe('BoardInput', () => {
     expect(emitted[emitted.length - 1]).toEqual(['Charlie']);
   });
 
-  it('hides suggestions when the Escape key is pressed', async () => {
+  it('hides suggestions when the input is unfocussed', async () => {
     const input = wrapper.find('input.board-input');
     await input.trigger('focus');
 
@@ -154,6 +154,30 @@ describe('BoardInput', () => {
     await nextTick();
 
     // With isBoardInputFocused false, the suggestions table should no longer be visible.
+    expect(wrapper.find('table.combobox-suggestions').exists()).toBe(false);
+  });
+
+  it('does not display suggestions if the input exactly matches an available board', async () => {
+    const input = wrapper.find('input.board-input');
+    await input.trigger('focus');
+
+    // Set the input to an exact board name
+    await input.setValue('Bravo');
+    await nextTick();
+
+    // Since "Bravo" is an available board, the suggestions table should not appear.
+    expect(wrapper.find('table.combobox-suggestions').exists()).toBe(false);
+  });
+
+  it('hides the suggestions if no available boards match the input', async () => {
+    const input = wrapper.find('input.board-input');
+    await input.trigger('focus');
+
+    // Type a value which does not match any board.
+    await input.setValue('NoMatch');
+    await nextTick();
+
+    // The filtered boards array should be empty and the table hidden.
     expect(wrapper.find('table.combobox-suggestions').exists()).toBe(false);
   });
 });
