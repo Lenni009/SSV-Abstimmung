@@ -3,7 +3,7 @@ import type { VoteData } from './vote';
 
 interface PublicUserObj {
   // Firstname Lastname
-  userName: string;
+  userName: string | null;
   // index in the DB
   userPublicId: UserPublicId;
 }

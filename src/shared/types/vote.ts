@@ -13,12 +13,10 @@ export interface VoteData extends VoteDataRaw {
 }
 
 export interface NormalVote extends NormalVoteRaw {
-  userName: string | null;
   userPublicId: UserPublicId | null;
 }
 
 export interface PersonVote extends PersonVoteRaw {
-  userName: string | null;
   userPublicId: UserPublicId | null;
 }
 

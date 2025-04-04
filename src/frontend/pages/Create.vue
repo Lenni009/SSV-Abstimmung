@@ -15,7 +15,6 @@ import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';
 import { useAuthState } from '../composables/useAuthState';
 import { useNameMapping } from '../composables/useNameMapping';
-import { overrideName } from '../helpers/nameOverride';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -32,8 +31,8 @@ const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId })
 const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed(() =>
-  connectedUsers.value.map(({ userPublicId, userName, isBlocked }) => ({
-    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+  connectedUsers.value.map(({ userPublicId, isBlocked }) => ({
+    userName: nameMapping.value[userPublicId],
     userPublicId,
     isBlocked,
   }))

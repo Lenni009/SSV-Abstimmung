@@ -15,7 +15,6 @@ import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import ErrorNotFoundType from './ErrorNotFound.vue';
 import ErrorForbiddenType from './ErrorForbidden.vue';
-import { overrideName } from '../helpers/nameOverride';
 import { useNameMapping } from '../composables/useNameMapping';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
@@ -58,17 +57,17 @@ const sortedVoteNumbers = computed(() => {
 const sortedPresentPeople = computed(
   () =>
     results.value?.presentPeople
-      .map(({ userPublicId, userName }) => ({
+      .map(({ userPublicId }) => ({
         userPublicId,
-        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+        userName: nameMapping.value[userPublicId],
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
 const sortedVoteDetails = computed(
   () =>
     results.value?.voteDetails
-      ?.map(({ userPublicId, userName, hasVoted, vote }) => ({
-        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+      ?.map(({ userPublicId, hasVoted, vote }) => ({
+        userName: nameMapping.value[userPublicId],
         userPublicId,
         hasVoted,
         vote,
@@ -80,7 +79,7 @@ const sortedResults = computed(() => {
   if (!results.value) return;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
-    createdBy: overrideName(results.value.userPublicId, nameMapping.value) ?? results.value.createdBy,
+    createdBy: nameMapping.value[results.value.userPublicId],
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
     voteDetails: sortedVoteDetails.value,
