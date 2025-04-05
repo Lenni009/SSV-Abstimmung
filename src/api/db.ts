@@ -106,11 +106,6 @@ export async function storeUser(userName: string, userId: string) {
   await db.insert(users).values(userObj).onConflictDoNothing();
 }
 
-export async function getUserNameFromId(userId: string) {
-  const result = await db.select({ userName: users.userName }).from(users).where(eq(users.userId, userId));
-  return result.at(0)?.userName;
-}
-
 export async function getUserIdFromPublicId(userPublicId: UserPublicId) {
   const result = await db.select({ userId: users.userId }).from(users).where(eq(users.id, userPublicId));
   return result.at(0)?.userId;
@@ -241,8 +236,7 @@ export async function getConnectedUsers(voteId: number) {
     .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
-    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)))
-    .orderBy(users.userName);
+    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)));
   return result;
 }
 
@@ -309,7 +303,6 @@ export async function getVoteMeta(voteId: number): Promise<VoteData | undefined>
 export async function getNormalVoteResults(voteId: number) {
   const result = await db
     .select({
-      userName: users.userName,
       userId: users.userId,
       userPublicId: users.id,
       agree: normalVotes.agree,
@@ -326,7 +319,6 @@ export async function getNormalVoteResults(voteId: number) {
 export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select({
-      userName: users.userName,
       userPublicId: users.id,
       userId: users.userId,
       vote0: personVotes.vote0,
@@ -343,7 +335,7 @@ export async function getPersonVoteResults(voteId: number) {
 // returns the people who did not vote before the vote was ended
 export async function getAutoAbstainVoters(voteId: number) {
   const result = await db
-    .select({ userName: users.userName, userId: users.userId })
+    .select({ userId: users.userId })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
@@ -394,7 +386,7 @@ export async function setEntitlement(voteId: number, userId: string) {
 // get all people who are allowed to vote in the given vote
 export async function getEntitledPeople(voteId: number) {
   const result = await db
-    .select({ userName: users.userName, userPublicId: users.id })
+    .select({ userPublicId: users.id })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
