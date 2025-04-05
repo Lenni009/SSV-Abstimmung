@@ -238,7 +238,7 @@ export async function disconnectUser(voteId: number, userId: string) {
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result: ConnectedUser[] = await db
-    .select({ userId: users.userId, userPublicId: users.id, userName: users.userName, isBlocked: userVotes.isBlocked })
+    .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)))
