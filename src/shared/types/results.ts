@@ -1,12 +1,5 @@
-import type { UserPublicId } from './user';
+import type { PublicUserObj } from './user';
 import type { VoteData } from './vote';
-
-interface PublicUserObj {
-  // Firstname Lastname
-  userName?: string;
-  // index in the DB
-  userPublicId: UserPublicId;
-}
 
 export interface VoteResultDetails extends PublicUserObj {
   // whether they couldn't vote due to early vote closing or whether they just abstained

@@ -13,7 +13,7 @@ const createVoteMeta = ({
   autoAbstainAmount,
 }: VoteResults) => `Titel${csvSeparator}${title}
 Gremium${csvSeparator}${board}
-Erstellt von${csvSeparator}${createdBy}
+Erstellt von${csvSeparator}${createdBy.userName ?? ''}
 Erstellt am${csvSeparator}${formatTimestamp(createdAt)}
 Geheim${csvSeparator}${booleanToLanguage(isSecret)}
 Vorzeitig beendet${csvSeparator}${booleanToLanguage(Boolean(autoAbstainAmount))}

@@ -2,14 +2,14 @@ import type { normalVotes, personVotes, voteData } from '@/api/db/schema';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
-import type { UserPublicId } from './user';
+import type { PublicUserObj, UserPublicId } from './user';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 type PersonVoteRaw = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
-type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'id'>;
+type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'id' | 'createdBy'>;
 
 export interface VoteData extends VoteDataRaw {
-  userPublicId: UserPublicId;
+  createdBy: PublicUserObj
 }
 
 export interface NormalVote extends NormalVoteRaw {

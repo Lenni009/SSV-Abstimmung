@@ -27,7 +27,11 @@ const isJoinEnabled = ref(true);
 
 const voteMeta = ref<VoteData>();
 const connectedUsers = ref<UserObj[]>([]);
-const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId }) => userPublicId));
+const userPublicIds = computed(() => {
+  const connectedUsersPublicIds = connectedUsers.value.map(({ userPublicId }) => userPublicId);
+  if (voteMeta.value) connectedUsersPublicIds.push(voteMeta.value.createdBy.userPublicId);
+  return connectedUsersPublicIds;
+});
 const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed(() =>
@@ -37,6 +41,11 @@ const mappedConnectedUsers = computed(() =>
     isBlocked,
   }))
 );
+
+watchEffect(() => {
+  if (!voteMeta.value) return;
+  voteMeta.value.createdBy.userName = nameMapping.value[voteMeta.value.createdBy.userPublicId] ?? '';
+});
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 

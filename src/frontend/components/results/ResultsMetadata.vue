@@ -19,7 +19,7 @@ const tableData = computed<TableObj[]>(() => [
   },
   {
     heading: 'Erstellt von',
-    value: props.createdBy,
+    value: props.createdBy.userName ?? '',
   },
   {
     heading: 'Erstellt am',

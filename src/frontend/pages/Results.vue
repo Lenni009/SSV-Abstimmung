@@ -22,11 +22,17 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
+/*
+**************************
+THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
+**************************
+*/
 const results = ref<VoteResults>();
+
 const userPublicIds = computed(() => {
   if (!results.value) return [];
   const presentPeoplePublicIds = results.value.presentPeople.map(({ userPublicId }) => userPublicId);
-  const voteCreatorPublicId = results.value.userPublicId;
+  const voteCreatorPublicId = results.value.createdBy.userPublicId;
   if (!presentPeoplePublicIds.includes(voteCreatorPublicId)) presentPeoplePublicIds.push(voteCreatorPublicId);
   return presentPeoplePublicIds;
 });
@@ -77,9 +83,13 @@ const sortedVoteDetails = computed(
 
 const sortedResults = computed(() => {
   if (!results.value) return;
+  const creatorPublicId = results.value.createdBy.userPublicId;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
-    createdBy: nameMapping.value[results.value.userPublicId],
+    createdBy: {
+      userName: nameMapping.value[creatorPublicId],
+      userPublicId: creatorPublicId,
+    },
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
     voteDetails: sortedVoteDetails.value,
