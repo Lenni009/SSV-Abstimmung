@@ -45,10 +45,9 @@ export function convertToPersonVoteStructure(vote: NormalVote): PersonVote {
 // gives the vote detail item for a specific user containing data about one specific vote
 // this is only used for public votes. Secret votes will not call this function, but we need to guard for them regardless
 export function generateDetailItem(vote: PersonVote, autoAbstainVoters: string[]): VoteResultDetails {
-  if (!vote.userId  || !vote.userPublicId) throw new Error('userId is null on a public vote');
+  if (!vote.userId || !vote.userPublicId) throw new Error('userId is null on a public vote');
   const resultVoteObj: VoteResultDetails = {
     userPublicId: vote.userPublicId,
-    userName: null,
     hasVoted: !autoAbstainVoters.includes(vote.userId),
     vote: [vote.vote0, vote.vote1, vote.vote2],
   };
