@@ -9,8 +9,6 @@ import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../../variables/jwt';
 import { useTimestamp, watchThrottled, computedAsync, useStorage } from '@vueuse/core';
 import { errorMessages } from '../../variables/toastMessages';
-import { hashStringToBase64 } from '../../helpers/hash';
-import { nameOverrides } from '@/shared/variables/nameOverrides';
 import { useRoute } from 'vue-router';
 
 const toast = useToast();
@@ -23,11 +21,10 @@ const isLoading = ref(false);
 
 const userName = computedAsync(async () => {
   if (!accessToken.value) return '';
-  const { email, name } = decodeJwt(accessToken.value);
-  if (typeof name !== 'string' || typeof email !== 'string') return '';
-  const mailHash = await hashStringToBase64(email);
-  const preferredUserName = nameOverrides[mailHash] ?? name;
-  return preferredUserName;
+
+  const { data } = await client.username.get();
+
+  return data?.userName ?? '';
 }, '');
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));

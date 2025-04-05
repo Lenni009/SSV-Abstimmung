@@ -421,6 +421,14 @@ export async function getNotificationEvent(userId: string) {
   return result;
 }
 
+export async function getUserNameData(userId: string) {
+  const result = await db
+    .select({ userName: users.userName, customName: users.customName })
+    .from(users)
+    .where(eq(users.userId, userId));
+  return result.at(0);
+}
+
 export async function getPreferredUserNames(userPublicIds: string[]) {
   const result = await db.select().from(users).where(inArray(users.id, userPublicIds));
   return result;

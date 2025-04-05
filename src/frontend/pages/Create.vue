@@ -37,7 +37,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed(() =>
   connectedUsers.value
     .map(({ userPublicId, isBlocked }) => ({
-      userName: nameMapping.value[userPublicId],
+      userName: nameMapping.value[userPublicId].userName,
       userPublicId,
       isBlocked,
     }))
@@ -46,7 +46,7 @@ const mappedConnectedUsers = computed(() =>
 
 watchEffect(() => {
   if (!voteMeta.value) return;
-  voteMeta.value.createdBy.userName = nameMapping.value[voteMeta.value.createdBy.userPublicId] ?? '';
+  voteMeta.value.createdBy.userName = nameMapping.value[voteMeta.value.createdBy.userPublicId]?.userName ?? '';
 });
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);

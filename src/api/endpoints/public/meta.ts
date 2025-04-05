@@ -1,7 +1,7 @@
 import { getPreferredUserNames, getVoteMeta } from '@/api/db';
-import { nameOverrides } from '@/shared/variables/nameOverrides';
+import { nameOverrides } from '@/api/variables/nameOverrides';
 import { Id } from '@/shared/types/id';
-import { UserPublicId } from '@/shared/types/user';
+import { UserPublicId, type UserNameObj } from '@/shared/types/user';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
 
@@ -21,10 +21,12 @@ export const metaEndpoints = new Elysia({ name: 'meta' })
     '/useralias',
     async ({ query: { userPublicIds } }) => {
       const userObjects = await getPreferredUserNames(userPublicIds);
-      const userMapping = userObjects.map<[UserPublicId, string]>(({ id: userPublicId, userId, userName }) => [
-        userPublicId,
-        nameOverrides[userId] ?? userName,
-      ]);
+      const userMapping = userObjects.map<[UserPublicId, UserNameObj]>(
+        ({ id: userPublicId, userId, userName, customName, changedAt }) => [
+          userPublicId,
+          { userName: customName ?? userName, isChanged: (nameOverrides[userId] ?? 0) < changedAt },
+        ]
+      );
       const returnObj = Object.fromEntries(userMapping);
       return returnObj;
     },

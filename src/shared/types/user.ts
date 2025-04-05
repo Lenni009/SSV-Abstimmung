@@ -23,3 +23,10 @@ export const UserData = z.object({
   name: z.string().trim().nonempty(),
   email: z.string().trim().nonempty().email(),
 });
+
+export type NameChangeStatusOverride = Record<string, number>;
+
+export interface UserNameObj {
+  userName: string;
+  isChanged: boolean;
+}
