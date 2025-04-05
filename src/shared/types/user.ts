@@ -3,10 +3,14 @@ import { z } from 'zod';
 export const UserPublicId = z.string().uuid();
 export type UserPublicId = z.infer<typeof UserPublicId>;
 
-export const UserObj = z.object({
-  userName: z.string().trim().nonempty(),
-  isBlocked: z.boolean(),
+export const PublicUserObj = z.object({
+  userName: z.string().trim().nonempty().optional(),
   userPublicId: UserPublicId,
+});
+export type PublicUserObj = z.infer<typeof PublicUserObj>;
+
+export const UserObj = PublicUserObj.extend({
+  isBlocked: z.boolean(),
 });
 export type UserObj = z.infer<typeof UserObj>;
 

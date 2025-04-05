@@ -15,7 +15,6 @@ import { sortObjectBasedOnArray, sortObjectByValue } from '../helpers/sort';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import ErrorNotFoundType from './ErrorNotFound.vue';
 import ErrorForbiddenType from './ErrorForbidden.vue';
-import { overrideName } from '../helpers/nameOverride';
 import { useNameMapping } from '../composables/useNameMapping';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
@@ -23,11 +22,17 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
+/*
+**************************
+THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
+**************************
+*/
 const results = ref<VoteResults>();
+
 const userPublicIds = computed(() => {
   if (!results.value) return [];
   const presentPeoplePublicIds = results.value.presentPeople.map(({ userPublicId }) => userPublicId);
-  const voteCreatorPublicId = results.value.userPublicId;
+  const voteCreatorPublicId = results.value.createdBy.userPublicId;
   if (!presentPeoplePublicIds.includes(voteCreatorPublicId)) presentPeoplePublicIds.push(voteCreatorPublicId);
   return presentPeoplePublicIds;
 });
@@ -58,17 +63,17 @@ const sortedVoteNumbers = computed(() => {
 const sortedPresentPeople = computed(
   () =>
     results.value?.presentPeople
-      .map(({ userPublicId, userName }) => ({
+      .map(({ userPublicId }) => ({
         userPublicId,
-        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+        userName: nameMapping.value[userPublicId],
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
 const sortedVoteDetails = computed(
   () =>
     results.value?.voteDetails
-      ?.map(({ userPublicId, userName, hasVoted, vote }) => ({
-        userName: overrideName(userPublicId, nameMapping.value) ?? userName,
+      ?.map(({ userPublicId, hasVoted, vote }) => ({
+        userName: nameMapping.value[userPublicId],
         userPublicId,
         hasVoted,
         vote,
@@ -78,9 +83,13 @@ const sortedVoteDetails = computed(
 
 const sortedResults = computed(() => {
   if (!results.value) return;
+  const creatorPublicId = results.value.createdBy.userPublicId;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
-    createdBy: overrideName(results.value.userPublicId, nameMapping.value) ?? results.value.createdBy,
+    createdBy: {
+      userName: nameMapping.value[creatorPublicId],
+      userPublicId: creatorPublicId,
+    },
     voteNumbers: sortedVoteNumbers.value,
     presentPeople: sortedPresentPeople.value,
     voteDetails: sortedVoteDetails.value,

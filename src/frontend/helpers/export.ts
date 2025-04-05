@@ -13,7 +13,7 @@ const createVoteMeta = ({
   autoAbstainAmount,
 }: VoteResults) => `Titel${csvSeparator}${title}
 Gremium${csvSeparator}${board}
-Erstellt von${csvSeparator}${createdBy}
+Erstellt von${csvSeparator}${createdBy.userName ?? ''}
 Erstellt am${csvSeparator}${formatTimestamp(createdAt)}
 Geheim${csvSeparator}${booleanToLanguage(isSecret)}
 Vorzeitig beendet${csvSeparator}${booleanToLanguage(Boolean(autoAbstainAmount))}
@@ -46,7 +46,7 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount,
   const numbersForSinglePerson = `Name${csvSeparator}${personName}
   Erhaltene Stimmen${csvSeparator}${achievedVotes}
   Erreichbare Stimmen${csvSeparator}${possibleVotes}
-  Mehr als 50%${csvSeparator}${isOverHalfText}`;
+  Mehr als 50% erreicht${csvSeparator}${isOverHalfText}`;
 
   return `${header}
     ${isSinglePersonVote ? numbersForSinglePerson : voteNumberList}

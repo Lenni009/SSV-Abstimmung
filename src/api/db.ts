@@ -2,7 +2,7 @@ import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission } from '../shared/types/vote';
+import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
 import { dayInMs } from '@/shared/variables/time';
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
@@ -104,11 +104,6 @@ export async function storeUser(userName: string, userId: string) {
     userName,
   };
   await db.insert(users).values(userObj).onConflictDoNothing();
-}
-
-export async function getUserNameFromId(userId: string) {
-  const result = await db.select({ userName: users.userName }).from(users).where(eq(users.userId, userId));
-  return result.at(0)?.userName;
 }
 
 export async function getUserIdFromPublicId(userPublicId: UserPublicId) {
@@ -238,11 +233,10 @@ export async function disconnectUser(voteId: number, userId: string) {
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result: ConnectedUser[] = await db
-    .select({ userId: users.userId, userPublicId: users.id, userName: users.userName, isBlocked: userVotes.isBlocked })
+    .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
-    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)))
-    .orderBy(users.userName);
+    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)));
   return result;
 }
 
@@ -284,7 +278,7 @@ export async function getUserVoteStates(voteId: number) {
 }
 
 // get vote metadata
-export async function getVoteMeta(voteId: number) {
+export async function getVoteMeta(voteId: number): Promise<VoteData | undefined> {
   const result = await db
     .select()
     .from(voteData)
@@ -297,14 +291,18 @@ export async function getVoteMeta(voteId: number) {
 
   const { vote_data: voteDataResult, users: userResults } = firstResultRow;
 
-  return { ...voteDataResult, createdBy: userResults.userName, userPublicId: userResults.id };
+  return {
+    ...voteDataResult,
+    createdBy: {
+      userPublicId: userResults.id,
+    },
+  };
 }
 
 // returns the raw results of a normal vote
 export async function getNormalVoteResults(voteId: number) {
   const result = await db
     .select({
-      userName: users.userName,
       userId: users.userId,
       userPublicId: users.id,
       agree: normalVotes.agree,
@@ -321,7 +319,6 @@ export async function getNormalVoteResults(voteId: number) {
 export async function getPersonVoteResults(voteId: number) {
   const result = await db
     .select({
-      userName: users.userName,
       userPublicId: users.id,
       userId: users.userId,
       vote0: personVotes.vote0,
@@ -338,7 +335,7 @@ export async function getPersonVoteResults(voteId: number) {
 // returns the people who did not vote before the vote was ended
 export async function getAutoAbstainVoters(voteId: number) {
   const result = await db
-    .select({ userName: users.userName, userId: users.userId })
+    .select({ userId: users.userId })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
@@ -389,7 +386,7 @@ export async function setEntitlement(voteId: number, userId: string) {
 // get all people who are allowed to vote in the given vote
 export async function getEntitledPeople(voteId: number) {
   const result = await db
-    .select({ userName: users.userName, userPublicId: users.id })
+    .select({ userPublicId: users.id })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
@@ -425,10 +422,7 @@ export async function getNotificationEvent(userId: string) {
 }
 
 export async function getPreferredUserNames(userPublicIds: string[]) {
-  const result = await db
-    .select({ userPublicId: users.id, userId: users.userId })
-    .from(users)
-    .where(inArray(users.id, userPublicIds));
+  const result = await db.select().from(users).where(inArray(users.id, userPublicIds));
   return result;
 }
 

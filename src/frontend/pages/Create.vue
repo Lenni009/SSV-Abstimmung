@@ -15,7 +15,6 @@ import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';
 import { useAuthState } from '../composables/useAuthState';
 import { useNameMapping } from '../composables/useNameMapping';
-import { overrideName } from '../helpers/nameOverride';
 
 const router = useRouter();
 const { voteId } = useVoteId();
@@ -28,16 +27,27 @@ const isJoinEnabled = ref(true);
 
 const voteMeta = ref<VoteData>();
 const connectedUsers = ref<UserObj[]>([]);
-const userPublicIds = computed(() => connectedUsers.value.map(({ userPublicId }) => userPublicId));
+const userPublicIds = computed(() => {
+  const connectedUsersPublicIds = connectedUsers.value.map(({ userPublicId }) => userPublicId);
+  if (voteMeta.value) connectedUsersPublicIds.push(voteMeta.value.createdBy.userPublicId);
+  return connectedUsersPublicIds;
+});
 const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed(() =>
-  connectedUsers.value.map(({ userPublicId, userName, isBlocked }) => ({
-    userName: overrideName(userPublicId, nameMapping.value) ?? userName,
-    userPublicId,
-    isBlocked,
-  }))
+  connectedUsers.value
+    .map(({ userPublicId, isBlocked }) => ({
+      userName: nameMapping.value[userPublicId],
+      userPublicId,
+      isBlocked,
+    }))
+    .toSorted((a, b) => a.userName.localeCompare(b.userName))
 );
+
+watchEffect(() => {
+  if (!voteMeta.value) return;
+  voteMeta.value.createdBy.userName = nameMapping.value[voteMeta.value.createdBy.userPublicId] ?? '';
+});
 
 const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
 
