@@ -21,7 +21,7 @@ export const metaEndpoints = new Elysia({ name: 'meta' })
     '/useralias',
     async ({ query: { userPublicIds } }) => {
       const userObjects = await getPreferredUserNames(userPublicIds);
-      const userMapping = userObjects.map<[UserPublicId, string]>(({ userPublicId, userId, userName }) => [
+      const userMapping = userObjects.map<[UserPublicId, string]>(({ id: userPublicId, userId, userName }) => [
         userPublicId,
         nameOverrides[userId] ?? userName,
       ]);
