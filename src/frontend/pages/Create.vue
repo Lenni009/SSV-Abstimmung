@@ -35,11 +35,13 @@ const userPublicIds = computed(() => {
 const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed(() =>
-  connectedUsers.value.map(({ userPublicId, isBlocked }) => ({
-    userName: nameMapping.value[userPublicId],
-    userPublicId,
-    isBlocked,
-  }))
+  connectedUsers.value
+    .map(({ userPublicId, isBlocked }) => ({
+      userName: nameMapping.value[userPublicId],
+      userPublicId,
+      isBlocked,
+    }))
+    .toSorted((a, b) => a.userName.localeCompare(b.userName))
 );
 
 watchEffect(() => {
