@@ -56,7 +56,7 @@ const tableHeaderLabel = computed(() => {
             <td>{{ autoAbstainAmount }}</td>
           </tr>
           <tr v-if="isSinglePersonVote">
-            <td>Mehr als 50%</td>
+            <td>Mehr als 50% erreicht</td>
             <td>{{ moreThanHalfText }}</td>
           </tr>
         </tbody>

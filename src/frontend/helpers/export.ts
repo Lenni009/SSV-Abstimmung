@@ -46,7 +46,7 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount,
   const numbersForSinglePerson = `Name${csvSeparator}${personName}
   Erhaltene Stimmen${csvSeparator}${achievedVotes}
   Erreichbare Stimmen${csvSeparator}${possibleVotes}
-  Mehr als 50%${csvSeparator}${isOverHalfText}`;
+  Mehr als 50% erreicht${csvSeparator}${isOverHalfText}`;
 
   return `${header}
     ${isSinglePersonVote ? numbersForSinglePerson : voteNumberList}
