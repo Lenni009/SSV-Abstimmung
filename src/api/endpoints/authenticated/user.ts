@@ -1,10 +1,17 @@
-import { connectUser, getUserNameData, getUserExistsForVote, getVoteMeta, setBlockStatus } from '@/api/db';
+import {
+  connectUser,
+  getUserNameData,
+  getUserExistsForVote,
+  getVoteMeta,
+  setBlockStatus,
+  changeUserName,
+} from '@/api/db';
 import { bearerToUserId } from '@/api/helpers/userId';
 import { entitledPeoplePerBoard } from '@/api/variables/entitledToVote';
 import { Id } from '@/shared/types/id';
 import { bearer } from '@elysiajs/bearer';
 import { TypeBox } from '@sinclair/typemap';
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
 
 export const userEndpoints = new Elysia({ name: 'user' })
   .use(bearer())
@@ -49,4 +56,24 @@ export const userEndpoints = new Elysia({ name: 'user' })
 
     const { userName, customName } = nameData;
     return { userName: customName ?? userName };
-  });
+  })
+  .patch(
+    '/username',
+    async ({ body: { newName }, bearer, error }) => {
+      const userId = await bearerToUserId(bearer);
+      if (!userId) return error('Unauthorized');
+
+      const nameData = await getUserNameData(userId);
+      if (!nameData) return error('Not Found');
+
+      const newNameData = await changeUserName(nameData.userName === newName || !newName ? null : newName, userId);
+      if (!newNameData) return error('Not Found');
+
+      const { userName, customName } = newNameData;
+
+      return { newName: customName ?? userName };
+    },
+    {
+      body: t.Object({ newName: t.String() }),
+    }
+  );
