@@ -16,6 +16,7 @@ const { isLoggedIn } = useAuthState();
 const isLoading = ref(false);
 
 const voteTitle = ref('');
+const voteDescription = ref('');
 const board = ref('');
 
 const isPersonVote = ref(false);
@@ -36,10 +37,11 @@ function removePerson(personIndex: number) {
 async function requestVoteCreation() {
   isLoading.value = true;
   const voteData: VoteCreationRequest = {
-    isPersonVote: isPersonVote.value,
-    board: board.value,
     title: voteTitle.value,
+    description: voteDescription.value,
+    board: board.value,
     isSecret: isSecret.value,
+    isPersonVote: isPersonVote.value,
     candidates: isPersonVote.value ? peopleToVote.value : [],
   };
   const createVoteResponse = await createVote(voteData);
@@ -65,6 +67,13 @@ async function requestVoteCreation() {
         autocomplete="off"
         id="titleInput"
         type="text"
+      />
+
+      <label for="descInput">Beschreibung:</label>
+      <textarea
+        v-model="voteDescription"
+        autocomplete="off"
+        id="descInput"
       />
 
       <BoardInput @input="(newBoard) => (board = newBoard)" />

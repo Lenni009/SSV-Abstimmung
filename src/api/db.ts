@@ -15,6 +15,7 @@ migrate(db, { migrationsFolder: process.env.DB_MIGRATIONS_FOLDER ?? '' });
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {
     title: data.title,
+    description: data.description,
     board: data.board,
     isPersonVote: data.isPersonVote,
     isSecret: data.isSecret,
