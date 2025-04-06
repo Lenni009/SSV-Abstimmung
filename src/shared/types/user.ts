@@ -5,6 +5,7 @@ export type UserPublicId = z.infer<typeof UserPublicId>;
 
 export const PublicUserObj = z.object({
   userName: z.string().trim().nonempty().optional(),
+  isChanged: z.number().int().nonnegative(),
   userPublicId: UserPublicId,
 });
 export type PublicUserObj = z.infer<typeof PublicUserObj>;
