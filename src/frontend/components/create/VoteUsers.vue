@@ -13,6 +13,7 @@ import FreezeJoinToggle from './FreezeJoinToggle.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { useCloned } from '@vueuse/core';
+import UserName from '../shared/UserName.vue';
 
 const toast = useToast();
 const { voteId } = useVoteId();
@@ -93,7 +94,10 @@ async function requestBlockStatusChange(user: UserObj) {
             title="Blockieren"
             @click="requestBlockStatusChange(user)"
           />
-          <span> {{ user.userName }}</span>
+          <UserName
+            :is-name-changed="user.isNameChanged ?? false"
+            :user-name="user.userName ?? ''"
+          />
         </div>
       </div>
     </article>
@@ -113,7 +117,10 @@ async function requestBlockStatusChange(user: UserObj) {
             title="Entblocken"
             @click="requestBlockStatusChange(user)"
           />
-          <span>{{ user.userName }}</span>
+          <UserName
+            :is-name-changed="user.isNameChanged ?? false"
+            :user-name="user.userName ?? ''"
+          />
         </div>
       </div>
     </article>

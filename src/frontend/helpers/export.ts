@@ -13,7 +13,7 @@ const createVoteMeta = ({
   autoAbstainAmount,
 }: VoteResults) => `Titel${csvSeparator}${title}
 Gremium${csvSeparator}${board}
-Erstellt von${csvSeparator}${createdBy.userName ?? ''}
+Erstellt von${csvSeparator}${createdBy.userName ?? ''}${createdBy.isNameChanged ? '*' : ''}
 Erstellt am${csvSeparator}${formatTimestamp(createdAt)}
 Geheim${csvSeparator}${booleanToLanguage(isSecret)}
 Vorzeitig beendet${csvSeparator}${booleanToLanguage(Boolean(autoAbstainAmount))}
@@ -21,7 +21,7 @@ URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
 const createVoterList = ({ presentPeople }: VoteResults) => `Anwesende Stimmberechtigte:
-  ${presentPeople.map((person) => person.userName).join('\n')}`;
+  ${presentPeople.map((person) => `${person.userName}${person.isNameChanged ? '*' : ''}`).join('\n')}`;
 
 // 0123456789abcdef
 const createResultsHash = (
@@ -60,14 +60,16 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResults) {
   return `Detaillierte Ergebnisse:
   Name${(csvSeparator + 'Stimme').repeat(isPersonVote ? amountOfValidVotes : 1)}
     ${voteDetails
-      .map(({ userName, vote, hasVoted }) => [
-        userName,
+      .map(({ userName, isNameChanged, vote, hasVoted }) => [
+        `${userName}${isNameChanged ? '*' : ''}`,
         ...vote.slice(0, isPersonVote ? amountOfValidVotes - 1 : 1),
         hasVoted ? '' : '(nicht abgestimmt)',
       ])
       .map((item) => item.map((cell) => cell ?? '').join(csvSeparator))
       .join('\n')}`;
 }
+
+const createFooter = () => `*Name angepasst`;
 
 const buildResultExportText = (voteData: VoteResults, resultsHash: string | null) => `${csvHead}
 ${createVoteMeta(voteData)}
@@ -78,7 +80,9 @@ ${createGeneralResultList(voteData)}
 
 ${createDetailedResultsList(voteData)}
 
-${createResultsHash(resultsHash)}`;
+${createResultsHash(resultsHash)}
+
+${createFooter()}`;
 
 export function buildExportFile(voteData: VoteResults, resultsHash: string | null) {
   const { createdAt, title, board } = voteData;

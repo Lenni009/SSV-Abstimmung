@@ -19,6 +19,8 @@ const tableData = computed<TableObj[]>(() => [
   {
     heading: 'Erstellt von',
     value: props.createdBy.userName ?? '',
+    isUserName: true,
+    isNameChanged: props.createdBy.isNameChanged,
   },
   {
     heading: 'Personenwahl',

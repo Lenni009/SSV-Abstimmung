@@ -2,17 +2,19 @@
 defineProps<{
   userName: string;
   isNameChanged: boolean;
+  is?: string;
 }>();
 </script>
 
 <template>
-  <span
+  <component
     :class="{ 'name-changed': isNameChanged }"
+    :is="is ?? 'span'"
     :title="isNameChanged ? 'Name geändert' : undefined"
     dir="ltr"
   >
     {{ userName }}
-  </span>
+  </component>
 </template>
 
 <style scoped>
