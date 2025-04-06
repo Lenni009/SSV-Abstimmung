@@ -423,7 +423,7 @@ export async function getNotificationEvent(userId: string) {
 
 export async function getUserNameData(userId: string) {
   const result = await db
-    .select({ userName: users.userName, customName: users.customName })
+    .select({ userName: users.userName, customName: users.customName, changedAt: users.changedAt })
     .from(users)
     .where(eq(users.userId, userId));
   return result.at(0);

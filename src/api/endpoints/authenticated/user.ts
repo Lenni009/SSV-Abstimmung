@@ -8,6 +8,7 @@ import {
 } from '@/api/db';
 import { bearerToUserId } from '@/api/helpers/userId';
 import { entitledPeoplePerBoard } from '@/api/variables/entitledToVote';
+import { nameOverrides } from '@/api/variables/nameOverrides';
 import { Id } from '@/shared/types/id';
 import { bearer } from '@elysiajs/bearer';
 import { TypeBox } from '@sinclair/typemap';
@@ -54,8 +55,11 @@ export const userEndpoints = new Elysia({ name: 'user' })
     const nameData = await getUserNameData(userId);
     if (!nameData) return error('Not Found');
 
-    const { userName, customName } = nameData;
-    return { userName: customName ?? userName };
+    const { userName, customName, changedAt } = nameData;
+    return {
+      userName: customName ?? userName,
+      isChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
+    };
   })
   .patch(
     '/username',
@@ -71,7 +75,7 @@ export const userEndpoints = new Elysia({ name: 'user' })
 
       const { userName, customName } = newNameData;
 
-      return { newName: customName ?? userName };
+      return { newName: customName ?? userName, isChanged: Boolean(customName) && userName !== customName };
     },
     {
       body: t.Object({ newName: t.String() }),
