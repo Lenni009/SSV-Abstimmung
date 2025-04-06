@@ -10,6 +10,7 @@ import { expiryTimeRange } from '../../variables/jwt';
 import { useTimestamp, watchThrottled, useStorage, useElementBounding, useWindowSize } from '@vueuse/core';
 import { errorMessages, successMessages } from '../../variables/toastMessages';
 import { useRoute } from 'vue-router';
+import UserName from './UserName.vue';
 
 const toast = useToast();
 const { isLoggedIn } = useAuthState();
@@ -22,15 +23,16 @@ const isResetLoading = ref(false);
 
 const userName = ref('');
 const newName = ref('');
+const isNameChanged = ref(false);
 
 const resetName = () => (newName.value = '');
 const changeName = async (name: string) => {
   const nameChangeResponse = await changeUserName(name);
-  if (nameChangeResponse) {
-    userName.value = nameChangeResponse.newName;
-    close();
-    toast.success(successMessages.nameUpdateSuccess);
-  }
+  if (!nameChangeResponse) return;
+  toast.success(successMessages.nameUpdateSuccess);
+  close();
+  userName.value = nameChangeResponse.newName;
+  isNameChanged.value = nameChangeResponse.isChanged;
 };
 
 const sendNewName = async () => {
@@ -65,6 +67,7 @@ watchEffect(async () => {
   const { data } = await client.username.get();
 
   userName.value = data?.userName ?? '';
+  isNameChanged.value = data?.isChanged ?? false;
 });
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
@@ -149,7 +152,10 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
 
     <ul :dir="dropdownPosition">
       <li class="username">
-        <div>{{ userName }}</div>
+        <UserName
+          :is-changed="isNameChanged"
+          :user-name
+        />
       </li>
       <li>
         <button
