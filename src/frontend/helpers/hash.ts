@@ -28,8 +28,3 @@ export async function hashStringToHex(inputString: string) {
     .join('');
   return hashAsHexString;
 }
-
-export async function hashStringToBase64(inputString: string) {
-  const uint8ViewOfHash = await hashString(inputString);
-  return uint8ViewOfHash.toBase64();
-}

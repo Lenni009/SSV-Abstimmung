@@ -42,6 +42,10 @@ export const users = sqliteTable('users', {
   id: text().primaryKey(),
   userId: text().notNull().unique(),
   userName: text().notNull(),
+  customName: text(),
+  changedAt: integer()
+    .notNull()
+    .default(0),
 });
 
 // people that can be voted for

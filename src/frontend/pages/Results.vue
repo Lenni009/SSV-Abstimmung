@@ -5,7 +5,7 @@ import ResultsCharts from '../components/results/ResultsCharts.vue';
 import VoteDetails from '../components/results/VoteDetails.vue';
 import ExportButton from '../components/results/ExportButton.vue';
 import VoteVerification from '../components/results/VoteVerification.vue';
-import type { VoteResults } from '@/shared/types/results';
+import type { VoteResultDetails, VoteResults } from '@/shared/types/results';
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../helpers/api';
 import { useVoteId } from '../composables/useVoteId';
@@ -17,6 +17,7 @@ import ErrorNotFoundType from './ErrorNotFound.vue';
 import ErrorForbiddenType from './ErrorForbidden.vue';
 import { useNameMapping } from '../composables/useNameMapping';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
+import type { PublicUserObj } from '@/shared/types/user';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
@@ -60,20 +61,22 @@ const sortedVoteNumbers = computed(() => {
   return sortedVoteNumbers;
 });
 
-const sortedPresentPeople = computed(
+const sortedPresentPeople = computed<PublicUserObj[]>(
   () =>
     results.value?.presentPeople
       .map(({ userPublicId }) => ({
         userPublicId,
-        userName: nameMapping.value[userPublicId],
+        userName: nameMapping.value[userPublicId]?.userName ?? '',
+        isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
-const sortedVoteDetails = computed(
+const sortedVoteDetails = computed<VoteResultDetails[]>(
   () =>
     results.value?.voteDetails
       ?.map(({ userPublicId, hasVoted, vote }) => ({
-        userName: nameMapping.value[userPublicId],
+        userName: nameMapping.value[userPublicId]?.userName ?? '',
+        isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
         userPublicId,
         hasVoted,
         vote,
@@ -81,13 +84,14 @@ const sortedVoteDetails = computed(
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
 
-const sortedResults = computed(() => {
+const sortedResults = computed<VoteResults | undefined>(() => {
   if (!results.value) return;
   const creatorPublicId = results.value.createdBy.userPublicId;
   const reactiveSortedResults: VoteResults = {
     ...results.value,
     createdBy: {
-      userName: nameMapping.value[creatorPublicId],
+      userName: nameMapping.value[creatorPublicId]?.userName ?? '',
+      isNameChanged: nameMapping.value[creatorPublicId]?.isNameChanged ?? false,
       userPublicId: creatorPublicId,
     },
     voteNumbers: sortedVoteNumbers.value,

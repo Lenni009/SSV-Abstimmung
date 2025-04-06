@@ -290,6 +290,32 @@ import TransparencySection from '../components/info/TransparencySection.vue';
       </p>
     </TransparencySection>
 
+    <TransparencySection title="Namensänderungen">
+      <p>
+        Du kannst deinen angezeigten Namen ändern, indem du oben rechts auf Profil -> Namen ändern drückst (nur nach
+        Login sichtbar).
+      </p>
+      <p>
+        Geänderte Namen werden mit einem * markiert. Dadurch soll verhindert werden, dass sich eine Person als eine
+        andere reale Person ausgibt.
+      </p>
+      <p>
+        Auf Anfrage an die im
+        <RouterLink
+          to="/imprint"
+          target="_blank"
+          >Impressum</RouterLink
+        >
+        gelistete verantwortliche Person kann diese Markierung entfernt werden.
+      </p>
+      <p>
+        Der Server verschickt bei Anfragen immer nur User IDs in Form einer zufälligen UUID
+        (z. B. "019599c4-f06c-7000-a439-96e82600f38b"). Die Clients fragen dann in einer separaten Anfrage die zugehörigen Namen
+        an. Dadurch wird sichergestellt, dass nur die relevanten personenbezogenen Daten übertragen werden und die
+        Privatsphäre geschützt wird.
+      </p>
+    </TransparencySection>
+
     <TransparencySection title="Statische Personenlisten">
       <p>Die App beinhaltet zwei Listen von Personen:</p>
       <ul>
@@ -297,16 +323,16 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         <li>Stimmberechtigte Personen pro Gremium</li>
       </ul>
       <p>
-        Die Liste mit Namensüberschreibungen erlaubt es, bestimmten Personen bestimmte Namen zuzuweisen, falls die
-        Person ihren offiziellen Namen nicht benutzen will. Die Zuweisung erfolgt beim Client, sodass keine
-        Ergebnis-Verifikations-Codes geändert werden.
+        Die Liste mit Namensüberschreibungen erlaubt es, die Markierung von geänderten Namen bei bestimmte Personen
+        auszublenden. Hierbei wird ein bestimmter Zeitstempel gespeichert, an dem die Markierung entfernt wurde. Wenn
+        der Name danach nochmal geändert wird, wird die Markierung wieder angezeigt.
       </p>
       <p>
         Die Liste mit Stimmberechtigten erlaubt eine automatische Zulassung/Blockierung von Personen bei Abstimmungen.
       </p>
       <p>
         Diese Listen sind statisch und müssen direkt im Quellcode geändert werden. Um in eine dieser Listen aufgenommen
-        zu werden, bitte die eigene HTWK E-Mail Adresse und gegebenenfalls den gewünschten Namen an die im
+        zu werden, bitte die eigene HTWK E-Mail Adresse an die im
         <RouterLink
           to="/imprint"
           target="_blank"

@@ -421,6 +421,14 @@ export async function getNotificationEvent(userId: string) {
   return result;
 }
 
+export async function getUserNameData(userId: string) {
+  const result = await db
+    .select({ userName: users.userName, customName: users.customName, changedAt: users.changedAt })
+    .from(users)
+    .where(eq(users.userId, userId));
+  return result.at(0);
+}
+
 export async function getPreferredUserNames(userPublicIds: string[]) {
   const result = await db.select().from(users).where(inArray(users.id, userPublicIds));
   return result;
@@ -441,4 +449,13 @@ export async function toggleVoteJoin(voteId: number, newIsJoinEnabled: boolean) 
     .where(eq(voteData.id, voteId))
     .returning({ isJoinEnabled: voteData.isJoinEnabled });
   return result.at(0)?.isJoinEnabled;
+}
+
+export async function changeUserName(newName: string | null, userId: string) {
+  const result = await db
+    .update(users)
+    .set({ customName: newName, changedAt: Math.floor(Date.now() / 1000) })
+    .where(eq(users.userId, userId))
+    .returning({ customName: users.customName, userName: users.userName });
+  return result.at(0);
 }

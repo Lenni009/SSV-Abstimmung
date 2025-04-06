@@ -23,6 +23,7 @@ export const errorMessages = {
   notificationsFailed: 'Benachrichtungen konnten nicht geladen werden',
   userNameMappingFailed: 'Namenszuordnung konnte nicht geladen werden',
   freezeFailed: 'Umschalten fehlgeschlagen',
+  nameUpdateFailed: 'Name konnte nicht geändert werden',
 };
 
 export const infoMessages = {
@@ -32,4 +33,5 @@ export const infoMessages = {
 
 export const successMessages = {
   voteSuccess: 'Stimme erfolgreich eingetragen',
+  nameUpdateSuccess: 'Name erfolgreich geändert',
 };

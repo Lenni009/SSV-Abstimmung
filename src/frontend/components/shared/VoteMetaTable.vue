@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TableObj } from '../../types/metaTable';
+import UserName from './UserName.vue';
 
 defineProps<{
   tableData: TableObj[];
@@ -10,9 +11,15 @@ defineProps<{
   <article>
     <h3>Metadaten</h3>
     <div class="meta-table">
-      <template v-for="{ heading, value } in tableData">
+      <template v-for="{ heading, value, isUserName, isNameChanged } in tableData">
         <p>{{ heading }}:</p>
-        <p>{{ value }}</p>
+        <p v-if="!isUserName">{{ value }}</p>
+        <UserName
+          v-else
+          :is-name-changed="isNameChanged ?? false"
+          :user-name="value"
+          is="p"
+        />
       </template>
     </div>
   </article>

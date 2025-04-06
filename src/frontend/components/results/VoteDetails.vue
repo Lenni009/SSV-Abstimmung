@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { VoteResults } from '@/shared/types/results';
 import { computed } from 'vue';
+import UserName from '../shared/UserName.vue';
 
 const props = defineProps<VoteResults>();
 
@@ -30,10 +31,13 @@ const isPersonVote = computed(() => props.isPersonVote);
         <tbody v-if="!isSecret">
           <tr
             v-if="!isPersonVote"
-            v-for="{ userName, hasVoted, vote: [vote] } in voteDetails"
+            v-for="{ userName, isNameChanged, hasVoted, vote: [vote] } in voteDetails"
           >
             <td>
-              <span>{{ userName }}</span>
+              <UserName
+                :is-name-changed="isNameChanged ?? false"
+                :user-name="userName ?? ''"
+              />
               <span
                 v-if="!hasVoted"
                 class="text-italic not-voted"
@@ -44,10 +48,13 @@ const isPersonVote = computed(() => props.isPersonVote);
           </tr>
           <tr
             v-else
-            v-for="{ userName, hasVoted, vote: [vote0, vote1, vote2] } in voteDetails"
+            v-for="{ userName, isNameChanged, hasVoted, vote: [vote0, vote1, vote2] } in voteDetails"
           >
             <td>
-              <span>{{ userName }}</span>
+              <UserName
+                :is-name-changed="isNameChanged ?? false"
+                :user-name="userName ?? ''"
+              />
               <span
                 v-if="!hasVoted"
                 class="text-italic not-voted"
@@ -60,8 +67,13 @@ const isPersonVote = computed(() => props.isPersonVote);
           </tr>
         </tbody>
         <tbody v-else>
-          <tr v-for="{ userName } in presentPeople">
-            <td>{{ userName }}</td>
+          <tr v-for="{ userName, isNameChanged } in presentPeople">
+            <td>
+              <UserName
+                :is-name-changed="isNameChanged ?? false"
+                :user-name="userName ?? ''"
+              />
+            </td>
           </tr>
         </tbody>
       </table>

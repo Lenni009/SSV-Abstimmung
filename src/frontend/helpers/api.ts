@@ -170,3 +170,14 @@ export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
 
   return data;
 }
+
+export async function changeUserName(newName: string) {
+  const { data } = await client.username.patch({ newName });
+
+  if (!data) {
+    toast.error(errorMessages.nameUpdateFailed);
+    return;
+  }
+
+  return data;
+}

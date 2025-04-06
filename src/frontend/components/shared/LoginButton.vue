@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
-import { client } from '../../helpers/api';
+import { changeUserName, client } from '../../helpers/api';
 import { useAuthState } from '../../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../../composables/useJwt';
 import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../../variables/jwt';
-import { useTimestamp, watchThrottled, computedAsync, useStorage } from '@vueuse/core';
-import { errorMessages } from '../../variables/toastMessages';
-import { hashStringToBase64 } from '../../helpers/hash';
-import { nameOverrides } from '@/shared/variables/nameOverrides';
+import { useTimestamp, watchThrottled, useStorage, useElementBounding, useWindowSize } from '@vueuse/core';
+import { errorMessages, successMessages } from '../../variables/toastMessages';
 import { useRoute } from 'vue-router';
+import UserName from './UserName.vue';
 
 const toast = useToast();
 const { isLoggedIn } = useAuthState();
@@ -20,15 +19,56 @@ const storedRoute = useStorage('loginRoute', '');
 const route = useRoute();
 
 const isLoading = ref(false);
+const isResetLoading = ref(false);
 
-const userName = computedAsync(async () => {
-  if (!accessToken.value) return '';
-  const { email, name } = decodeJwt(accessToken.value);
-  if (typeof name !== 'string' || typeof email !== 'string') return '';
-  const mailHash = await hashStringToBase64(email);
-  const preferredUserName = nameOverrides[mailHash] ?? name;
-  return preferredUserName;
-}, '');
+const userName = ref('');
+const newName = ref('');
+const isNameChanged = ref(false);
+
+const resetName = () => (newName.value = '');
+const changeName = async (name: string) => {
+  const nameChangeResponse = await changeUserName(name);
+  if (!nameChangeResponse) return;
+  toast.success(successMessages.nameUpdateSuccess);
+  close();
+  userName.value = nameChangeResponse.userName;
+  isNameChanged.value = nameChangeResponse.isNameChanged;
+};
+
+const sendNewName = async () => {
+  isLoading.value = true;
+  await changeName(newName.value);
+  isLoading.value = false;
+};
+
+const sendResetName = async () => {
+  isResetLoading.value = true;
+  await changeName('');
+  isResetLoading.value = false;
+};
+
+const profileDropdown = useTemplateRef('profile-dropdown');
+const { right, left } = useElementBounding(profileDropdown);
+const { width } = useWindowSize();
+
+const nameChangeModal = useTemplateRef('name-change-modal');
+const open = () => {
+  nameChangeModal.value?.showModal();
+  if (profileDropdown.value) profileDropdown.value.open = false;
+};
+const close = () => {
+  nameChangeModal.value?.close();
+  resetName();
+};
+
+watchEffect(async () => {
+  if (!accessToken.value) return;
+
+  const { data } = await client.username.get();
+
+  userName.value = data?.userName ?? '';
+  isNameChanged.value = data?.isNameChanged ?? false;
+});
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
@@ -82,19 +122,120 @@ watchThrottled(
   },
   { throttle: checkInterval, immediate: true }
 );
+
+const dropdownPosition = computed(() => (left.value < width.value - right.value ? 'ltr' : 'rtl'));
 </script>
 
 <template>
   <button
+    v-if="!isLoggedIn"
     :aria-busy="isLoading"
-    :data-tooltip="isLoggedIn && userName && !isLoading ? userName : undefined"
     class="outline login-button"
-    data-placement="bottom"
     @click="changeLoginStatus"
   >
     <Icon icon="codicon:account" />
     <span>{{ loginText }}</span>
   </button>
+
+  <details
+    v-else
+    class="dropdown"
+    ref="profile-dropdown"
+  >
+    <summary
+      class="outline login-button"
+      role="button"
+    >
+      <Icon icon="codicon:account" />
+      <span> Profil </span>
+    </summary>
+
+    <ul :dir="dropdownPosition">
+      <li class="username">
+        <UserName
+          :is-name-changed
+          :user-name
+        />
+      </li>
+      <li>
+        <button
+          class="dropdown-button"
+          @click="open"
+        >
+          Name ändern
+        </button>
+      </li>
+      <li>
+        <button
+          class="dropdown-button"
+          @click="changeLoginStatus"
+        >
+          Logout
+        </button>
+      </li>
+    </ul>
+  </details>
+
+  <Teleport to="body">
+    <dialog
+      ref="name-change-modal"
+      @click.self="close"
+    >
+      <article>
+        <header>
+          <form
+            id="closeNameChange"
+            method="dialog"
+            @submit="resetName"
+          >
+            <button
+              aria-label="Schließen"
+              class="close"
+            ></button>
+          </form>
+          <p class="text-bold">Name ändern</p>
+        </header>
+
+        <form
+          method="dialog"
+          id="submitNameChange"
+          @submit.prevent="sendNewName"
+        >
+          <label>
+            <span>Neuer Name:</span>
+            <input
+              v-model="newName"
+              form="submitNameChange"
+              type="text"
+              autofocus
+            />
+          </label>
+        </form>
+
+        <div class="buttons">
+          <button
+            :aria-busy="isLoading"
+            form="submitNameChange"
+          >
+            Bestätigen
+          </button>
+          <button
+            class="secondary"
+            form="closeNameChange"
+          >
+            Abbrechen
+          </button>
+          <button
+            :aria-busy="isResetLoading"
+            class="secondary"
+            @click="sendResetName"
+          >
+            Zurücksetzen
+          </button>
+        </div>
+      </article>
+    </dialog>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -102,5 +243,36 @@ watchThrottled(
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+.dropdown {
+  margin: 0;
+
+  .dropdown-button {
+    all: unset;
+    cursor: pointer;
+    width: 100%;
+    padding: calc(var(--pico-form-element-spacing-vertical) * 0.5) var(--pico-form-element-spacing-horizontal);
+    margin: calc(var(--pico-form-element-spacing-vertical) * -0.5)
+      calc(var(--pico-form-element-spacing-horizontal) * -1);
+    transition: background-color var(--pico-transition);
+
+    &:hover,
+    &:active,
+    &:focus,
+    &:focus-visible {
+      background-color: var(--pico-dropdown-hover-background-color);
+    }
+  }
+
+  .username {
+    border-block-end: 1px solid var(--pico-secondary-border);
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 </style>
