@@ -37,7 +37,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed(() =>
   connectedUsers.value
     .map(({ userPublicId, isBlocked }) => ({
-      userName: nameMapping.value[userPublicId].userName,
+      userName: nameMapping.value[userPublicId]?.userName ?? '',
       userPublicId,
       isBlocked,
     }))
