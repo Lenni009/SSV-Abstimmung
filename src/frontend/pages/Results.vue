@@ -65,7 +65,7 @@ const sortedPresentPeople = computed(
     results.value?.presentPeople
       .map(({ userPublicId }) => ({
         userPublicId,
-        userName: nameMapping.value[userPublicId].userName,
+        userName: nameMapping.value[userPublicId]?.userName ?? '',
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
@@ -73,7 +73,7 @@ const sortedVoteDetails = computed(
   () =>
     results.value?.voteDetails
       ?.map(({ userPublicId, hasVoted, vote }) => ({
-        userName: nameMapping.value[userPublicId].userName,
+        userName: nameMapping.value[userPublicId]?.userName ?? '',
         userPublicId,
         hasVoted,
         vote,
@@ -87,7 +87,7 @@ const sortedResults = computed(() => {
   const reactiveSortedResults: VoteResults = {
     ...results.value,
     createdBy: {
-      userName: nameMapping.value[creatorPublicId].userName,
+      userName: nameMapping.value[creatorPublicId]?.userName ?? '',
       userPublicId: creatorPublicId,
     },
     voteNumbers: sortedVoteNumbers.value,
