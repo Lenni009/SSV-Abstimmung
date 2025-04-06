@@ -9,7 +9,7 @@ type PersonVoteRaw = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
 type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'id' | 'createdBy'>;
 
 export interface VoteData extends VoteDataRaw {
-  createdBy: PublicUserObj
+  createdBy: PublicUserObj;
 }
 
 export interface NormalVote extends NormalVoteRaw {
@@ -49,6 +49,7 @@ export type VoteResponse = z.infer<typeof VoteResponse>;
 // data to create a new vote on the server
 export const VoteCreationRequest = z.object({
   title: z.string().trim().nonempty(),
+  description: z.string().trim(),
   board: z.string().trim().nonempty(),
   isSecret: z.boolean(),
   isPersonVote: z.boolean(),
@@ -62,6 +63,7 @@ export type VoteCreationResponse = z.infer<typeof VoteCreationResponse>;
 // data that is needed for voting
 export const VoteDataResponse = z.object({
   title: z.string().trim().nonempty(),
+  description: z.string().trim(),
   isPersonVote: z.boolean(),
   candidates: z.string().trim().nonempty().array(),
   hasStarted: z.boolean(),
