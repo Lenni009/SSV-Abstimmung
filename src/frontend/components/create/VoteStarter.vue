@@ -84,15 +84,15 @@ async function startVote() {
 
       <div>
         <p>Wenn die Abstimmung gestartet wird, kann niemand mehr beitreten.</p>
-        <p>Die folgenden Personen können abstimmen:</p>
-        <ul>
+        <p>Die folgenden {{ activeUsers.length }} Personen können abstimmen:</p>
+        <ol>
           <li
             v-for="{ userName, userPublicId } in activeUsers"
             :key="userPublicId"
           >
             {{ userName }}
           </li>
-        </ul>
+        </ol>
       </div>
 
       <footer>
