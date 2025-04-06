@@ -31,7 +31,7 @@ const changeName = async (name: string) => {
   if (!nameChangeResponse) return;
   toast.success(successMessages.nameUpdateSuccess);
   close();
-  userName.value = nameChangeResponse.newName;
+  userName.value = nameChangeResponse.userName;
   isNameChanged.value = nameChangeResponse.isNameChanged;
 };
 

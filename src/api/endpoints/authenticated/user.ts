@@ -75,7 +75,7 @@ export const userEndpoints = new Elysia({ name: 'user' })
 
       const { userName, customName } = newNameData;
 
-      return { newName: customName ?? userName, isNameChanged: Boolean(customName) && userName !== customName };
+      return { userName: customName ?? userName, isNameChanged: Boolean(customName) && userName !== customName };
     },
     {
       body: t.Object({ newName: t.String() }),
