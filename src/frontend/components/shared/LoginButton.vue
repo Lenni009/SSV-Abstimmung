@@ -153,7 +153,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
     <ul :dir="dropdownPosition">
       <li class="username">
         <UserName
-          :is-name-changed="isNameChanged"
+          :is-name-changed
           :user-name
         />
       </li>
