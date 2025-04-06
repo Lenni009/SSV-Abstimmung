@@ -24,7 +24,10 @@ export const metaEndpoints = new Elysia({ name: 'meta' })
       const userMapping = userObjects.map<[UserPublicId, UserNameObj]>(
         ({ id: userPublicId, userId, userName, customName, changedAt }) => [
           userPublicId,
-          { userName: customName ?? userName, isChanged: (nameOverrides[userId] ?? 0) < changedAt },
+          {
+            userName: customName ?? userName,
+            isChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
+          },
         ]
       );
       const returnObj = Object.fromEntries(userMapping);
