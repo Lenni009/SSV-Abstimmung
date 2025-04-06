@@ -7,11 +7,13 @@ import { booleanToLanguage } from './text';
 const createVoteMeta = ({
   isSecret,
   title,
+  description,
   board,
   createdBy,
   createdAt,
   autoAbstainAmount,
 }: VoteResults) => `Titel${csvSeparator}${title}
+Beschreibung${csvSeparator}${description}
 Gremium${csvSeparator}${board}
 Erstellt von${csvSeparator}${createdBy.userName ?? ''}${createdBy.isNameChanged ? '*' : ''}
 Erstellt am${csvSeparator}${formatTimestamp(createdAt)}

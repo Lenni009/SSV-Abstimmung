@@ -63,6 +63,7 @@ export type VoteCreationResponse = z.infer<typeof VoteCreationResponse>;
 // data that is needed for voting
 export const VoteDataResponse = z.object({
   title: z.string().trim().nonempty(),
+  description: z.string().trim(),
   isPersonVote: z.boolean(),
   candidates: z.string().trim().nonempty().array(),
   hasStarted: z.boolean(),

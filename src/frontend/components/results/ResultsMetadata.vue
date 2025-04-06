@@ -14,6 +14,10 @@ const tableData = computed<TableObj[]>(() => [
     value: props.title,
   },
   {
+    heading: 'Beschreibung',
+    value: props.description,
+  },
+  {
     heading: 'Gremium',
     value: props.board,
   },

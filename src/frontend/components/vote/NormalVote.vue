@@ -4,9 +4,11 @@ import { voteOptions } from '../../../shared/variables/voteOptions';
 import type { LooseNormalVoteSubmission } from '@/shared/types/vote';
 import type { ValueOf } from '@/shared/types/utility';
 import SubmitButton from './SubmitButton.vue';
+import VoteHeader from './VoteHeader.vue';
 
 defineProps<{
   title: string;
+  description: string;
 }>();
 
 const emit = defineEmits(['submit']);
@@ -22,7 +24,10 @@ const voteSubmission: LooseNormalVoteSubmission = reactive({
 <template>
   <article>
     <h2>Abstimmung</h2>
-    <p class="text-bold">{{ title }}</p>
+    <VoteHeader
+        :description
+        :title
+      />
     <div class="vote-wrapper">
       <label
         v-for="option in voteOptions"

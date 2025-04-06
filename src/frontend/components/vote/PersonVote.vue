@@ -6,9 +6,11 @@ import SubmitButton from './SubmitButton.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { randomiseArray } from '@/frontend/helpers/randomiseArray';
+import VoteHeader from './VoteHeader.vue';
 
 const props = defineProps<{
   title: string;
+  description: string;
   candidates: string[];
 }>();
 
@@ -56,7 +58,10 @@ const voteSubmission: PersonVoteSubmission = reactive({
       Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
     </p>
     <article>
-      <p class="text-bold">{{ title }}</p>
+      <VoteHeader
+        :description
+        :title
+      />
       <div class="ballot">
         <div
           v-for="candidate in shuffledCandidates"
