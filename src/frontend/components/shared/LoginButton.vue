@@ -1,21 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
-import { client } from '../../helpers/api';
+import { changeUserName, client } from '../../helpers/api';
 import { useAuthState } from '../../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../../composables/useJwt';
 import { decodeJwt } from 'jose';
 import { expiryTimeRange } from '../../variables/jwt';
-import {
-  useTimestamp,
-  watchThrottled,
-  computedAsync,
-  useStorage,
-  useElementBounding,
-  useWindowSize,
-} from '@vueuse/core';
-import { errorMessages } from '../../variables/toastMessages';
+import { useTimestamp, watchThrottled, useStorage, useElementBounding, useWindowSize } from '@vueuse/core';
+import { errorMessages, successMessages } from '../../variables/toastMessages';
 import { useRoute } from 'vue-router';
 
 const toast = useToast();
@@ -24,23 +17,55 @@ const { accessToken, refreshToken } = useJwt();
 const storedRoute = useStorage('loginRoute', '');
 const route = useRoute();
 
+const isLoading = ref(false);
+const isResetLoading = ref(false);
+
+const userName = ref('');
+const newName = ref('');
+
+const resetName = () => (newName.value = '');
+const changeName = async (name: string) => {
+  const nameChangeResponse = await changeUserName(name);
+  if (nameChangeResponse) {
+    userName.value = nameChangeResponse.newName;
+    close();
+    toast.success(successMessages.nameUpdateSuccess);
+  }
+};
+
+const sendNewName = async () => {
+  isLoading.value = true;
+  await changeName(newName.value);
+  isLoading.value = false;
+};
+
+const sendResetName = async () => {
+  isResetLoading.value = true;
+  await changeName('');
+  isResetLoading.value = false;
+};
+
 const profileDropdown = useTemplateRef('profile-dropdown');
 const { right, left } = useElementBounding(profileDropdown);
 const { width } = useWindowSize();
 
 const nameChangeModal = useTemplateRef('name-change-modal');
-const open = () => nameChangeModal.value?.showModal();
-const close = () => nameChangeModal.value?.close();
+const open = () => {
+  nameChangeModal.value?.showModal();
+  if (profileDropdown.value) profileDropdown.value.open = false;
+};
+const close = () => {
+  nameChangeModal.value?.close();
+  resetName();
+};
 
-const isLoading = ref(false);
-
-const userName = computedAsync(async () => {
-  if (!accessToken.value) return '';
+watchEffect(async () => {
+  if (!accessToken.value) return;
 
   const { data } = await client.username.get();
 
-  return data?.userName ?? '';
-}, '');
+  userName.value = data?.userName ?? '';
+});
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
@@ -115,10 +140,11 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
     ref="profile-dropdown"
   >
     <summary
-      class="outline"
+      class="outline login-button"
       role="button"
     >
-      Profil
+      <Icon icon="codicon:account" />
+      <span> Profil </span>
     </summary>
 
     <ul :dir="dropdownPosition">
@@ -154,6 +180,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
           <form
             id="closeNameChange"
             method="dialog"
+            @submit="resetName"
           >
             <button
               aria-label="Schließen"
@@ -163,23 +190,42 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
           <p class="text-bold">Name ändern</p>
         </header>
 
-        <label>
-          <span>Neuer Name:</span>
-          <input
-            type="text"
-            autofocus
-          />
-        </label>
+        <form
+          method="dialog"
+          id="submitNameChange"
+          @submit.prevent="sendNewName"
+        >
+          <label>
+            <span>Neuer Name:</span>
+            <input
+              v-model="newName"
+              form="submitNameChange"
+              type="text"
+              autofocus
+            />
+          </label>
+        </form>
 
         <div class="buttons">
-          <button form="closeNameChange">Bestätigen</button>
+          <button
+            :aria-busy="isLoading"
+            form="submitNameChange"
+          >
+            Bestätigen
+          </button>
           <button
             class="secondary"
             form="closeNameChange"
           >
             Abbrechen
           </button>
-          <button class="secondary">Zurücksetzen</button>
+          <button
+            :aria-busy="isResetLoading"
+            class="secondary"
+            @click="sendResetName"
+          >
+            Zurücksetzen
+          </button>
         </div>
       </article>
     </dialog>
