@@ -32,7 +32,7 @@ const changeName = async (name: string) => {
   toast.success(successMessages.nameUpdateSuccess);
   close();
   userName.value = nameChangeResponse.newName;
-  isNameChanged.value = nameChangeResponse.isChanged;
+  isNameChanged.value = nameChangeResponse.isNameChanged;
 };
 
 const sendNewName = async () => {
@@ -67,7 +67,7 @@ watchEffect(async () => {
   const { data } = await client.username.get();
 
   userName.value = data?.userName ?? '';
-  isNameChanged.value = data?.isChanged ?? false;
+  isNameChanged.value = data?.isNameChanged ?? false;
 });
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));

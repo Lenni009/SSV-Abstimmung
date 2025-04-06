@@ -3,9 +3,15 @@ import { z } from 'zod';
 export const UserPublicId = z.string().uuid();
 export type UserPublicId = z.infer<typeof UserPublicId>;
 
-export const PublicUserObj = z.object({
-  userName: z.string().trim().nonempty().optional(),
-  isChanged: z.number().int().nonnegative(),
+const UserNameObj = z
+  .object({
+    userName: z.string().trim().nonempty(),
+    isNameChanged: z.boolean(),
+  })
+  .partial();
+export type UserNameObj = z.infer<typeof UserNameObj>;
+
+const PublicUserObj = UserNameObj.extend({
   userPublicId: UserPublicId,
 });
 export type PublicUserObj = z.infer<typeof PublicUserObj>;
@@ -26,8 +32,3 @@ export const UserData = z.object({
 });
 
 export type NameChangeStatusOverride = Record<string, number>;
-
-export interface UserNameObj {
-  userName: string;
-  isChanged: boolean;
-}

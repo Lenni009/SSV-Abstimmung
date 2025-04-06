@@ -58,7 +58,7 @@ export const userEndpoints = new Elysia({ name: 'user' })
     const { userName, customName, changedAt } = nameData;
     return {
       userName: customName ?? userName,
-      isChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
+      isNameChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
     };
   })
   .patch(
@@ -75,7 +75,7 @@ export const userEndpoints = new Elysia({ name: 'user' })
 
       const { userName, customName } = newNameData;
 
-      return { newName: customName ?? userName, isChanged: Boolean(customName) && userName !== customName };
+      return { newName: customName ?? userName, isNameChanged: Boolean(customName) && userName !== customName };
     },
     {
       body: t.Object({ newName: t.String() }),

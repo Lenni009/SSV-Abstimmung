@@ -1,14 +1,14 @@
 <script setup lang="ts">
 defineProps<{
   userName: string;
-  isChanged: boolean;
+  isNameChanged: boolean;
 }>();
 </script>
 
 <template>
   <span
-    :class="{ 'name-changed': isChanged }"
-    :title="isChanged ? 'Name geändert' : undefined"
+    :class="{ 'name-changed': isNameChanged }"
+    :title="isNameChanged ? 'Name geändert' : undefined"
     dir="ltr"
   >
     {{ userName }}

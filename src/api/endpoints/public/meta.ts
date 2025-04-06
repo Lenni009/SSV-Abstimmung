@@ -26,7 +26,7 @@ export const metaEndpoints = new Elysia({ name: 'meta' })
           userPublicId,
           {
             userName: customName ?? userName,
-            isChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
+            isNameChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
           },
         ]
       );
