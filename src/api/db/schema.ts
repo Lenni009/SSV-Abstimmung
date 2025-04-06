@@ -4,6 +4,7 @@ import { integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 export const voteData = sqliteTable('vote_data', {
   id: integer().primaryKey({ autoIncrement: true }),
   title: text().notNull(),
+  description: text().notNull().default(''),
   board: text().notNull(),
   isPersonVote: integer({ mode: 'boolean' }).notNull(),
   isSecret: integer({ mode: 'boolean' }).notNull(),
@@ -43,9 +44,7 @@ export const users = sqliteTable('users', {
   userId: text().notNull().unique(),
   userName: text().notNull(),
   customName: text(),
-  changedAt: integer()
-    .notNull()
-    .default(0),
+  changedAt: integer().notNull().default(0),
 });
 
 // people that can be voted for

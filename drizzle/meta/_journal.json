@@ -71,6 +71,13 @@
       "when": 1743850534982,
       "tag": "0009_lonely_zodiak",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1743964028600,
+      "tag": "0010_panoramic_kate_bishop",
+      "breakpoints": true
     }
   ]
 }

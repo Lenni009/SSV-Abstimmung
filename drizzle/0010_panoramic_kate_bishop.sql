@@ -1,0 +1,1 @@
+ALTER TABLE `vote_data` ADD `description` text DEFAULT '' NOT NULL;

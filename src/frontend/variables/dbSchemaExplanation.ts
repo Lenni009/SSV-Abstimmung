@@ -26,6 +26,11 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description: 'Titel der Abstimmung',
       },
       {
+        name: 'description',
+        type: 'Wort',
+        description: 'Beschreibung der Abstimmung',
+      },
+      {
         name: 'board',
         type: 'Wort',
         description: 'Name der Gremiums (was bei der Erstellung in das "Gremium" Feld eingegeben wurde)',
