@@ -230,6 +230,18 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description:
           'Einzigartige Zeichenkombination für diese Person, basierend auf der E-Mail Adresse. Wird zur Identifizierung der Person innerhalb der Datenbank genutzt.',
       },
+      {
+        name: 'customName',
+        type: 'Wort',
+        description:
+          'Name, den sich die Person selbst gegeben hat.',
+      },
+      {
+        name: 'changedAt',
+        type: 'Datum',
+        description:
+          'Zeitstempel, an dem der Name geändert wurde.',
+      },
     ],
   },
 ];
