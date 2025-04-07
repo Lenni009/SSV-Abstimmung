@@ -64,7 +64,7 @@ function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResults) {
     ${voteDetails
       .map(({ userName, isNameChanged, vote, hasVoted }) => [
         `${userName}${isNameChanged ? '*' : ''}`,
-        ...vote.slice(0, isPersonVote ? amountOfValidVotes - 1 : 1),
+        ...vote.slice(0, isPersonVote ? amountOfValidVotes : 1),
         hasVoted ? '' : '(nicht abgestimmt)',
       ])
       .map((item) => item.map((cell) => cell ?? '').join(csvSeparator))
