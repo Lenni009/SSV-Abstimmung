@@ -22,8 +22,12 @@ Vorzeitig beendet${csvSeparator}${booleanToLanguage(Boolean(autoAbstainAmount))}
 URL${csvSeparator}${window.location.href}`;
 
 // Person1 \n Person2 \n Person3
-const createVoterList = ({ presentPeople }: VoteResults) => `Anwesende Stimmberechtigte:
-  ${presentPeople.map((person) => `${person.userName}${person.isNameChanged ? '*' : ''}`).join('\n')}`;
+function createVoterList({ presentPeople }: VoteResults) {
+  const voterList = presentPeople.map((person) => `${person.userName}${person.isNameChanged ? '*' : ''}`).join('\n');
+  const voterListSection = `Anwesende Stimmberechtigte:
+  ${voterList}`;
+  return voterListSection;
+}
 
 // 0123456789abcdef
 const createResultsHash = (
