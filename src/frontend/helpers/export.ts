@@ -84,7 +84,7 @@ ${createDetailedResultsList(voteData)}
 
 ${createResultsHash(resultsHash)}
 
-${createFooter()}`;
+${voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged) ? createFooter() : ''}`;
 
 export function buildExportFile(voteData: VoteResults, resultsHash: string | null) {
   const { createdAt, title, board } = voteData;
