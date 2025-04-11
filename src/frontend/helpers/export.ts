@@ -25,7 +25,7 @@ const createVoteMeta = ({
 
 // Person1 \n Person2 \n Person3
 function createVoterList({ presentPeople }: VoteResults) {
-  const voterList = presentPeople.map((person) => `${person.userName}${person.isNameChanged ? '*' : ''}`);
+  const voterList = presentPeople.map((person) => [`${person.userName}${person.isNameChanged ? '*' : ''}`]);
   return [['Anwesende Stimmberechtigte:'], voterList];
 }
 
@@ -58,7 +58,11 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount,
 
   const resultData: (string | number)[][] = [['Ergebnisse']];
 
-  if (isSinglePersonVote) resultData.push(...numbersForSinglePerson);
+  if (isSinglePersonVote) {
+    resultData.push(...numbersForSinglePerson);
+  } else {
+    resultData.push(...voteNumberEntries);
+  }
   if (autoAbstainAmount) resultData.push(notVotedRow);
 
   return resultData;
@@ -92,10 +96,15 @@ const escapeDoubleQuotes = (content: string) => content.replaceAll('"', '""');
 const buildResultExportText = (voteData: VoteResults, resultsHash: string | null) => {
   const csvArray = [
     ...createVoteMeta(voteData),
+    [],
     ...createVoterList(voteData),
+    [],
     ...createGeneralResultList(voteData),
+    [],
     ...createDetailedResultsList(voteData),
+    [],
     ...createResultsHash(resultsHash),
+    [],
   ];
 
   if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged))
@@ -106,7 +115,7 @@ const buildResultExportText = (voteData: VoteResults, resultsHash: string | null
   const resultText = sanitisedCsvArray.map((row) => row.join(csvSeparator)).join('\n');
 
   return `${csvHead}
-  ${resultText}`;
+${resultText}`;
 };
 
 export function buildExportFile(voteData: VoteResults, resultsHash: string | null) {
