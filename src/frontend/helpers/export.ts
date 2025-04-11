@@ -26,7 +26,7 @@ const createVoteMeta = ({
 // Person1 \n Person2 \n Person3
 function createVoterList({ presentPeople }: VoteResults) {
   const voterList = presentPeople.map((person) => [`${person.userName}${person.isNameChanged ? '*' : ''}`]);
-  return [['Anwesende Stimmberechtigte:'], voterList];
+  return [['Anwesende Stimmberechtigte:'], ...voterList];
 }
 
 // 0123456789abcdef
