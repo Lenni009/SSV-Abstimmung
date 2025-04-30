@@ -1,5 +1,3 @@
-production: true
-
 backend:
   name: backend
   replicas: 1
@@ -32,7 +30,7 @@ persistence:
   accessModes:
     - ReadWriteOnce
   storageClassName: "PLACEHOLDER"
-  size: 19Gi
+  size: 10Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
