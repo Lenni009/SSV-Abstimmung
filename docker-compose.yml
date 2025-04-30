@@ -21,7 +21,7 @@ services:
       - DB_FILE_NAME=/db/votes.db
 
   rproxy:
-    image: bitnami/nginx:1.25
+    image: docker.io/bitnami/nginx:1.28
     volumes:
       - ./reverseproxy.local.conf:/opt/bitnami/nginx/conf/nginx.conf
     depends_on:

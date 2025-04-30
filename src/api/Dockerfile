@@ -1,4 +1,4 @@
-FROM oven/bun:slim AS build
+FROM docker.io/oven/bun:slim AS build
 WORKDIR /app
 COPY package.json ./
 COPY bun.lock ./
@@ -7,7 +7,7 @@ COPY . ./
 RUN bun run build-back --outfile main
 
 # production stage
-FROM bitnami/minideb:latest-amd64 AS prod
+FROM docker.io/bitnami/minideb:latest-amd64 AS prod
 
 # copy build files from build container
 COPY --from=build /app/main /main
