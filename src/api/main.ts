@@ -16,9 +16,9 @@ const app = new Elysia({ prefix: '/api' })
   // get amount of users who have voted (x users have voted, y users have not voted)
   .get(
     '/uservotes/:id',
-    async ({ params: { id: voteId }, error }) => {
+    async ({ params: { id: voteId }, status }) => {
       const [userVoteStates, voteMeta] = await Promise.all([getUserVoteStates(voteId), getVoteMeta(voteId)]);
-      if (!voteMeta?.hasStarted) return error('Forbidden');
+      if (!voteMeta?.hasStarted) return status('Forbidden');
 
       const totalAmount = userVoteStates.length;
       const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;

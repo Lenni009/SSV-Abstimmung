@@ -91,3 +91,16 @@ export const personVotes = sqliteTable(
   },
   (t) => [unique().on(t.userId, t.voteId)]
 );
+
+// who has ignored which votes
+export const ignoredVotes = sqliteTable(
+  'ignored_votes',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: text().references(() => users.userId),
+    voteId: integer()
+      .notNull()
+      .references(() => voteData.id),
+  },
+  (t) => [unique().on(t.userId, t.voteId)]
+);

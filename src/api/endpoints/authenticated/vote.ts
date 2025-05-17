@@ -22,17 +22,17 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
   // get vote data for voting
   .get(
     '/vote/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [isEntitled, voteMeta, candidates] = await Promise.all([
         getUserVoteEntitlementStatus(voteId, userId),
         getVoteMeta(voteId),
         getCandidates(voteId),
       ]);
-      if (!voteMeta) return error('Not Found');
-      if (voteMeta.hasStarted && !isEntitled) return error('Forbidden');
+      if (!voteMeta) return status('Not Found');
+      if (voteMeta.hasStarted && !isEntitled) return status('Forbidden');
 
       const data = VoteDataResponse.parse({ ...voteMeta, candidates });
 
@@ -44,9 +44,9 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
   )
   .post(
     '/vote/:id',
-    async ({ body: voteData, params: { id: voteId }, bearer, error }) => {
+    async ({ body: voteData, params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [voteMeta, isAllowedToVote, hasVoted] = await Promise.all([
         getVoteMeta(voteId),
@@ -54,25 +54,25 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
         getUserVoteStatus(voteId, userId),
       ]);
 
-      if (!voteMeta) return error('Not Found');
+      if (!voteMeta) return status('Not Found');
       const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
       const isOpen = hasStarted && !isClosed;
-      if (!isOpen || !isAllowedToVote || hasVoted) return error('Forbidden');
+      if (!isOpen || !isAllowedToVote || hasVoted) return status('Forbidden');
 
       if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
-        return error('Bad Request');
+        return status('Bad Request');
 
       const userIdToEnterInDB = isSecret ? null : userId;
       if (voteData.voteType === 'normal') {
-        if (!Object.values(voteOptions).includes(voteData.vote)) return error('Bad Request');
+        if (!Object.values(voteOptions).includes(voteData.vote)) return status('Bad Request');
         await addNormalBallot(voteId, userIdToEnterInDB, voteData);
       } else {
         voteData.votes = voteData.votes.slice(0, amountOfValidVotes).filter(Boolean);
         await addPersonBallot(voteId, userIdToEnterInDB, voteData);
       }
       await setUserVoteStatus(voteId, userId);
-      return error('OK');
+      return status('OK');
     },
     {
       body: TypeBox(VoteSubmission),
@@ -82,9 +82,9 @@ export const voteEndpoints = new Elysia({ name: 'vote' })
   // whether user x has voted yet and whether user x has created the vote
   .get(
     '/uservote/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [hasVoted, isCreator] = await Promise.all([
         getUserVoteStatus(voteId, userId),

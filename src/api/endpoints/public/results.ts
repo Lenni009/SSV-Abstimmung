@@ -24,18 +24,18 @@ export const resultsEndpoints = new Elysia({ name: 'results' })
   // get vote result for a single voteId
   .get(
     '/result/:id',
-    async ({ params: { id: voteId }, error }) => {
+    async ({ params: { id: voteId }, status }) => {
       const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
         getVoteMeta(voteId),
         getAutoAbstainVoters(voteId),
         getEntitledPeople(voteId),
       ]);
 
-      if (!voteMetaData) return error('Not Found');
+      if (!voteMetaData) return status('Not Found');
 
       const { isSecret, isPersonVote, isClosed } = voteMetaData;
 
-      if (!isClosed) return error('Forbidden');
+      if (!isClosed) return status('Forbidden');
 
       if (isPersonVote) {
         const [candidates, personVoteResults] = await Promise.all([

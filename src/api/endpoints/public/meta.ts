@@ -8,9 +8,9 @@ import { Elysia, t } from 'elysia';
 export const metaEndpoints = new Elysia({ name: 'meta' })
   .get(
     '/meta/:id',
-    async ({ params: { id: voteId }, error }) => {
+    async ({ params: { id: voteId }, status }) => {
       const voteMeta = await getVoteMeta(voteId);
-      if (!voteMeta) return error('Not Found');
+      if (!voteMeta) return status('Not Found');
       return voteMeta;
     },
     {

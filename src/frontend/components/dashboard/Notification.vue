@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
-import { getNotification } from '../../helpers/api';
+import { getNotification, ignoreVote } from '../../helpers/api';
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
@@ -62,7 +62,13 @@ const targetRoute = computed(() => {
             autofocus
             >Zur Abstimmung</RouterLink
           >
-          <button class="secondary">Ignorieren</button>
+          <button
+            class="secondary"
+            @click="ignoreVote(notificationObject.voteId)"
+          >
+            Ignorieren
+          </button>
+          <button class="secondary">Schließen</button>
         </form>
       </footer>
     </article>
@@ -74,5 +80,9 @@ const targetRoute = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+
+  button {
+    margin: 0;
+  }
 }
 </style>
