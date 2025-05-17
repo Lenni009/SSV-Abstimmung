@@ -15,7 +15,7 @@ class TokenStore {
     if (this.#validTokens.has(token)) return true;
     const validationData = await Promise.all([validateJwtSignature(token), getJwtActiveState(token)]);
     const [{ isValid }, isActive] = validationData;
-    if (isActive && isValid) handleTokenStorage(token);
+    if (isActive && isValid) this.handleTokenStorage(token);
     return validationData;
   }
 }
