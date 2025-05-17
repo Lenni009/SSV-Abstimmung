@@ -24,11 +24,11 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   .use(bearer())
   .post(
     '/create',
-    async ({ body, bearer, error }) => {
+    async ({ body, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
-      if (body.isPersonVote && body.candidates.length < 1) return error('Unprocessable Content');
+      if (body.isPersonVote && body.candidates.length < 1) return status('Unprocessable Content');
 
       const voteId = await createVote(body, userId);
       return { voteId };
@@ -39,14 +39,14 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   )
   .patch(
     '/freeze/:id',
-    async ({ params: { id: voteId }, body: { newJoinStatus }, bearer, error }) => {
+    async ({ params: { id: voteId }, body: { newJoinStatus }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
       const [isVoteCreator, hasVoteStarted] = await Promise.all([
         getUserVoteCreatorStatus(voteId, userId),
         getVoteStartedStatus(voteId),
       ]);
-      if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
+      if (!isVoteCreator || hasVoteStarted) return status('Forbidden');
 
       const isJoinEnabled = await toggleVoteJoin(voteId, newJoinStatus);
       return { isJoinEnabled };
@@ -58,15 +58,15 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   )
   .patch(
     '/start/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [isVoteCreator, connectedUsers] = await Promise.all([
         getUserVoteCreatorStatus(voteId, userId),
         getConnectedUsers(voteId),
       ]);
-      if (!isVoteCreator) return error('Forbidden');
+      if (!isVoteCreator) return status('Forbidden');
 
       const entitledPeople = ConnectedUser.array()
         .parse(connectedUsers)
@@ -74,7 +74,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
         .map(({ userId: entitledUserId }) => setEntitlement(voteId, entitledUserId));
       await Promise.all(entitledPeople);
       await startVote(voteId);
-      return error('OK');
+      return status('OK');
     },
     {
       params: TypeBox(Id),
@@ -83,14 +83,14 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   // close vote
   .patch(
     '/close/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
-      if (!isVoteCreator) return error('Forbidden');
+      if (!isVoteCreator) return status('Forbidden');
       const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
-      if (!voteMeta) return error('Not Found');
+      if (!voteMeta) return status('Not Found');
       const { isPersonVote, isSecret } = voteMeta;
       const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
         const userIdToEnterInDB = isSecret ? null : userId;
@@ -102,7 +102,7 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
       });
       await Promise.all(autoAbstainEntries);
       await closeVote(voteId);
-      return error('OK'); // this is here so SonarQube doesn't complain
+      return status('OK'); // this is here so SonarQube doesn't complain
     },
     {
       params: TypeBox(Id),
@@ -110,15 +110,15 @@ export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })
   )
   .get(
     '/users/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [connectedUsers, isVoteCreator] = await Promise.all([
         getConnectedUsers(voteId),
         getUserVoteCreatorStatus(voteId, userId),
       ]);
-      if (!isVoteCreator) return error('Forbidden');
+      if (!isVoteCreator) return status('Forbidden');
 
       const returnData = UserObj.array().parse(connectedUsers);
       return returnData;

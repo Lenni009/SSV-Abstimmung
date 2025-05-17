@@ -16,9 +16,9 @@ export const blockEndpoints = new Elysia({ name: 'block' })
   .use(bearer())
   .get(
     '/block/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
       const isBlocked = await getUserBlockStatus(voteId, userId);
       return { isBlocked };
     },
@@ -28,16 +28,16 @@ export const blockEndpoints = new Elysia({ name: 'block' })
   )
   .patch(
     '/block/:id',
-    async ({ params: { id: voteId }, body: { userPublicId, newBlockStatus }, bearer, error }) => {
+    async ({ params: { id: voteId }, body: { userPublicId, newBlockStatus }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
       const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
         getUserVoteCreatorStatus(voteId, userId),
         getVoteStartedStatus(voteId),
         getUserIdFromPublicId(userPublicId),
       ]);
-      if (!isVoteCreator || hasVoteStarted) return error('Forbidden');
-      if (!blockUserId) return error('Not Found');
+      if (!isVoteCreator || hasVoteStarted) return status('Forbidden');
+      if (!blockUserId) return status('Not Found');
       const isBlocked = await setBlockStatus(voteId, blockUserId, newBlockStatus);
       return { isBlocked };
     },

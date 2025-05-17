@@ -18,20 +18,20 @@ export const userEndpoints = new Elysia({ name: 'user' })
   .use(bearer())
   .post(
     '/checkin/:id',
-    async ({ params: { id: voteId }, bearer, error }) => {
+    async ({ params: { id: voteId }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);
-      if (!voteMeta) return error('Not Found');
+      if (!voteMeta) return status('Not Found');
       const { board, hasStarted, isJoinEnabled } = voteMeta;
 
-      if (hasStarted && !userExistsInDb) return error('Forbidden');
+      if (hasStarted && !userExistsInDb) return status('Forbidden');
 
       try {
         await connectUser(voteId, userId);
       } catch {
-        return error('Not Found');
+        return status('Not Found');
       }
 
       // block user if (joining is disabled AND the vote hasn't started yet) OR (they just joined AND are not in the allow list AND allow list is not empty)
@@ -42,18 +42,18 @@ export const userEndpoints = new Elysia({ name: 'user' })
         await setBlockStatus(voteId, userId, true);
       }
 
-      return error('OK');
+      return status('OK');
     },
     {
       params: TypeBox(Id),
     }
   )
-  .get('/username', async ({ bearer, error }) => {
+  .get('/username', async ({ bearer, status }) => {
     const userId = await bearerToUserId(bearer);
-    if (!userId) return error('Unauthorized');
+    if (!userId) return status('Unauthorized');
 
     const nameData = await getUserNameData(userId);
-    if (!nameData) return error('Not Found');
+    if (!nameData) return status('Not Found');
 
     const { userName, customName, changedAt } = nameData;
     return {
@@ -63,15 +63,15 @@ export const userEndpoints = new Elysia({ name: 'user' })
   })
   .patch(
     '/username',
-    async ({ body: { newName }, bearer, error }) => {
+    async ({ body: { newName }, bearer, status }) => {
       const userId = await bearerToUserId(bearer);
-      if (!userId) return error('Unauthorized');
+      if (!userId) return status('Unauthorized');
 
       const nameData = await getUserNameData(userId);
-      if (!nameData) return error('Not Found');
+      if (!nameData) return status('Not Found');
 
       const newNameData = await changeUserName(nameData.userName === newName || !newName ? null : newName, userId);
-      if (!newNameData) return error('Not Found');
+      if (!newNameData) return status('Not Found');
 
       const { userName, customName } = newNameData;
 

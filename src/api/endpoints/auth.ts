@@ -18,7 +18,7 @@ export const authEndpoints = new Elysia({ name: 'auth' })
 
     return url.href;
   })
-  .get('/callback', async ({ oauth2, error }) => {
+  .get('/callback', async ({ oauth2, status }) => {
     const tokens = await oauth2.authorize(authProvider);
 
     const accessToken = tokens.accessToken();
@@ -26,7 +26,7 @@ export const authEndpoints = new Elysia({ name: 'auth' })
     const tokenContent = decodeJwt(accessToken);
 
     const data = getUserData(tokenContent);
-    if (!data) return error('Unauthorized');
+    if (!data) return status('Unauthorized');
 
     const { name: userName, email } = data;
 
@@ -37,15 +37,15 @@ export const authEndpoints = new Elysia({ name: 'auth' })
   })
   .post(
     '/logout',
-    async ({ oauth2, body: { token: refreshToken }, error }) => {
+    async ({ oauth2, body: { token: refreshToken }, status }) => {
       try {
         decodeJwt(refreshToken);
       } catch (e) {
         console.error(e);
-        return error('Bad Request');
+        return status('Bad Request');
       }
       await oauth2.revoke(authProvider, refreshToken);
-      return error('OK');
+      return status('OK');
     },
     {
       body: t.Object({ token: t.String({ minLength: 1 }) }),
@@ -53,12 +53,12 @@ export const authEndpoints = new Elysia({ name: 'auth' })
   )
   .post(
     '/refresh',
-    async ({ oauth2, body: { token: refreshToken }, error }) => {
+    async ({ oauth2, body: { token: refreshToken }, status }) => {
       try {
         decodeJwt(refreshToken);
       } catch (e) {
         console.error(e);
-        return error('Bad Request');
+        return status('Bad Request');
       }
       // get new tokens
       const tokens = await oauth2.refresh(authProvider, refreshToken);
