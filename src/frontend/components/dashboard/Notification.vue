@@ -80,5 +80,9 @@ const targetRoute = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+
+  button {
+    margin: 0;
+  }
 }
 </style>
