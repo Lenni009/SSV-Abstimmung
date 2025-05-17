@@ -1,4 +1,6 @@
+import { decodeJwt } from 'jose';
 import { validateJwtSignature, getJwtActiveState } from '../helpers/keycloak';
+import type { JwtValidation } from '../types/validation';
 
 class TokenStore {
   readonly #validTokens = new Set<string>();
@@ -11,8 +13,8 @@ class TokenStore {
     }, this.#maxAgeInSeconds * 1000);
   }
 
-  async verifyToken(token: string) {
-    if (this.#validTokens.has(token)) return true;
+  async verifyToken(token: string): Promise<[JwtValidation, boolean]> {
+    if (this.#validTokens.has(token)) return [{ isValid: true, payload: decodeJwt(token), jwt: token }, true];
     const validationData = await Promise.all([validateJwtSignature(token), getJwtActiveState(token)]);
     const [{ isValid }, isActive] = validationData;
     if (isActive && isValid) this.handleTokenStorage(token);
