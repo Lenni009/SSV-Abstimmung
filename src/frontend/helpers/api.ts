@@ -181,3 +181,7 @@ export async function changeUserName(newName: string) {
 
   return data;
 }
+
+export async function ignoreVote(voteId: number) {
+  await client.ignore({ id: voteId }).post();
+}
