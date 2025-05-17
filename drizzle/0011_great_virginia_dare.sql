@@ -1,1 +1,0 @@
-ALTER TABLE `user_votes` ADD `is_vote_ignored` integer DEFAULT false NOT NULL;
