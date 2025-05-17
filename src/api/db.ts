@@ -1,7 +1,7 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes } from './db/schema';
+import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
 import { dayInMs } from '@/shared/variables/time';
@@ -459,4 +459,8 @@ export async function changeUserName(newName: string | null, userId: string) {
     .where(eq(users.userId, userId))
     .returning({ customName: users.customName, userName: users.userName });
   return result.at(0);
+}
+
+export async function ignoreVote(userId: string, voteId: number) {
+  await db.insert(ignoredVotes).values({ userId, voteId });
 }
