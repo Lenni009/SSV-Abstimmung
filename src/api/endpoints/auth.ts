@@ -65,7 +65,7 @@ export const authEndpoints = new Elysia({ name: 'auth' })
 
       // invalidate old tokens
       try {
-        await oauth2.refresh(authProvider, refreshToken);
+        await oauth2.revoke(authProvider, refreshToken);
       } catch (e) {
         console.error('failed to invalidate old token');
       }
