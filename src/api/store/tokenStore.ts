@@ -1,3 +1,5 @@
+import { validateJwtSignature, getJwtActiveState } from '../helpers/keycloak';
+
 class TokenStore {
   readonly #validTokens = new Set<string>();
   readonly #maxAgeInSeconds = 5;
