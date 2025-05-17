@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, ne } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -406,9 +406,11 @@ export async function getNotificationEvent(userId: string) {
     .from(userVotes)
     .fullJoin(voteData, eq(voteData.id, userVotes.voteId))
     .innerJoin(users, or(eq(users.userId, userVotes.userId), eq(users.userId, voteData.createdBy)))
+    .leftJoin(ignoredVotes, eq(users.userId, ignoredVotes.userId))
     .where(
       and(
         eq(users.userId, userId),
+        ne(ignoredVotes.voteId, voteData.id),
         or(
           eq(voteData.hasStarted, false),
           eq(voteData.isClosed, false),
