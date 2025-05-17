@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { keycloakUrlStore } from '../store/kcEndpoints';
+import { tokenStore } from '../store/tokenStore';
 import { clientId, clientSecret, realmURL } from '../variables/auth';
 import { z } from 'zod';
 import { verifyBearerType } from '../typeGuards/bearer';
@@ -75,8 +76,8 @@ export async function validateJwtSignature(jwt: string): Promise<JwtValidation> 
   }
 }
 
-export async function validateJwt(jwt: string): Promise<JwtValidation> {
-  const [{ isValid, payload }, isActive] = await Promise.all([validateJwtSignature(jwt), getJwtActiveState(jwt)]);
+async function validateJwt(jwt: string): Promise<JwtValidation> {
+  const [{ isValid, payload }, isActive] = await tokenStore.verifyToken(jwt);
   const isTokenValid = isValid && isActive;
   return {
     isValid: isTokenValid,
