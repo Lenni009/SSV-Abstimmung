@@ -1,6 +1,6 @@
 class TokenStore {
-  static readonly #validTokens = new Set<string>();
-  static readonly #maxAgeInSeconds = 5;
+  readonly #validTokens = new Set<string>();
+  readonly #maxAgeInSeconds = 5;
 
   handleTokenStorage(token: string) {
     this.#validTokens.add(token);
