@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, ne } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, ne, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -402,20 +402,21 @@ export async function getNotificationEvent(userId: string) {
       hasStarted: voteData.hasStarted,
       isClosed: voteData.isClosed,
       hasVoted: userVotes.hasVoted,
+      ignored: ignoredVotes.voteId,
     })
     .from(userVotes)
     .fullJoin(voteData, eq(voteData.id, userVotes.voteId))
     .innerJoin(users, or(eq(users.userId, userVotes.userId), eq(users.userId, voteData.createdBy)))
-    .leftJoin(ignoredVotes, eq(users.userId, ignoredVotes.userId))
+    .leftJoin(ignoredVotes, eq(ignoredVotes.userId, users.userId))
     .where(
       and(
         eq(users.userId, userId),
-        ne(ignoredVotes.voteId, voteData.id),
         or(
           eq(voteData.hasStarted, false),
           eq(voteData.isClosed, false),
           and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
-        )
+        ),
+        or(isNull(ignoredVotes.voteId), ne(voteData.id, ignoredVotes.voteId))
       )
     )
     .groupBy(voteData.id)
@@ -464,5 +465,5 @@ export async function changeUserName(newName: string | null, userId: string) {
 }
 
 export async function ignoreVote(userId: string, voteId: number) {
-  await db.insert(ignoredVotes).values({ userId, voteId });
+  await db.insert(ignoredVotes).values({ userId, voteId }).onConflictDoNothing();
 }
