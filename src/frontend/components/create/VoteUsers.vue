@@ -80,7 +80,7 @@ async function requestBlockStatusChange(user: UserObj) {
       />
     </div>
     <article>
-      <h4>Aktiv</h4>
+      <h4>Aktiv ({{ validUsers.length }})</h4>
       <div
         v-auto-animate="autoAnimateOptions"
         class="user-list"
@@ -103,7 +103,7 @@ async function requestBlockStatusChange(user: UserObj) {
     </article>
 
     <article>
-      <h4>Blockiert</h4>
+      <h4>Blockiert ({{ blockedUsers.length }})</h4>
       <div
         v-auto-animate="autoAnimateOptions"
         class="user-list"
