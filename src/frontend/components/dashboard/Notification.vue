@@ -9,7 +9,7 @@ const openModal = () => notificationModal.value?.showModal();
 const notificationObject = reactive({
   voteId: 0,
   hasStarted: true,
-  isClosed: true,
+  isEntitled: false,
   hasVoted: true,
 });
 
@@ -29,7 +29,7 @@ const routes = {
 
 const targetRoute = computed(() => {
   if (!notificationObject.hasStarted) return routes.notStarted;
-  if (!notificationObject.hasVoted) return routes.notVoted;
+  if (!notificationObject.hasVoted && notificationObject.isEntitled) return routes.notVoted;
   return routes.notClosed;
 });
 </script>
