@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, ne, isNull } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '@/shared/variables/voteOptions';
@@ -395,28 +395,26 @@ export async function getEntitledPeople(voteId: number) {
 }
 
 export async function getNotificationEvent(userId: string) {
-  // (votes that the user created AND has not started) OR (votes that the user started AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet)
+  // (votes that the user created AND not closed) OR (votes that the user can vote in AND has not voted AND the vote has not been closed yet) AND (user has not ignored the vote)
   const result = await db
     .select({
       voteId: voteData.id,
       hasStarted: voteData.hasStarted,
-      isClosed: voteData.isClosed,
+      isEntitled: userVotes.isEntitled,
       hasVoted: userVotes.hasVoted,
-      ignored: ignoredVotes.voteId,
     })
     .from(userVotes)
     .fullJoin(voteData, eq(voteData.id, userVotes.voteId))
     .innerJoin(users, or(eq(users.userId, userVotes.userId), eq(users.userId, voteData.createdBy)))
-    .leftJoin(ignoredVotes, eq(ignoredVotes.userId, users.userId))
+    .leftJoin(ignoredVotes, and(eq(ignoredVotes.userId, users.userId), eq(ignoredVotes.voteId, voteData.id)))
     .where(
       and(
         eq(users.userId, userId),
         or(
-          eq(voteData.hasStarted, false),
-          eq(voteData.isClosed, false),
+          and(eq(voteData.createdBy, userId), eq(voteData.isClosed, false)),
           and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
         ),
-        or(isNull(ignoredVotes.voteId), ne(voteData.id, ignoredVotes.voteId))
+        isNull(ignoredVotes.voteId)
       )
     )
     .groupBy(voteData.id)
