@@ -31,8 +31,9 @@ const emit = defineEmits<{
 const connectedUsersRef = toRef(() => props.connectedUsers);
 const { cloned } = useCloned(connectedUsersRef);
 
-const validUsers = computed(() => cloned.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => cloned.value.filter((item) => item.isBlocked));
+const loadedUsers = computed(() => cloned.value.filter((item) => item.userName));
+const validUsers = computed(() => loadedUsers.value.filter((item) => !item.isBlocked));
+const blockedUsers = computed(() => loadedUsers.value.filter((item) => item.isBlocked));
 
 const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
 
