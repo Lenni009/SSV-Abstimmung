@@ -5,9 +5,14 @@ import { useAuthState } from '../../composables/useAuthState';
 import { getVoteMeta } from '../../helpers/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../../variables/toastMessages';
+import ExpandHeader from './ExpandHeader.vue';
+import { vAutoAnimate } from '@formkit/auto-animate';
+import { autoAnimateOptions } from '../../variables/animate';
 
 const router = useRouter();
 const toast = useToast();
+
+const isOpen = defineModel<boolean>({ required: true });
 
 const inputVoteId = ref<number>();
 
@@ -37,24 +42,29 @@ async function joinVote() {
 </script>
 
 <template>
-  <article>
-    <h2>Abstimmung beitreten/ansehen</h2>
-    <label for="idInput">Abstimmungs-ID (Zahl):</label>
-    <form @submit.prevent="joinVote">
-      <fieldset role="group">
-        <input
-          v-model="inputVoteId"
-          autocomplete="off"
-          id="idInput"
-          type="number"
-        />
-        <button
-          :aria-busy="isLoading"
-          :disabled="(inputVoteId ?? 0) < 1 || isLoading"
-        >
-          Beitreten
-        </button>
-      </fieldset>
-    </form>
+  <article v-auto-animate="autoAnimateOptions">
+    <ExpandHeader
+      v-model="isOpen"
+      title="Abstimmung beitreten/ansehen"
+    />
+    <div v-if="isOpen">
+      <label for="idInput">Abstimmungs-ID (Zahl):</label>
+      <form @submit.prevent="joinVote">
+        <fieldset role="group">
+          <input
+            v-model="inputVoteId"
+            autocomplete="off"
+            id="idInput"
+            type="number"
+          />
+          <button
+            :aria-busy="isLoading"
+            :disabled="(inputVoteId ?? 0) < 1 || isLoading"
+          >
+            Beitreten
+          </button>
+        </fieldset>
+      </form>
+    </div>
   </article>
 </template>
