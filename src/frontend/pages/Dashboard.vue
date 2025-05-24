@@ -9,6 +9,7 @@ import Notification from '../components/dashboard/Notification.vue';
   <main>
     <VoteCreator />
     <VoteJoin />
+    <hr>
     <VoteTable />
     <Notification />
   </main>
