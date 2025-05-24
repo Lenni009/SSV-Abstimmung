@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VoteCreationRequest } from '@/shared/types/vote';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { createVote } from '../../helpers/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
@@ -9,8 +9,13 @@ import BlockButton from '../shared/BlockButton.vue';
 import { autoAnimateOptions } from '../../variables/animate';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { amountOfValidVotes } from '@/shared/variables/vote';
+import { useToggle } from '@vueuse/core';
+import toggleExpandIconPath from '@/frontend/assets/expand.svg';
 
 const router = useRouter();
+
+const isOpen = defineModel<boolean>();
+const toggleOpen = useToggle(isOpen);
 
 const { isLoggedIn } = useAuthState();
 const isLoading = ref(false);
@@ -52,9 +57,41 @@ async function requestVoteCreation() {
   const { voteId } = createVoteResponse;
   router.push(`/create/${voteId}`);
 }
+
+const expandIconTitle = computed(() => (isOpen.value ? 'Schließen' : 'Öffnen'));
 </script>
 
 <template>
+  <article v-auto-animate="autoAnimateOptions">
+    <div
+      :class="{ 'margin-header': isOpen }"
+      class="card-header"
+      @click="toggleOpen()"
+    >
+      <h2>Abstimmung erstellen</h2>
+      <img
+        :alt="expandIconTitle"
+        :class="{ rotate: isOpen }"
+        :src="toggleExpandIconPath"
+        :title="expandIconTitle"
+      />
+    </div>
+    <div v-if="isOpen">
+      <div>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas quas, rem, quo praesentium doloremque amet
+        nemo ipsam modi asperiores, porro dolores illum nihil dolorem corporis fugit minima maxime repudiandae
+        consequatur?
+      </div>
+    </div>
+
+    <!-- <div
+      v-else
+      @click="toggleOpen()"
+    >
+      Content if closed &rarr;
+    </div> -->
+  </article>
+  <!--
   <div v-auto-animate="autoAnimateOptions">
     <article
       v-if="isLoggedIn"
@@ -144,10 +181,37 @@ async function requestVoteCreation() {
       <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
       <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
     </article>
-  </div>
+  </div> -->
 </template>
 
 <style scoped>
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &.margin-header {
+    margin-block-end: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  img {
+    cursor: pointer;
+    transition: rotate var(--pico-transition);
+
+    &:not(.rotate) {
+      rotate: -90deg;
+    }
+  }
+}
+
+[data-theme='dark'] img {
+  filter: invert(100);
+}
+
 .vote-creator-wrapper {
   container-type: inline-size;
 }
