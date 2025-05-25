@@ -12,7 +12,6 @@ const toggleOpen = useToggle(isOpen);
 
 <template>
   <div
-    :class="{ 'margin-header': isOpen }"
     class="card-header"
     @click="toggleOpen()"
   >
@@ -26,13 +25,14 @@ const toggleOpen = useToggle(isOpen);
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  cursor: pointer;
+
+  &:not(:only-child) {
+    margin-block-end: 1rem;
+  }
 }
 
 h2 {
   margin: 0;
-}
-
-.margin-header:has(+ *) {
-  margin-block-end: 1rem;
 }
 </style>
