@@ -6,10 +6,8 @@ import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../../composables/useAuthState';
 import BlockButton from '../shared/BlockButton.vue';
-import { autoAnimateOptions } from '../../variables/animate';
-import { vAutoAnimate } from '@formkit/auto-animate';
 import { amountOfValidVotes } from '@/shared/variables/vote';
-import ExpandHeader from './ExpandHeader.vue';
+import ExpandableCard from './ExpandableCard.vue';
 
 const router = useRouter();
 
@@ -58,100 +56,97 @@ async function requestVoteCreation() {
 </script>
 
 <template>
-  <article v-auto-animate="autoAnimateOptions">
-    <ExpandHeader
-      v-model="isOpen"
-      title="Abstimmung erstellen"
-    />
-    <template v-if="isOpen">
-      <div
-        v-if="isLoggedIn"
-        class="vote-creator-wrapper"
-      >
-        <label for="titleInput">Titel:</label>
-        <input
-          v-model="voteTitle"
-          autocomplete="off"
-          id="titleInput"
-          type="text"
-        />
+  <ExpandableCard
+    v-model="isOpen"
+    title="Abstimmung erstellen"
+  >
+    <div
+      v-if="isLoggedIn"
+      class="vote-creator-wrapper"
+    >
+      <label for="titleInput">Titel:</label>
+      <input
+        v-model="voteTitle"
+        autocomplete="off"
+        id="titleInput"
+        type="text"
+      />
 
-        <label for="descInput">Beschreibung:</label>
-        <textarea
-          v-model="voteDescription"
-          autocomplete="off"
-          id="descInput"
-        ></textarea>
+      <label for="descInput">Beschreibung:</label>
+      <textarea
+        v-model="voteDescription"
+        autocomplete="off"
+        id="descInput"
+      ></textarea>
 
-        <BoardInput @input="(newBoard) => (board = newBoard)" />
+      <BoardInput @input="(newBoard) => (board = newBoard)" />
 
-        <div class="advanced-controls">
-          <div>
-            <label>
-              <input
-                v-model="isPersonVote"
-                type="checkbox"
-              />
-              <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
-            </label>
-            <label>
-              <input
-                v-model="isSecret"
-                type="checkbox"
-              />
-              <span>Geheime Abstimmung</span>
-            </label>
-          </div>
-          <button
-            :aria-busy="isLoading"
-            :disabled="!board || !voteTitle || isLoading"
-            @click="requestVoteCreation"
-          >
-            Abstimmung erstellen
-          </button>
+      <div class="advanced-controls">
+        <div>
+          <label>
+            <input
+              v-model="isPersonVote"
+              type="checkbox"
+            />
+            <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
+          </label>
+          <label>
+            <input
+              v-model="isSecret"
+              type="checkbox"
+            />
+            <span>Geheime Abstimmung</span>
+          </label>
         </div>
-        <article v-if="isPersonVote">
-          <label for="personAddInput">Person aufstellen:</label>
-          <form
-            class="person-add-field"
-            @submit.prevent="addPerson"
-          >
-            <fieldset role="group">
-              <input
-                v-model.trim="personToAdd"
-                autocomplete="off"
-                id="personAddInput"
-                type="text"
+        <button
+          :aria-busy="isLoading"
+          :disabled="!board || !voteTitle || isLoading"
+          @click="requestVoteCreation"
+        >
+          Abstimmung erstellen
+        </button>
+      </div>
+      <article v-if="isPersonVote">
+        <label for="personAddInput">Person aufstellen:</label>
+        <form
+          class="person-add-field"
+          @submit.prevent="addPerson"
+        >
+          <fieldset role="group">
+            <input
+              v-model.trim="personToAdd"
+              autocomplete="off"
+              id="personAddInput"
+              type="text"
+            />
+            <button :disabled="!personToAdd">+</button>
+          </fieldset>
+        </form>
+
+        <template v-if="peopleToVote.length">
+          <div>Personen zur Wahl:</div>
+
+          <div class="candidates-list">
+            <div
+              v-for="(person, index) in peopleToVote"
+              class="candidate"
+            >
+              <BlockButton
+                title="Entfernen"
+                @click="removePerson(index)"
               />
-              <button :disabled="!personToAdd">+</button>
-            </fieldset>
-          </form>
-
-          <template v-if="peopleToVote.length">
-            <div>Personen zur Wahl:</div>
-
-            <div class="candidates-list">
-              <div
-                v-for="(person, index) in peopleToVote"
-                class="candidate"
-              >
-                <BlockButton
-                  title="Entfernen"
-                  @click="removePerson(index)"
-                />
-                <span>{{ person }}</span>
-              </div>
+              <span>{{ person }}</span>
             </div>
-          </template>
-        </article>
-      </div>
+          </div>
+        </template>
+      </article>
+    </div>
 
-      <div v-else>
-        <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
-        <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
-      </div>
-    </template>
-  </article>
+    <div v-else>
+      <p>Bitte melde dich an, um Abstimmungen zu erstellen oder an Abstimmungen teilzunehmen.</p>
+      <p>Ohne Anmeldung kannst du trotzdem noch zuschauen und die Ergebnisse einsehen.</p>
+    </div>
+  </ExpandableCard>
 </template>
 
 <style scoped>

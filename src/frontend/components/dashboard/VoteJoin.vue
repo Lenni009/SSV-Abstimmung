@@ -5,9 +5,7 @@ import { useAuthState } from '../../composables/useAuthState';
 import { getVoteMeta } from '../../helpers/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../../variables/toastMessages';
-import ExpandHeader from './ExpandHeader.vue';
-import { vAutoAnimate } from '@formkit/auto-animate';
-import { autoAnimateOptions } from '../../variables/animate';
+import ExpandableCard from './ExpandableCard.vue';
 
 const router = useRouter();
 const toast = useToast();
@@ -42,12 +40,11 @@ async function joinVote() {
 </script>
 
 <template>
-  <article v-auto-animate="autoAnimateOptions">
-    <ExpandHeader
-      v-model="isOpen"
-      title="Abstimmung beitreten/ansehen"
-    />
-    <div v-if="isOpen">
+  <ExpandableCard
+    v-model="isOpen"
+    title="Abstimmung beitreten/ansehen"
+  >
+    <div>
       <label for="idInput">Abstimmungs-ID (Zahl):</label>
       <form @submit.prevent="joinVote">
         <fieldset role="group">
@@ -66,5 +63,5 @@ async function joinVote() {
         </fieldset>
       </form>
     </div>
-  </article>
+  </ExpandableCard>
 </template>
