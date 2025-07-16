@@ -27,7 +27,7 @@ export default defineConfig({
   test: {
     // options for vitest
     globals: true,
-    environment: 'happy-dom',
+    environment: 'jsdom',
     coverage: {
       include: ['src/**.{ts,vue}', 'src/**/**.{ts,vue}'],
       exclude: ['src/api/**/**.ts', 'src/**/**.d.ts'],
