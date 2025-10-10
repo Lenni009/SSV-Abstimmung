@@ -20,13 +20,13 @@
       <ul>
         <li>Vorname</li>
         <li>Nachname</li>
-        <li>E-Mail als md5 Hash</li>
+        <li>E-Mail als sha256 Hash</li>
       </ul>
 
       <p>Der Login erfolgt über den Keycloak Server der HTWK über das OpenID Connect Protokoll.</p>
       <p>
         Der Server der App speichert den Namen der Person, um sie später wieder zuordnen zu können. Die E-Mail Adresse
-        wird vor der Speicherung mit dem md5 Algorithmus gehasht und in eine Hexadezimalzahl umgewandelt. Dieser Hash
+        wird vor der Speicherung mit dem sha256 Algorithmus gehasht und in eine Hexadezimalzahl umgewandelt. Dieser Hash
         wird nur innerhalb des Servers verwendet und nicht an andere Personen weitergegeben.
       </p>
       <p>
