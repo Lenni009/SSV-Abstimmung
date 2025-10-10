@@ -8,7 +8,7 @@ RUN bun run build-front
 
 # production stage
 # https://hub.docker.com/r/bitnami/nginx -> always run as non-root user
-FROM docker.io/bitnami/nginx:1.28 AS prod
+FROM docker.io/bitnami/nginx:latest AS prod
 
 # copy build files from build container
 COPY --from=build /app/dist /app
