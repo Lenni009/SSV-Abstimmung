@@ -4,19 +4,13 @@ import { Icon } from '@iconify/vue';
 import { changeUserName, client } from '../../utils/api';
 import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
-import { useJwt } from '../../composables/useJwt';
-import { decodeJwt } from 'jose';
-import { expiryTimeRange } from '../../variables/jwt';
-import { useTimestamp, watchThrottled, useStorage, useElementBounding, useWindowSize } from '@vueuse/core';
-import { errorMessages, successMessages } from '../../variables/toastMessages';
-import { useRoute } from 'vue-router';
+import { useElementBounding, useWindowSize } from '@vueuse/core';
+import { successMessages } from '../../variables/toastMessages';
 import UserName from './UserName.vue';
 
 const toast = useToast();
+const { signIn, signOut } = useAuth();
 const { isLoggedIn } = useLoginState();
-const { accessToken, refreshToken } = useJwt();
-const storedRoute = useStorage('loginRoute', '');
-const route = useRoute();
 
 const isLoading = ref(false);
 const isResetLoading = ref(false);
@@ -30,7 +24,7 @@ const changeName = async (name: string) => {
   const nameChangeResponse = await changeUserName(name);
   if (!nameChangeResponse) return;
   toast.success(successMessages.nameUpdateSuccess);
-  close();
+  closeModal();
   userName.value = nameChangeResponse.userName;
   isNameChanged.value = nameChangeResponse.isNameChanged;
 };
@@ -52,17 +46,18 @@ const { right, left } = useElementBounding(profileDropdown);
 const { width } = useWindowSize();
 
 const nameChangeModal = useTemplateRef('name-change-modal');
-const open = () => {
+const openModal = () => {
   nameChangeModal.value?.showModal();
   if (profileDropdown.value) profileDropdown.value.open = false;
 };
-const close = () => {
+const closeModal = () => {
   nameChangeModal.value?.close();
   resetName();
 };
 
+// get a person's preferred username
 watchEffect(async () => {
-  if (!accessToken.value) return;
+  if (!isLoggedIn.value) return;
 
   const { data } = await client.username.get();
 
@@ -72,57 +67,6 @@ watchEffect(async () => {
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
-async function changeLoginStatus() {
-  isLoading.value = true;
-  if (!isLoggedIn.value) {
-    const { data: url, error } = await client.login.get();
-    if (!url) {
-      toast.error(errorMessages.loginFailed);
-      console.error(error);
-      isLoading.value = false;
-      return;
-    }
-    storedRoute.value = route.path;
-
-    window.open(url, '_self');
-  } else {
-    const { error } = await client.logout.post({ token: refreshToken.value });
-    isLoading.value = false;
-    if (error) {
-      toast.error(errorMessages.logoutFailed);
-      console.error(error);
-      return;
-    }
-    accessToken.value = null;
-    refreshToken.value = null;
-  }
-}
-
-const { timestamp, pause, resume } = useTimestamp({ controls: true });
-// checks every 5 seconds whether the token should be renewed
-const checkInterval = expiryTimeRange / 2;
-watchThrottled(
-  [timestamp, isLoggedIn],
-  async ([currentTimestamp, hasValidRefreshToken]) => {
-    if (!hasValidRefreshToken) {
-      pause();
-      return;
-    }
-    resume();
-    const payload = decodeJwt(accessToken.value);
-    const tokenExpiry = payload.exp ?? 0;
-    // if expiry is more than expiryTimeRange seconds away, don't do anything
-    if (tokenExpiry * 1000 > currentTimestamp + expiryTimeRange) return;
-    // else refresh token
-    const { data } = await client.refresh.post({
-      token: refreshToken.value,
-    });
-    accessToken.value = data?.accessToken;
-    refreshToken.value = data?.refreshToken;
-  },
-  { throttle: checkInterval, immediate: true }
-);
-
 const dropdownPosition = computed(() => (left.value < width.value - right.value ? 'ltr' : 'rtl'));
 </script>
 
@@ -131,7 +75,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
     v-if="!isLoggedIn"
     :aria-busy="isLoading"
     class="outline login-button"
-    @click="changeLoginStatus"
+    @click="signIn('keycloak')"
   >
     <Icon icon="codicon:account" />
     <span>{{ loginText }}</span>
@@ -160,7 +104,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       <li>
         <button
           class="dropdown-button"
-          @click="open"
+          @click="openModal"
         >
           Name ändern
         </button>
@@ -168,7 +112,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       <li>
         <button
           class="dropdown-button"
-          @click="changeLoginStatus"
+          @click="signOut()"
         >
           Logout
         </button>
@@ -179,7 +123,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
   <Teleport to="body">
     <dialog
       ref="name-change-modal"
-      @click.self="close"
+      @click.self="closeModal"
     >
       <article>
         <header>
