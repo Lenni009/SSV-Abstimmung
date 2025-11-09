@@ -5,25 +5,17 @@ import { useVoteId } from '../composables/useVoteId';
 import type { VoteDataResponse } from '#shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
-import { useRouter } from 'vue-router';
 import { buildSocketAuthMessage, getWebSocketUrl } from '../utils/websocket';
 import { useLoginState } from '../composables/useLoginState';
 import PersonVote from '../components/vote/PersonVote.vue';
 import NormalVote from '../components/vote/NormalVote.vue';
-import LoginButton from '../components/shared/LoginButton.vue';
-import LoadingPanel from '../components/shared/LoadingPanel.vue';
-import ErrorUnauthorizedType from './ErrorUnauthorized.vue';
-import ErrorNotFoundType from './ErrorNotFound.vue';
-import ErrorForbiddenType from './errorForbidden.vue';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
-const router = useRouter();
 const { voteId } = useVoteId();
 const notFound = ref(false);
 
 const { isLoggedIn } = useLoginState();
-const { accessToken } = useJwt();
 
 const isLoading = ref(true);
 
@@ -71,7 +63,7 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
   onConnected: async () => {
     isLoading.value = true;
-    send(buildSocketAuthMessage(accessToken.value));
+    // send(buildSocketAuthMessage(accessToken.value));
     await Promise.all([assignVoteData(), connectToVote(voteId.value)]);
     await assignBlockStatus();
     send(webSocketMessages.user);
@@ -101,11 +93,11 @@ watchEffect(() => {
 });
 
 function goToWatch() {
-  router.replace(`/watch/${voteId.value}`);
+  navigateTo(`/watch/${voteId.value}`, { replace: true });
 }
 
 function goToResults() {
-  router.replace(`/results/${voteId.value}`);
+  navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 
 function broadcastSubmit() {
