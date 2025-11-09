@@ -1,0 +1,45 @@
+import {
+  getVoteMeta,
+  getUserVoteEntitlementStatus,
+  getUserVoteStatus,
+  addNormalBallot,
+  addPersonBallot,
+  setUserVoteStatus,
+} from '~~/server/db';
+import { amountOfValidVotes } from '#shared/variables/vote';
+import { voteOptions } from '#shared/variables/voteOptions';
+import { errors } from '~~/server/variables/errors';
+
+export default defineEventHandler(async (event) => {
+  const { userId } = event.context;
+  if (!userId) throw errors.Unauthorized;
+
+  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+
+  const voteData = await readValidatedBody(event, VoteSubmission.parse);
+
+  const [voteMeta, isAllowedToVote, hasVoted] = await Promise.all([
+    getVoteMeta(voteId),
+    getUserVoteEntitlementStatus(voteId, userId),
+    getUserVoteStatus(voteId, userId),
+  ]);
+
+  if (!voteMeta) throw errors['Not Found'];
+  const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
+
+  const isOpen = hasStarted && !isClosed;
+  if (!isOpen || !isAllowedToVote || hasVoted) throw errors.Forbidden;
+
+  if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+    throw errors['Bad Request'];
+
+  const userIdToEnterInDB = isSecret ? null : userId;
+  if (voteData.voteType === 'normal') {
+    if (!Object.values(voteOptions).includes(voteData.vote)) throw errors['Bad Request'];
+    await addNormalBallot(voteId, userIdToEnterInDB, voteData);
+  } else {
+    voteData.votes = voteData.votes.slice(0, amountOfValidVotes).filter(Boolean);
+    await addPersonBallot(voteId, userIdToEnterInDB, voteData);
+  }
+  await setUserVoteStatus(voteId, userId);
+});

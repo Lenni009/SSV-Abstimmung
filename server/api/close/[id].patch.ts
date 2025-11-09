@@ -1,0 +1,32 @@
+import {
+  closeVote,
+  enterNormalAutoAbstain,
+  enterPersonAutoAbstain,
+  getAutoAbstainVoters,
+  getUserVoteCreatorStatus,
+  getVoteMeta,
+} from '~~/server/db';
+import { errors } from '~~/server/variables/errors';
+
+export default defineEventHandler(async (event) => {
+  const { userId } = event.context;
+  if (!userId) throw errors.Unauthorized;
+
+  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+
+  const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
+  if (!isVoteCreator) throw errors.Forbidden;
+  const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
+  if (!voteMeta) throw errors['Not Found'];
+  const { isPersonVote, isSecret } = voteMeta;
+  const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
+    const userIdToEnterInDB = isSecret ? null : userId;
+    if (isPersonVote) {
+      return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
+    } else {
+      return enterNormalAutoAbstain(voteId, userIdToEnterInDB);
+    }
+  });
+  await Promise.all(autoAbstainEntries);
+  await closeVote(voteId);
+});

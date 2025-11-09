@@ -3,13 +3,13 @@ import { getUserIdFromPublicId, getUserVoteCreatorStatus, getVoteStartedStatus, 
 import { errors } from '~~/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
-  const bodySchema = z.object({ userPublicId: UserPublicId, newBlockStatus: z.boolean() });
-
-  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
-  const { userPublicId, newBlockStatus } = await readValidatedBody(event, bodySchema.parse);
   const { userId } = event.context;
-
   if (!userId) throw errors.Unauthorized;
+
+  const bodySchema = z.object({ userPublicId: UserPublicId, newBlockStatus: z.boolean() });
+  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+
+  const { userPublicId, newBlockStatus } = await readValidatedBody(event, bodySchema.parse);
 
   const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
     getUserVoteCreatorStatus(voteId, userId),

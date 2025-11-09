@@ -1,0 +1,21 @@
+import { getUserVoteEntitlementStatus, getVoteMeta, getCandidates } from '~~/server/db';
+import { errors } from '~~/server/variables/errors';
+
+export default defineEventHandler(async (event) => {
+  const { userId } = event.context;
+  if (!userId) throw errors.Unauthorized;
+
+  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+
+  const [isEntitled, voteMeta, candidates] = await Promise.all([
+    getUserVoteEntitlementStatus(voteId, userId),
+    getVoteMeta(voteId),
+    getCandidates(voteId),
+  ]);
+  if (!voteMeta) throw errors['Not Found'];
+  if (voteMeta.hasStarted && !isEntitled) throw errors.Forbidden;
+
+  const data = VoteDataResponse.parse({ ...voteMeta, candidates });
+
+  return data;
+});
