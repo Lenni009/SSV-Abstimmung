@@ -11,7 +11,7 @@ import {
   type ChartData,
 } from 'chart.js';
 import { computed } from 'vue';
-import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/frontend/variables/chart';
+import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/variables/chart';
 import { getRandomColour } from '../../utils/colours';
 import ChartWrapper from './ChartWrapper.vue';
 
@@ -33,7 +33,7 @@ const chartColours = computed(() => {
 });
 const chartNumbers = computed(() => {
   const actualVotes = Object.values(props.voteNumbers);
-  if (isSinglePersonVote.value) return [...actualVotes, props.possibleVotes - actualVotes[0]];
+  if (isSinglePersonVote.value) return [...actualVotes, props.possibleVotes - (actualVotes?.[0] ?? 0)];
   return actualVotes;
 });
 
