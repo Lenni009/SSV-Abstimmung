@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
 import { changeUserName, client } from '../../utils/api';
-import { useAuthState } from '../../composables/useAuthState';
+import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../../composables/useJwt';
 import { decodeJwt } from 'jose';
@@ -13,7 +13,7 @@ import { useRoute } from 'vue-router';
 import UserName from './UserName.vue';
 
 const toast = useToast();
-const { isLoggedIn } = useAuthState();
+const { isLoggedIn } = useLoginState();
 const { accessToken, refreshToken } = useJwt();
 const storedRoute = useStorage('loginRoute', '');
 const route = useRoute();

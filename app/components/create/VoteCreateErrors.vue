@@ -4,8 +4,8 @@ import ErrorNotFoundType from '@/frontend/pages/ErrorNotFound.vue';
 import ErrorUnauthorizedType from '@/frontend/pages/ErrorUnauthorized.vue';
 import LoginButton from '../shared/LoginButton.vue';
 import LoadingPanel from '../shared/LoadingPanel.vue';
-import { useAuthState } from '../../composables/useAuthState';
-import type { VoteData } from '@/shared/types/vote';
+import { useLoginState } from '../../composables/useLoginState';
+import type { VoteData } from '#shared/types/vote';
 import { useVoteId } from '../../composables/useVoteId';
 import { defineAsyncComponent } from 'vue';
 
@@ -16,7 +16,7 @@ defineProps<{
   isCreator: boolean;
 }>();
 
-const { isLoggedIn } = useAuthState();
+const { isLoggedIn } = useLoginState();
 const { voteId } = useVoteId();
 
 const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({

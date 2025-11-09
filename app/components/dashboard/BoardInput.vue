@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useFocus } from '@vueuse/core';
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
-import { availableBoards } from '../../../shared/variables/boards';
+import { availableBoards } from '@/shared/variables/boards';
 
 const emit = defineEmits<{
   input: [board: string];
@@ -41,7 +41,7 @@ function highlightItem(e: KeyboardEvent) {
 
 function selectItem() {
   const activeBoard = filteredBoards.value[highlightedItem.value - 1];
-  selectBoard(activeBoard);
+  selectBoard(activeBoard ?? '');
 }
 </script>
 

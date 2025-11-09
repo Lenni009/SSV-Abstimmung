@@ -6,7 +6,7 @@ import { formatTimestamp } from '../../utils/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../../shared/variables/pagination';
 import { VoteObject } from '@/shared/types/vote';
-import { useAuthState } from '../../composables/useAuthState';
+import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import type { QueryObject } from '@/shared/types/voteList';
@@ -19,7 +19,7 @@ const activeBreakpoint = breakpoints.active();
 const isMobile = computed(() => !activeBreakpoint.value);
 
 const toast = useToast();
-const { isLoggedIn } = useAuthState();
+const { isLoggedIn } = useLoginState();
 
 const votes = ref<VoteObject[]>([]);
 const totalAmountOfVotes = ref(0);

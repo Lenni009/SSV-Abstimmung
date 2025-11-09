@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthState } from '../../composables/useAuthState';
+import { useLoginState } from '../../composables/useLoginState';
 import { getVoteMeta } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../../variables/toastMessages';
@@ -14,7 +14,7 @@ const isOpen = defineModel<boolean>({ required: true });
 
 const inputVoteId = ref<number>();
 
-const { isLoggedIn } = useAuthState();
+const { isLoggedIn } = useLoginState();
 
 const isLoading = ref(false);
 
