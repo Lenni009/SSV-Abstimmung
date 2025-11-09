@@ -4,23 +4,19 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev-front": "vite",
-    "dev-back": "bun --watch src/api/main.ts --env-file=.env.development",
-    "dev": "concurrently --kill-others \"bun run dev-front\" \"bun run dev-back\"",
-    "build-front": "vue-tsc && vite build",
-    "build-back": "NODE_ENV=production bun build --compile --minify --sourcemap --bytecode src/api/main.ts",
-    "build": "bun run build-front && bun run build-back",
-    "preview": "vite preview",
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
     "generate": "bun drizzle-kit generate",
     "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "format": "prettier --write src/",
     "test": "vitest",
-    "test-ci": "vitest run"
+    "test-ci": "vitest run",
+    "postinstall": "nuxt prepare"
   },
   "devDependencies": {
     "@libsql/client": "^0.15.7",
     "@vitest/coverage-v8": "^3.1.4",
-    "concurrently": "^9.1.2",
     "prettier": "^3.5.3"
   },
   "dependencies": {
@@ -29,6 +25,7 @@
     "@formkit/auto-animate": "^0.8.2",
     "@iconify/vue": "^5.0.0",
     "@picocss/pico": "^2.1.1",
+    "@sidebase/nuxt-auth": "^1.1.0",
     "@sinclair/typemap": "^0.9.1",
     "@types/bun": "^1.2.14",
     "@vitejs/plugin-vue": "^5.2.4",
@@ -43,6 +40,8 @@
     "elysia-oauth2": "^2.1.0",
     "happy-dom": "^17.4.7",
     "jose": "^6.0.11",
+    "next-auth": "^4.24.13",
+    "nuxt": "^4.2.1",
     "qrcode.vue": "^3.6.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
