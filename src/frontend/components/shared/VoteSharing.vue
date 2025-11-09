@@ -46,6 +46,7 @@ function copyUrl() {
       </button>
     </div>
     <QrcodeVue
+      :margin="1"
       :size="1000"
       :value="url"
       class="qr-code"
