@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:slim AS build
+FROM docker.io/oven/bun:alpine AS build
 WORKDIR /app
 COPY package.json ./
 COPY bun.lock ./
