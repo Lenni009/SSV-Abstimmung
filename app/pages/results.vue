@@ -15,6 +15,7 @@ import { sortObjectBasedOnArray, sortObjectByValue } from '../utils/sort';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '../composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
+import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
@@ -101,7 +102,7 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
 <template>
   <main>
-    <article>
+    <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>
         <ExportButton
@@ -128,6 +129,8 @@ const sortedResults = computed<VoteResults | undefined>(() => {
         >Zurück zur Hauptseite</RouterLink
       >
     </article>
+
+    <LoadingPanel v-else />
   </main>
 </template>
 
