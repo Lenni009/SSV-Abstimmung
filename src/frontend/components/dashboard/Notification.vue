@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../helpers/api';
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
+
+const ignoreVoteCheckbox = ref(false);
 
 // I do not like this code, but I'm too lazy to make it better
 const notificationObject = reactive({
@@ -32,6 +34,10 @@ const targetRoute = computed(() => {
   if (!notificationObject.hasVoted && notificationObject.isEntitled) return routes.notVoted;
   return routes.notClosed;
 });
+
+function handleClose() {
+  if (ignoreVoteCheckbox.value) ignoreVote(notificationObject.voteId);
+}
 </script>
 
 <template>
@@ -56,19 +62,27 @@ const targetRoute = computed(() => {
           id="close-notification-form"
           method="dialog"
         >
-          <RouterLink
-            :to="`/${targetRoute}/${notificationObject.voteId}`"
-            role="button"
-            autofocus
-            >Zur Abstimmung</RouterLink
-          >
-          <button
-            class="secondary"
-            @click="ignoreVote(notificationObject.voteId)"
-          >
-            Ignorieren
-          </button>
-          <button class="secondary">Schließen</button>
+          <label class="checkbox">
+            <input
+              v-model="ignoreVoteCheckbox"
+              type="checkbox"
+            />
+            <span>Nicht nochmal zeigen</span>
+          </label>
+          <div class="buttons">
+            <RouterLink
+              :to="`/${targetRoute}/${notificationObject.voteId}`"
+              role="button"
+              autofocus
+              >Zur Abstimmung</RouterLink
+            >
+            <button
+              class="secondary"
+              @click="handleClose"
+            >
+              Schließen
+            </button>
+          </div>
         </form>
       </footer>
     </article>
@@ -78,11 +92,20 @@ const targetRoute = computed(() => {
 <style scoped>
 .dialog-options {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
 
-  button {
-    margin: 0;
+  .checkbox {
+    font-size: smaller;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    button {
+      margin: 0;
+    }
   }
 }
 </style>
