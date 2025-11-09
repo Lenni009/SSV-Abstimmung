@@ -4,7 +4,7 @@ import VueComplexTypes from '@vue.ts/complex-types/vite';
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@sidebase/nuxt-auth'],
+  modules: ['@sidebase/nuxt-auth', '@pinia/nuxt'],
 
   typescript: {
     typeCheck: true,
