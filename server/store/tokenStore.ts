@@ -1,5 +1,5 @@
 import { decodeJwt } from 'jose';
-import { validateJwtSignature, getJwtActiveState } from '../helpers/keycloak';
+import { validateJwtSignature, getJwtActiveState } from '../utils/keycloak';
 import type { JwtValidation } from '../types/validation';
 
 class TokenStore {

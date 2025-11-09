@@ -4,7 +4,7 @@ import { authData, authProvider } from '../variables/auth';
 import { bearer } from '@elysiajs/bearer';
 import { decodeJwt } from 'jose';
 import { storeUser } from '../db';
-import { generateUserId, getUserData } from '../helpers/userId';
+import { generateUserId, getUserData } from '../utils/userId';
 
 export const authEndpoints = new Elysia({ name: 'auth' })
   .use(

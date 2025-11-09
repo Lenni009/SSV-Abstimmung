@@ -1,4 +1,4 @@
-import { transformObj } from '../helpers/objectMutation';
+import { transformObj } from '../utils/objectMutation';
 
 export const voteOptions = {
   agree: 'Ja',

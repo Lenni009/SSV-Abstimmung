@@ -8,7 +8,7 @@ import {
   getPersonVoteResults,
   getVoteMeta,
 } from '../../db';
-import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '../../helpers/dataTransform';
+import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '../../utils/dataTransform';
 import { voteOptions } from '@/shared/variables/voteOptions';
 import { VoteObject, type PersonVote } from '@/shared/types/vote';
 import type { VoteResultsResponse } from '@/shared/types/results';
