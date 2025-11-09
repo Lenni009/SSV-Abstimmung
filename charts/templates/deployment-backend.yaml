@@ -37,6 +37,12 @@ spec:
               value: {{ .Values.backend.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
               value: {{ .Values.backend.env.dbFileName }}
+            - name: AUTH_CLIENT_ID
+              value: {{ .Values.backend.env.authClientId }}
+            - name: AUTH_CALLBACK_URL
+              value: {{ .Values.backend.env.authCallbackUrl }}
+            - name: AUTH_ORIGIN
+              value: {{ .Values.backend.env.authOrigin }}
             - name: OIDC_CLIENT_SECRET
               value: {{ .Values.backend.env.oidcClientSecret }}
 

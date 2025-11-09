@@ -11,6 +11,9 @@ backend:
   env:
     dbMigrationsFolder: "drizzle"
     dbFileName: "/db/votes.db"
+    authClientId: "vote"
+    authCallbackUrl: "https://vote.fsr.imn.htwk-leipzig.de"
+    authOrigin: "https://vote.fsr.imn.htwk-leipzig.de"
     oidcClientSecret: "PLACEHOLDER"
 
 frontend:
