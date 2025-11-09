@@ -1,4 +1,4 @@
-import { generateUserId } from '@/api/helpers/userId';
+import { generateUserId } from '@@/server/utils/userId';
 
 const file = Bun.file('./utils/entitled.txt');
 const fileContent = await file.text();

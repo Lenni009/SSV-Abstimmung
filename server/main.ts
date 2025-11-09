@@ -1,7 +1,7 @@
 import { Elysia } from 'elysia';
 import { TypeBox } from '@sinclair/typemap';
 import { getUserVoteStates, getVoteMeta } from './db';
-import { Id } from '@/shared/types/id';
+import { Id } from '#shared/types/id';
 import { authenticatedEndpoints } from './endpoints/authenticated';
 import { publicEndpoints } from './endpoints/public';
 import { authEndpoints } from './endpoints/auth';

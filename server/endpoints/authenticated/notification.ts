@@ -1,6 +1,6 @@
-import { getNotificationEvent, ignoreVote } from '@/api/db';
-import { bearerToUserId } from '@/api/helpers/userId';
-import { Id } from '@/shared/types/id';
+import { getNotificationEvent, ignoreVote } from '@@/server/db';
+import { bearerToUserId } from '@@/server/utils/userId';
+import { Id } from '#shared/types/id';
 import { bearer } from '@elysiajs/bearer';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia } from 'elysia';

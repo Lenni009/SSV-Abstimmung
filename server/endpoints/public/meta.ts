@@ -1,7 +1,7 @@
-import { getPreferredUserNames, getVoteMeta } from '@/api/db';
-import { nameOverrides } from '@/api/variables/nameOverrides';
-import { Id } from '@/shared/types/id';
-import { UserPublicId, type UserNameObj } from '@/shared/types/user';
+import { getPreferredUserNames, getVoteMeta } from '@@/server/db';
+import { nameOverrides } from '@@/server/variables/nameOverrides';
+import { Id } from '#shared/types/id';
+import { UserPublicId, type UserNameObj } from '#shared/types/user';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VoteResults } from '@/shared/types/results';
+import type { VoteResults } from '#shared/types/results';
 import { computed } from 'vue';
 import UserName from '../shared/UserName.vue';
 

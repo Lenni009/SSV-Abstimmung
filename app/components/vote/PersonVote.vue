@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import type { PersonVoteSubmission } from '@/shared/types/vote';
-import { amountOfValidVotes } from '@/shared/variables/vote';
+import type { PersonVoteSubmission } from '#shared/types/vote';
+import { amountOfValidVotes } from '#shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
-import { randomiseArray } from '@/frontend/helpers/randomiseArray';
+import { randomiseArray } from '@/utils/randomiseArray';
 import VoteHeader from './VoteHeader.vue';
 
 const props = defineProps<{

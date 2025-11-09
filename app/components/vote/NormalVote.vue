@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { voteOptions } from '../../../shared/variables/voteOptions';
-import type { LooseNormalVoteSubmission } from '@/shared/types/vote';
-import type { ValueOf } from '@/shared/types/utility';
+import { voteOptions } from '#shared/variables/voteOptions';
+import type { LooseNormalVoteSubmission } from '#shared/types/vote';
+import type { ValueOf } from '#shared/types/utility';
 import SubmitButton from './SubmitButton.vue';
 import VoteHeader from './VoteHeader.vue';
 

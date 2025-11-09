@@ -1,5 +1,5 @@
-import type { normalVotes, personVotes, voteData } from '@/api/db/schema';
-import { voteOptions } from '@/shared/variables/voteOptions';
+import type { normalVotes, personVotes, voteData } from '@@/server/db/schema';
+import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
 import type { PublicUserObj, UserPublicId } from './user';

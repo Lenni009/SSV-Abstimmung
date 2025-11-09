@@ -7,17 +7,17 @@ import {
   getNormalVoteResults,
   getPersonVoteResults,
   getVoteMeta,
-} from '../../db';
+} from '@@/server/db';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '../../utils/dataTransform';
-import { voteOptions } from '@/shared/variables/voteOptions';
-import { VoteObject, type PersonVote } from '@/shared/types/vote';
-import type { VoteResultsResponse } from '@/shared/types/results';
-import { QueryObject } from '@/shared/types/voteList';
+import { voteOptions } from '#shared/variables/voteOptions';
+import { VoteObject, type PersonVote } from '#shared/types/vote';
+import type { VoteResultsResponse } from '#shared/types/results';
+import { QueryObject } from '#shared/types/voteList';
 import { TypeBox } from '@sinclair/typemap';
-import { Id } from '@/shared/types/id';
-import { pageSize } from '@/shared/variables/pagination';
+import { Id } from '#shared/types/id';
+import { pageSize } from '#shared/variables/pagination';
 import { bearer } from '@elysiajs/bearer';
-import { getUserIdFromToken } from '@/api/helpers/userId';
+import { getUserIdFromToken } from '@@/server/utils/userId';
 
 export const resultsEndpoints = new Elysia({ name: 'results' })
   .use(bearer())

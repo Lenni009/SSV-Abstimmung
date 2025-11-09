@@ -5,11 +5,11 @@ import { client } from '../../utils/api';
 import { formatTimestamp } from '../../utils/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../../shared/variables/pagination';
-import { VoteObject } from '@/shared/types/vote';
+import { VoteObject } from '#shared/types/vote';
 import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
-import type { QueryObject } from '@/shared/types/voteList';
+import type { QueryObject } from '#shared/types/voteList';
 
 const breakpoints = useBreakpoints({
   tablet: 768,

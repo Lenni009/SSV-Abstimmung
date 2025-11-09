@@ -3,10 +3,10 @@ import { drizzle } from 'drizzle-orm/bun-sqlite';
 import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
-import { invertedVoteOptions } from '@/shared/variables/voteOptions';
-import { dayInMs } from '@/shared/variables/time';
+import { invertedVoteOptions } from '#shared/variables/voteOptions';
+import { dayInMs } from '#shared/variables/time';
 import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
-import type { ConnectedUser, UserPublicId } from '@/shared/types/user';
+import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 

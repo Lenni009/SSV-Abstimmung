@@ -1,4 +1,4 @@
-import { VoteDataResponse, VoteSubmission } from '@/shared/types/vote';
+import { VoteDataResponse, VoteSubmission } from '#shared/types/vote';
 import { Elysia } from 'elysia';
 import {
   addNormalBallot,
@@ -9,12 +9,12 @@ import {
   getUserVoteStatus,
   getVoteMeta,
   setUserVoteStatus,
-} from '@/api/db';
+} from '@@/server/db';
 import { TypeBox } from '@sinclair/typemap';
-import { Id } from '@/shared/types/id';
-import { amountOfValidVotes } from '@/shared/variables/vote';
-import { voteOptions } from '@/shared/variables/voteOptions';
-import { bearerToUserId } from '@/api/helpers/userId';
+import { Id } from '#shared/types/id';
+import { amountOfValidVotes } from '#shared/variables/vote';
+import { voteOptions } from '#shared/variables/voteOptions';
+import { bearerToUserId } from '@@/server/utils/userId';
 import { bearer } from '@elysiajs/bearer';
 
 export const voteEndpoints = new Elysia({ name: 'vote' })

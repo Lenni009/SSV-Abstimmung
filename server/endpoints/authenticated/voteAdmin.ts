@@ -12,12 +12,12 @@ import {
   setEntitlement,
   startVote,
   toggleVoteJoin,
-} from '../../db';
+} from '@@/server/db';
 import { TypeBox } from '@sinclair/typemap';
-import { Id } from '@/shared/types/id';
-import { VoteCreationRequest } from '@/shared/types/vote';
-import { ConnectedUser, UserObj } from '@/shared/types/user';
-import { bearerToUserId } from '@/api/helpers/userId';
+import { Id } from '#shared/types/id';
+import { VoteCreationRequest } from '#shared/types/vote';
+import { ConnectedUser, UserObj } from '#shared/types/user';
+import { bearerToUserId } from '@@/server/utils/userId';
 import { bearer } from '@elysiajs/bearer';
 
 export const voteAdminEndpoints = new Elysia({ name: 'voteAdmin' })

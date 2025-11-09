@@ -1,4 +1,4 @@
-import { UserData } from '@/shared/types/user';
+import { UserData } from '#shared/types/user';
 import { validateBearer } from './keycloak';
 import type { Connections } from '../endpoints/public/socket';
 

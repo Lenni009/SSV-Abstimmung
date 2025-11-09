@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { VoteResults } from '@/shared/types/results';
+import type { VoteResults } from '#shared/types/results';
 import BarChart from './BarChart.vue';
 import PieChart from './PieChart.vue';
 import { computed } from 'vue';
-import { amountOfValidVotes } from '@/shared/variables/vote';
+import { amountOfValidVotes } from '#shared/variables/vote';
 
 const props = defineProps<VoteResults>();
 

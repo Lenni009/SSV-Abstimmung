@@ -1,5 +1,5 @@
-import { transformObj } from '@/shared/helpers/objectMutation';
-import type { NameChangeStatusOverride } from '@/shared/types/user';
+import { transformObj } from '#shared/utils/objectMutation';
+import type { NameChangeStatusOverride } from '#shared/types/user';
 
 // key/value pairs for userId (hash, base64 encoded) and timestamp at which the change was approved.
 // the userId is already stored as base64 in the DB, but should be encoded again as base64 here.

@@ -1,6 +1,6 @@
-import type { NormalVote, PersonVote } from '@/shared/types/vote';
-import type { VoteResultDetails } from '@/shared/types/results';
-import { voteOptions } from '@/shared/variables/voteOptions';
+import type { NormalVote, PersonVote } from '#shared/types/vote';
+import type { VoteResultDetails } from '#shared/types/results';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 // gives the amount of occurrences of each option
 export function generateNumberResults(votes: PersonVote[]): Record<string, number> {

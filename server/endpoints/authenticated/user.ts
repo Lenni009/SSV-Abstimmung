@@ -5,11 +5,11 @@ import {
   getVoteMeta,
   setBlockStatus,
   changeUserName,
-} from '@/api/db';
-import { bearerToUserId } from '@/api/helpers/userId';
-import { entitledPeoplePerBoard } from '@/api/variables/entitledToVote';
-import { nameOverrides } from '@/api/variables/nameOverrides';
-import { Id } from '@/shared/types/id';
+} from '@@/server/db';
+import { bearerToUserId } from '@@/server/utils/userId';
+import { entitledPeoplePerBoard } from '@@/server/variables/entitledToVote';
+import { nameOverrides } from '@@/server/variables/nameOverrides';
+import { Id } from '#shared/types/id';
 import { bearer } from '@elysiajs/bearer';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';

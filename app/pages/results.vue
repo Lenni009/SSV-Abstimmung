@@ -6,17 +6,14 @@ import VoteDetails from '../components/results/VoteDetails.vue';
 import ExportButton from '../components/results/ExportButton.vue';
 import VoteVerification from '../components/results/VoteVerification.vue';
 import type { VoteResultDetails, VoteResults } from '#shared/types/results';
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../utils/api';
 import { useVoteId } from '../composables/useVoteId';
 import { hashStringToHex } from '../utils/hash';
 import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../utils/sort';
 import { voteOptions } from '#shared/variables/voteOptions';
-import ErrorNotFoundType from './ErrorNotFound.vue';
-import ErrorForbiddenType from './errorForbidden.vue';
 import { useNameMapping } from '../composables/useNameMapping';
-import LoadingPanel from '../components/shared/LoadingPanel.vue';
 import type { PublicUserObj } from '#shared/types/user';
 
 const { voteId } = useVoteId();
@@ -100,36 +97,11 @@ const sortedResults = computed<VoteResults | undefined>(() => {
   };
   return reactiveSortedResults;
 });
-
-const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
-  loader: () => import('./ErrorNotFound.vue'),
-  loadingComponent: LoadingPanel,
-});
-
-const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
-  loader: () => import('./errorForbidden.vue'),
-  loadingComponent: LoadingPanel,
-});
 </script>
 
 <template>
-  <ErrorNotFound v-if="notFound" />
-
-  <ErrorForbidden v-else-if="!results && !isLoading">
-    <p>Abstimmung läuft noch.</p>
-
-    <template #links>
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        replace
-        >Zuschauen</RouterLink
-      >
-    </template>
-  </ErrorForbidden>
-
-  <main v-else>
-    <article v-if="sortedResults">
+  <main>
+    <article>
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>
         <ExportButton
@@ -156,8 +128,6 @@ const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
         >Zurück zur Hauptseite</RouterLink
       >
     </article>
-
-    <LoadingPanel v-else />
   </main>
 </template>
 

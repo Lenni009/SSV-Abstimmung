@@ -5,12 +5,12 @@ import {
   getUserVoteCreatorStatus,
   getVoteStartedStatus,
   setBlockStatus,
-} from '../../db';
-import { Id } from '@/shared/types/id';
+} from '@@/server/db';
+import { Id } from '#shared/types/id';
 import { TypeBox } from '@sinclair/typemap';
 import { bearer } from '@elysiajs/bearer';
-import { bearerToUserId } from '@/api/helpers/userId';
-import { UserPublicId } from '@/shared/types/user';
+import { bearerToUserId } from '@@/server/utils/userId';
+import { UserPublicId } from '#shared/types/user';
 
 export const blockEndpoints = new Elysia({ name: 'block' })
   .use(bearer())

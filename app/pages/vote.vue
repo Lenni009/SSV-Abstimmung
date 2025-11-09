@@ -15,7 +15,6 @@ import LoadingPanel from '../components/shared/LoadingPanel.vue';
 import ErrorUnauthorizedType from './ErrorUnauthorized.vue';
 import ErrorNotFoundType from './ErrorNotFound.vue';
 import ErrorForbiddenType from './errorForbidden.vue';
-import { useJwt } from '../composables/useJwt';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
@@ -113,59 +112,11 @@ function broadcastSubmit() {
   send(webSocketMessages.vote);
   hasVoted.value = true;
 }
-
-const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
-  loader: () => import('./ErrorNotFound.vue'),
-  loadingComponent: LoadingPanel,
-});
-
-const ErrorUnauthorized = defineAsyncComponent<typeof ErrorUnauthorizedType>({
-  loader: () => import('./ErrorUnauthorized.vue'),
-  loadingComponent: LoadingPanel,
-});
-
-const ErrorForbidden = defineAsyncComponent<typeof ErrorForbiddenType>({
-  loader: () => import('./errorForbidden.vue'),
-  loadingComponent: LoadingPanel,
-});
 </script>
 
 <template>
-  <ErrorNotFound v-if="notFound" />
-
-  <!-- not logged in -->
-  <ErrorUnauthorized v-else-if="!isLoggedIn">
-    <p>Bitte logge dich ein, um abzustimmen. Alternativ kannst du zuschauen.</p>
-
-    <template #links>
-      <LoginButton />
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        replace
-        >Zuschauen</RouterLink
-      >
-    </template>
-  </ErrorUnauthorized>
-
-  <!-- vote has started AND not entitled to vote -->
-  <ErrorForbidden v-else-if="!isEntitled">
-    <p>Die Abstimmung hat bereits angefangen.</p>
-
-    <template #links>
-      <RouterLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        replace
-        >Zuschauen</RouterLink
-      >
-    </template>
-  </ErrorForbidden>
-
-  <main v-else>
-    <LoadingPanel v-if="isLoading" />
-
-    <article v-else-if="isBlocked">
+  <main>
+    <article v-if="isBlocked">
       <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
       <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
       <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>

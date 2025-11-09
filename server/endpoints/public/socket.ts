@@ -1,9 +1,9 @@
-import { webSocketMessages } from '@/shared/variables/websocket';
+import { webSocketMessages } from '#shared/variables/websocket';
 import { TypeBox } from '@sinclair/typemap';
 import { Elysia, t } from 'elysia';
-import { disconnectUser, getUserExistsForVote } from '../../db';
-import { Id } from '@/shared/types/id';
-import { bearerToUserId, findUserIdFromConnection } from '@/api/helpers/userId';
+import { disconnectUser, getUserExistsForVote } from '@@/server/db';
+import { Id } from '#shared/types/id';
+import { bearerToUserId, findUserIdFromConnection } from '@@/server/utils/userId';
 
 const authPromises = new Map<string, Promise<void>>();
 const connections = new Map<string, Set<string>>();
