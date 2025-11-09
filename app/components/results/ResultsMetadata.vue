@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatTimestamp } from '../../helpers/time';
+import { formatTimestamp } from '../../utils/time';
 import type { VoteResults } from '@/shared/types/results';
-import { booleanToLanguage } from '../../helpers/text';
+import { booleanToLanguage } from '../../utils/text';
 import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { TableObj } from '@/frontend/types/metaTable';
 

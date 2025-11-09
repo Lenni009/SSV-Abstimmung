@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VoteCreationRequest } from '@/shared/types/vote';
 import { ref } from 'vue';
-import { createVote } from '../../helpers/api';
+import { createVote } from '../../utils/api';
 import BoardInput from './BoardInput.vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../../composables/useAuthState';

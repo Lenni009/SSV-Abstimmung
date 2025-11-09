@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
-import { changeUserName, client } from '../../helpers/api';
+import { changeUserName, client } from '../../utils/api';
 import { useAuthState } from '../../composables/useAuthState';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../../composables/useJwt';

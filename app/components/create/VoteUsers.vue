@@ -2,7 +2,7 @@
 import { computed, toRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { type UserObj } from '@/shared/types/user';
-import { blockUser } from '../../helpers/api';
+import { blockUser } from '../../utils/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';

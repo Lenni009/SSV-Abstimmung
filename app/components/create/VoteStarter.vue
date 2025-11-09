@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
-import { client, toggleVoteJoin } from '../../helpers/api';
+import { client, toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { VoteData } from '@/shared/types/vote';
 import type { UserObj } from '@/shared/types/user';

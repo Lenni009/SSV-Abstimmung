@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../../../shared/variables/boards';
-import { client } from '../../helpers/api';
-import { formatTimestamp } from '../../helpers/time';
+import { client } from '../../utils/api';
+import { formatTimestamp } from '../../utils/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../../shared/variables/pagination';
 import { VoteObject } from '@/shared/types/vote';

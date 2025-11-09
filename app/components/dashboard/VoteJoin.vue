@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthState } from '../../composables/useAuthState';
-import { getVoteMeta } from '../../helpers/api';
+import { getVoteMeta } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../../variables/toastMessages';
 import ExpandableCard from './ExpandableCard.vue';

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
-import { getNotification, ignoreVote } from '../../helpers/api';
+import { getNotification, ignoreVote } from '../../utils/api';
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();

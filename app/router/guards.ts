@@ -1,7 +1,7 @@
 import type { RouteLocationNormalizedGeneric } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useJwt } from '../composables/useJwt';
-import { client } from '../helpers/api';
+import { client } from '../utils/api';
 import { errorMessages } from '../variables/toastMessages';
 import { useStorage } from '@vueuse/core';
 

@@ -2,10 +2,10 @@
 import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
-import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../helpers/api';
+import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../utils/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '@/shared/variables/websocket';
-import { getWebSocketUrl } from '../helpers/websocket';
+import { getWebSocketUrl } from '../utils/websocket';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../variables/toastMessages';
 import VoteSharing from '../components/shared/VoteSharing.vue';

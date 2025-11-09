@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { TableObj } from '../../types/metaTable';
-import { booleanToLanguage } from '../../helpers/text';
+import { booleanToLanguage } from '../../utils/text';
 import type { VoteData } from '@/shared/types/vote';
 
 const props = defineProps<VoteData>();
