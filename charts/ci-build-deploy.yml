@@ -25,7 +25,7 @@ build-server-image:
   variables:
     BUILD_TARGET: "prod"
     BUILD_PATH: "./"
-    DOCKERFILE: "./src/api/Dockerfile"
+    DOCKERFILE: "./Dockerfile"
     IMAGE_TAG: "$CI_REGISTRY_IMAGE/backend:latest"
   after_script:
     - echo "BACKEND_IMAGE=$IMAGE_TAG" >> build.env

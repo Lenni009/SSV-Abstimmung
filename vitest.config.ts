@@ -6,8 +6,8 @@ export default defineConfig({
     globals: true,
     environment: 'happy-dom',
     coverage: {
-      include: ['src/**.{ts,vue}', 'src/**/**.{ts,vue}'],
-      exclude: ['src/api/**/**.ts', 'src/**/**.d.ts'],
+      include: ['/**.{ts,vue}', '/**/**.{ts,vue}'],
+      exclude: ['server/**/**.ts', '/**/**.d.ts'],
       clean: true,
       all: true,
     },
