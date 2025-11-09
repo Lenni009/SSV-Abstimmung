@@ -11,7 +11,7 @@ const options = computed(() => Object.keys(props.voteNumbers));
 const isSinglePersonVote = computed(() => options.value.length === 1);
 
 const potentialVotes = computed(() => props.presentPeople.length * amountOfValidVotes);
-const actualVotes = computed<number>(() => props.voteNumbers[options.value[0]] ?? 0); // quite unsafe access, but should be fine
+const actualVotes = computed(() => props.voteNumbers[options.value[0] ?? -1] ?? 0); // quite unsafe access, but should be fine
 const isMoreThanHalf = computed(() => actualVotes.value > potentialVotes.value / 2);
 const moreThanHalfText = computed(() => booleanToLanguage(isMoreThanHalf.value));
 

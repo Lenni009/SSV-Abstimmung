@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Bar } from 'vue-chartjs';
 import { computed } from 'vue';
-import { chartColours, barChartOptions, normalVoteChartColours } from '@/frontend/variables/chart';
+import { chartColours, barChartOptions, normalVoteChartColours } from '@/variables/chart';
 import ChartWrapper from './ChartWrapper.vue';
 import type { ChartData, ChartDataset } from 'chart.js';
 
@@ -13,7 +13,7 @@ const props = defineProps<{
 
 const votingOptions = computed(() => Object.keys(props.voteNumbers));
 const isSinglePersonVote = computed(() => votingOptions.value.length === 1);
-const actualVotes = computed(() => props.voteNumbers[votingOptions.value[0]] ?? 0);
+const actualVotes = computed(() => props.voteNumbers[votingOptions.value[0] ?? -1] ?? 0);
 const colouredOptions = computed(() => {
   if (props.isPersonVote) return chartColours.blue;
   return normalVoteChartColours;
