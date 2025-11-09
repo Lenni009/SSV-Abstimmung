@@ -1,10 +1,9 @@
 import KeycloakProvider from 'next-auth/providers/keycloak';
 import { NuxtAuthHandler } from '#auth';
-import { authSecret } from '~~/server/variables/authSecret';
 
 export default NuxtAuthHandler({
   // a) Never hardcode your secret in your code!! and b) use a secure secret, `test-123` is **not** secure!!
-  secret: authSecret,
+  secret: process.env.APP_AUTH_SECRET,
   providers: [
     // @ts-expect-error You need to use .default here for it to work during SSR. May be fixed via Vite at some point
     KeycloakProvider.default({

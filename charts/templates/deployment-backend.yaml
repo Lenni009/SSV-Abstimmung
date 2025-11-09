@@ -45,6 +45,8 @@ spec:
               value: {{ .Values.backend.env.authOrigin }}
             - name: OIDC_CLIENT_SECRET
               value: {{ .Values.backend.env.oidcClientSecret }}
+            - name: APP_AUTH_SECRET
+              value: {{ .Values.backend.env.appAuthSecret }}
 
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:

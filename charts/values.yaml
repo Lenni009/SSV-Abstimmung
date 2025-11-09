@@ -15,6 +15,7 @@ backend:
     authCallbackUrl: "https://vote.fsr.imn.htwk-leipzig.de"
     authOrigin: "https://vote.fsr.imn.htwk-leipzig.de"
     oidcClientSecret: "PLACEHOLDER"
+    appAuthSecret: "PLACEHOLDER"
 
 frontend:
   name: frontend
