@@ -10,6 +10,12 @@ export default defineNuxtConfig({
     typeCheck: true,
   },
 
+  nitro: {
+    experimental: {
+      websocket: true,
+    },
+  },
+
   vite: {
     plugins: [VueComplexTypes()],
   },
