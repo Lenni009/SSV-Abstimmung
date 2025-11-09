@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import '@picocss/pico';
+import './styles/styles.css';
 import PageHeader from './components/shared/PageHeader.vue';
-import { useRoute } from 'vue-router';
 
 const route = useRoute();
 
