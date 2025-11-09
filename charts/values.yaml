@@ -1,13 +1,19 @@
-backend:
-  name: backend
-  replicas: 1
-  image:
-    name: "PLACEHOLDER"
-    pullPolicy: &PULL_POLICY Always
-  service:
-    name: &service_backend backend
-    port: &service_backend_port 8001
-    targetPort: 8001
+hosts:
+  frontend: &frontend_host "FRONTEND_URL"
+
+replicaCount: 2
+
+image:
+  repository: "PLACEHOLDER"
+  pullPolicy:  Always
+  tag: latest
+
+service:
+  type: ClusterIP
+  # service port
+  port: &service_port 80
+  # container port
+  targetPort: 8080
   env:
     dbMigrationsFolder: "drizzle"
     dbFileName: "/db/votes.db"
@@ -16,18 +22,6 @@ backend:
     authOrigin: "https://vote.fsr.imn.htwk-leipzig.de"
     oidcClientSecret: "PLACEHOLDER"
     appAuthSecret: "PLACEHOLDER"
-
-frontend:
-  name: frontend
-  host: &frontend_host "FRONTEND_URL"
-  replicas: 1
-  image:
-    name: "PLACEHOLDER"
-    pullPolicy: *PULL_POLICY
-  service:
-    name: &service_frontend frontend
-    port: &service_frontend_port 8000
-    targetPort: 8000
 
 persistence:
   enabled: true
@@ -55,13 +49,6 @@ ingress:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: *service_frontend
+                name: ssv-abstimmung
                 port:
-                  number: *service_frontend_port
-          - path: /api
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: *service_backend
-                port:
-                  number: *service_backend_port
+                  number: *service_port

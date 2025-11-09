@@ -40,22 +40,12 @@ run-tests:
     - merge_requests
     - main
 
-test-build-front:
+test-build:
   image: oven/bun:alpine
   stage: test
   script:
     - bun install --frozen-lockfile --production
-    - bun run build-front
-  only:
-    - merge_requests
-    - main
-
-test-build-back:
-  image: oven/bun:alpine
-  stage: test
-  script:
-    - bun install --frozen-lockfile --production
-    - bun run build-back
+    - bun run build
   only:
     - merge_requests
     - main

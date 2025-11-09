@@ -20,7 +20,7 @@
       dotenv: build.env
     expire_in: 1 hour
 
-build-backend-image:
+build-server-image:
   extends: .build-image
   variables:
     BUILD_TARGET: "prod"
@@ -29,18 +29,6 @@ build-backend-image:
     IMAGE_TAG: "$CI_REGISTRY_IMAGE/backend:latest"
   after_script:
     - echo "BACKEND_IMAGE=$IMAGE_TAG" >> build.env
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-
-build-frontend-image:
-  extends: .build-image
-  variables:
-    BUILD_TARGET: "prod"
-    BUILD_PATH: "./"
-    DOCKERFILE: "./src/frontend/Dockerfile"
-    IMAGE_TAG: "$CI_REGISTRY_IMAGE/frontend:latest"
-  after_script:
-    - echo "FRONTEND_IMAGE=$IMAGE_TAG" >> build.env
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 

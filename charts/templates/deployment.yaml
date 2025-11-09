@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ssv-abstimmung.name" . }}-backend
+  name: {{ include "ssv-abstimmung.name" . }}-server
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-    component: backend
+    component: server
   {{- with .Values.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  replicas: {{ .Values.backend.replicas }}
+  replicas: {{ .Values.server.replicas }}
   selector:
     matchLabels:
       {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
@@ -23,35 +23,35 @@ spec:
       {{- end }}
       labels:
         {{- include "ssv-abstimmung.labels" . | nindent 8 }}
-        component: backend
+        component: server
     spec:
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
       containers:
-        - name: {{ .Chart.Name }}-backend
-          image: "{{ .Values.backend.image.name }}"
+        - name: {{ .Chart.Name }}-server
+          image: "{{ .Values.server.image.name }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
-              value: {{ .Values.backend.env.dbMigrationsFolder }}
+              value: {{ .Values.server.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
-              value: {{ .Values.backend.env.dbFileName }}
+              value: {{ .Values.server.env.dbFileName }}
             - name: AUTH_CLIENT_ID
-              value: {{ .Values.backend.env.authClientId }}
+              value: {{ .Values.server.env.authClientId }}
             - name: AUTH_CALLBACK_URL
-              value: {{ .Values.backend.env.authCallbackUrl }}
+              value: {{ .Values.server.env.authCallbackUrl }}
             - name: AUTH_ORIGIN
-              value: {{ .Values.backend.env.authOrigin }}
+              value: {{ .Values.server.env.authOrigin }}
             - name: OIDC_CLIENT_SECRET
-              value: {{ .Values.backend.env.oidcClientSecret }}
+              value: {{ .Values.server.env.oidcClientSecret }}
             - name: APP_AUTH_SECRET
-              value: {{ .Values.backend.env.appAuthSecret }}
+              value: {{ .Values.server.env.appAuthSecret }}
 
-          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          imagePullPolicy: {{ .Values.server.image.pullPolicy }}
           ports:
-            - name: backend
-              containerPort: {{ .Values.backend.service.targetPort }}
+            - name: server
+              containerPort: {{ .Values.server.service.targetPort }}
               protocol: TCP
           volumeMounts:
             {{- if .Values.persistence.enabled }}
