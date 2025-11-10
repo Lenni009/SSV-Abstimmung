@@ -5,6 +5,6 @@ export const QueryObject = z.object({
   searchText: z.string(),
   board: z.string().trim(),
   date: z.coerce.number().int().positive().or(z.literal('')),
-  myVotes: z.coerce.boolean(),
+  myVotes: z.stringbool(),
 });
 export type QueryObject = z.infer<typeof QueryObject>;
