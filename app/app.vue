@@ -9,18 +9,20 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
-  <PageHeader />
-  <RouterView />
-  <template v-if="!isLegalPage">
-    <hr />
-    <footer class="footer">
-      <RouterLink to="/transparency">Transparenz</RouterLink>
-      <span>|</span>
-      <RouterLink to="/imprint">Impressum</RouterLink>
-      <span>|</span>
-      <RouterLink to="/privacy">Datenschutz</RouterLink>
-    </footer>
-  </template>
+  <div class="container">
+    <PageHeader />
+    <RouterView />
+    <template v-if="!isLegalPage">
+      <hr />
+      <footer class="footer">
+        <RouterLink to="/transparency">Transparenz</RouterLink>
+        <span>|</span>
+        <RouterLink to="/imprint">Impressum</RouterLink>
+        <span>|</span>
+        <RouterLink to="/privacy">Datenschutz</RouterLink>
+      </footer>
+    </template>
+  </div>
 </template>
 
 <style scoped>
