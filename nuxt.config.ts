@@ -1,10 +1,8 @@
-import VueComplexTypes from '@vue.ts/complex-types/vite';
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@sidebase/nuxt-auth', '@pinia/nuxt'],
+  modules: ['@sidebase/nuxt-auth', '@pinia/nuxt', '@vue.ts/complex-types/nuxt'],
 
   typescript: {
     typeCheck: true,
@@ -14,10 +12,6 @@ export default defineNuxtConfig({
     experimental: {
       websocket: true,
     },
-  },
-
-  vite: {
-    plugins: [VueComplexTypes()],
   },
 
   auth: {
