@@ -88,7 +88,9 @@ const closeModal = () => customLinkModal.value?.close();
 async function endVote() {
   if (!isVoteCreator.value) return;
   isLoading.value = true;
-  const { data } = await client.close({ id: voteId.value }).patch();
+  const data = await $fetch(`/api/close/${voteId.value}`, {
+    method: 'PATCH',
+  });
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanClose);
@@ -101,7 +103,7 @@ async function endVote() {
 }
 
 function goToResults() {
-  router.replace(`/results/${voteId.value}`);
+  navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 
 const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({

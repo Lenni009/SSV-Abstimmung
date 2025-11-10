@@ -19,7 +19,10 @@ export { client };
 const toast = useToast();
 
 export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
-  const { data: voteIdResponse } = await client.create.post(voteData);
+  const voteIdResponse = await $fetch('/api/create', {
+    method: 'POST',
+    body: voteData,
+  });
 
   if (!voteIdResponse) {
     toast.error(errorMessages.voteCreationFailed);
@@ -31,7 +34,7 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
 }
 
 export async function getVoteData(voteId: number) {
-  const { data: voteData, error } = await client.vote({ id: voteId }).get();
+  const voteData = await $fetch(`/api/vote/${voteId}`);
 
   if (!voteData && error.value !== 'Forbidden') {
     toast.error(errorMessages.voteLoadFailed);
@@ -42,7 +45,7 @@ export async function getVoteData(voteId: number) {
 }
 
 export async function getBlockStatus(voteId: number) {
-  const { data } = await client.block({ id: voteId }).get();
+  const { data } = await $fetch(`/api/block/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.blockStatusRequestFailed);
@@ -54,7 +57,10 @@ export async function getBlockStatus(voteId: number) {
 }
 
 export async function blockUser(voteId: number, userPublicId: UserPublicId, newBlockStatus: boolean) {
-  const { data } = await client.block({ id: voteId }).patch({ userPublicId, newBlockStatus });
+  const { data } = await $fetch(`/api/block/${voteId}`, {
+    method: 'PATCH',
+    body: { userPublicId, newBlockStatus },
+  });
 
   if (!data) {
     toast.error(errorMessages.blockFailed);
@@ -66,12 +72,14 @@ export async function blockUser(voteId: number, userPublicId: UserPublicId, newB
 }
 
 export async function connectToVote(voteId: number) {
-  const { error } = await client.checkin({ id: voteId }).post(undefined);
+  const { error } = await $fetch(`/api/checkin/${voteId}`, {
+    method: 'POST',
+  });
   if (error) toast.error(errorMessages.serverConnectionFailed);
 }
 
 export async function getUsers(voteId: number) {
-  const { data } = await client.users({ id: voteId }).get();
+  const { data } = await $fetch(`/api/users/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.participantsListLoadFailed);
@@ -82,7 +90,10 @@ export async function getUsers(voteId: number) {
 }
 
 export async function sendVote(voteId: number, data: VoteSubmission) {
-  const { error } = await client.vote({ id: voteId }).post(data);
+  const { error } = await $fetch(`/api/vote/${voteId}`, {
+    method: 'POST',
+    body: data,
+  });
   if (error) {
     toast.error(errorMessages.voteFailed);
   } else {
@@ -92,7 +103,7 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
 }
 
 export async function getUserVoteData(voteId: number) {
-  const { data, error } = await client.uservote({ id: voteId }).get();
+  const { data, error } = await $fetch(`/api/uservote/${voteId}`);
 
   // shouldn't throw an error message if not authenticated (/watch is accessible to everyone)
   if (!data && error.value !== 'Unauthorized') {
@@ -105,7 +116,7 @@ export async function getUserVoteData(voteId: number) {
 
 // x people have voted, y people have not voted
 export async function getVoteNumbers(voteId: number) {
-  const { data } = await client.uservotes({ id: voteId }).get();
+  const { data } = await $fetch(`/api/uservote/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.voteCountFailed);
@@ -116,7 +127,7 @@ export async function getVoteNumbers(voteId: number) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data } = await client.meta({ id: voteId }).get();
+  const { data } = await $fetch(`/api/public/meta/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.voteLoadFailed);
@@ -127,7 +138,7 @@ export async function getVoteMeta(voteId: number) {
 }
 
 export async function getVoteResults(voteId: number) {
-  const { data: voteResultResponse } = await client.result({ id: voteId }).get();
+  const { data: voteResultResponse } = await $fetch(`/api/public/result/${voteId}`);
 
   if (!voteResultResponse) {
     toast.error(errorMessages.resultsFailed);
@@ -138,7 +149,7 @@ export async function getVoteResults(voteId: number) {
 }
 
 export async function getNotification() {
-  const { data, error } = await client.notification.get();
+  const { data, error } = await $fetch('/api/notification');
 
   if (!data && error?.value !== 'Unauthorized') {
     toast.error(errorMessages.notificationsFailed);
@@ -149,7 +160,11 @@ export async function getNotification() {
 }
 
 export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
-  const { data } = await client.useralias.get({ query: { userPublicIds } });
+  // this is a really ugly hack, but this data structure is also kinda fucked up
+  // TODO: check whether this actually works in practice
+  const userPublicIdParams = userPublicIds.map((item) => ['userPublicIds', item]);
+  const searchParams = new URLSearchParams(userPublicIdParams);
+  const { data } = await $fetch(`/api/public/useralias?${searchParams.toString()}`);
 
   if (!data) {
     toast.error(errorMessages.userNameMappingFailed);
@@ -160,7 +175,10 @@ export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
 }
 
 export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
-  const { data } = await client.freeze({ id: voteId }).patch({ newJoinStatus });
+  const { data } = await $fetch(`/api/freeze/${voteId}`, {
+    method: 'PATCH',
+    body: { newJoinStatus },
+  });
 
   if (!data) {
     toast.error(errorMessages.freezeFailed);
@@ -171,7 +189,10 @@ export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
 }
 
 export async function changeUserName(newName: string) {
-  const { data } = await client.username.patch({ newName });
+  const { data } = await $fetch('/api/username', {
+    method: 'PATCH',
+    body: { newName },
+  });
 
   if (!data) {
     toast.error(errorMessages.nameUpdateFailed);
@@ -182,5 +203,7 @@ export async function changeUserName(newName: string) {
 }
 
 export async function ignoreVote(voteId: number) {
-  await client.ignore({ id: voteId }).post();
+  await $fetch(`/api/ignore/${voteId}`, {
+    method: 'POST',
+  });
 }
