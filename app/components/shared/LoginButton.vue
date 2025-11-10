@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
-import { changeUserName, client } from '../../utils/api';
+import { changeUserName } from '../../utils/api';
 import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { useElementBounding, useWindowSize } from '@vueuse/core';
@@ -59,7 +59,7 @@ const closeModal = () => {
 watchEffect(async () => {
   if (!isLoggedIn.value) return;
 
-  const { data } = await client.username.get();
+  const data = await $fetch('/api/username');
 
   userName.value = data?.userName ?? '';
   isNameChanged.value = data?.isNameChanged ?? false;

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { availableBoards } from '../../../shared/variables/boards';
-import { client } from '../../utils/api';
 import { formatTimestamp } from '../../utils/time';
 import { refDebounced, useOffsetPagination, useBreakpoints } from '@vueuse/core';
 import { pageSize } from '../../../shared/variables/pagination';
@@ -51,7 +50,9 @@ async function getPastVotes() {
     myVotes: isLoggedIn.value && filter.myVotes,
   };
 
-  const { data } = await client.results.get({ query: queryObject });
+  const serialisedQueryParams = Object.entries(queryObject).map(([key, value]) => [key.toString(), value.toString()]);
+  const searchParams = new URLSearchParams(serialisedQueryParams);
+  const data = await $fetch(`/api/public/results?${searchParams.toString()}`);
 
   if (!data) {
     toast.error(errorMessages.multiVoteLoadFailed);

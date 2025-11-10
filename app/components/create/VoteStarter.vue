@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
-import { client, toggleVoteJoin } from '../../utils/api';
+import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
@@ -39,7 +39,9 @@ async function closeModal() {
 
 async function startVote() {
   isLoading.value = true;
-  const { data } = await client.start({ id: voteId.value }).patch();
+  const data = await $fetch(`/api/start/${voteId.value}`, {
+    method: 'PATCH',
+  });
 
   if (!data) {
     toast.error(errorMessages.onlyCreatorCanStart);
