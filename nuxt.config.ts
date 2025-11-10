@@ -3,15 +3,15 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: [
-    '@sidebase/nuxt-auth',
     '@pinia/nuxt',
     '@vue.ts/complex-types/nuxt',
     '@vueuse/nuxt',
+    'nuxt-auth-utils',
   ],
 
-  typescript: {
-    typeCheck: true,
-  },
+  // typescript: {
+  //   typeCheck: true,
+  // },
 
   nitro: {
     experimental: {
@@ -19,17 +19,8 @@ export default defineNuxtConfig({
     },
   },
 
-  auth: {
-    isEnabled: true,
-    provider: {
-      type: 'authjs',
-      defaultProvider: 'keycloak',
-      addDefaultCallbackUrl: process.env.AUTH_CALLBACK_URL ?? '',
-    },
-    sessionRefresh: {
-      enablePeriodically: false,
-      enableOnWindowFocus: true,
-    },
+  routeRules: {
+    '/callback': { redirect: '/auth/keycloak' }, // uses status code 307 (Temporary Redirect)
   },
 
   devServer: {
