@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import ResultsMetadata from '../components/results/ResultsMetadata.vue';
-import GeneralResults from '../components/results/GeneralResults.vue';
-import ResultsCharts from '../components/results/ResultsCharts.vue';
-import VoteDetails from '../components/results/VoteDetails.vue';
-import ExportButton from '../components/results/ExportButton.vue';
-import VoteVerification from '../components/results/VoteVerification.vue';
+import ResultsMetadata from '@/components/results/ResultsMetadata.vue';
+import GeneralResults from '@/components/results/GeneralResults.vue';
+import ResultsCharts from '@/components/results/ResultsCharts.vue';
+import VoteDetails from '@/components/results/VoteDetails.vue';
+import ExportButton from '@/components/results/ExportButton.vue';
+import VoteVerification from '@/components/results/VoteVerification.vue';
 import type { VoteResultDetails, VoteResults } from '#shared/types/results';
 import { computed, onMounted, ref } from 'vue';
-import { getVoteMeta, getVoteResults } from '../utils/api';
-import { useVoteId } from '../composables/useVoteId';
-import { hashStringToHex } from '../utils/hash';
+import { getVoteMeta, getVoteResults } from '../../utils/api';
+import { useVoteId } from '../../composables/useVoteId';
+import { hashStringToHex } from '../../utils/hash';
 import { computedAsync } from '@vueuse/core';
-import { sortObjectBasedOnArray, sortObjectByValue } from '../utils/sort';
+import { sortObjectBasedOnArray, sortObjectByValue } from '../../utils/sort';
 import { voteOptions } from '#shared/variables/voteOptions';
-import { useNameMapping } from '../composables/useNameMapping';
+import { useNameMapping } from '../../composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 

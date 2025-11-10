@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
-import { useVoteId } from '../composables/useVoteId';
-import { getUserVoteData, getVoteNumbers, getVoteMeta } from '../utils/api';
+import { useVoteId } from '../../composables/useVoteId';
+import { getUserVoteData, getVoteNumbers, getVoteMeta } from '../../utils/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '#shared/variables/websocket';
-import { getWebSocketUrl } from '../utils/websocket';
+import { getWebSocketUrl } from '../../utils/websocket';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../variables/toastMessages';
+import { errorMessages } from '../../variables/toastMessages';
 import VoteSharing from '../components/shared/VoteSharing.vue';
 import ErrorNotFoundType from './ErrorNotFound.vue';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';

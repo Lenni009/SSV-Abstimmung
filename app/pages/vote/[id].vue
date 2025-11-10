@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue';
-import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../utils/api';
-import { useVoteId } from '../composables/useVoteId';
+import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../../utils/api';
+import { useVoteId } from '../../composables/useVoteId';
 import type { VoteDataResponse } from '#shared/types/vote';
 import { useWebSocket } from '@vueuse/core';
-import { webSocketMessages } from '../../shared/variables/websocket';
-import { buildSocketAuthMessage, getWebSocketUrl } from '../utils/websocket';
-import { useLoginState } from '../composables/useLoginState';
+import { webSocketMessages } from '../../../shared/variables/websocket';
+import { buildSocketAuthMessage, getWebSocketUrl } from '../../utils/websocket';
+import { useLoginState } from '../../composables/useLoginState';
 import PersonVote from '../components/vote/PersonVote.vue';
 import NormalVote from '../components/vote/NormalVote.vue';
 
