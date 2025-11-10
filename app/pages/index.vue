@@ -3,7 +3,6 @@ import VoteCreator from '../components/dashboard/VoteCreator.vue';
 import VoteTable from '../components/dashboard/VoteTable.vue';
 import VoteJoin from '../components/dashboard/VoteJoin.vue';
 import Notification from '../components/dashboard/Notification.vue';
-import { ref, watchEffect } from 'vue';
 
 const isCreatorOpen = ref(false);
 const isJoinOpen = ref(false);
