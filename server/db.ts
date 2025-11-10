@@ -7,6 +7,7 @@ import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#shared/variables/time';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
+import { uuidv7 } from "uuidv7";
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -100,7 +101,7 @@ export async function getVoteStartedStatus(voteId: number) {
 // store user name and unique hash
 export async function storeUser(userName: string, userId: string) {
   const userObj = {
-    id: Bun.randomUUIDv7(),
+    id: uuidv7(),
     userId,
     userName,
   };
