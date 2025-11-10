@@ -1,3 +1,4 @@
 import { z } from 'zod';
 
-export const Id = z.object({ id: z.number().int().positive() });
+export const IdNumber = z.number().int().positive();
+export const Id = z.object({ id: IdNumber });

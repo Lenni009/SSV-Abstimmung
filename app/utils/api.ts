@@ -3,33 +3,36 @@ import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
+import { IdNumber } from '~~/shared/types/id';
 
 const toast = useToast();
 
 export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
-  const voteIdResponse = await $fetch('/api/create', {
-    method: 'POST',
-    body: voteData,
-  });
+  try {
+    const voteIdResponse = await $fetch('/api/create', {
+      method: 'POST',
+      body: voteData,
+    });
 
-  if (!voteIdResponse) {
+    const schema = z.object({ voteId: IdNumber });
+    const { voteId } = schema.parse(voteIdResponse);
+
+    return { voteId };
+  } catch {
     toast.error(errorMessages.voteCreationFailed);
-    return;
   }
-
-  const { voteId } = voteIdResponse;
-  return { voteId };
 }
 
 export async function getVoteData(voteId: number) {
+  try {
   const voteData = await $fetch(`/api/vote/${voteId}`);
+  return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
 
-  if (!voteData && error.value !== 'Forbidden') {
+} catch {
+
     toast.error(errorMessages.voteLoadFailed);
-    return;
   }
 
-  return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
 }
 
 export async function getBlockStatus(voteId: number) {
