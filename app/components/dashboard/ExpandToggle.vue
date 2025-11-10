@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import toggleExpandIconPath from '@/frontend/assets/expand.svg';
+import toggleExpandIconPath from '@/assets/expand.svg';
 
 const props = defineProps<{
   isOpen: boolean;

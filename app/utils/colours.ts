@@ -1,5 +1,5 @@
 import { getRndIntInclusive } from './randomNumber';
-import { maxColourValue, minColourValue } from '@/frontend/variables/colour';
+import { maxColourValue, minColourValue } from '@/variables/colour';
 
 export function getRandomColour() {
   const rgb = Array.from({ length: 3 }, () => getRndIntInclusive(minColourValue, maxColourValue));

@@ -1,5 +1,5 @@
 import { VueWrapper, mount } from '@vue/test-utils';
-import BoardInput from '@/frontend/components/dashboard/BoardInput.vue';
+import BoardInput from '@@/app/components/dashboard/BoardInput.vue';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('BoardInput', () => {
