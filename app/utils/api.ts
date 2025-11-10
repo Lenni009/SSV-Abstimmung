@@ -1,20 +1,7 @@
 import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
-import { treaty } from '@elysiajs/eden';
-import type { App } from '@@/server/main';
 import type { UserPublicId } from '#shared/types/user';
-
-const { api: client } = treaty<App>(window.location.origin, {
-  headers() {
-    const { accessToken } = useJwt();
-    if (!accessToken.value) return;
-    return {
-      authorization: `Bearer ${accessToken.value}`,
-    };
-  },
-});
-export { client };
 
 const toast = useToast();
 
