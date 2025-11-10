@@ -35,3 +35,5 @@ coverage
 
 utils/*.txt
 utils/*.json
+
+.fuse*
