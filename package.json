@@ -26,7 +26,6 @@
     "@pinia/nuxt": "0.11.3",
     "@sidebase/nuxt-auth": "^1.1.0",
     "@types/bun": "^1.2.14",
-    "@vitejs/plugin-vue": "^5.2.4",
     "@vue.ts/complex-types": "^0.6.0",
     "@vue/test-utils": "^2.4.6",
     "@vueuse/core": "^14.0.0",
