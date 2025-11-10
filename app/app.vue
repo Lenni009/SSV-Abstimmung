@@ -11,7 +11,7 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 <template>
   <div class="container">
     <PageHeader />
-    <RouterView />
+    <NuxtPage />
     <template v-if="!isLegalPage">
       <hr />
       <footer class="footer">
