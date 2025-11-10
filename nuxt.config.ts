@@ -2,7 +2,12 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@sidebase/nuxt-auth', '@pinia/nuxt', '@vue.ts/complex-types/nuxt'],
+  modules: [
+    '@sidebase/nuxt-auth',
+    '@pinia/nuxt',
+    '@vue.ts/complex-types/nuxt',
+    '@vueuse/nuxt',
+  ],
 
   typescript: {
     typeCheck: true,
