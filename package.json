@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev --dotenv .env.development",
+    "dev": "nuxt dev --dotenv .env.development --dotenv .env.local",
     "build": "nuxt build",
     "preview": "nuxt preview",
     "generate": "bun drizzle-kit generate",
