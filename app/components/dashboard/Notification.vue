@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../utils/api';
 
+const { isLoggedIn } = useLoginState();
+
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
 
@@ -16,6 +18,7 @@ const notificationObject = reactive({
 });
 
 onMounted(async () => {
+  if (!isLoggedIn.value) return;
   const notification = await getNotification();
   if (!notification?.at(0)) return;
   Object.assign(notificationObject, notification.at(0));
