@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useFocus } from '@vueuse/core';
-import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { availableBoards } from '#shared/variables/boards';
 
 const emit = defineEmits<{

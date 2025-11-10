@@ -2,7 +2,6 @@
 import { useVoteId } from '@/composables/useVoteId';
 import { toggleVoteJoin } from '@/utils/api';
 import { errorMessages } from '@/variables/toastMessages';
-import { useToggle } from '@vueuse/core';
 import { ref, watch } from 'vue';
 import { useToast } from 'vue-toastification';
 

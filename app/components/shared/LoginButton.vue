@@ -4,7 +4,6 @@ import { Icon } from '@iconify/vue';
 import { changeUserName } from '../../utils/api';
 import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
-import { useElementBounding, useWindowSize } from '@vueuse/core';
 import { successMessages } from '../../variables/toastMessages';
 import UserName from './UserName.vue';
 

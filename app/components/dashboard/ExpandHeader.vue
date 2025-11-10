@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useToggle } from '@vueuse/core';
 import ExpandToggle from './ExpandToggle.vue';
 
 defineProps<{

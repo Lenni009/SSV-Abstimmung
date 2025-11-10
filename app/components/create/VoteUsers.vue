@@ -12,7 +12,6 @@ import AddButton from '../shared/AddButton.vue';
 import FreezeJoinToggle from './FreezeJoinToggle.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
-import { useCloned } from '@vueuse/core';
 import UserName from '../shared/UserName.vue';
 
 const toast = useToast();

@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { refAutoReset } from '@vueuse/core';
 import QrcodeVue from 'qrcode.vue';
-import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useVoteId } from '../../composables/useVoteId';
 

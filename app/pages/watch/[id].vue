@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useVoteId } from '../../composables/useVoteId';
 import { getUserVoteData, getVoteNumbers, getVoteMeta } from '../../utils/api';
-import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '../../utils/websocket';
 import { useToast } from 'vue-toastification';

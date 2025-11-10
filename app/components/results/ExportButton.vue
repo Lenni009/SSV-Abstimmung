@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { VoteResults } from '#shared/types/results';
 import { buildExportFile } from '../../utils/export';
-import { useObjectUrl } from '@vueuse/core';
-import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 
 const props = defineProps<{

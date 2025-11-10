@@ -1,5 +1,3 @@
-import { useToNumber } from '@vueuse/core';
-
 export function useVoteId() {
   const route = useRoute();
 

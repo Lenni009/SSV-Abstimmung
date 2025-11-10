@@ -10,7 +10,6 @@ import { computed, onMounted, ref } from 'vue';
 import { getVoteMeta, getVoteResults } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import { hashStringToHex } from '../../../shared/utils/hash';
-import { computedAsync } from '@vueuse/core';
 import { sortObjectBasedOnArray, sortObjectByValue } from '../../utils/sort';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '../../composables/useNameMapping';
