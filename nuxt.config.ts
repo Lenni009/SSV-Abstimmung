@@ -11,6 +11,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    preset: "bun",
     experimental: {
       websocket: true,
     },
@@ -22,12 +23,10 @@ export default defineNuxtConfig({
 
   auth: {
     isEnabled: true,
-    // disableServerSideAuth: true,
-    // globalAppMiddleware: true,
     provider: {
       type: 'authjs',
       defaultProvider: 'keycloak',
-      addDefaultCallbackUrl: process.env.AUTH_CALLBACK_URL,
+      addDefaultCallbackUrl: process.env.AUTH_CALLBACK_URL ?? '',
     },
     sessionRefresh: {
       enablePeriodically: false,
