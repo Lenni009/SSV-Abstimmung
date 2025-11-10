@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
 import { useVoteId } from '../composables/useVoteId';
-import { client, getUserVoteData, getVoteNumbers, getVoteMeta } from '../utils/api';
+import { getUserVoteData, getVoteNumbers, getVoteMeta } from '../utils/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '../utils/websocket';
@@ -12,7 +11,6 @@ import VoteSharing from '../components/shared/VoteSharing.vue';
 import ErrorNotFoundType from './ErrorNotFound.vue';
 import LoadingPanel from '../components/shared/LoadingPanel.vue';
 
-const router = useRouter();
 const toast = useToast();
 
 const { voteId } = useVoteId();

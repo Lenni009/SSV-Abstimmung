@@ -3,13 +3,10 @@ import type { VoteCreationRequest } from '#shared/types/vote';
 import { ref } from 'vue';
 import { createVote } from '../../utils/api';
 import BoardInput from './BoardInput.vue';
-import { useRouter } from 'vue-router';
 import { useLoginState } from '../../composables/useLoginState';
 import BlockButton from '../shared/BlockButton.vue';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import ExpandableCard from './ExpandableCard.vue';
-
-const router = useRouter();
 
 const isOpen = defineModel<boolean>({ required: true });
 
@@ -51,7 +48,7 @@ async function requestVoteCreation() {
     return;
   }
   const { voteId } = createVoteResponse;
-  router.push(`/create/${voteId}`);
+  navigateTo(`/create/${voteId}`);
 }
 </script>
 

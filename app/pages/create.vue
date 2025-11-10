@@ -6,7 +6,6 @@ import VoteUsers from '../components/create/VoteUsers.vue';
 import VoteMetadata from '../components/create/VoteMetadata.vue';
 import { computed, ref, watchEffect } from 'vue';
 import { useVoteId } from '../composables/useVoteId';
-import { useRouter } from 'vue-router';
 import { getUsers, getUserVoteData, getVoteMeta } from '../utils/api';
 import { useWebSocket } from '@vueuse/core';
 import { webSocketMessages } from '../../shared/variables/websocket';
@@ -16,7 +15,6 @@ import type { UserObj } from '#shared/types/user';
 import { useLoginState } from '../composables/useLoginState';
 import { useNameMapping } from '../composables/useNameMapping';
 
-const router = useRouter();
 const { voteId } = useVoteId();
 const { isLoggedIn } = useLoginState();
 
@@ -88,7 +86,7 @@ watchEffect(() => {
 
 async function startVote() {
   send(webSocketMessages.start);
-  router.replace(`/watch/${voteId.value}`);
+  navigateTo(`/watch/${voteId.value}`, { replace: true });
 }
 
 function block(userPublicId: string) {

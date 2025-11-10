@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useLoginState } from '../../composables/useLoginState';
 import { getVoteMeta } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 import { infoMessages } from '../../variables/toastMessages';
 import ExpandableCard from './ExpandableCard.vue';
 
-const router = useRouter();
 const toast = useToast();
 
 const isOpen = defineModel<boolean>({ required: true });
@@ -27,13 +25,13 @@ async function joinVote() {
   }
 
   if (voteData.isClosed) {
-    router.push(`/results/${inputVoteId.value}`);
+    navigateTo(`/results/${inputVoteId.value}`);
     toast.info(infoMessages.voteAlreadyClosed);
   } else if (voteData.hasStarted || !isLoggedIn.value) {
-    router.push(`/watch/${inputVoteId.value}`);
+    navigateTo(`/watch/${inputVoteId.value}`);
     if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
   } else {
-    router.push(`/vote/${inputVoteId.value}`);
+    navigateTo(`/vote/${inputVoteId.value}`);
   }
   isLoading.value = false;
 }
