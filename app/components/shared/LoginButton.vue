@@ -59,10 +59,14 @@ const closeModal = () => {
 watchEffect(async () => {
   if (!isLoggedIn.value) return;
 
-  const data = await $fetch('/api/username');
+  try {
+    const data = await $fetch('/api/username');
 
-  userName.value = data?.userName ?? '';
-  isNameChanged.value = data?.isNameChanged ?? false;
+    userName.value = data?.userName ?? '';
+    isNameChanged.value = data?.isNameChanged ?? false;
+  } catch {
+    toast.error('error'); // TODO: better error (or no error at all)
+  }
 });
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));

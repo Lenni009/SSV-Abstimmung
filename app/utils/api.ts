@@ -2,6 +2,7 @@ import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission } from '
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
+import { z } from 'zod';
 
 const toast = useToast();
 
@@ -151,14 +152,15 @@ export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
   // TODO: check whether this actually works in practice
   const userPublicIdParams = userPublicIds.map((item) => ['userPublicIds', item]);
   const searchParams = new URLSearchParams(userPublicIdParams);
-  const { data } = await $fetch(`/api/public/useralias?${searchParams.toString()}`);
 
-  if (!data) {
+  try {
+    const response = await $fetch(`/api/public/useralias?${searchParams.toString()}`);
+    const schema = z.record(z.string(), z.object({ userName: z.string(), isNameChanged: z.boolean() }).partial());
+    const data = schema.parse(response);
+    return data;
+  } catch {
     toast.error(errorMessages.userNameMappingFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
@@ -176,17 +178,15 @@ export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
 }
 
 export async function changeUserName(newName: string) {
-  const { data } = await $fetch('/api/username', {
-    method: 'PATCH',
-    body: { newName },
-  });
-
-  if (!data) {
+  try {
+    const data = await $fetch('/api/username', {
+      method: 'PATCH',
+      body: { newName },
+    });
+    return data;
+  } catch {
     toast.error(errorMessages.nameUpdateFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function ignoreVote(voteId: number) {
