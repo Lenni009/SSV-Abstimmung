@@ -15,11 +15,11 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
     <template v-if="!isLegalPage">
       <hr />
       <footer class="footer">
-        <RouterLink to="/transparency">Transparenz</RouterLink>
+        <NuxtLink to="/transparency">Transparenz</NuxtLink>
         <span>|</span>
-        <RouterLink to="/imprint">Impressum</RouterLink>
+        <NuxtLink to="/imprint">Impressum</NuxtLink>
         <span>|</span>
-        <RouterLink to="/privacy">Datenschutz</RouterLink>
+        <NuxtLink to="/privacy">Datenschutz</NuxtLink>
       </footer>
     </template>
   </div>

@@ -14,14 +14,14 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
         v-if="isInfoPage"
         class="backlink"
       >
-        <li><RouterLink to="/">&larr; Zurück zur Hauptseite</RouterLink></li>
+        <li><NuxtLink to="/">&larr; Zurück zur Hauptseite</NuxtLink></li>
       </ul>
       <ul>
         <li>
-          <RouterLink
+          <NuxtLink
             class="h1-link"
             to="/"
-            ><h1 class="m-0">SSV-Abstimmung</h1></RouterLink
+            ><h1 class="m-0">SSV-Abstimmung</h1></NuxtLink
           >
         </li>
       </ul>

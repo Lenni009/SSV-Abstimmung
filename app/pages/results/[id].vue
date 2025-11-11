@@ -122,10 +122,10 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
       <VoteVerification :resultsHash />
 
-      <RouterLink
+      <NuxtLink
         role="button"
         to="/"
-        >Zurück zur Hauptseite</RouterLink
+        >Zurück zur Hauptseite</NuxtLink
       >
     </article>
 

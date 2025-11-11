@@ -108,10 +108,10 @@ function broadcastSubmit() {
       <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
       <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
       <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      <RouterLink
+      <NuxtLink
         :to="`/watch/${voteId}`"
         role="button"
-        >Zuschauen</RouterLink
+        >Zuschauen</NuxtLink
       >
     </article>
 

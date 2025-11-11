@@ -73,11 +73,11 @@ function handleClose() {
             <span>Nicht nochmal zeigen</span>
           </label>
           <div class="buttons">
-            <RouterLink
+            <NuxtLink
               :to="`/${targetRoute}/${notificationObject.voteId}`"
               role="button"
               autofocus
-              >Zur Abstimmung</RouterLink
+              >Zur Abstimmung</NuxtLink
             >
             <button
               class="secondary"

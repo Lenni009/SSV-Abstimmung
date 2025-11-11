@@ -136,7 +136,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
             :key="vote.id"
           >
             <td>
-              <RouterLink :to="`/results/${vote.id}`">{{ vote.title }}</RouterLink>
+              <NuxtLink :to="`/results/${vote.id}`">{{ vote.title }}</NuxtLink>
             </td>
             <td>{{ vote.board }}</td>
             <td>{{ formatTimestamp(vote.timestamp) }}</td>

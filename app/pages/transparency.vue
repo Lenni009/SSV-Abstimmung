@@ -301,10 +301,10 @@ import TransparencySection from '../components/info/TransparencySection.vue';
       </p>
       <p>
         Auf Anfrage an die im
-        <RouterLink
+        <NuxtLink
           to="/imprint"
           target="_blank"
-          >Impressum</RouterLink
+          >Impressum</NuxtLink
         >
         gelistete verantwortliche Person kann diese Markierung entfernt werden.
       </p>
@@ -333,10 +333,10 @@ import TransparencySection from '../components/info/TransparencySection.vue';
       <p>
         Diese Listen sind statisch und müssen direkt im Quellcode geändert werden. Um in eine dieser Listen aufgenommen
         zu werden, bitte die eigene HTWK E-Mail Adresse an die im
-        <RouterLink
+        <NuxtLink
           to="/imprint"
           target="_blank"
-          >Impressum</RouterLink
+          >Impressum</NuxtLink
         >
         gelistete verantwortliche Person schicken.
       </p>

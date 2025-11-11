@@ -44,7 +44,7 @@
 
       <p>
         Für detaillierte Informationen zum Datenfluss innerhalb der App, siehe die
-        <RouterLink to="/transparency">Transparenz Seite</RouterLink>.
+        <NuxtLink to="/transparency">Transparenz Seite</NuxtLink>.
       </p>
 
       <h4>Hosting</h4>
