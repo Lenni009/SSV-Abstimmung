@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
-import { availableBoards } from '../../../shared/variables/boards';
-import { formatTimestamp } from '../../utils/time';
-import { pageSize } from '../../../shared/variables/pagination';
+import { availableBoards } from '#shared/variables/boards';
+import { formatTimestamp } from '@/utils/time';
+import { pageSize } from '#shared/variables/pagination';
 import { VoteObject } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../../variables/toastMessages';
+import { errorMessages } from '@/variables/toastMessages';
 import type { QueryObject } from '#shared/types/voteList';
 
 const breakpoints = useBreakpoints({
@@ -39,29 +38,30 @@ const filter = reactive({
   myVotes: false,
 });
 
-async function getPastVotes() {
-  const queryObject: QueryObject = {
-    offset: offset.value,
-    searchText: filter.searchText,
-    board: filter.board,
-    date: filter.date ? new Date(filter.date).getTime() : '',
-    myVotes: isLoggedIn.value && filter.myVotes,
-  };
+const queryObject: QueryObject = reactiveComputed(() => ({
+  offset,
+  searchText: filter.searchText,
+  board: filter.board,
+  date: filter.date ? new Date(filter.date).getTime() : '',
+  myVotes: isLoggedIn.value && filter.myVotes,
+}));
 
+const searchParams = computed(() => {
   const serialisedQueryParams = Object.entries(queryObject).map(([key, value]) => [key.toString(), value.toString()]);
-  const searchParams = new URLSearchParams(serialisedQueryParams);
-  const data = await $fetch(`/api/public/results?${searchParams.toString()}`);
+  return new URLSearchParams(serialisedQueryParams);
+});
 
-  if (!data) {
+const { data: pastResults } = await useFetch('/api/public/results', { query: searchParams });
+
+watchEffect(() => {
+  if (!pastResults.value) {
     toast.error(errorMessages.multiVoteLoadFailed);
     return;
   }
 
-  votes.value = data.votes; // VoteObject[]
-  totalAmountOfVotes.value = data.totalVotes; // number
-}
-
-watch([offset, filter], getPastVotes, { immediate: true });
+  votes.value = pastResults.value.votes; // VoteObject[]
+  totalAmountOfVotes.value = pastResults.value.totalVotes; // number
+});
 
 const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 </script>
