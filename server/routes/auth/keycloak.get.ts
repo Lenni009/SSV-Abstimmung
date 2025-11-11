@@ -1,0 +1,23 @@
+import { KeycloakUserData } from '#shared/types/user';
+import { storeUser } from '@@/server/db';
+
+export default defineOAuthKeycloakEventHandler({
+  async onSuccess(event, { user }) {
+    const validatedUser: KeycloakUserData = KeycloakUserData.parse(user);
+    const { name: userName, email } = validatedUser;
+
+    const userId = await hashStringToHex(email);
+
+    await setUserSession(event, {
+      // the id generator is open source, the email address is already in the token.
+      // the userId is just the email address in a different format. So no security issue by including it here.
+      user: { ...validatedUser, userId },
+      loggedInAt: Date.now(),
+    });
+
+    // store user data in DB
+    await storeUser(userName, userId);
+
+    return sendRedirect(event, '/');
+  },
+});
