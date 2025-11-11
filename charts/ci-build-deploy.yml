@@ -54,8 +54,8 @@ package-helm-chart:
     - yq e -i '(.backend.image.name) = env(BACKEND_IMAGE)' $VALUES_FILE
     - yq e -i '(.frontend.image.name) = env(FRONTEND_IMAGE)' $VALUES_FILE
     - yq e -i '(.frontend.host) = env(PROJECT_URL_PROD)' $VALUES_FILE
-    - yq e -i '(.backend.env.oidcClientSecret) = env(OIDC_CLIENT_SECRET)' $VALUES_FILE
-    - yq e -i '(.backend.env.appAuthSecret) = env(APP_AUTH_SECRET)' $VALUES_FILE
+    - yq e -i '(.backend.env.oidcClientSecret) = env(NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET)' $VALUES_FILE
+    - yq e -i '(.backend.env.nuxtSessionPassword) = env(NUXT_SESSION_PASSWORD)' $VALUES_FILE
     - yq e -i 'explode(.)' "$VALUES_FILE"
     - helm dependency update $CHARTS_DIR
     - helm package $CHARTS_DIR --destination ./

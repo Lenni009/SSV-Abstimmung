@@ -16,12 +16,13 @@ service:
   targetPort: 8080
   env:
     dbMigrationsFolder: "drizzle"
-    dbFileName: "/db/votes.db"
+    dbFileName: "file:/db/votes.db"
     authClientId: "vote"
-    authCallbackUrl: "https://vote.fsr.imn.htwk-leipzig.de"
-    authOrigin: "https://vote.fsr.imn.htwk-leipzig.de"
+    authRealm: "vote"
+    authRedirectUrl: "https://vote.fsr.imn.htwk-leipzig.de"
+    authServerUrl: "https://keycloak.imn.htwk-leipzig.de"
     oidcClientSecret: "PLACEHOLDER"
-    appAuthSecret: "PLACEHOLDER"
+    nuxtSessionPassword: "PLACEHOLDER"
 
 persistence:
   enabled: true

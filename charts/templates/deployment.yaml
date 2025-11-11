@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ssv-abstimmung.name" . }}-server
+  name: {{ include "ssv-abstimmung.name" . }}-service
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-    component: server
+    component: service
   {{- with .Values.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  replicas: {{ .Values.server.replicas }}
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
@@ -23,35 +23,37 @@ spec:
       {{- end }}
       labels:
         {{- include "ssv-abstimmung.labels" . | nindent 8 }}
-        component: server
+        component: service
     spec:
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
       containers:
-        - name: {{ .Chart.Name }}-server
-          image: "{{ .Values.server.image.name }}"
+        - name: {{ .Chart.Name }}-service
+          image: "{{ .Values.service.image.name }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
-              value: {{ .Values.server.env.dbMigrationsFolder }}
+              value: {{ .Values.service.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
-              value: {{ .Values.server.env.dbFileName }}
+              value: {{ .Values.service.env.dbFileName }}
             - name: AUTH_CLIENT_ID
-              value: {{ .Values.server.env.authClientId }}
-            - name: AUTH_CALLBACK_URL
-              value: {{ .Values.server.env.authCallbackUrl }}
-            - name: AUTH_ORIGIN
-              value: {{ .Values.server.env.authOrigin }}
-            - name: OIDC_CLIENT_SECRET
-              value: {{ .Values.server.env.oidcClientSecret }}
-            - name: APP_AUTH_SECRET
-              value: {{ .Values.server.env.appAuthSecret }}
+              value: {{ .Values.service.env.authClientId }}
+            - name: NUXT_OAUTH_KEYCLOAK_REALM
+              value: {{ .Values.service.env.authRealm }}
+            - name: NUXT_OAUTH_KEYCLOAK_REDIRECT_URL
+              value: {{ .Values.service.env.authRedirectUrl }}
+            - name: NUXT_OAUTH_KEYCLOAK_SERVER_URL
+              value: {{ .Values.service.env.authServerUrl }}
+            - name: NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET
+              value: {{ .Values.service.env.oidcClientSecret }}
+            - name: NUXT_SESSION_PASSWORD
+              value: {{ .Values.service.env.appAuthSecret }}
 
-          imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+          imagePullPolicy: {{ .Values.service.image.pullPolicy }}
           ports:
-            - name: server
-              containerPort: {{ .Values.server.service.targetPort }}
+            - name: service
+              containerPort: {{ .Values.service.service.targetPort }}
               protocol: TCP
           volumeMounts:
             {{- if .Values.persistence.enabled }}
