@@ -32,6 +32,8 @@ You can read more about the topic here: https://vote.fsr.imn.htwk-leipzig.de/tra
 
 ## Architecture
 
+The app is written with the Nuxt metaframework.
+
 ### Frontend
 
 The frontend is written with Vue.js and TypeScript.
@@ -40,7 +42,7 @@ The frontend is written with Vue.js and TypeScript.
 
 The backend is written in TypeScript with the Deno runtime.
 
-The data is stored in a SQLite database managed by Drizzle-ORM. The web server is created with Elysia.
+The data is stored in a SQLite database managed by Drizzle-ORM. The web server is handled by Nuxt which uses Nitro which internally uses h3.
 
 ## Project Setup
 
