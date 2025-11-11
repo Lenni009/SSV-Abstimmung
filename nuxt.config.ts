@@ -19,10 +19,6 @@ export default defineNuxtConfig({
     },
   },
 
-  routeRules: {
-    '/callback': { redirect: '/auth/keycloak' }, // uses status code 307 (Temporary Redirect)
-  },
-
   devServer: {
     port: 5173,
   },
