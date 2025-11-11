@@ -6,7 +6,7 @@ export default defineOAuthKeycloakEventHandler({
     const validatedUser: KeycloakUserData = KeycloakUserData.parse(user);
     const { name: userName, email } = validatedUser;
 
-    const userId = await hashStringToHex(email);
+    const userId = await hashStringToBase64(email);
 
     await setUserSession(event, {
       // the id generator is open source, the email address is already in the token.
