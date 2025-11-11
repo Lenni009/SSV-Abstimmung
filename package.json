@@ -33,7 +33,6 @@
     "drizzle-kit": "^0.31.1",
     "drizzle-orm": "^0.43.1",
     "happy-dom": "^17.4.7",
-    "next-auth": "~4.21.1",
     "nuxt": "^4.2.1",
     "nuxt-auth-utils": "0.5.25",
     "pinia": "^3.0.4",
