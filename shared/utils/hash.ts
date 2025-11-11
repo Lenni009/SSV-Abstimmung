@@ -19,12 +19,13 @@ async function hashString(inputString: string) {
 export async function hashStringToHex(inputString: string) {
   const uint8ViewOfHash = await hashString(inputString);
 
-  // We then convert it to a regular array so we can convert each item
-  // to hexadecimal strings, where characters of 0-9 or a-f represent
-  // a number between 0 and 15, containing 4 bits of information,
-  // so 2 of them is 8 bits (1 byte).
-  const hashAsHexString = Array.from(uint8ViewOfHash)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  const hashAsHexString = uint8ViewOfHash.toHex();
   return hashAsHexString;
+}
+
+export async function hashStringToBase64(inputString: string) {
+  const uint8ViewOfHash = await hashString(inputString);
+
+  const hashAsBase64String = uint8ViewOfHash.toBase64();
+  return hashAsBase64String;
 }
