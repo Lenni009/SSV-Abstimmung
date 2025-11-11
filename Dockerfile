@@ -1,18 +1,18 @@
-FROM docker.io/oven/bun:alpine AS build
+FROM docker.io/denoland/deno:alpine AS build
 WORKDIR /app
 COPY package.json ./
-COPY bun.lock ./
-RUN bun install --frozen-lockfile --production
+COPY deno.lock ./
+RUN deno install --frozen
 COPY . ./
-RUN bun run build
+RUN deno run build
 
 # production stage
-FROM docker.io/bitnami/node-min:latest AS build
+FROM docker.io/bitnami/denoland/deno:alpine AS build
 
 # copy build files from build container
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
 
-RUN node /server/index.mjs
+RUN deno run -A /server/index.mjs
 
-EXPOSE 8080
+EXPOSE 8000

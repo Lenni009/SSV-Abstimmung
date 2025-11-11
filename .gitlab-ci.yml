@@ -41,11 +41,11 @@ run-tests:
     - main
 
 test-build:
-  image: oven/bun:alpine
+  image: denoland/deno:alpine
   stage: test
   script:
-    - bun install --frozen-lockfile --production
-    - bun run build
+    - deno install --frozen
+    - deno run build
   only:
     - merge_requests
     - main
