@@ -91,27 +91,22 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
 }
 
 export async function getUserVoteData(voteId: number) {
-  const { data, error } = await $fetch(`/api/uservote/${voteId}`);
-
-  // shouldn't throw an error message if not authenticated (/watch is accessible to everyone)
-  if (!data && error.value !== 'Unauthorized') {
+  try {
+    const data = await $fetch(`/api/uservote/${voteId}`);
+    return data;
+  } catch {
     toast.error(errorMessages.metaFailed);
-    return;
   }
-
-  return data;
 }
 
 // x people have voted, y people have not voted
 export async function getVoteNumbers(voteId: number) {
-  const { data } = await $fetch(`/api/uservote/${voteId}`);
-
-  if (!data) {
+  try {
+    const data = await $fetch(`/api/uservotes/${voteId}`);
+    return data;
+  } catch {
     toast.error(errorMessages.voteCountFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function getVoteMeta(voteId: number) {
