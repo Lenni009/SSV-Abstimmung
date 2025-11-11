@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const UserPublicId = z.string().uuid();
+export const UserPublicId = z.uuid({ version: 'v7' });
 export type UserPublicId = z.infer<typeof UserPublicId>;
 
 const UserNameObj = z
@@ -26,9 +26,10 @@ export const ConnectedUser = UserObj.extend({
 });
 export type ConnectedUser = z.infer<typeof ConnectedUser>;
 
-export const UserData = z.object({
+export const KeycloakUserData = z.object({
   name: z.string().trim().nonempty(),
-  email: z.string().trim().nonempty().email(),
+  email: z.email(),
 });
+export type KeycloakUserData = z.infer<typeof KeycloakUserData>;
 
 export type NameChangeStatusOverride = Record<string, number>;
