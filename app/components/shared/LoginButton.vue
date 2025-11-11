@@ -76,7 +76,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
     href="/auth/keycloak"
     role="button"
   >
-    <Icon name="codicon:account" />
+    <Icon name="qlementine-icons:user-16" />
     <span>{{ loginText }}</span>
   </a>
 
@@ -89,7 +89,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       class="outline login-button"
       role="button"
     >
-      <Icon name="codicon:account" />
+      <Icon name="qlementine-icons:user-16" />
       <span> Profil </span>
     </summary>
 
