@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import VoteSharing from '../components/shared/VoteSharing.vue';
-import VoteStarter from '../components/create/VoteStarter.vue';
-import VoteCreateErrors from '../components/create/VoteCreateErrors.vue';
-import VoteUsers from '../components/create/VoteUsers.vue';
-import VoteMetadata from '../components/create/VoteMetadata.vue';
+import VoteSharing from '@/components/shared/VoteSharing.vue';
+import VoteStarter from '@/components/create/VoteStarter.vue';
+import VoteUsers from '@/components/create/VoteUsers.vue';
+import VoteMetadata from '@/components/create/VoteMetadata.vue';
 import { computed, ref, watchEffect } from 'vue';
-import { useVoteId } from '../../composables/useVoteId';
-import { getUsers, getUserVoteData, getVoteMeta } from '../../utils/api';
-import { webSocketMessages } from '../../../shared/variables/websocket';
-import { getWebSocketUrl } from '../../utils/websocket';
+import { useVoteId } from '@/composables/useVoteId';
+import { getUsers, getUserVoteData, getVoteMeta } from '@/utils/api';
+import { webSocketMessages } from '#shared/variables/websocket';
+import { getWebSocketUrl } from '@/utils/websocket';
 import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
-import { useNameMapping } from '../../composables/useNameMapping';
+import { useNameMapping } from '@/composables/useNameMapping';
 
 const { voteId } = useVoteId();
 const { loggedIn: isLoggedIn } = useUserSession();
@@ -100,15 +99,7 @@ function updateJoinEnabled(newIsJoinEnabled: boolean) {
 </script>
 
 <template>
-  <VoteCreateErrors
-    v-if="isLoading || !isCreator || notFound || !isLoggedIn || !voteMeta"
-    :is-creator
-    :is-loading
-    :not-found
-    :vote-meta
-  />
-
-  <main v-else>
+  <main v-if="voteMeta">
     <VoteStarter
       v-bind="voteMeta"
       :connected-users="mappedConnectedUsers"
