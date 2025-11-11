@@ -1,10 +1,10 @@
 export default eventHandler(async (event) => {
   const route = getRequestURL(event).pathname;
-  // route is in /api, but not /api/public or /api/auth or /api/_auth
-  if (
-    route.startsWith('/api/') &&
-    !(route.startsWith('/api/public/') || route.startsWith('/api/auth/') || route.startsWith('/api/_auth/'))
-  ) {
+
+  const unprotectedRoutes = ['public', 'auth', '_auth', '_nuxt_icon'];
+  const unprotectedRoutesExpanded = unprotectedRoutes.map((item) => `/api/${item}/`);
+
+  if (route.startsWith('/api/') && unprotectedRoutesExpanded.every((item) => !route.startsWith(item))) {
     await requireUserSession(event);
   }
 });
