@@ -89,7 +89,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       class="outline login-button"
       role="button"
     >
-      <Icon icon="codicon:account" />
+      <Icon name="codicon:account" />
       <span> Profil </span>
     </summary>
 
