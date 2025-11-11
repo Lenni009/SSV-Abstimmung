@@ -20,7 +20,7 @@ export const errorMessages = {
   voteStartFailed: 'Abstimmung konnte nicht gestartet werden',
   onlyCreatorCanClose: 'Nur die erstellende Person kann die Abstimmung beenden',
   voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
-  notificationsFailed: 'Benachrichtungen konnten nicht geladen werden',
+  notificationsFailed: 'Benachrichtigungen konnten nicht geladen werden',
   userNameMappingFailed: 'Namenszuordnung konnte nicht geladen werden',
   freezeFailed: 'Umschalten fehlgeschlagen',
   nameUpdateFailed: 'Name konnte nicht geändert werden',
