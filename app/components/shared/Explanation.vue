@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { Icon } from '@iconify/vue';
-import { useTemplateRef } from 'vue';
-
 defineProps<{
   title: string;
 }>();
@@ -18,7 +15,7 @@ const close = () => explanationDialog.value?.close();
     @click="open"
   >
     <span data-tooltip="Erklärung">
-      <Icon icon="zondicons:question" />
+      <Icon name="zondicons:question" />
     </span>
   </button>
 

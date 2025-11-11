@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import QrcodeVue from 'qrcode.vue';
-import { Icon } from '@iconify/vue';
-import { useVoteId } from '../../composables/useVoteId';
+import { useVoteId } from '@/composables/useVoteId';
 
 const props = defineProps<{
   url: string;
@@ -37,7 +36,7 @@ function copyUrl() {
         @click="copyUrl"
       >
         <Icon
-          :icon="copyBtnIcon"
+          :name="copyBtnIcon"
           height="24"
           width="24"
         />

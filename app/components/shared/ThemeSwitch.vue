@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Icon } from '@iconify/vue';
-
 const isDark = useDark({ attribute: 'data-theme' });
 const toggleDark = useToggle(isDark);
 </script>
@@ -13,7 +11,7 @@ const toggleDark = useToggle(isDark);
     @click="toggleDark()"
   >
     <span class="icon-wrapper">
-      <Icon icon="ix:light-dark" />
+      <Icon name="ix:light-dark" />
     </span>
   </button>
 </template>

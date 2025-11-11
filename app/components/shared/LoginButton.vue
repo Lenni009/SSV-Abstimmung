@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watchEffect } from 'vue';
-import { Icon } from '@iconify/vue';
-import { changeUserName } from '../../utils/api';
+import { changeUserName } from '@/utils/api';
 import { useToast } from 'vue-toastification';
-import { successMessages } from '../../variables/toastMessages';
+import { successMessages } from '@/variables/toastMessages';
 import UserName from './UserName.vue';
 
 const toast = useToast();
@@ -78,7 +76,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
     href="/auth/keycloak"
     role="button"
   >
-    <Icon icon="codicon:account" />
+    <Icon name="codicon:account" />
     <span>{{ loginText }}</span>
   </a>
 

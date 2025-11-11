@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { VoteResults } from '#shared/types/results';
 import { buildExportFile } from '../../utils/export';
-import { Icon } from '@iconify/vue';
 
 const props = defineProps<{
   voteData: VoteResults;
@@ -21,7 +20,7 @@ const fileObjUrl = useObjectUrl(file);
   >
     <Icon
       class="export-icon"
-      icon="material-symbols:download-rounded"
+      name="material-symbols:download-rounded"
     />
     <span>Exportieren</span></a
   >
