@@ -1,11 +1,9 @@
-import { getServerSession } from '#auth';
-import { hashStringToHex } from '#shared/utils/hash';
-
 export default defineEventHandler(async (event) => {
-  const session = await getServerSession(event);
+  const session = await getUserSession(event);
 
-  if (session?.user?.email) {
-    const userId = await hashStringToHex(session.user.email);
+  const userId = session?.user?.userId;
+
+  if (userId) {
     event.context.userId = userId;
   }
 });
