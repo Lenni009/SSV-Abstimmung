@@ -20,7 +20,7 @@ const createVoteMeta = ({
   ['Erstellt am', formatTimestamp(createdAt)],
   ['Geheim', booleanToLanguage(isSecret)],
   ['Vorzeitig beendet', booleanToLanguage(Boolean(autoAbstainAmount))],
-  ['URL', window.location.href],
+  ['URL', globalThis?.location?.href],
 ];
 
 // Person1 \n Person2 \n Person3
@@ -31,7 +31,7 @@ function createVoterList({ presentPeople }: VoteResults) {
 
 // 0123456789abcdef
 const createResultsHash = (resultsHash: string | null) => [
-  [`Die Abstimmung kann hier verifiziert werden: ${window.location.href}`],
+  [`Die Abstimmung kann hier verifiziert werden: ${globalThis?.location?.href}`],
   ['Verifikationscode:', resultsHash ?? ''],
 ];
 

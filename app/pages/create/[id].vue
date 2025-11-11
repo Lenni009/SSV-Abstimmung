@@ -47,7 +47,7 @@ watchEffect(() => {
     nameMapping.value[voteMeta.value.createdBy.userPublicId]?.isNameChanged ?? false;
 });
 
-const voteUrl = computed(() => `${window.location.origin}/vote/${voteId.value}`);
+const voteUrl = computed(() => `${globalThis?.location?.origin}/vote/${voteId.value}`);
 
 async function updateConnectedUsers() {
   const connectedUsersResponse = await getUsers(voteId.value);
@@ -62,7 +62,10 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
-    const [voteData, voteUserData] = await Promise.all([getVoteMeta(voteId.value), getUserVoteData(voteId.value)]);
+    const requests = [getVoteMeta(voteId.value)];
+    if (isLoggedIn.value) requests.push(getUserVoteData(voteId.value));
+
+    const [voteData, voteUserData] = await Promise.all(requests);
     notFound.value = !voteData;
     isCreator.value = voteUserData?.isCreator ?? false;
     isLoading.value = false;

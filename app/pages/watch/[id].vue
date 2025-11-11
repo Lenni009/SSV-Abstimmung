@@ -13,7 +13,7 @@ import LoadingPanel from '../components/shared/LoadingPanel.vue';
 const toast = useToast();
 
 const { voteId } = useVoteId();
-const currentRoute = computed(() => window.location.href);
+const currentRoute = computed(() => globalThis?.location?.href);
 
 const isVoteCreator = ref(false);
 const isVoteRecorded = ref(false);
