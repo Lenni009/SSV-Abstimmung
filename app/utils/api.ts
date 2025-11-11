@@ -25,14 +25,11 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
 
 export async function getVoteData(voteId: number) {
   try {
-  const voteData = await $fetch(`/api/vote/${voteId}`);
-  return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
-
-} catch {
-
+    const voteData = await $fetch(`/api/vote/${voteId}`);
+    return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
+  } catch {
     toast.error(errorMessages.voteLoadFailed);
   }
-
 }
 
 export async function getBlockStatus(voteId: number) {
@@ -140,14 +137,12 @@ export async function getVoteResults(voteId: number) {
 }
 
 export async function getNotification() {
-  const { data, error } = await $fetch('/api/notification');
-
-  if (!data && error?.value !== 'Unauthorized') {
+  try {
+    const data = await $fetch('/api/notification');
+    return data;
+  } catch {
     toast.error(errorMessages.notificationsFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
