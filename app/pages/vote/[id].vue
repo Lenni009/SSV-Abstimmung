@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue';
-import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '../../utils/api';
-import { useVoteId } from '../../composables/useVoteId';
+import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '@/utils/api';
+import { useVoteId } from '@/composables/useVoteId';
 import type { VoteDataResponse } from '#shared/types/vote';
-import { webSocketMessages } from '../../../shared/variables/websocket';
-import { buildSocketAuthMessage, getWebSocketUrl } from '../../utils/websocket';
-import PersonVote from '../components/vote/PersonVote.vue';
-import NormalVote from '../components/vote/NormalVote.vue';
+import { webSocketMessages } from '#shared/variables/websocket';
+import { getWebSocketUrl } from '@/utils/websocket';
+import PersonVote from '@/components/vote/PersonVote.vue';
+import NormalVote from '@/components/vote/NormalVote.vue';
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
@@ -61,7 +60,6 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
   onConnected: async () => {
     isLoading.value = true;
-    // send(buildSocketAuthMessage(accessToken.value));
     await Promise.all([assignVoteData(), connectToVote(voteId.value)]);
     await assignBlockStatus();
     send(webSocketMessages.user);

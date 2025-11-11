@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
-import { useVoteId } from '../../composables/useVoteId';
-import { getUserVoteData, getVoteNumbers, getVoteMeta } from '../../utils/api';
+import { useVoteId } from '@/composables/useVoteId';
+import { getUserVoteData, getVoteNumbers, getVoteMeta } from '@/utils/api';
 import { webSocketMessages } from '#shared/variables/websocket';
-import { getWebSocketUrl } from '../../utils/websocket';
+import { getWebSocketUrl } from '@/utils/websocket';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '../../variables/toastMessages';
-import VoteSharing from '../components/shared/VoteSharing.vue';
-import ErrorNotFoundType from './ErrorNotFound.vue';
-import LoadingPanel from '../components/shared/LoadingPanel.vue';
+import { errorMessages } from '@/variables/toastMessages';
+import VoteSharing from '@/components/shared/VoteSharing.vue';
+import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 const toast = useToast();
 
@@ -102,11 +100,6 @@ async function endVote() {
 function goToResults() {
   navigateTo(`/results/${voteId.value}`, { replace: true });
 }
-
-const ErrorNotFound = defineAsyncComponent<typeof ErrorNotFoundType>({
-  loader: () => import('./ErrorNotFound.vue'),
-  loadingComponent: LoadingPanel,
-});
 </script>
 
 <template>
