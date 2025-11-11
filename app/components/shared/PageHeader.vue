@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
 import LoginButton from './LoginButton.vue';
-import { computed } from 'vue';
 import ThemeSwitch from './ThemeSwitch.vue';
 
 const route = useRoute();
@@ -42,6 +40,10 @@ const isInfoPage = computed(() => route.meta.isInfoPage);
 <style scoped>
 .nav-wrapper {
   flex-wrap: wrap-reverse;
+
+  .action-buttons {
+    align-items: end;
+  }
 }
 
 /* I don't really like using media queries, but it seems necessary to achieve this specific stacking layout with this specific markup */

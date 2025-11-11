@@ -11,11 +11,10 @@ import { webSocketMessages } from '../../../shared/variables/websocket';
 import { getWebSocketUrl } from '../../utils/websocket';
 import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
-import { useLoginState } from '../../composables/useLoginState';
 import { useNameMapping } from '../../composables/useNameMapping';
 
 const { voteId } = useVoteId();
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn } = useUserSession();
 
 const isLoading = ref(true);
 const notFound = ref(false);

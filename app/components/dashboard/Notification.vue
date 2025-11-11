@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../utils/api';
 
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn } = useUserSession();
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();

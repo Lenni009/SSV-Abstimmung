@@ -4,7 +4,6 @@ import { availableBoards } from '../../../shared/variables/boards';
 import { formatTimestamp } from '../../utils/time';
 import { pageSize } from '../../../shared/variables/pagination';
 import { VoteObject } from '#shared/types/vote';
-import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import type { QueryObject } from '#shared/types/voteList';
@@ -17,7 +16,7 @@ const activeBreakpoint = breakpoints.active();
 const isMobile = computed(() => !activeBreakpoint.value);
 
 const toast = useToast();
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn } = useUserSession();
 
 const votes = ref<VoteObject[]>([]);
 const totalAmountOfVotes = ref(0);

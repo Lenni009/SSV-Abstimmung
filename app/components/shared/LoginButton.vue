@@ -2,14 +2,12 @@
 import { computed, ref, useTemplateRef, watchEffect } from 'vue';
 import { Icon } from '@iconify/vue';
 import { changeUserName } from '../../utils/api';
-import { useLoginState } from '../../composables/useLoginState';
 import { useToast } from 'vue-toastification';
 import { successMessages } from '../../variables/toastMessages';
 import UserName from './UserName.vue';
 
 const toast = useToast();
-const { signIn, signOut } = useAuth();
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn, clear } = useUserSession();
 
 const isLoading = ref(false);
 const isResetLoading = ref(false);
@@ -74,15 +72,15 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
 </script>
 
 <template>
-  <button
+  <a
     v-if="!isLoggedIn"
-    :aria-busy="isLoading"
     class="outline login-button"
-    @click="signIn('keycloak')"
+    href="/auth/keycloak"
+    role="button"
   >
     <Icon icon="codicon:account" />
     <span>{{ loginText }}</span>
-  </button>
+  </a>
 
   <details
     v-else
@@ -115,7 +113,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       <li>
         <button
           class="dropdown-button"
-          @click="signOut()"
+          @click="clear()"
         >
           Logout
         </button>

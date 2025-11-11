@@ -3,14 +3,13 @@ import type { VoteCreationRequest } from '#shared/types/vote';
 import { ref } from 'vue';
 import { createVote } from '../../utils/api';
 import BoardInput from './BoardInput.vue';
-import { useLoginState } from '../../composables/useLoginState';
 import BlockButton from '../shared/BlockButton.vue';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import ExpandableCard from './ExpandableCard.vue';
 
 const isOpen = defineModel<boolean>({ required: true });
 
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn } = useUserSession();
 const isLoading = ref(false);
 
 const voteTitle = ref('');

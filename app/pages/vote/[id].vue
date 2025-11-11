@@ -5,7 +5,6 @@ import { useVoteId } from '../../composables/useVoteId';
 import type { VoteDataResponse } from '#shared/types/vote';
 import { webSocketMessages } from '../../../shared/variables/websocket';
 import { buildSocketAuthMessage, getWebSocketUrl } from '../../utils/websocket';
-import { useLoginState } from '../../composables/useLoginState';
 import PersonVote from '../components/vote/PersonVote.vue';
 import NormalVote from '../components/vote/NormalVote.vue';
 
@@ -14,7 +13,7 @@ type VoteComponent = typeof PersonVote | typeof NormalVote;
 const { voteId } = useVoteId();
 const notFound = ref(false);
 
-const { isLoggedIn } = useLoginState();
+const { loggedIn: isLoggedIn } = useUserSession();
 
 const isLoading = ref(true);
 
