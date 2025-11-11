@@ -38,7 +38,7 @@ The frontend is written with Vue.js and TypeScript.
 
 ### Backend
 
-The backend is written in TypeScript with the Bun runtime.
+The backend is written in TypeScript with the Deno runtime.
 
 The data is stored in a SQLite database managed by Drizzle-ORM. The web server is created with Elysia.
 
@@ -46,32 +46,32 @@ The data is stored in a SQLite database managed by Drizzle-ORM. The web server i
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/)
+- [Deno](https://deno.com/)
 
 ```sh
-bun install
+deno install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-bun run dev
+deno run dev
 ```
 
 ### Graphically View Database
 
 ```sh
-bun run view-db
+deno run view-db
 ```
 
 ### Create DB Migration Files
 
 ```sh
-bun run generate
+deno run generate
 ```
 
 ### Type-Check, Compile and Minify for Production
 
 ```sh
-bun run build
+deno run build
 ```
