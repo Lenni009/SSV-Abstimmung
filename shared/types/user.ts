@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const UserPublicId = z.uuid({ version: 'v7' });
+export const UserPublicId = z.uuidv7();
 export type UserPublicId = z.infer<typeof UserPublicId>;
 
 const UserNameObj = z
