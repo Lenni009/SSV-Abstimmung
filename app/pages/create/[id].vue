@@ -5,7 +5,7 @@ import VoteUsers from '@/components/create/VoteUsers.vue';
 import VoteMetadata from '@/components/create/VoteMetadata.vue';
 import { computed, ref, watchEffect } from 'vue';
 import { useVoteId } from '@/composables/useVoteId';
-import { getUsers, getUserVoteData, getVoteMeta } from '@/utils/api';
+import { getUsers, getVoteMeta } from '@/utils/api';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import type { UserObj } from '#shared/types/user';
