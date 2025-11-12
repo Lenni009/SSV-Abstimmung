@@ -8,9 +8,9 @@ export default defineNuxtConfig({
     tsconfigPath: '.nuxt/tsconfig.app.json',
   },
 
-  // typescript: {
-  //   typeCheck: true,
-  // },
+  typescript: {
+    typeCheck: true,
+  },
 
   nitro: {
     preset: 'deno-server',
