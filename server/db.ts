@@ -50,7 +50,7 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
 
 // yes/no/abstain
 export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
-  const voteString = invertedVoteOptions[data.vote];
+  const voteString = invertedVoteOptions[data.vote] ?? '';
 
   const vote: typeof normalVotes.$inferInsert = {
     userId,
