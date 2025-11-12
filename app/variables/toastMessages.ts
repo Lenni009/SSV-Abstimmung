@@ -16,7 +16,6 @@ export const errorMessages = {
   metaFailed: 'Metadaten konnten nicht geladen werden',
   voteCountFailed: 'Stimmzahlen konnten nicht geladen werden',
   resultsFailed: 'Ergebnisse konnten nicht geladen werden',
-  onlyCreatorCanStart: 'Nur die erstellende Person kann die Abstimmung starten',
   voteStartFailed: 'Abstimmung konnte nicht gestartet werden',
   onlyCreatorCanClose: 'Nur die erstellende Person kann die Abstimmung beenden',
   voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
