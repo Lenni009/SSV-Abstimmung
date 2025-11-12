@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { connectToVote, getBlockStatus, getUserVoteData, getVoteData } from '@/utils/api';
+import { connectToVote, getBlockStatus, getVoteData } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
-import type { VoteDataResponse } from '#shared/types/vote';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import PersonVote from '@/components/vote/PersonVote.vue';
