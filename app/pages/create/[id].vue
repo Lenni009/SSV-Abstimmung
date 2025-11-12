@@ -12,7 +12,7 @@ import type { UserObj } from '#shared/types/user';
 import { useNameMapping } from '@/composables/useNameMapping';
 
 definePageMeta({
-  middleware: ['creator-protected'],
+  middleware: ['auth-protected', 'creator-protected'],
 });
 
 const { isJoinEnabled } = useJoinEnabledState();

@@ -7,6 +7,10 @@ import { getWebSocketUrl } from '@/utils/websocket';
 import PersonVote from '@/components/vote/PersonVote.vue';
 import NormalVote from '@/components/vote/NormalVote.vue';
 
+definePageMeta({
+  middleware: ['auth-protected', 'voter-protected'],
+});
+
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
