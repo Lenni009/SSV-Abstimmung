@@ -13,6 +13,7 @@ const toggleJoinEnabled = useToggle(isJoinEnabled);
 
 // using a watcher instead of an event handler to get access to the old and new status
 watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
+  let isError = false;
   try {
     const data = await toggleVoteJoin(voteId.value, newJoinStatus);
 
@@ -20,10 +21,13 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
       return;
     }
     toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus); // if in doubt, use server status
-    toast.error(errorMessages.freezeFailed); // if they don't agree, notify the user about the mismatch
+    isError = true;
   } catch (e) {
+    isError = true;
     toggleJoinEnabled(oldJoinStatus);
     console.error(e);
+  } finally {
+    if (isError) toast.error(errorMessages.freezeFailed);
   }
 });
 </script>
