@@ -4,6 +4,7 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
 import { IdNumber } from '~~/shared/types/id';
+import type { UserObj } from '#shared/types/user';
 
 const toast = useToast();
 
@@ -67,14 +68,13 @@ export async function connectToVote(voteId: number) {
 }
 
 export async function getUsers(voteId: number) {
-  const { data } = await $fetch(`/api/users/${voteId}`);
+  const { data, refresh } = await useFetch<UserObj[]>(`/api/users/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.participantsListLoadFailed);
-    return;
   }
 
-  return data;
+  return { data, refresh };
 }
 
 export async function sendVote(voteId: number, data: VoteSubmission) {
@@ -113,7 +113,7 @@ export async function getVoteNumbers(voteId: number) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data } = await useFetch(`/api/public/meta/${voteId}`);
+  const { data } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
 
   if (!data) {
     toast.error(errorMessages.voteLoadFailed);
@@ -154,17 +154,15 @@ export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
 }
 
 export async function toggleVoteJoin(voteId: number, newJoinStatus: boolean) {
-  const { data } = await $fetch(`/api/freeze/${voteId}`, {
-    method: 'PATCH',
-    body: { newJoinStatus },
-  });
-
-  if (!data) {
+  try {
+    const data = await $fetch(`/api/freeze/${voteId}`, {
+      method: 'PATCH',
+      body: { newJoinStatus },
+    });
+    return data;
+  } catch {
     toast.error(errorMessages.freezeFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function changeUserName(newName: string) {
