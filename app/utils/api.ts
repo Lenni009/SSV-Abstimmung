@@ -1,9 +1,9 @@
-import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission } from '#shared/types/vote';
+import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission, VoteDataResponse } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
-import { IdNumber } from '~~/shared/types/id';
+import { IdNumber } from '#shared/types/id';
 import type { UserObj } from '#shared/types/user';
 
 const toast = useToast();
@@ -25,24 +25,23 @@ export async function createVote(voteData: VoteCreationRequest): Promise<VoteCre
 }
 
 export async function getVoteData(voteId: number) {
-  try {
-    const voteData = await $fetch(`/api/vote/${voteId}`);
-    return { data: voteData, isEntitled: error?.value !== 'Forbidden' };
-  } catch {
+  const { data, error, refresh } = await useFetch<VoteDataResponse>(`/api/vote/${voteId}`);
+
+  if (!data.value) {
     toast.error(errorMessages.voteLoadFailed);
   }
+
+  return { data, isEntitled: ref(error?.value?.message !== 'Forbidden'), refresh };
 }
 
 export async function getBlockStatus(voteId: number) {
-  const { data } = await $fetch(`/api/block/${voteId}`);
+  const { data, refresh } = await useFetch(`/api/block/${voteId}`);
 
-  if (!data) {
+  if (!data.value) {
     toast.error(errorMessages.blockStatusRequestFailed);
-    return;
   }
 
-  const { isBlocked } = data;
-  return isBlocked;
+  return { data, refresh };
 }
 
 export async function blockUser(voteId: number, userPublicId: UserPublicId, newBlockStatus: boolean) {
@@ -70,7 +69,7 @@ export async function connectToVote(voteId: number) {
 export async function getUsers(voteId: number) {
   const { data, refresh } = await useFetch<UserObj[]>(`/api/users/${voteId}`);
 
-  if (!data) {
+  if (!data.value) {
     toast.error(errorMessages.participantsListLoadFailed);
   }
 
@@ -115,7 +114,7 @@ export async function getVoteNumbers(voteId: number) {
 export async function getVoteMeta(voteId: number) {
   const { data } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
 
-  if (!data) {
+  if (!data.value) {
     toast.error(errorMessages.voteLoadFailed);
     return;
   }
@@ -126,7 +125,7 @@ export async function getVoteMeta(voteId: number) {
 export async function getVoteResults(voteId: number) {
   const { data: voteResultResponse } = await useFetch(`/api/public/result/${voteId}`);
 
-  if (!voteResultResponse) {
+  if (!voteResultResponse.value) {
     toast.error(errorMessages.resultsFailed);
     return;
   }
