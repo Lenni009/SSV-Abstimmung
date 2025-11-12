@@ -78,16 +78,19 @@ export async function getUsers(voteId: number) {
 }
 
 export async function sendVote(voteId: number, data: VoteSubmission) {
-  const { error } = await $fetch(`/api/vote/${voteId}`, {
-    method: 'POST',
-    body: data,
-  });
-  if (error) {
-    toast.error(errorMessages.voteFailed);
-  } else {
+  let result = true;
+  try {
+    await $fetch(`/api/vote/${voteId}`, {
+      method: 'POST',
+      body: data,
+    });
     toast.success(successMessages.voteSuccess);
+  } catch {
+    result = false;
+    toast.error(errorMessages.voteFailed);
+  } finally {
+    return result;
   }
-  return !error;
 }
 
 export async function getUserVoteData(voteId: number) {
@@ -110,25 +113,21 @@ export async function getVoteNumbers(voteId: number) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data } = await $fetch(`/api/public/meta/${voteId}`);
-
-  if (!data) {
+  try {
+    const data = await $fetch(`/api/public/meta/${voteId}`);
+    return data;
+  } catch {
     toast.error(errorMessages.voteLoadFailed);
-    return;
   }
-
-  return data;
 }
 
 export async function getVoteResults(voteId: number) {
-  const { data: voteResultResponse } = await $fetch(`/api/public/result/${voteId}`);
-
-  if (!voteResultResponse) {
+  try {
+    const voteResultResponse = await $fetch(`/api/public/result/${voteId}`);
+    return voteResultResponse;
+  } catch {
     toast.error(errorMessages.resultsFailed);
-    return;
   }
-
-  return voteResultResponse;
 }
 
 export async function getNotification() {
@@ -141,13 +140,8 @@ export async function getNotification() {
 }
 
 export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
-  // this is a really ugly hack, but this data structure is also kinda fucked up
-  // TODO: check whether this actually works in practice
-  const userPublicIdParams = userPublicIds.map((item) => ['userPublicIds', item]);
-  const searchParams = new URLSearchParams(userPublicIdParams);
-
   try {
-    const response = await $fetch(`/api/public/useralias?${searchParams.toString()}`);
+    const response = await $fetch('/api/public/useralias', { query: { userPublicIds } });
     const schema = z.record(z.string(), z.object({ userName: z.string(), isNameChanged: z.boolean() }).partial());
     const data = schema.parse(response);
     return data;
