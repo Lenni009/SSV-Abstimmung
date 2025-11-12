@@ -8,40 +8,47 @@ import { useVoteId } from '@/composables/useVoteId';
 import { getUsers, getUserVoteData, getVoteMeta } from '@/utils/api';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
-import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
 import { useNameMapping } from '@/composables/useNameMapping';
 
+definePageMeta({
+  middleware: ['creator-protected'],
+});
+
+const { isJoinEnabled } = useJoinEnabledState();
+
 const { voteId } = useVoteId();
-const { loggedIn: isLoggedIn } = useUserSession();
 
-const isLoading = ref(true);
-const notFound = ref(false);
-const isCreator = ref(false);
-const isJoinEnabled = ref(true);
+const voteMeta = await getVoteMeta(voteId.value);
+const { data: connectedUsers, refresh: refreshUsers } = await getUsers(voteId.value);
 
-const voteMeta = ref<VoteData>();
-const connectedUsers = ref<UserObj[]>([]);
+onMounted(() => {
+  if (voteMeta?.value) {
+    isJoinEnabled.value = voteMeta.value.isJoinEnabled;
+  }
+});
+
 const userPublicIds = computed(() => {
-  const connectedUsersPublicIds = connectedUsers.value.map(({ userPublicId }) => userPublicId);
-  if (voteMeta.value) connectedUsersPublicIds.push(voteMeta.value.createdBy.userPublicId);
+  const connectedUsersPublicIds = connectedUsers.value?.map(({ userPublicId }) => userPublicId);
+  if (voteMeta?.value) connectedUsersPublicIds?.push(voteMeta.value.createdBy.userPublicId);
   return connectedUsersPublicIds;
 });
-const { nameMapping } = useNameMapping(userPublicIds);
+const { nameMapping } = useNameMapping(userPublicIds.value ?? []);
 
-const mappedConnectedUsers = computed<UserObj[]>(() =>
-  connectedUsers.value
-    .map(({ userPublicId, isBlocked }) => ({
-      userName: nameMapping.value[userPublicId]?.userName ?? '',
-      isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
-      userPublicId,
-      isBlocked,
-    }))
-    .toSorted((a, b) => a.userName.localeCompare(b.userName))
+const mappedConnectedUsers = computed<UserObj[]>(
+  () =>
+    connectedUsers.value
+      ?.map(({ userPublicId, isBlocked }) => ({
+        userName: nameMapping.value[userPublicId]?.userName ?? '',
+        isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
+        userPublicId,
+        isBlocked,
+      }))
+      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );
 
 watchEffect(() => {
-  if (!voteMeta.value) return;
+  if (!voteMeta?.value) return;
   voteMeta.value.createdBy.userName = nameMapping.value[voteMeta.value.createdBy.userPublicId]?.userName ?? '';
   voteMeta.value.createdBy.isNameChanged =
     nameMapping.value[voteMeta.value.createdBy.userPublicId]?.isNameChanged ?? false;
@@ -49,39 +56,15 @@ watchEffect(() => {
 
 const voteUrl = computed(() => `${globalThis?.location?.origin}/vote/${voteId.value}`);
 
-async function updateConnectedUsers() {
-  const connectedUsersResponse = await getUsers(voteId.value);
-  if (connectedUsersResponse) connectedUsers.value = connectedUsersResponse;
-}
-
 const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
-  immediate: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: async () => {
-    const requests = [getVoteMeta(voteId.value)];
-    if (isLoggedIn.value) requests.push(getUserVoteData(voteId.value));
-
-    const [voteData, voteUserData] = await Promise.all(requests);
-    notFound.value = !voteData;
-    isCreator.value = voteUserData?.isCreator ?? false;
-    isLoading.value = false;
-
-    if (!voteData || !isCreator.value) return;
-    updateConnectedUsers();
-    voteMeta.value = voteData;
-    isJoinEnabled.value = voteData.isJoinEnabled;
-  },
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.user) updateConnectedUsers();
+    if (data === webSocketMessages.user) refreshUsers();
   },
-});
-
-watchEffect(() => {
-  if (isLoggedIn.value) open();
 });
 
 async function startVote() {
@@ -90,14 +73,10 @@ async function startVote() {
 }
 
 function block(userPublicId: string) {
-  const userObj = connectedUsers.value.find((item) => item.userPublicId === userPublicId);
+  const userObj = connectedUsers.value?.find((item) => item.userPublicId === userPublicId);
   if (!userObj) return;
   userObj.isBlocked = !userObj.isBlocked;
   send(webSocketMessages.block);
-}
-
-function updateJoinEnabled(newIsJoinEnabled: boolean) {
-  isJoinEnabled.value = newIsJoinEnabled;
 }
 </script>
 
@@ -106,7 +85,6 @@ function updateJoinEnabled(newIsJoinEnabled: boolean) {
     <VoteStarter
       v-bind="voteMeta"
       :connected-users="mappedConnectedUsers"
-      :is-join-enabled
       @start="startVote"
     />
 
@@ -118,7 +96,6 @@ function updateJoinEnabled(newIsJoinEnabled: boolean) {
           :connected-users="mappedConnectedUsers"
           :is-join-enabled="voteMeta.isJoinEnabled"
           @block="block"
-          @freeze="updateJoinEnabled"
         />
       </div>
 
