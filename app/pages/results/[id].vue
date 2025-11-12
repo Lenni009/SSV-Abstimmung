@@ -19,7 +19,7 @@ const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
-const voteMeta = await getVoteMeta(voteId.value);
+const { data: voteMeta } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
 /*
 **************************

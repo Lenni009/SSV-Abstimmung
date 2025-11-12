@@ -12,7 +12,7 @@ const isOpen = defineModel<boolean>({ required: true });
 const { loggedIn: isLoggedIn } = useUserSession();
 const isLoading = ref(false);
 
-const titleInput = useTemplateRef("titleInput");
+const titleInput = useTemplateRef('titleInput');
 useFocus(titleInput, { initialValue: true });
 
 const voteTitle = ref('');
@@ -49,7 +49,7 @@ async function requestVoteCreation() {
     isLoading.value = false;
     return;
   }
-  const { voteId } = createVoteResponse;
+  const { id: voteId } = createVoteResponse;
   navigateTo(`/create/${voteId}`);
 }
 </script>

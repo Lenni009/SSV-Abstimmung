@@ -45,8 +45,8 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount,
   const voteNumberEntries = Object.entries(voteNumbers);
   const isSinglePersonVote = voteNumberEntries.length === 1;
 
-  const personName = voteNumberEntries[0][0];
-  const achievedVotes = voteNumberEntries[0][1];
+  const personName = voteNumberEntries[0]?.[0] ?? '';
+  const achievedVotes = voteNumberEntries[0]?.[1] ?? 0;
   const possibleVotes = presentPeople.length * amountOfValidVotes;
   const isOverHalf = achievedVotes > possibleVotes / 2;
   const numbersForSinglePerson = [

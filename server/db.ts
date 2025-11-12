@@ -7,7 +7,7 @@ import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#shared/variables/time';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
-import { uuidv7 } from "uuidv7";
+import { uuidv7 } from 'uuidv7';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
@@ -23,8 +23,8 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
     createdBy: userId,
   };
 
-  const { voteId } = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id }))[0];
-  return voteId;
+  const queryResponse = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id })).at(0);
+  return queryResponse?.voteId ?? 0;
 }
 
 async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
