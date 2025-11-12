@@ -93,33 +93,34 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
 }
 
 export async function getUserVoteData(voteId: number) {
-  try {
-    const data = await $fetch(`/api/uservote/${voteId}`);
-    return data;
-  } catch {
+  const { data } = await useFetch(`/api/uservote/${voteId}`);
+
+  if (!data.value) {
     toast.error(errorMessages.metaFailed);
+    return;
   }
+  return data;
 }
 
 // x people have voted, y people have not voted
 export async function getVoteNumbers(voteId: number) {
-  try {
-    const data = await $fetch(`/api/uservotes/${voteId}`);
-    return data;
-  } catch {
+  const { data, refresh } = await useFetch(`/api/public/uservotes/${voteId}`);
+
+  if (!data.value) {
     toast.error(errorMessages.voteCountFailed);
   }
+
+  return { data, refresh };
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
+  const { data, refresh } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
 
   if (!data.value) {
     toast.error(errorMessages.voteLoadFailed);
-    return;
   }
 
-  return data;
+  return { data, refresh };
 }
 
 export async function getVoteResults(voteId: number) {

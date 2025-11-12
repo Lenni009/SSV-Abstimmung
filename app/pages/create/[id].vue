@@ -19,7 +19,7 @@ const { isJoinEnabled } = useJoinEnabledState();
 
 const { voteId } = useVoteId();
 
-const voteMeta = await getVoteMeta(voteId.value);
+const { data: voteMeta } = await getVoteMeta(voteId.value);
 const { data: connectedUsers, refresh: refreshUsers } = await getUsers(voteId.value);
 
 onMounted(() => {

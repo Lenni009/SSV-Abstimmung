@@ -18,7 +18,7 @@ const isLoading = ref(false);
 
 async function joinVote() {
   isLoading.value = true;
-  const voteData = await getVoteMeta(inputVoteId.value ?? 0);
+  const { data: voteData } = await getVoteMeta(inputVoteId.value ?? 0);
   if (!voteData?.value) {
     isLoading.value = false;
     return;

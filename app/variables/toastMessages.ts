@@ -17,7 +17,6 @@ export const errorMessages = {
   voteCountFailed: 'Stimmzahlen konnten nicht geladen werden',
   resultsFailed: 'Ergebnisse konnten nicht geladen werden',
   voteStartFailed: 'Abstimmung konnte nicht gestartet werden',
-  onlyCreatorCanClose: 'Nur die erstellende Person kann die Abstimmung beenden',
   voteCloseFailed: 'Abstimmung konnte nicht beendet werden',
   notificationsFailed: 'Benachrichtigungen konnten nicht geladen werden',
   userNameMappingFailed: 'Namenszuordnung konnte nicht geladen werden',

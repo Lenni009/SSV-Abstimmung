@@ -10,52 +10,33 @@ import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 const toast = useToast();
 
+const customLinkModal = useTemplateRef('custom-link-modal');
+
+const openModal = () => customLinkModal.value?.showModal();
+const closeModal = () => customLinkModal.value?.close();
+
 const { voteId } = useVoteId();
 const currentRoute = computed(() => globalThis?.location?.href);
+const isLoading = ref(false);
 
-const isVoteCreator = ref(false);
-const isVoteRecorded = ref(false);
-const voteHasStarted = ref(false);
-const voteIsClosed = ref(false);
+const userVoteData = await getUserVoteData(voteId.value);
+const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
+const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
-const isLoading = ref(true);
-const notFound = ref(false);
+const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value);
+const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
+const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 
-onMounted(async () => {
-  const userVoteData = await getUserVoteData(voteId.value);
-  notFound.value = !userVoteData;
-  if (!userVoteData) return;
-  const { hasVoted, isCreator } = userVoteData;
-  isVoteCreator.value = isCreator;
-  isVoteRecorded.value = hasVoted;
-});
-
-const amountOfPeopleNotVoted = ref<number>();
-const amountOfPeopleVoted = ref<number>();
-
-async function assignVoteNumbers() {
-  const voteNumbers = await getVoteNumbers(voteId.value);
-  if (!voteNumbers) return;
-  const { voted, notVoted } = voteNumbers;
-  amountOfPeopleVoted.value = voted;
-  amountOfPeopleNotVoted.value = notVoted;
-}
-
-async function assignVoteMeta() {
-  const voteMeta = await getVoteMeta(voteId.value);
-  if (!voteMeta) return;
-  const { hasStarted, isClosed } = voteMeta;
-  voteHasStarted.value ||= hasStarted;
-  voteIsClosed.value ||= isClosed;
-  isLoading.value = false;
-}
+const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value);
+const voteHasStarted = computed<boolean>((prev) => (prev || voteMeta.value?.hasStarted) ?? false);
+const voteIsClosed = computed<boolean>((prev) => (prev || voteMeta.value?.isClosed) ?? false);
 
 watchEffect(() => {
-  if (voteHasStarted.value && !voteIsClosed.value) assignVoteNumbers();
+  if (voteHasStarted.value && !voteIsClosed.value) refreshVoteNumbers();
 });
 
-watchEffect(() => {
-  if (voteIsClosed.value) goToResults();
+watchEffect(async () => {
+  if (voteIsClosed.value) await goToResults();
 });
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -64,51 +45,40 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: assignVoteMeta,
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start || data === webSocketMessages.end) assignVoteMeta();
-    if (data === webSocketMessages.vote) assignVoteNumbers();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
+    if (data === webSocketMessages.vote) refreshVoteNumbers();
   },
 });
 
-watchEffect(() => {
-  if (amountOfPeopleNotVoted.value === 0) endVote(); // is initially undefined, so this must be compared to 0
+watchEffect(async () => {
+  if (amountOfPeopleNotVoted.value === 0) await endVote(); // is initially undefined, so this must be compared to 0
 });
-
-const customLinkModal = useTemplateRef('custom-link-modal');
-
-const openModal = () => customLinkModal.value?.showModal();
-const closeModal = () => customLinkModal.value?.close();
 
 async function endVote() {
   if (!isVoteCreator.value) return;
   isLoading.value = true;
-  const data = await $fetch(`/api/close/${voteId.value}`, {
-    method: 'PATCH',
-  });
+  try {
+    await $fetch(`/api/close/${voteId.value}`, {
+      method: 'PATCH',
+    });
 
-  if (!data) {
-    toast.error(errorMessages.onlyCreatorCanClose);
+    send(webSocketMessages.end);
+    await goToResults();
+  } catch {
+    toast.error(errorMessages.voteCloseFailed);
+  } finally {
     isLoading.value = false;
-    return;
   }
-
-  send(webSocketMessages.end);
-  goToResults();
 }
 
-function goToResults() {
-  navigateTo(`/results/${voteId.value}`, { replace: true });
+async function goToResults() {
+  await navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 </script>
 
 <template>
-  <ErrorNotFound v-if="notFound" />
-
-  <main
-    v-else
-    class="page-wrapper"
-  >
+  <main class="page-wrapper">
     <article v-if="isVoteRecorded">
       <h2>Hinweis</h2>
       <p>Deine Stimme wurde erfolgreich eingetragen!</p>
