@@ -113,21 +113,24 @@ export async function getVoteNumbers(voteId: number) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  try {
-    const data = await $fetch(`/api/public/meta/${voteId}`);
-    return data;
-  } catch {
+  const { data } = await useFetch(`/api/public/meta/${voteId}`);
+
+  if (!data) {
     toast.error(errorMessages.voteLoadFailed);
+    return;
   }
+
+  return data;
 }
 
 export async function getVoteResults(voteId: number) {
-  try {
-    const voteResultResponse = await $fetch(`/api/public/result/${voteId}`);
-    return voteResultResponse;
-  } catch {
+  const { data: voteResultResponse } = await useFetch(`/api/public/result/${voteId}`);
+
+  if (!voteResultResponse) {
     toast.error(errorMessages.resultsFailed);
+    return;
   }
+  return voteResultResponse;
 }
 
 export async function getNotification() {

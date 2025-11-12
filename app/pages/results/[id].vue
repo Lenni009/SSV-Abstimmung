@@ -6,20 +6,21 @@ import VoteDetails from '@/components/results/VoteDetails.vue';
 import ExportButton from '@/components/results/ExportButton.vue';
 import VoteVerification from '@/components/results/VoteVerification.vue';
 import type { VoteResultDetails, VoteResults } from '#shared/types/results';
-import { computed, onMounted, ref } from 'vue';
-import { getVoteMeta, getVoteResults } from '../../utils/api';
-import { useVoteId } from '../../composables/useVoteId';
-import { hashStringToHex } from '../../../shared/utils/hash';
-import { sortObjectBasedOnArray, sortObjectByValue } from '../../utils/sort';
+import { getVoteMeta, getVoteResults } from '@/utils/api';
+import { useVoteId } from '@/composables/useVoteId';
+import { hashStringToHex } from '#shared/utils/hash';
+import { sortObjectBasedOnArray, sortObjectByValue } from '@/utils/sort';
 import { voteOptions } from '#shared/variables/voteOptions';
-import { useNameMapping } from '../../composables/useNameMapping';
+import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
-import LoadingPanel from '~/components/shared/LoadingPanel.vue';
+import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);
 
+const voteMeta = await getVoteMeta(voteId.value);
+const resultsResponse = await getVoteResults(voteId.value);
 /*
 **************************
 THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
@@ -36,12 +37,11 @@ const userPublicIds = computed(() => {
 });
 const { nameMapping } = useNameMapping(userPublicIds);
 
-onMounted(async () => {
+watchEffect(() => {
   // this is split into two queries so we can properly differentiate between a 404 and 503 error code
   // kinda messy, I know, but that's what we have now
-  const [resultsResponse, voteMeta] = await Promise.all([getVoteResults(voteId.value), getVoteMeta(voteId.value)]);
-  notFound.value = !voteMeta;
-  if (resultsResponse && voteMeta) results.value = { ...voteMeta, ...resultsResponse };
+  notFound.value = !voteMeta?.value;
+  if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
   isLoading.value = false;
 });
 
