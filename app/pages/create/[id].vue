@@ -56,7 +56,7 @@ watchEffect(() => {
 
 const voteUrl = computed(() => `${globalThis?.location?.origin}/vote/${voteId.value}`);
 
-const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -69,7 +69,7 @@ const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 async function startVote() {
   send(webSocketMessages.start);
-  navigateTo(`/watch/${voteId.value}`, { replace: true });
+  await navigateTo(`/watch/${voteId.value}`, { replace: true });
 }
 
 function block(userPublicId: string) {
