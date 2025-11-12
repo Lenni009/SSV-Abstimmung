@@ -14,95 +14,56 @@ definePageMeta({
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
-const notFound = ref(false);
 
-const { loggedIn: isLoggedIn } = useUserSession();
-
-const isLoading = ref(true);
-
-const voteData = ref<VoteDataResponse>();
-const isBlocked = ref(false);
-const hasVoted = ref(false);
-const isEntitled = ref(true);
+const { data: voteData, isEntitled, refresh: refreshVoteMeta } = await getVoteData(voteId.value);
+const { data: blockStatus, refresh: refreshBlockStatus } = await getBlockStatus(voteId.value);
+const isBlocked = computed(() => blockStatus.value?.isBlocked ?? false);
 
 const componentToUse = computed(() => {
   if (!voteData.value) return;
   const { isPersonVote } = voteData.value;
   const voteComponent = defineAsyncComponent<VoteComponent>(
-    () => import(`../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+    () => import(`../../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
   );
   return voteComponent;
 });
 
-async function assignVoteData() {
-  const [voteDataResponse, userVoteData] = await Promise.all([
-    getVoteData(voteId.value),
-    getUserVoteData(voteId.value),
-  ]);
-  hasVoted.value ||= userVoteData?.hasVoted ?? false;
-  notFound.value = !voteDataResponse;
-
-  if (!voteDataResponse) return; // 404
-  isEntitled.value = voteDataResponse.isEntitled; //403 handling
-
-  if (!voteDataResponse.data) return;
-  voteData.value = voteDataResponse.data;
-}
-
-async function assignBlockStatus() {
-  if (!isLoggedIn.value) return;
-  const blockStatus = await getBlockStatus(voteId.value);
-  if (blockStatus !== undefined) isBlocked.value = blockStatus;
-}
-
-const { send, open } = useWebSocket(getWebSocketUrl(voteId.value), {
-  immediate: false,
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
-    isLoading.value = true;
-    await Promise.all([assignVoteData(), connectToVote(voteId.value)]);
-    await assignBlockStatus();
+    await connectToVote(voteId.value);
+    refreshBlockStatus();
     send(webSocketMessages.user);
-    isLoading.value = false;
   },
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start || data === webSocketMessages.end) assignVoteData();
-    if (data === webSocketMessages.block) assignBlockStatus();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
+    if (data === webSocketMessages.block) refreshBlockStatus();
   },
 });
 
-// using watch instead of watchEffect here to avoid a bug where the watcher would trigger again on page close
-watch(
-  isLoggedIn,
-  (newVal) => {
-    if (newVal) open();
-  },
-  { immediate: true }
-);
-
-watchEffect(() => {
-  if (hasVoted.value) goToWatch();
+watchEffect(async () => {
+  if (voteData.value?.isClosed) {
+    await goToResults();
+  } else if (voteData.value?.hasStarted && !isEntitled.value) {
+    await goToWatch();
+  }
 });
 
-watchEffect(() => {
-  if (voteData.value?.isClosed) goToResults();
-});
-
-function goToWatch() {
-  navigateTo(`/watch/${voteId.value}`, { replace: true });
+async function goToWatch() {
+  await navigateTo(`/watch/${voteId.value}`, { replace: true });
 }
 
-function goToResults() {
-  navigateTo(`/results/${voteId.value}`, { replace: true });
+async function goToResults() {
+  await navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 
-function broadcastSubmit() {
+async function broadcastSubmit() {
   send(webSocketMessages.vote);
-  hasVoted.value = true;
+  await goToWatch();
 }
 </script>
 
