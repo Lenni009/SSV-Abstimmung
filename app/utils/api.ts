@@ -43,25 +43,27 @@ export async function getBlockStatus(voteId: number) {
 }
 
 export async function blockUser(voteId: number, userPublicId: UserPublicId, newBlockStatus: boolean) {
-  const { data } = await $fetch(`/api/block/${voteId}`, {
-    method: 'PATCH',
-    body: { userPublicId, newBlockStatus },
-  });
+  try {
+    const data = await $fetch(`/api/block/${voteId}`, {
+      method: 'PATCH',
+      body: { userPublicId, newBlockStatus },
+    });
 
-  if (!data) {
+    const { isBlocked } = data;
+    return isBlocked;
+  } catch {
     toast.error(errorMessages.blockFailed);
-    return;
   }
-
-  const { isBlocked } = data;
-  return isBlocked;
 }
 
 export async function connectToVote(voteId: number) {
-  const { error } = await $fetch(`/api/checkin/${voteId}`, {
-    method: 'POST',
-  });
-  if (error) toast.error(errorMessages.serverConnectionFailed);
+  try {
+    await $fetch(`/api/checkin/${voteId}`, {
+      method: 'POST',
+    });
+  } catch {
+    toast.error(errorMessages.serverConnectionFailed);
+  }
 }
 
 export async function getUsers(voteId: number) {
