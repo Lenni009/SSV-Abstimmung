@@ -46,12 +46,7 @@ const queryObject: QueryObject = reactiveComputed(() => ({
   myVotes: isLoggedIn.value && filter.myVotes,
 }));
 
-const searchParams = computed(() => {
-  const serialisedQueryParams = Object.entries(queryObject).map(([key, value]) => [key.toString(), value.toString()]);
-  return new URLSearchParams(serialisedQueryParams);
-});
-
-const { data: pastResults } = await useFetch('/api/public/results', { query: searchParams });
+const { data: pastResults } = await useFetch('/api/public/results', { query: queryObject });
 
 watchEffect(() => {
   if (!pastResults.value) {
