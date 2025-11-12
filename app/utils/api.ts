@@ -1,24 +1,22 @@
-import type { VoteCreationRequest, VoteCreationResponse, VoteSubmission, VoteDataResponse } from '#shared/types/vote';
+import type { VoteCreationRequest, VoteSubmission, VoteDataResponse } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
-import { IdNumber } from '#shared/types/id';
+import { Id } from '#shared/types/id';
 import type { UserObj } from '#shared/types/user';
 
 const toast = useToast();
 
-export async function createVote(voteData: VoteCreationRequest): Promise<VoteCreationResponse | void> {
+export async function createVote(voteData: VoteCreationRequest): Promise<Id | void> {
   try {
     const voteIdResponse = await $fetch('/api/create', {
       method: 'POST',
       body: voteData,
     });
 
-    const schema = z.object({ voteId: IdNumber });
-    const { voteId } = schema.parse(voteIdResponse);
-
-    return { voteId };
+    const { id: voteId } = Id.parse(voteIdResponse);
+    return { id: voteId };
   } catch {
     toast.error(errorMessages.voteCreationFailed);
   }

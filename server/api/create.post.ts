@@ -10,5 +10,5 @@ export default defineEventHandler(async (event) => {
   if (body.isPersonVote && body.candidates.length < 1) return errors['Bad Request'];
 
   const voteId = await createVote(body, userId);
-  return { voteId };
+  return { id: voteId };
 });
