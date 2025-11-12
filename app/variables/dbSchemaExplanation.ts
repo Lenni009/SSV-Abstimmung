@@ -238,14 +238,12 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       {
         name: 'customName',
         type: 'Wort',
-        description:
-          'Name, den sich die Person selbst gegeben hat.',
+        description: 'Name, den sich die Person selbst gegeben hat.',
       },
       {
         name: 'changedAt',
         type: 'Datum',
-        description:
-          'Zeitstempel, an dem der Name geändert wurde.',
+        description: 'Zeitstempel, an dem der Name geändert wurde.',
       },
     ],
   },

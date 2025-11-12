@@ -25,9 +25,9 @@ const voteSubmission: LooseNormalVoteSubmission = reactive({
   <article>
     <h2>Abstimmung</h2>
     <VoteHeader
-        :description
-        :title
-      />
+      :description
+      :title
+    />
     <div class="vote-wrapper">
       <label
         v-for="option in voteOptions"

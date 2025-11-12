@@ -1,11 +1,11 @@
 hosts:
-  frontend: &frontend_host "FRONTEND_URL"
+  frontend: &frontend_host 'FRONTEND_URL'
 
 replicaCount: 2
 
 image:
-  repository: "PLACEHOLDER"
-  pullPolicy:  Always
+  repository: 'PLACEHOLDER'
+  pullPolicy: Always
   tag: latest
 
 service:
@@ -15,20 +15,20 @@ service:
   # container port
   targetPort: 8000
   env:
-    dbMigrationsFolder: "drizzle"
-    dbFileName: "file:/db/votes.db"
-    authClientId: "vote"
-    authRealm: "vote"
-    authRedirectUrl: "https://vote.fsr.imn.htwk-leipzig.de"
-    authServerUrl: "https://keycloak.imn.htwk-leipzig.de"
-    oidcClientSecret: "PLACEHOLDER"
-    nuxtSessionPassword: "PLACEHOLDER"
+    dbMigrationsFolder: 'drizzle'
+    dbFileName: 'file:/db/votes.db'
+    authClientId: 'vote'
+    authRealm: 'vote'
+    authRedirectUrl: 'https://vote.fsr.imn.htwk-leipzig.de'
+    authServerUrl: 'https://keycloak.imn.htwk-leipzig.de'
+    oidcClientSecret: 'PLACEHOLDER'
+    nuxtSessionPassword: 'PLACEHOLDER'
 
 persistence:
   enabled: true
   accessModes:
     - ReadWriteOnce
-  storageClassName: "PLACEHOLDER"
+  storageClassName: 'PLACEHOLDER'
   size: 10Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/

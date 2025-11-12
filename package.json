@@ -9,7 +9,7 @@
     "preview": "nuxt preview",
     "generate": "deno -A npm:drizzle-kit generate",
     "view-db": "deno --env-file=.env.development -A npm:drizzle-kit studio",
-    "format": "prettier --write src/",
+    "format": "prettier --write ./",
     "test": "vitest",
     "test-ci": "vitest run",
     "postinstall": "nuxt prepare"

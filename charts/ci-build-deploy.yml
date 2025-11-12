@@ -23,10 +23,10 @@
 build-server-image:
   extends: .build-image
   variables:
-    BUILD_TARGET: "prod"
-    BUILD_PATH: "./"
-    DOCKERFILE: "./Dockerfile"
-    IMAGE_TAG: "$CI_REGISTRY_IMAGE/backend:latest"
+    BUILD_TARGET: 'prod'
+    BUILD_PATH: './'
+    DOCKERFILE: './Dockerfile'
+    IMAGE_TAG: '$CI_REGISTRY_IMAGE/backend:latest'
   after_script:
     - echo "BACKEND_IMAGE=$IMAGE_TAG" >> build.env
   rules:
@@ -36,7 +36,7 @@ package-helm-chart:
   stage: package
   image:
     name: alpine/helm:3
-    entrypoint: [""]
+    entrypoint: ['']
   variables:
     CHARTS_DIR: $CI_PROJECT_DIR/charts
     VALUES_FILE: $CI_PROJECT_DIR/charts/values.yaml
@@ -61,7 +61,7 @@ package-helm-chart:
     - helm package $CHARTS_DIR --destination ./
   artifacts:
     paths:
-      - "*.tgz"
+      - '*.tgz'
     reports:
       dotenv: package.env
     expire_in: 1 hour

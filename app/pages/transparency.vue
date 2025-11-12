@@ -309,9 +309,9 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         gelistete verantwortliche Person kann diese Markierung entfernt werden.
       </p>
       <p>
-        Der Server verschickt bei Anfragen immer nur User IDs in Form einer zufälligen UUID
-        (z. B. "019599c4-f06c-7000-a439-96e82600f38b"). Die Clients fragen dann in einer separaten Anfrage die zugehörigen Namen
-        an. Dadurch wird sichergestellt, dass nur die relevanten personenbezogenen Daten übertragen werden und die
+        Der Server verschickt bei Anfragen immer nur User IDs in Form einer zufälligen UUID (z. B.
+        "019599c4-f06c-7000-a439-96e82600f38b"). Die Clients fragen dann in einer separaten Anfrage die zugehörigen
+        Namen an. Dadurch wird sichergestellt, dass nur die relevanten personenbezogenen Daten übertragen werden und die
         Privatsphäre geschützt wird.
       </p>
     </TransparencySection>

@@ -26,7 +26,7 @@ This is done by not storing any user identifier next to the vote itself.
 
 On normal votes, each cast vote has a personal identifier next to it. Secret votes do not have that and therefore cannot be traced back to a person. There also aren't any server logs that could be used to map a vote to a person.
 
-It is still tracked that someone *has* voted, but it is not tracked *for what* that person voted.
+It is still tracked that someone _has_ voted, but it is not tracked _for what_ that person voted.
 
 You can read more about the topic here: https://vote.fsr.imn.htwk-leipzig.de/transparency
 
