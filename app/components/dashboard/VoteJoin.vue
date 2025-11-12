@@ -8,11 +8,12 @@ import ExpandableCard from './ExpandableCard.vue';
 const toast = useToast();
 
 const isOpen = defineModel<boolean>({ required: true });
-
-const inputVoteId = ref<number>();
-
 const { loggedIn: isLoggedIn } = useUserSession();
 
+const idInput = useTemplateRef('idInput');
+useFocus(idInput, { initialValue: true });
+
+const inputVoteId = ref<number>();
 const isLoading = ref(false);
 
 async function joinVote() {
@@ -49,6 +50,7 @@ async function joinVote() {
             v-model="inputVoteId"
             autocomplete="off"
             id="idInput"
+            ref="idInput"
             type="number"
           />
           <button

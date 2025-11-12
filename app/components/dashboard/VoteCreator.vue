@@ -12,6 +12,9 @@ const isOpen = defineModel<boolean>({ required: true });
 const { loggedIn: isLoggedIn } = useUserSession();
 const isLoading = ref(false);
 
+const titleInput = useTemplateRef("titleInput");
+useFocus(titleInput, { initialValue: true });
+
 const voteTitle = ref('');
 const voteDescription = ref('');
 const board = ref('');
@@ -65,6 +68,7 @@ async function requestVoteCreation() {
         v-model="voteTitle"
         autocomplete="off"
         id="titleInput"
+        ref="titleInput"
         type="text"
       />
 
