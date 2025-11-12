@@ -12,7 +12,6 @@
     "npm:@vueuse/core@14": "14.0.0_vue@3.5.24__typescript@5.9.3_typescript@5.9.3",
     "npm:@vueuse/nuxt@14.0.0": "14.0.0_nuxt@4.2.1__vite@7.2.2___picomatch@4.0.3___jiti@2.6.1__vue@3.5.24___typescript@5.9.3__oxc-parser@0.96.0__vue-router@4.6.3___vue@3.5.24____typescript@5.9.3___typescript@5.9.3__typescript@5.9.3__jiti@2.6.1__vue-tsc@3.1.3___typescript@5.9.3__@libsql+client@0.15.15__drizzle-orm@0.43.1___@libsql+client@0.15.15_vue@3.5.24__typescript@5.9.3_typescript@5.9.3_vite@7.2.2__picomatch@4.0.3__jiti@2.6.1_vue-tsc@3.1.3__typescript@5.9.3_@libsql+client@0.15.15_drizzle-orm@0.43.1__@libsql+client@0.15.15",
     "npm:chart.js@^4.4.9": "4.5.1",
-    "npm:drizzle-kit@*": "0.31.6_esbuild@0.25.12",
     "npm:drizzle-kit@~0.31.1": "0.31.6_esbuild@0.25.12",
     "npm:drizzle-orm@~0.43.1": "0.43.1_@libsql+client@0.15.15",
     "npm:happy-dom@^17.4.7": "17.6.3",
