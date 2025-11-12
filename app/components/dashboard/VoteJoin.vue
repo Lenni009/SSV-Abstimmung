@@ -19,17 +19,17 @@ const isLoading = ref(false);
 async function joinVote() {
   isLoading.value = true;
   const voteData = await getVoteMeta(inputVoteId.value ?? 0);
-  if (!voteData) {
+  if (!voteData?.value) {
     isLoading.value = false;
     return;
   }
 
-  if (voteData.isClosed) {
+  if (voteData.value.isClosed) {
     navigateTo(`/results/${inputVoteId.value}`);
     toast.info(infoMessages.voteAlreadyClosed);
-  } else if (voteData.hasStarted || !isLoggedIn.value) {
+  } else if (voteData.value.hasStarted || !isLoggedIn.value) {
     navigateTo(`/watch/${inputVoteId.value}`);
-    if (!voteData.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
+    if (!voteData.value.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
   } else {
     navigateTo(`/vote/${inputVoteId.value}`);
   }
