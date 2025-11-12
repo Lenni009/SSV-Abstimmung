@@ -19,12 +19,10 @@ const { voteId } = useVoteId();
 
 const props = defineProps<{
   connectedUsers: UserObj[];
-  isJoinEnabled: boolean;
 }>();
 
 const emit = defineEmits<{
   block: [UserPublicId: string];
-  freeze: [isJoinEnabled: boolean];
 }>();
 
 const connectedUsersRef = toRef(() => props.connectedUsers);
@@ -74,10 +72,7 @@ async function requestBlockStatusChange(user: UserObj) {
           </p>
         </Explanation>
       </ExplanationHeader>
-      <FreezeJoinToggle
-        :join-enabled="isJoinEnabled"
-        @change="(e) => emit('freeze', e)"
-      />
+      <FreezeJoinToggle />
     </div>
     <article>
       <h4>Aktiv ({{ validUsers.length }})</h4>

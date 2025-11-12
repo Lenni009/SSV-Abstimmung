@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import { toggleVoteJoin } from '../../utils/api';
@@ -10,11 +9,12 @@ import type { UserObj } from '#shared/types/user';
 const props = defineProps<
   VoteData & {
     connectedUsers: UserObj[];
-    isJoinEnabled: boolean;
   }
 >();
 
 const toast = useToast();
+
+const { isJoinEnabled } = useJoinEnabledState();
 
 const { voteId } = useVoteId();
 const isLoading = ref(false);
@@ -30,7 +30,7 @@ async function openModal() {
   isLoading.value = false;
   voteStartModal.value?.showModal();
 }
-const resetVoteJoinStatus = async () => await toggleVoteJoin(voteId.value, props.isJoinEnabled);
+const resetVoteJoinStatus = async () => await toggleVoteJoin(voteId.value, isJoinEnabled.value);
 
 async function closeModal() {
   voteStartModal.value?.close();
@@ -39,17 +39,15 @@ async function closeModal() {
 
 async function startVote() {
   isLoading.value = true;
-  const data = await $fetch(`/api/start/${voteId.value}`, {
-    method: 'PATCH',
-  });
-
-  if (!data) {
-    toast.error(errorMessages.onlyCreatorCanStart);
+  try {
+    await $fetch(`/api/start/${voteId.value}`, {
+      method: 'PATCH',
+    });
+    emit('start');
+  } catch {
+    toast.error(errorMessages.voteStartFailed);
     isLoading.value = false;
-    return;
   }
-
-  emit('start');
 }
 </script>
 

@@ -2,22 +2,14 @@
 import { useVoteId } from '@/composables/useVoteId';
 import { toggleVoteJoin } from '@/utils/api';
 import { errorMessages } from '@/variables/toastMessages';
-import { ref, watch } from 'vue';
 import { useToast } from 'vue-toastification';
 
-const props = defineProps<{
-  joinEnabled: boolean;
-}>();
-
 const toast = useToast();
+
+const { isJoinEnabled } = useJoinEnabledState();
 const { voteId } = useVoteId();
 
-const isJoinEnabled = ref(props.joinEnabled);
 const toggleJoinEnabled = useToggle(isJoinEnabled);
-
-const emit = defineEmits<{
-  change: [isJoinEnabled: boolean];
-}>();
 
 // using a watcher instead of an event handler to get access to the old and new status
 watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
@@ -25,7 +17,6 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
     const data = await toggleVoteJoin(voteId.value, newJoinStatus);
 
     if (data && newJoinStatus === data.isJoinEnabled) {
-      emit('change', newJoinStatus);
       return;
     }
     toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus); // if in doubt, use server status
@@ -42,8 +33,6 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
     <span>Beitritt aktiviert</span>
     <input
       v-model="isJoinEnabled"
-      :aria-checked="joinEnabled"
-      :checked="joinEnabled"
       class="outline"
       role="switch"
       type="checkbox"
