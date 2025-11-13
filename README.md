@@ -40,7 +40,7 @@ The frontend is written with Vue.js and TypeScript.
 
 ### Backend
 
-The backend is written in TypeScript with the Deno runtime.
+The backend is written in TypeScript with the Bun runtime.
 
 The data is stored in a SQLite database managed by Drizzle-ORM. The web server is handled by Nuxt which uses Nitro which internally uses h3.
 
@@ -48,32 +48,32 @@ The data is stored in a SQLite database managed by Drizzle-ORM. The web server i
 
 ### Prerequisites
 
-- [Deno](https://deno.com/)
+- [Bun](https://bun.sh/)
 
 ```sh
-deno install
+bun install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-deno run dev
+bun run dev
 ```
 
 ### Graphically View Database
 
 ```sh
-deno run view-db
+bun run view-db
 ```
 
 ### Create DB Migration Files
 
 ```sh
-deno run generate
+bun run generate
 ```
 
 ### Type-Check, Compile and Minify for Production
 
 ```sh
-deno run build
+bun run build
 ```
