@@ -1,4 +1,4 @@
-import { toValue, type Reactive, type Ref, ref, watchEffect } from 'vue';
+import type { Reactive } from 'vue';
 import { getPreferredUserNames } from '../utils/api';
 import type { UserNameObj, UserPublicId } from '#shared/types/user';
 
@@ -9,7 +9,7 @@ export function useNameMapping(userPublicIds: Ref<UserPublicId[]> | Reactive<Use
     const publicIds = toValue(userPublicIds);
     if (!publicIds.length) return;
 
-    const data = await getPreferredUserNames(publicIds);
+    const data = await getPreferredUserNames([...publicIds]);
     if (!data) return;
 
     nameMapping.value = data;

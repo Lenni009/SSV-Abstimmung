@@ -19,21 +19,19 @@ const { isJoinEnabled } = useJoinEnabledState();
 
 const { voteId } = useVoteId();
 
-const { data: voteMeta } = await getVoteMeta(voteId.value);
+const { data: voteMetaResponse } = await getVoteMeta(voteId.value);
 const { data: connectedUsers, refresh: refreshUsers } = await getUsers(voteId.value);
 
-onMounted(() => {
-  if (voteMeta?.value) {
-    isJoinEnabled.value = voteMeta.value.isJoinEnabled;
-  }
-});
+const voteMeta = ref(voteMetaResponse.value);
+
+watchEffect(() => (isJoinEnabled.value = voteMeta.value?.isJoinEnabled ?? isJoinEnabled.value));
 
 const userPublicIds = computed(() => {
-  const connectedUsersPublicIds = connectedUsers.value?.map(({ userPublicId }) => userPublicId);
-  if (voteMeta?.value) connectedUsersPublicIds?.push(voteMeta.value.createdBy.userPublicId);
+  const connectedUsersPublicIds = connectedUsers.value?.map(({ userPublicId }) => userPublicId) ?? [];
+  if (voteMeta?.value) connectedUsersPublicIds.push(voteMeta.value.createdBy.userPublicId);
   return connectedUsersPublicIds;
 });
-const { nameMapping } = useNameMapping(userPublicIds.value ?? []);
+const { nameMapping } = useNameMapping(userPublicIds);
 
 const mappedConnectedUsers = computed<UserObj[]>(
   () =>
