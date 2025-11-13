@@ -28,11 +28,12 @@ export default defineWebSocketHandler({
     connections.set(userId, connnectionSet);
   },
   message(peer, message) {
-    if (message.text() === webSocketMessages.heartBeatMessage) {
+    const messageContent = message.text();
+    if (messageContent === webSocketMessages.heartBeatMessage) {
       peer.send(webSocketMessages.heartBeatResponse);
     } else {
       const { id: voteId } = Id.parse(peer.context);
-      peer.publish(voteId.toString(), message);
+      peer.publish(voteId.toString(), messageContent);
     }
   },
   async close(peer) {
