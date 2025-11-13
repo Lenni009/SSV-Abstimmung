@@ -7,7 +7,9 @@ type Connections = typeof connections;
 export default defineWebSocketHandler({
   upgrade(request) {
     // the built in functions don't work with the request object, so we're a custom one here.
-    const id = request.url.split('/').at(-1) ?? '0';
+    const url = URL.parse(request.url);
+
+    const id = url?.pathname.split('/').at(-1) ?? '0';
 
     const { id: voteId } = Id.parse({ id });
     request.context.id = voteId;
@@ -17,6 +19,12 @@ export default defineWebSocketHandler({
     const { id: voteId } = Id.parse(peer.context);
 
     peer.subscribe(voteId.toString());
+
+    // if we're not connecting to the vote, we don't need to add the user to the connections object
+    // doing this here instead of in upgrade() because I didn't want to do some weird type gymnastics again with zod and the context object
+    const url = URL.parse(peer.request.url);
+    const isVoteScreen = url?.searchParams.has('vote') ?? false;
+    if (!isVoteScreen) return;
 
     const { user } = await getUserSession(peer);
     if (!user) return;
@@ -37,15 +45,18 @@ export default defineWebSocketHandler({
     }
   },
   async close(peer) {
+    console.log('CLOSING!!!');
     const { id: voteId } = Id.parse(peer.context);
 
     const socketId = peer.id;
 
     const userId = findUserIdFromConnection(socketId, connections);
     if (userId) {
+      console.log('userId found');
       connections.get(userId)?.delete(socketId);
 
       if (!connections.get(userId)?.size) {
+        console.log('no connections left');
         // delete whole object to save memory
         connections.delete(userId);
 

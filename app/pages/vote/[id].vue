@@ -27,7 +27,8 @@ const componentToUse = computed(() => {
   return voteComponent;
 });
 
-const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
+// kinda ugly, but couldn't find a better solution
+const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
