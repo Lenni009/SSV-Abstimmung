@@ -41,9 +41,9 @@ They will generate JSON files in this directory.
 To execute them, run:
 
 ```bash
-deno --allow-read --allow-write utils/createNameMapping.ts
+bun utils/createNameMapping.ts
 ```
 
 ```bash
-deno --allow-read --allow-write utils/createVoteEntitlementLists.ts
+bun utils/createVoteEntitlementLists.ts
 ```

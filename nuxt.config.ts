@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: 'deno-server',
+    preset: 'bun',
     experimental: {
       websocket: true,
     },

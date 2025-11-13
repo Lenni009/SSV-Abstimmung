@@ -1,6 +1,7 @@
 import { hashStringToBase64 } from '../shared/utils/hash.ts';
 
-const fileContent = Deno.readTextFileSync('./utils/entitled.txt');
+const file = Bun.file('./utils/entitled.txt');
+const fileContent = await file.text();
 const fileContentWithCleanEndings = fileContent.replaceAll('\r', '');
 const boards = fileContentWithCleanEndings.split('\n\n');
 const boardsWithEmails = boards.filter(Boolean).map((item) => item.split('\n').filter(Boolean));
@@ -12,4 +13,4 @@ const structuredContent = await Promise.all(
 );
 const mappingObj = Object.fromEntries(structuredContent);
 
-Deno.writeTextFileSync('./utils/entitled.json', JSON.stringify(mappingObj, null, 2));
+await Bun.write('./utils/entitled.json', JSON.stringify(mappingObj, null, 2));

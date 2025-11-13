@@ -1,6 +1,6 @@
 {
   "recommendations": [
-    "denoland.vscode-deno",
+    "oven.bun-vscode",
     "editorconfig.editorconfig",
     "esbenp.prettier-vscode",
     "sonarsource.sonarlint-vscode",

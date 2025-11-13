@@ -13,7 +13,7 @@ service:
   # service port
   port: &service_port 80
   # container port
-  targetPort: 8000
+  targetPort: 8080
   env:
     dbMigrationsFolder: 'drizzle'
     dbFileName: 'file:/db/votes.db'
