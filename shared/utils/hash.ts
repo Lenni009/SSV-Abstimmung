@@ -19,13 +19,40 @@ async function hashString(inputString: string) {
 export async function hashStringToHex(inputString: string) {
   const uint8ViewOfHash = await hashString(inputString);
 
-  const hashAsHexString = uint8ViewOfHash.toHex();
+  const hashAsHexString = toHex(uint8ViewOfHash);
   return hashAsHexString;
 }
 
 export async function hashStringToBase64(inputString: string) {
   const uint8ViewOfHash = await hashString(inputString);
 
-  const hashAsBase64String = uint8ViewOfHash.toBase64();
+  const hashAsBase64String = toBase64(uint8ViewOfHash);
   return hashAsBase64String;
+}
+
+/**
+ * Convert a Uint8Array to a hex string
+ * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toHex
+ * @param bytes Uint8Array to convert to hex
+ * @returns hex string made from the Uint8Array
+ */
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Convert a Uint8Array to a Base64 string
+ * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toBase64
+ * @param bytes Uint8Array to convert to base64
+ * @returns base64 string made from the Uint8Array
+ */
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const len = bytes.length;
+  for (let i = 0; i < len; i++) {
+    binary += String.fromCharCode(bytes[i] ?? 0);
+  }
+  return btoa(binary);
 }
