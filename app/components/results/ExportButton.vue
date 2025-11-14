@@ -12,18 +12,23 @@ const fileObjUrl = useObjectUrl(file);
 </script>
 
 <template>
-  <a
-    :href="fileObjUrl"
-    class="export-button"
-    role="button"
-    download
+  <ClientOnly
+    fallback="Exportieren"
+    fallback-tag="button"
   >
-    <Icon
-      class="export-icon"
-      name="material-symbols:download-rounded"
-    />
-    <span>Exportieren</span></a
-  >
+    <a
+      :href="fileObjUrl"
+      class="export-button"
+      role="button"
+      download
+    >
+      <Icon
+        class="export-icon"
+        name="material-symbols:download-rounded"
+      />
+      <span>Exportieren</span></a
+    >
+  </ClientOnly>
 </template>
 
 <style scoped>

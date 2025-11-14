@@ -21,22 +21,24 @@ const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 
     <component :is="titleTag ?? 'h2'">{{ title }}</component>
     <div>Abstimmungs-ID: {{ voteId }}</div>
     <div class="vote-link">
-      <a
-        :href="url"
-        target="_blank"
-        >{{ url }}</a
-      >
-      <button
-        :class="{ outline: !isCopied }"
-        :title="copyBtnText"
-        @click="copyUrl()"
-      >
-        <Icon
-          :name="copyBtnIcon"
-          height="24"
-          width="24"
-        />
-      </button>
+      <ClientOnly>
+        <a
+          :href="url"
+          target="_blank"
+          >{{ url }}</a
+        >
+        <button
+          :class="{ outline: !isCopied }"
+          :title="copyBtnText"
+          @click="copyUrl()"
+        >
+          <Icon
+            :name="copyBtnIcon"
+            height="24"
+            width="24"
+          />
+        </button>
+      </ClientOnly>
     </div>
     <QrcodeVue
       :margin="1"

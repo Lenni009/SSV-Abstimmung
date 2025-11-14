@@ -64,54 +64,56 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
 <template>
   <article>
     <h2 id="pastVotes">Vergangene Abstimmungen</h2>
-    <component :is="isMobile ? 'details' : 'div'">
-      <summary
-        v-if="isMobile"
-        class="outline"
-        role="button"
-      >
-        Filter
-      </summary>
-      <div class="filter">
-        <search>
-          <input
-            v-model.trim="rawSearchText"
-            autocomplete="off"
-            placeholder="Durchsuchen"
-            type="search"
-          />
-        </search>
-        <div>
-          <select v-model="filter.board">
-            <option
-              value=""
-              class="text-italic"
-            >
-              Gremium auswählen
-            </option>
-            <option
-              v-for="board in availableBoards"
-              :value="board"
-            >
-              {{ board }}
-            </option>
-          </select>
+    <ClientOnly>
+      <component :is="isMobile ? 'details' : 'div'">
+        <summary
+          v-if="isMobile"
+          class="outline"
+          role="button"
+        >
+          Filter
+        </summary>
+        <div class="filter">
+          <search>
+            <input
+              v-model.trim="rawSearchText"
+              autocomplete="off"
+              placeholder="Durchsuchen"
+              type="search"
+            />
+          </search>
+          <div>
+            <select v-model="filter.board">
+              <option
+                value=""
+                class="text-italic"
+              >
+                Gremium auswählen
+              </option>
+              <option
+                v-for="board in availableBoards"
+                :value="board"
+              >
+                {{ board }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <input
+              v-model="filter.date"
+              type="date"
+            />
+          </div>
+          <label v-if="isLoggedIn">
+            <input
+              v-model="filter.myVotes"
+              type="checkbox"
+            />
+            <span>Meine Abstimmungen</span>
+          </label>
         </div>
-        <div>
-          <input
-            v-model="filter.date"
-            type="date"
-          />
-        </div>
-        <label v-if="isLoggedIn">
-          <input
-            v-model="filter.myVotes"
-            type="checkbox"
-          />
-          <span>Meine Abstimmungen</span>
-        </label>
-      </div>
-    </component>
+      </component>
+    </ClientOnly>
 
     <div class="overflow-auto">
       <table

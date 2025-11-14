@@ -23,11 +23,11 @@ const userVoteData = await getUserVoteData(voteId.value);
 const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
 const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
-const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value, false);
+const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value);
 const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
 const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 
-const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value, false);
+const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value);
 const voteHasStarted = computed<boolean>((prev) => (prev || voteMeta.value?.hasStarted) ?? false);
 const voteIsClosed = computed<boolean>((prev) => (prev || voteMeta.value?.isClosed) ?? false);
 

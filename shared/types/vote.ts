@@ -6,7 +6,7 @@ import type { PublicUserObj, UserPublicId } from './user';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 type PersonVoteRaw = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
-type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'id' | 'createdBy'>;
+type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'createdBy'>;
 
 export interface VoteData extends VoteDataRaw {
   createdBy: PublicUserObj;
