@@ -10,14 +10,10 @@ const props = defineProps<{
 
 const { voteId } = useVoteId();
 
-const isCopied = refAutoReset(false, 1500); // NoSonar reset message after 1.5s
+const { copy: copyUrl, copied: isCopied } = useClipboard({ source: props.url });
+
 const copyBtnText = computed(() => (isCopied.value ? 'Kopiert!' : 'Kopieren'));
 const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 'ic:baseline-content-copy'));
-
-function copyUrl() {
-  navigator.clipboard.writeText(props.url);
-  isCopied.value = true;
-}
 </script>
 
 <template>
@@ -33,7 +29,7 @@ function copyUrl() {
       <button
         :class="{ outline: !isCopied }"
         :title="copyBtnText"
-        @click="copyUrl"
+        @click="copyUrl()"
       >
         <Icon
           :name="copyBtnIcon"
