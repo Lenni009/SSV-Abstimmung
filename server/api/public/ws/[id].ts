@@ -1,5 +1,5 @@
 import { webSocketMessages } from '#shared/variables/websocket';
-import { getUserExistsForVote, disconnectUser } from '~~/server/db';
+import { getUserExistsForVote, disconnectUser, getVoteMeta } from '~~/server/db';
 
 const connections = new Map<string, Set<string>>();
 type Connections = typeof connections;
@@ -26,8 +26,9 @@ export default defineWebSocketHandler({
     const isVoteScreen = url?.searchParams.has('vote') ?? false;
     if (!isVoteScreen) return;
 
-    const { user } = await getUserSession(peer);
-    if (!user) return;
+    // pooling these two requests to hopefully speed up the vote joining process a little
+    const [voteMeta, { user }] = await Promise.all([getVoteMeta(voteId), requireUserSession(peer)]);
+    if (voteMeta?.hasStarted || !user) return;
 
     const socketId = peer.id;
     const { userId } = user;
@@ -45,24 +46,25 @@ export default defineWebSocketHandler({
     }
   },
   async close(peer) {
-    console.log('CLOSING!!!');
     const { id: voteId } = Id.parse(peer.context);
-
     const socketId = peer.id;
 
+    // we're always executing the below code, even if the vote has started, to make sure that there are no dead entries in the connections map
     const userId = findUserIdFromConnection(socketId, connections);
     if (userId) {
-      console.log('userId found');
       connections.get(userId)?.delete(socketId);
 
       if (!connections.get(userId)?.size) {
-        console.log('no connections left');
         // delete whole object to save memory
         connections.delete(userId);
 
         // if it was the last connection for that user, also set them to disconnected in the DB
-        const userExistsForVote = await getUserExistsForVote(voteId, userId);
-        if (userExistsForVote) {
+        const [userExistsForVote, voteMeta] = await Promise.all([
+          getUserExistsForVote(voteId, userId),
+          getVoteMeta(voteId),
+        ]);
+        // don't bother if the vote has already started
+        if (userExistsForVote && !voteMeta?.hasStarted) {
           await disconnectUser(voteId, userId);
           peer.publish(voteId.toString(), webSocketMessages.user);
         }
