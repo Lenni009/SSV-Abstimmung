@@ -23,11 +23,11 @@ const userVoteData = await getUserVoteData(voteId.value);
 const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
 const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
-const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value);
+const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value, false);
 const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
 const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 
-const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value);
+const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value, false);
 const voteHasStarted = computed<boolean>((prev) => (prev || voteMeta.value?.hasStarted) ?? false);
 const voteIsClosed = computed<boolean>((prev) => (prev || voteMeta.value?.isClosed) ?? false);
 
@@ -44,6 +44,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
+  },
+  onConnected: () => {
+    refreshVoteMeta();
+    refreshVoteNumbers();
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
@@ -85,7 +89,7 @@ async function goToResults() {
       <p>Die Abstimmung läuft noch, das Ergebnis wird am Ende automatisch angezeigt.</p>
     </article>
 
-    <LoadingPanel v-if="isLoading" />
+    <LoadingPanel v-if="isLoading || !voteMeta" />
 
     <article v-else-if="!voteHasStarted">
       <p>Die Abstimmung startet bald.</p>
