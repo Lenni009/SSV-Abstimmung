@@ -149,7 +149,7 @@ const sortedResults = computed<VoteResults | undefined>(() => {
   gap: 0 1rem;
 
   & > * {
-    flex-grow: 1;
+    flex: 1;
   }
 }
 </style>
