@@ -110,7 +110,9 @@ const buildResultExportText = (voteData: VoteResults, resultsHash: string | null
   if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged))
     csvArray.push(createFooter());
 
-  const sanitisedCsvArray = csvArray.map((row) => row.map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`));
+  const sanitisedCsvArray = csvArray.map((row) =>
+    row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`)
+  );
 
   const resultText = sanitisedCsvArray.map((row) => row.join(csvSeparator)).join('\n');
 
