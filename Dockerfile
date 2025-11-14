@@ -15,4 +15,4 @@ COPY --from=build /app/drizzle /drizzle
 
 RUN bun run /server/index.mjs
 
-EXPOSE 8080
+EXPOSE 3000
