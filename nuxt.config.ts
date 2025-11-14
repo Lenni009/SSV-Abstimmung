@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@vue.ts/complex-types/nuxt', '@vueuse/nuxt', 'nuxt-auth-utils', '@nuxt/icon'],
+  modules: ['@vue.ts/complex-types/nuxt', '@vueuse/nuxt', 'nuxt-auth-utils', '@nuxt/icon', '@nuxt/test-utils/module'],
 
   complexTypes: {
     tsconfigPath: '.nuxt/tsconfig.app.json',
