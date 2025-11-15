@@ -72,6 +72,7 @@ async function endVote() {
     await $fetch(`/api/close/${voteId.value}`, {
       method: 'PATCH',
     });
+    await refreshVoteMeta(); // refreshing data so the middleware doesn't use a badly cached response
 
     send(webSocketMessages.end);
     await goToResults();
