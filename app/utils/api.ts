@@ -92,14 +92,13 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
   }
 }
 
-export async function getUserVoteData(voteId: number) {
-  const { data } = await useFetch(`/api/uservote/${voteId}`);
+export async function getUserVoteData(voteId: number, immediate?: boolean) {
+  const { data, refresh, status } = await useFetch(`/api/uservote/${voteId}`, { immediate });
 
-  if (!data.value) {
+  if (!data.value && status.value === 'error') {
     toast.error(errorMessages.metaFailed);
-    return;
   }
-  return data;
+  return { data, refresh };
 }
 
 // x people have voted, y people have not voted
