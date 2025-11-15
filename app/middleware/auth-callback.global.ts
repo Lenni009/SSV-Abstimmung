@@ -1,4 +1,4 @@
-export default defineNuxtRouteMiddleware((to, from) => {
+export default defineNuxtRouteMiddleware((to) => {
   const callbackParams = ['session_state', 'iss', 'code']; // parameters included in the callback url
   const allParamsIncluded = callbackParams.every((param) => param in to.query);
 
