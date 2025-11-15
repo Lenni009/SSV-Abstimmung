@@ -31,11 +31,11 @@ sonarqube-check:
     - main
 
 run-tests:
-  image: node:lts-alpine
+  image: oven/bun:alpine
   stage: test
   script:
-    - npm install --omit=dev
-    - npm run test-ci
+    - bun install --frozen-lockfile --production
+    - bun run test-ci
   only:
     - merge_requests
     - main
