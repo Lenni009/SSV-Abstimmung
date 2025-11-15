@@ -16,10 +16,11 @@ const openModal = () => customLinkModal.value?.showModal();
 const closeModal = () => customLinkModal.value?.close();
 
 const { voteId } = useVoteId();
+const { loggedIn: isLoggedIn } = useUserSession();
 const currentRoute = computed(() => globalThis?.location?.href);
 const isLoading = ref(false);
 
-const userVoteData = await getUserVoteData(voteId.value);
+const { data: userVoteData, refresh: refreshUserVoteData } = await getUserVoteData(voteId.value, false);
 const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
 const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
@@ -30,6 +31,10 @@ const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value);
 const voteHasStarted = computed<boolean>((prev) => (prev || voteMeta.value?.hasStarted) ?? false);
 const voteIsClosed = computed<boolean>((prev) => (prev || voteMeta.value?.isClosed) ?? false);
+
+watchEffect(() => {
+  if (isLoggedIn.value) refreshUserVoteData();
+});
 
 watchEffect(() => {
   if (voteHasStarted.value && !voteIsClosed.value) refreshVoteNumbers();
