@@ -33,7 +33,7 @@ const componentToUse = computed(() => {
   return voteComponent;
 });
 
-// kinda ugly, but couldn't find a better solution
+// kinda ugly, but couldn't find a better solution for detecting that we're sending the socket from the /vote route
 const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
   autoReconnect: true,
   heartbeat: {
