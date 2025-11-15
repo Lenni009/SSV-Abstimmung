@@ -7,7 +7,7 @@ import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#shared/variables/time';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
-import { uuidv7 } from 'uuidv7';
+import { v7 as uuidv7 } from 'uuid';
 
 const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
