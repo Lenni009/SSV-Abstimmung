@@ -31,7 +31,7 @@ defineProps<{
   grid-template-columns: repeat(2, auto);
   gap: 0 0.5rem;
 
-  p {
+  &:deep(p) {
     margin: 0;
 
     /* all "heading" items */
