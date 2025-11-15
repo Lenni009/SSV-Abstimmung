@@ -23,7 +23,7 @@ const userVoteData = await getUserVoteData(voteId.value);
 const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
 const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
-const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value);
+const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value, false);
 const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
 const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 
@@ -45,13 +45,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: () => {
-    refreshVoteMeta();
-    refreshVoteNumbers();
-  },
+  onConnected: () => refreshVoteMeta(),
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
-    if (data === webSocketMessages.vote) refreshVoteNumbers();
+    if (data === webSocketMessages.vote && voteMeta.value?.hasStarted) refreshVoteNumbers();
   },
 });
 

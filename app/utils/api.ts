@@ -103,10 +103,10 @@ export async function getUserVoteData(voteId: number) {
 }
 
 // x people have voted, y people have not voted
-export async function getVoteNumbers(voteId: number) {
-  const { data, refresh } = await useFetch(`/api/public/uservotes/${voteId}`);
+export async function getVoteNumbers(voteId: number, immediate?: boolean) {
+  const { data, refresh, status } = await useFetch(`/api/public/uservotes/${voteId}`, { immediate });
 
-  if (!data.value) {
+  if (!data.value && status.value === 'error') {
     toast.error(errorMessages.voteCountFailed);
   }
 
