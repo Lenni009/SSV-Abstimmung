@@ -6,6 +6,7 @@ import BoardInput from './BoardInput.vue';
 import BlockButton from '../shared/BlockButton.vue';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import ExpandableCard from './ExpandableCard.vue';
+import Explanation from '../shared/Explanation.vue';
 
 const isOpen = defineModel<boolean>({ required: true });
 
@@ -83,20 +84,36 @@ async function requestVoteCreation() {
 
       <div class="advanced-controls">
         <div>
-          <label>
-            <input
-              v-model="isPersonVote"
-              type="checkbox"
-            />
-            <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
-          </label>
-          <label>
-            <input
-              v-model="isSecret"
-              type="checkbox"
-            />
-            <span>Geheime Abstimmung</span>
-          </label>
+          <div class="checkbox-wrapper">
+            <label>
+              <input
+                v-model="isPersonVote"
+                type="checkbox"
+              />
+              <span>Personenwahl ({{ amountOfValidVotes }} Stimmen)</span>
+            </label>
+            <Explanation title="Personenwahl">
+              <p>
+                Bei einer Personenwahl können insgesamt {{ amountOfValidVotes }} Stimmen auf die aufgestellten Personen
+                verteilt werden.
+              </p>
+              <p>Bei einer normalen Abstimmung kann nur mit Ja/Nein/Enthaltung gestimmt werden.</p>
+            </Explanation>
+          </div>
+          <div class="checkbox-wrapper">
+            <label>
+              <input
+                v-model="isSecret"
+                type="checkbox"
+              />
+              <span>Geheime Abstimmung</span>
+            </label>
+            <Explanation title="Geheime Abstimmung">
+              <p>Bei einer geheimen Abstimmung wird nicht gespeichert, welche Person wie abgestimmt hat.</p>
+              <p>Es wird nur gespeichert, welche Personen an der Abstimmung teilgenommen haben.</p>
+              <p>Bei normalen (nicht geheimen) Abstimmungen wird gespeichert, welche Person wie abgestimmt hat.</p>
+            </Explanation>
+          </div>
         </div>
         <button
           :aria-busy="isLoading"
@@ -192,6 +209,16 @@ async function requestVoteCreation() {
 
   & + * {
     margin-block: var(--pico-spacing) 0;
+  }
+
+  .checkbox-wrapper {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+
+    label + * {
+      margin-block-end: 0.5rem;
+    }
   }
 }
 </style>
