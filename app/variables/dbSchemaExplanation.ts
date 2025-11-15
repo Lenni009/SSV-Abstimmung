@@ -247,4 +247,25 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       },
     ],
   },
+  {
+    name: 'ignoredVotes',
+    description: 'Abstimmungen, über die auf dem Hauptbildschirm nicht mehr informiert werden soll',
+    fields: [
+      {
+        name: 'id',
+        type: 'Zahl',
+        description: 'Eindeutige Identifikation der Zeile in der Tabelle',
+      },
+      {
+        name: 'userId',
+        type: 'Wort',
+        description: 'ID der Person, für die die Abstimmung nicht mehr angezeigt werden soll',
+      },
+      {
+        name: 'voteId',
+        type: 'Zahl',
+        description: 'ID der Abstimmung, die nicht mehr angezeigt werden soll',
+      },
+    ],
+  },
 ];
