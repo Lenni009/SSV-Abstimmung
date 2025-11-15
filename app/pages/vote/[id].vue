@@ -45,6 +45,10 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
   },
 });
 
+watchEffect(() => {
+  if (voteData.value?.isClosed) goToResults();
+});
+
 async function goToWatch() {
   await navigateTo(`/watch/${voteId.value}`, { replace: true });
 }
