@@ -9,7 +9,7 @@ import VoteSharing from '@/components/shared/VoteSharing.vue';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 definePageMeta({
-  middleware: ['goto-results-after-end'],
+  middleware: ['check-existence', 'goto-results-after-end'],
 });
 
 const toast = useToast();

@@ -16,7 +16,7 @@ import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 definePageMeta({
-  middleware: ['block-before-end'],
+  middleware: ['check-existence', 'block-before-end'],
 });
 
 const { voteId } = useVoteId();
