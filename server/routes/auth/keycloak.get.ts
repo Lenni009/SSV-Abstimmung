@@ -12,7 +12,6 @@ export default defineOAuthKeycloakEventHandler({
       // the id generator is open source, the email address is already in the token.
       // the userId is just the email address in a different format. So no security issue by including it here.
       user: { ...validatedUser, userId },
-      loggedInAt: Date.now(),
     });
 
     // store user data in DB
