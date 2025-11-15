@@ -7,7 +7,7 @@ import PersonVote from '@/components/vote/PersonVote.vue';
 import NormalVote from '@/components/vote/NormalVote.vue';
 
 definePageMeta({
-  middleware: ['auth-protected', 'goto-watch-after-vote', 'block-after-end', 'only-entitled-users'],
+  middleware: ['auth-protected', 'goto-watch-after-vote', 'goto-results-after-end', 'only-entitled-users'],
 });
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;

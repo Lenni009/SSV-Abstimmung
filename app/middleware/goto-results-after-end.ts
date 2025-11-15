@@ -5,6 +5,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { data: voteMeta } = await getVoteMeta(voteId);
 
   if (voteMeta?.value?.isClosed) {
-    return abortNavigation();
+    return navigateTo(`/results/${voteId}`);
   }
 });
