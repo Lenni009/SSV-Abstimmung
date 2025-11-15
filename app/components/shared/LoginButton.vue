@@ -1,39 +1,41 @@
 <script setup lang="ts">
 import { changeUserName } from '@/utils/api';
 import { useToast } from 'vue-toastification';
-import { successMessages } from '@/variables/toastMessages';
+import { successMessages, errorMessages } from '@/variables/toastMessages';
 import UserName from './UserName.vue';
 
 const toast = useToast();
 const { loggedIn: isLoggedIn, clear } = useUserSession();
 
 const isLoading = ref(false);
-const isResetLoading = ref(false);
 
-const userName = ref('');
-const newName = ref('');
-const isNameChanged = ref(false);
+const { data: userNameData, refresh: refreshUserName, status } = await useFetch('/api/username', { immediate: false });
+const userName = computed(() => userNameData.value?.userName ?? '');
+const isNameChanged = computed(() => userNameData.value?.isNameChanged ?? false);
 
-const resetName = () => (newName.value = '');
+watchEffect(() => {
+  if (isLoggedIn.value) refreshUserName();
+});
+
+watchEffect(() => {
+  if (!userNameData.value && status.value === 'error') toast.error(errorMessages.nameLoadFailed);
+});
+
+const newName = refManualReset('');
+const resetName = newName.reset;
+
 const changeName = async (name: string) => {
-  const nameChangeResponse = await changeUserName(name);
-  if (!nameChangeResponse) return;
+  const newUserNameData = await changeUserName(name);
+
   toast.success(successMessages.nameUpdateSuccess);
   closeModal();
-  userName.value = nameChangeResponse.userName;
-  isNameChanged.value = nameChangeResponse.isNameChanged;
+  userNameData.value = newUserNameData;
 };
 
 const sendNewName = async () => {
   isLoading.value = true;
   await changeName(newName.value);
   isLoading.value = false;
-};
-
-const sendResetName = async () => {
-  isResetLoading.value = true;
-  await changeName('');
-  isResetLoading.value = false;
 };
 
 const profileDropdown = useTemplateRef('profile-dropdown');
@@ -49,20 +51,6 @@ const closeModal = () => {
   nameChangeModal.value?.close();
   resetName();
 };
-
-// get a person's preferred username
-watchEffect(async () => {
-  if (!isLoggedIn.value) return;
-
-  try {
-    const data = await $fetch('/api/username');
-
-    userName.value = data?.userName ?? '';
-    isNameChanged.value = data?.isNameChanged ?? false;
-  } catch {
-    toast.error('error'); // TODO: better error (or no error at all)
-  }
-});
 
 const loginText = computed(() => (isLoggedIn.value ? 'Logout' : 'Login'));
 
@@ -127,8 +115,8 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
       <article>
         <header>
           <form
-            id="closeNameChange"
             method="dialog"
+            id="closeNameChange"
             @submit="resetName"
           >
             <button
@@ -148,11 +136,13 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
             <span>Neuer Name:</span>
             <input
               v-model="newName"
+              class="name-change-input"
               form="submitNameChange"
               type="text"
               autofocus
             />
           </label>
+          <p class="reset-hint">Zum Zurücksetzen das Feld leer lassen</p>
         </form>
 
         <div class="buttons">
@@ -167,13 +157,6 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
             form="closeNameChange"
           >
             Abbrechen
-          </button>
-          <button
-            :aria-busy="isResetLoading"
-            class="secondary"
-            @click="sendResetName"
-          >
-            Zurücksetzen
           </button>
         </div>
       </article>
@@ -211,6 +194,14 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
   .username {
     border-block-end: 1px solid var(--pico-secondary-border);
   }
+}
+
+.name-change-input {
+  margin-block-end: 0;
+}
+
+.reset-hint {
+  font-size: smaller;
 }
 
 .buttons {
