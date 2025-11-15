@@ -459,7 +459,7 @@ export async function changeUserName(newName: string | null, userId: string) {
     .update(users)
     .set({ customName: newName, changedAt: Math.floor(Date.now() / 1000) })
     .where(eq(users.userId, userId))
-    .returning({ customName: users.customName, userName: users.userName });
+    .returning({ customName: users.customName, userName: users.userName, changedAt: users.changedAt });
   return result.at(0);
 }
 

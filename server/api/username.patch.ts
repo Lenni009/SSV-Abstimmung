@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { changeUserName, getUserNameData } from '../db';
 import { errors } from '../variables/errors';
+import { getUserNameReturnObj } from '../utils/userName';
+import type { NameData } from '../types/name';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
@@ -12,10 +14,10 @@ export default defineEventHandler(async (event) => {
   const nameData = await getUserNameData(userId);
   if (!nameData) throw errors['Not Found'];
 
-  const newNameData = await changeUserName(nameData.userName === newName || !newName ? null : newName, userId);
+  const nameToEnterInDb = nameData.userName === newName || !newName ? null : newName;
+  const newNameData: NameData | undefined = await changeUserName(nameToEnterInDb, userId);
   if (!newNameData) throw errors['Not Found'];
 
-  const { userName, customName } = newNameData;
-
-  return { userName: customName ?? userName, isNameChanged: Boolean(customName) && userName !== customName };
+  const userObj = getUserNameReturnObj(newNameData, userId);
+  return userObj;
 });
