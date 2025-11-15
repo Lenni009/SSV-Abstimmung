@@ -7,14 +7,14 @@ import PersonVote from '@/components/vote/PersonVote.vue';
 import NormalVote from '@/components/vote/NormalVote.vue';
 
 definePageMeta({
-  middleware: ['auth-protected', 'voter-protected'],
+  middleware: ['auth-protected', 'goto-watch-after-vote', 'block-after-end', 'only-entitled-users'],
 });
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
 
-const { data: voteData, isEntitled, refresh: refreshVoteMeta } = await getVoteData(voteId.value);
+const { data: voteData, refresh: refreshVoteMeta } = await getVoteData(voteId.value);
 const { data: blockStatus, refresh: refreshBlockStatus } = await getBlockStatus(voteId.value);
 const isBlocked = computed(() => blockStatus.value?.isBlocked ?? false);
 
@@ -43,14 +43,6 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
     if (data === webSocketMessages.block) refreshBlockStatus();
   },
-});
-
-watchEffect(async () => {
-  if (voteData.value?.isClosed) {
-    await goToResults();
-  } else if (voteData.value?.hasStarted && !isEntitled.value) {
-    await goToWatch();
-  }
 });
 
 async function goToWatch() {

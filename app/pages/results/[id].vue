@@ -15,6 +15,10 @@ import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
+definePageMeta({
+  middleware: ['block-before-end'],
+});
+
 const { voteId } = useVoteId();
 const notFound = ref(false);
 const isLoading = ref(true);

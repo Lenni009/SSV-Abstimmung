@@ -8,6 +8,10 @@ import { errorMessages } from '@/variables/toastMessages';
 import VoteSharing from '@/components/shared/VoteSharing.vue';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
+definePageMeta({
+  middleware: ['block-after-end'],
+});
+
 const toast = useToast();
 
 const customLinkModal = useTemplateRef('custom-link-modal');
