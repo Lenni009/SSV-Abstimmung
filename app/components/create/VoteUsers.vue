@@ -21,9 +21,7 @@ const props = defineProps<{
   connectedUsers: UserObj[];
 }>();
 
-const emit = defineEmits<{
-  block: [UserPublicId: string];
-}>();
+const emit = defineEmits(['block']);
 
 const connectedUsersRef = toRef(() => props.connectedUsers);
 const { cloned } = useCloned(connectedUsersRef);
@@ -41,15 +39,15 @@ async function requestBlockStatusChange(user: UserObj) {
     changeBlockStatus(user);
     const isBlocked = await blockUser(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
     changeBlockStatus(user, Boolean(isBlocked));
-    if (isBlocked === !oldBlockStatus) {
-      emit('block', user.userPublicId); // if client and server agree on the correct state, broadcast the change
-    } else {
+    if (isBlocked !== !oldBlockStatus) {
       changeBlockStatus(user, Boolean(isBlocked)); // if in doubt, use server state
       toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
+  } finally {
+    emit('block'); // refresh source list and notify other clients if necessary
   }
 }
 </script>

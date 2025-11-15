@@ -65,16 +65,11 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
+watch(connectedUsers, () => send(webSocketMessages.block));
+
 async function startVote() {
   send(webSocketMessages.start);
   await navigateTo(`/watch/${voteId.value}`, { replace: true });
-}
-
-function block(userPublicId: string) {
-  const userObj = connectedUsers.value?.find((item) => item.userPublicId === userPublicId);
-  if (!userObj) return;
-  userObj.isBlocked = !userObj.isBlocked;
-  send(webSocketMessages.block);
 }
 </script>
 
@@ -93,7 +88,7 @@ function block(userPublicId: string) {
         <VoteUsers
           :connected-users="mappedConnectedUsers"
           :is-join-enabled="voteMeta.isJoinEnabled"
-          @block="block"
+          @block="refreshUsers"
         />
       </div>
 
