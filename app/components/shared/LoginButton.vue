@@ -58,6 +58,7 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
 </script>
 
 <template>
+  <!-- this must be an a tag and not a NuxtLink. NuxtLink throws 404 -->
   <a
     v-if="!isLoggedIn"
     class="outline login-button"
