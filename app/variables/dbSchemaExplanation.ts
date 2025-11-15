@@ -259,7 +259,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       {
         name: 'userId',
         type: 'Wort',
-        description: 'ID der Person, für die die Abstimmung nicht mehr angezeigt werden soll',
+        description: 'userId der Person, für die die Abstimmung nicht mehr angezeigt werden soll',
       },
       {
         name: 'voteId',
