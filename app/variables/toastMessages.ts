@@ -22,6 +22,7 @@ export const errorMessages = {
   userNameMappingFailed: 'Namenszuordnung konnte nicht geladen werden',
   freezeFailed: 'Umschalten fehlgeschlagen',
   nameUpdateFailed: 'Name konnte nicht geändert werden',
+  nameLoadFailed: 'Name konnte nicht geladen werden',
 };
 
 export const infoMessages = {
