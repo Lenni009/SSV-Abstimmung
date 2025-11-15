@@ -7,14 +7,16 @@ defineProps<{
 </script>
 
 <template>
-  <component
-    :class="{ 'name-changed': isNameChanged }"
-    :is="is ?? 'span'"
-    :title="isNameChanged ? 'Name geändert' : undefined"
-    dir="ltr"
-  >
-    {{ userName }}
-  </component>
+  <ClientOnly>
+    <component
+      :class="{ 'name-changed': isNameChanged }"
+      :is="is ?? 'span'"
+      :title="isNameChanged ? 'Name geändert' : undefined"
+      dir="ltr"
+    >
+      {{ userName }}
+    </component>
+  </ClientOnly>
 </template>
 
 <style scoped>
