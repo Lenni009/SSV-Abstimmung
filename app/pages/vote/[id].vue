@@ -20,7 +20,7 @@ type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
 
-const { data: voteData, refresh: refreshVoteMeta } = await getVoteData(voteId.value);
+const { data: voteData, refresh: refreshVoteData } = await getVoteData(voteId.value);
 const { data: blockStatus, refresh: refreshBlockStatus } = await getBlockStatus(voteId.value);
 const isBlocked = computed(() => blockStatus.value?.isBlocked ?? false);
 
@@ -41,12 +41,13 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
+    if (voteData.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
     await connectToVote(voteId.value);
     refreshBlockStatus();
     send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteData();
     if (data === webSocketMessages.block) refreshBlockStatus();
   },
 });
