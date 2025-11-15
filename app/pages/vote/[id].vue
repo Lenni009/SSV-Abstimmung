@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { connectToVote, getBlockStatus, getVoteData } from '@/utils/api';
+import { connectToVote, getBlockStatus, getVoteData, getVoteMeta } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
@@ -19,6 +19,15 @@ definePageMeta({
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
+
+/*
+You may ask yourself: what the fuck is this doing here?!
+You're absolutely right asking this.
+The fucking middleware doesn't use the proper data if this isn't fetched in the component.
+Probably some caching issue, or something regarding useFetch running on the server.
+Anyway, we have it here. Doesn't do anything on initial site render I guess, but we can trigger it manually later.
+*/
+const { refresh: refreshMeta } = await getVoteMeta(voteId.value);
 
 const { data: voteData, refresh: refreshVoteData } = await getVoteData(voteId.value);
 const { data: blockStatus, refresh: refreshBlockStatus } = await getBlockStatus(voteId.value);
@@ -52,8 +61,13 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
   },
 });
 
-watchEffect(() => {
-  if (voteData.value?.isClosed) goToResults();
+watchEffect(async () => {
+  if (!voteData.value?.isClosed) return;
+
+  // this is seriously the most bullshit I have ever seen.
+  // I have to manually call this API endpoint in the component before the navigation, because otherwise the middleware doesn't properly re-fetch it.
+  await refreshMeta();
+  await goToResults();
 });
 
 async function goToWatch() {
