@@ -120,7 +120,7 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         Abstimmungsseite zugreifen.
       </p>
       <p>
-        Die Abstimmungsseite bekommt alle Abstimmungsrelevanten Daten vom Server, z. B. ob es eine Personenwahl ist, und
+        Die Abstimmungsseite bekommt alle Abstimmungsrelevanten Daten vom Server, z. B. ob es eine Personenwahl ist und
         wer die kandidierenden Personen sind.
       </p>
       <p>
@@ -137,8 +137,8 @@ import TransparencySection from '../components/info/TransparencySection.vue';
       <h4>Beenden der Abstimmung</h4>
       <p>
         Sobald alle stimmberechtigten Personen abgestimmt haben, wird durch den erstellenden Client automatisch die
-        Schließung der Abstimmung vom Server angefragt. Die Abstimmung auch während der Abstimmung durch die erstellende
-        Person geschlossen werden.
+        Schließung der Abstimmung vom Server angefragt. Die Abstimmung kann auch während der Abstimmung durch die
+        erstellende Person geschlossen werden.
       </p>
       <p>
         Im Falle einer manuellen Schließung werden die Stimmen aller stimmberechtigten Personen, die nicht abgestimmt
@@ -172,7 +172,7 @@ import TransparencySection from '../components/info/TransparencySection.vue';
       </ul>
       <p>In den Abstimmungsergebnissen sind folgende Daten gelistet:</p>
       <ul>
-        <li>Namen der stimmberechtigten Personen</li>
+        <li>IDs der stimmberechtigten Personen</li>
         <li>Anzahl der Stimmen für jede Option / jede kandidierende Person</li>
         <li>Anzahl an Personen, die nicht abgestimmt haben, falls die Abstimmung vorzeitig beendet wurde</li>
         <li>Wenn die Abstimmung nicht geheim war: Welche Person wie gestimmt hat</li>
@@ -261,27 +261,18 @@ import TransparencySection from '../components/info/TransparencySection.vue';
         die Abstimmungs-App. (OAuth)
       </p>
       <p>
-        Die App bekommt nach erfolgreicher Anmeldung einen Schlüssel mit bestimmten Daten der Person, wie Name,
+        Der Server bekommt nach erfolgreicher Anmeldung einen Schlüssel mit bestimmten Daten der Person, wie Name,
         Nutzername und E-Mail.
-      </p>
-      <p>
-        Dieser Schlüssel wird nur auf dem Client gespeichert, nicht auf dem Server der App. Bei jeder Anfrage an den
-        Server wird dieser Schlüssel mitgeschickt und authentifiziert den Client.
       </p>
       <p>
         Der Schlüssel ist durch den HTWK Server signiert. Diese Signatur kann zwar von jeder anderen Person verifiziert,
         allerdings nicht nachgemacht werden. Dadurch ist die Sicherheit des Schlüssels gewährleistet.
       </p>
       <p>
-        Der Schlüssel ist nur für 5 Minuten gültig. Danach kann er nicht mehr verwendet werden. Es gibt noch einen
-        zweiten Schlüssel, der 30 Minuten lang gültig ist, aber nur zur Erstellung eines neuen 5-Minuten-Schlüssels
-        genutzt werden kann.
+        Der Server speichert nur Name und E-Mail. Mit diesen Daten wird eine neue Session auf dem Server erstellt, die
+        innerhalb der App zur Authentifizierung verwendet wird. Auf diese Session können sowohl Client als auch Server
+        zugreifen.
       </p>
-      <p>
-        Bei aktiver Nutzung erneuert die App automatisch den Schlüssel kurz vor Ablauf der 5 Minuten und deaktiviert die
-        alten Schlüssel, sodass sie nicht mehr genutzt werden können.
-      </p>
-      <p>Beim Ausloggen wird der aktuelle Schlüssel deaktiviert.</p>
       <p>
         Um Personen innerhalb der App eindeutig zu identifizieren, wird die E-Mail Adresse mit dem SHA-256 Algorithmus
         gehasht und als base64 Zeichenkette (z. B. "mmhc1cXL1Bbxv1aCCSnvX/ex2TmtutXcWT94TFNTYgg=") in der Datenbank
