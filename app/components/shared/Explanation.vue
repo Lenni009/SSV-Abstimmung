@@ -3,6 +3,8 @@ defineProps<{
   title: string;
 }>();
 
+const id = useId();
+
 const explanationDialog = useTemplateRef('explanation-dialog');
 
 const open = () => explanationDialog.value?.showModal();
@@ -26,8 +28,8 @@ const close = () => explanationDialog.value?.close();
     <article>
       <header>
         <form
+          :id
           method="dialog"
-          id="explanationClose"
         >
           <button
             aria-label="Schließen"
@@ -42,7 +44,7 @@ const close = () => explanationDialog.value?.close();
         <slot></slot>
       </div>
       <footer class="explanation-footer">
-        <button form="explanationClose">Schließen</button>
+        <button :form="id">Schließen</button>
       </footer>
     </article>
   </dialog>
