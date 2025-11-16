@@ -50,7 +50,7 @@ spec:
             - name: NUXT_SESSION_PASSWORD
               value: {{ .Values.service.env.appAuthSecret }}
 
-          imagePullPolicy: {{ .Values.service.image.pullPolicy }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: service
               containerPort: {{ .Values.service.service.targetPort }}
