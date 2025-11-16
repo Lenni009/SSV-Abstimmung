@@ -1,11 +1,9 @@
 # using a node container because bun is broken (see .gitlab-ci.yml and https://github.com/oven-sh/bun/issues/18661)
 FROM docker.io/node:lts-alpine AS build
 WORKDIR /app
-RUN npm i -g bun --ignore-scripts
-COPY package.json ./
-COPY bun.lock ./
-RUN bun install --frozen-lockfile --production
+RUN npm i -g bun
 COPY . ./
+RUN bun install --frozen-lockfile --production
 RUN bun run build
 
 # production stage
