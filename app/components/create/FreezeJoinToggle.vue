@@ -37,6 +37,7 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
     <span>Beitritt aktiviert</span>
     <input
       v-model="isJoinEnabled"
+      :aria-checked="isJoinEnabled"
       class="outline"
       role="switch"
       type="checkbox"

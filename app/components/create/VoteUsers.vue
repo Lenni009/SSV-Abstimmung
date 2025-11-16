@@ -46,9 +46,9 @@ async function requestBlockStatusChange(user: UserObj) {
   } catch (e) {
     changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
-  } finally {
-    emit('block'); // refresh source list and notify other clients if necessary
   }
+
+  emit('block'); // refresh source list and notify other clients if necessary
 }
 </script>
 

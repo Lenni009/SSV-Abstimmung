@@ -1,10 +1,9 @@
 import type { VoteCreationRequest, VoteSubmission, VoteDataResponse } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
-import type { UserPublicId } from '#shared/types/user';
+import type { UserPublicId, UserObj } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
-import type { UserObj } from '#shared/types/user';
 
 const toast = useToast();
 
@@ -87,9 +86,8 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
   } catch {
     result = false;
     toast.error(errorMessages.voteFailed);
-  } finally {
-    return result;
   }
+  return result;
 }
 
 export async function getUserVoteData(voteId: number, immediate?: boolean) {
