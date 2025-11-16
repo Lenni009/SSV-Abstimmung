@@ -1,6 +1,6 @@
 # List Generation Utils
 
-Here are utilities to generate the data for `/src/api/variables/entitledToVote.ts` and `/src/api/variables/nameOverrides.ts`.
+Here are utilities to generate the data for `/server/variables/entitledToVote.ts` and `/server/variables/nameOverrides.ts`.
 
 ## Prerequisites
 

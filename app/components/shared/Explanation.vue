@@ -1,0 +1,69 @@
+<script setup lang="ts">
+defineProps<{
+  title: string;
+}>();
+
+const id = useId();
+
+const explanationDialog = useTemplateRef('explanation-dialog');
+
+const open = () => explanationDialog.value?.showModal();
+const close = () => explanationDialog.value?.close();
+</script>
+
+<template>
+  <button
+    class="explanation-button"
+    @click="open"
+  >
+    <span data-tooltip="Erklärung">
+      <Icon name="zondicons:question" />
+    </span>
+  </button>
+
+  <dialog
+    ref="explanation-dialog"
+    @click.self="close"
+  >
+    <article>
+      <header>
+        <form
+          :id
+          method="dialog"
+        >
+          <button
+            aria-label="Schließen"
+            class="close"
+          ></button>
+        </form>
+        <p class="text-bold">
+          {{ title }}
+        </p>
+      </header>
+      <div>
+        <slot></slot>
+      </div>
+      <footer class="explanation-footer">
+        <button :form="id">Schließen</button>
+      </footer>
+    </article>
+  </dialog>
+</template>
+
+<style scoped>
+.explanation-button {
+  all: unset;
+  cursor: pointer;
+
+  [data-tooltip] {
+    border: none;
+    cursor: unset;
+    display: flex;
+    padding-block-start: 3px;
+  }
+}
+
+.explanation-footer {
+  text-align: unset;
+}
+</style>

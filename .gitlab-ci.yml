@@ -13,14 +13,14 @@ sonarqube-check:
       - ''
 
   variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+    SONAR_USER_HOME: '${CI_PROJECT_DIR}/.sonar' # Defines the location of the analysis task cache
+    GIT_DEPTH: '0' # Tells git to fetch all the branches of the project, required by the analysis task
 
   cache:
     policy: pull-push
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    key: 'sonar-cache-$CI_COMMIT_REF_SLUG'
     paths:
-      - "${SONAR_USER_HOME}/cache"
+      - '${SONAR_USER_HOME}/cache'
       - sonar-scanner/
 
   script:
@@ -34,28 +34,20 @@ run-tests:
   image: node:lts-alpine
   stage: test
   script:
-    - npm install --omit=dev
-    - npm run test-ci
+    - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
+    - bun install --frozen-lockfile --production
+    - bun run test-ci
   only:
     - merge_requests
     - main
 
-test-build-front:
-  image: oven/bun:alpine
+test-build:
+  image: node:lts-alpine
   stage: test
   script:
+    - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
     - bun install --frozen-lockfile --production
-    - bun run build-front
-  only:
-    - merge_requests
-    - main
-
-test-build-back:
-  image: oven/bun:alpine
-  stage: test
-  script:
-    - bun install --frozen-lockfile --production
-    - bun run build-back
+    - bun run build
   only:
     - merge_requests
     - main

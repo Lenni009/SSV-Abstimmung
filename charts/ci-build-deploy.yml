@@ -20,27 +20,15 @@
       dotenv: build.env
     expire_in: 1 hour
 
-build-backend-image:
+build-server-image:
   extends: .build-image
   variables:
-    BUILD_TARGET: "prod"
-    BUILD_PATH: "./"
-    DOCKERFILE: "./src/api/Dockerfile"
-    IMAGE_TAG: "$CI_REGISTRY_IMAGE/backend:latest"
+    BUILD_TARGET: 'prod'
+    BUILD_PATH: './'
+    DOCKERFILE: './Dockerfile'
+    IMAGE_TAG: '$CI_REGISTRY_IMAGE/backend:latest'
   after_script:
     - echo "BACKEND_IMAGE=$IMAGE_TAG" >> build.env
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-
-build-frontend-image:
-  extends: .build-image
-  variables:
-    BUILD_TARGET: "prod"
-    BUILD_PATH: "./"
-    DOCKERFILE: "./src/frontend/Dockerfile"
-    IMAGE_TAG: "$CI_REGISTRY_IMAGE/frontend:latest"
-  after_script:
-    - echo "FRONTEND_IMAGE=$IMAGE_TAG" >> build.env
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
@@ -48,7 +36,7 @@ package-helm-chart:
   stage: package
   image:
     name: alpine/helm:3
-    entrypoint: [""]
+    entrypoint: ['']
   variables:
     CHARTS_DIR: $CI_PROJECT_DIR/charts
     VALUES_FILE: $CI_PROJECT_DIR/charts/values.yaml
@@ -66,13 +54,14 @@ package-helm-chart:
     - yq e -i '(.backend.image.name) = env(BACKEND_IMAGE)' $VALUES_FILE
     - yq e -i '(.frontend.image.name) = env(FRONTEND_IMAGE)' $VALUES_FILE
     - yq e -i '(.frontend.host) = env(PROJECT_URL_PROD)' $VALUES_FILE
-    - yq e -i '(.backend.env.oidcClientSecret) = env(OIDC_CLIENT_SECRET)' $VALUES_FILE
+    - yq e -i '(.backend.env.oidcClientSecret) = env(NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET)' $VALUES_FILE
+    - yq e -i '(.backend.env.nuxtSessionPassword) = env(NUXT_SESSION_PASSWORD)' $VALUES_FILE
     - yq e -i 'explode(.)' "$VALUES_FILE"
     - helm dependency update $CHARTS_DIR
     - helm package $CHARTS_DIR --destination ./
   artifacts:
     paths:
-      - "*.tgz"
+      - '*.tgz'
     reports:
       dotenv: package.env
     expire_in: 1 hour

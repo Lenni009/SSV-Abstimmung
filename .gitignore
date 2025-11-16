@@ -30,5 +30,10 @@ coverage
 *.db
 *.exe
 
+.nuxt
+.output
+
 utils/*.txt
 utils/*.json
+
+.fuse*

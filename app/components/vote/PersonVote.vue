@@ -1,0 +1,109 @@
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue';
+import type { PersonVoteSubmission } from '#shared/types/vote';
+import { amountOfValidVotes } from '#shared/variables/vote';
+import SubmitButton from './SubmitButton.vue';
+import Explanation from '../shared/Explanation.vue';
+import ExplanationHeader from '../shared/ExplanationHeader.vue';
+import { randomiseArray } from '@/utils/randomiseArray';
+import VoteHeader from './VoteHeader.vue';
+
+const props = defineProps<{
+  title: string;
+  description: string;
+  candidates: string[];
+}>();
+
+const emit = defineEmits(['submit']);
+
+const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
+
+const boxes = ref<string[]>([]);
+
+const disableBoxes = computed(() => boxes.value.length >= amountOfValidVotes);
+
+const voteData = computed(() => {
+  const nullArray = Array.from({ length: amountOfValidVotes }, () => null);
+  const validVotes = [...boxes.value.map((item) => item.split('-').slice(0, -1).join('-')), ...nullArray].slice(
+    0,
+    amountOfValidVotes
+  );
+  return validVotes;
+});
+const voteSubmission: PersonVoteSubmission = reactive({
+  voteType: 'person',
+  votes: voteData,
+});
+</script>
+
+<template>
+  <article>
+    <ExplanationHeader>
+      <h2>Abstimmung</h2>
+      <Explanation title="Personenwahl">
+        <p>Bei einer Personenwahl hast du {{ amountOfValidVotes }} Stimmen.</p>
+        <p>
+          Diese Stimmen kannst du auf eine oder mehrere Person verteilen. Du kannst auch mehrere Stimmen an eine Person
+          geben.
+        </p>
+        <p>Du kannst auch weniger als 3 Stimmen abgeben.</p>
+        <p>
+          Wenn nur eine Person zur Wahl steht, muss sie über die Hälfte der erreichbaren Stimmen bekommen um gewählt zu
+          sein.
+        </p>
+        <p>Wenn mehrere Personen zur Wahl stehen, gewinnt die Person mit den meisten Stimmen.</p>
+      </Explanation>
+    </ExplanationHeader>
+    <p>
+      Du hast insgesamt <span class="text-bold">{{ amountOfValidVotes }}</span> Stimmen.
+    </p>
+    <article>
+      <VoteHeader
+        :description
+        :title
+      />
+      <div class="ballot">
+        <div
+          v-for="candidate in shuffledCandidates"
+          class="person-vote-section"
+        >
+          <div>{{ candidate }}</div>
+          <div class="vote-boxes">
+            <input
+              v-for="n in amountOfValidVotes"
+              v-model="boxes"
+              :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
+              :value="`${candidate}-${n}`"
+              type="checkbox"
+            />
+          </div>
+        </div>
+      </div>
+    </article>
+    <SubmitButton
+      :vote-submission
+      @submit="emit('submit')"
+    />
+  </article>
+</template>
+
+<style scoped>
+.ballot {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .person-vote-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: end;
+
+    .vote-boxes {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  }
+}
+</style>

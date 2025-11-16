@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ssv-abstimmung.name" . }}-service
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
+    component: service
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.annotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "ssv-abstimmung.labels" . | nindent 8 }}
+        component: service
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: {{ .Chart.Name }}-service
+          image: "{{ .Values.service.image.name }}"
+          env:
+            - name: DB_MIGRATIONS_FOLDER
+              value: {{ .Values.service.env.dbMigrationsFolder }}
+            - name: DB_FILE_NAME
+              value: {{ .Values.service.env.dbFileName }}
+            - name: AUTH_CLIENT_ID
+              value: {{ .Values.service.env.authClientId }}
+            - name: NUXT_OAUTH_KEYCLOAK_REALM
+              value: {{ .Values.service.env.authRealm }}
+            - name: NUXT_OAUTH_KEYCLOAK_REDIRECT_URL
+              value: {{ .Values.service.env.authRedirectUrl }}
+            - name: NUXT_OAUTH_KEYCLOAK_SERVER_URL
+              value: {{ .Values.service.env.authServerUrl }}
+            - name: NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET
+              value: {{ .Values.service.env.oidcClientSecret }}
+            - name: NUXT_SESSION_PASSWORD
+              value: {{ .Values.service.env.appAuthSecret }}
+
+          imagePullPolicy: {{ .Values.service.image.pullPolicy }}
+          ports:
+            - name: service
+              containerPort: {{ .Values.service.service.targetPort }}
+              protocol: TCP
+          volumeMounts:
+            {{- if .Values.persistence.enabled }}
+            - name: {{ include "ssv-abstimmung.name" . }}-storage
+              mountPath: /db
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        - name: {{ include "ssv-abstimmung.name" . }}-storage
+          persistentVolumeClaim:
+            claimName: {{ include "ssv-abstimmung.name" . }}-storage
+        {{- end }}

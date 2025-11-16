@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { voteOptions } from '#shared/variables/voteOptions';
+import type { LooseNormalVoteSubmission } from '#shared/types/vote';
+import type { ValueOf } from '#shared/types/utility';
+import SubmitButton from './SubmitButton.vue';
+import VoteHeader from './VoteHeader.vue';
+
+defineProps<{
+  title: string;
+  description: string;
+}>();
+
+const emit = defineEmits(['submit']);
+
+const selectedOption = ref<ValueOf<typeof voteOptions>>();
+
+const voteSubmission: LooseNormalVoteSubmission = reactive({
+  voteType: 'normal',
+  vote: selectedOption,
+});
+</script>
+
+<template>
+  <article>
+    <h2>Abstimmung</h2>
+    <VoteHeader
+      :description
+      :title
+    />
+    <div class="vote-wrapper">
+      <label
+        v-for="option in voteOptions"
+        :key="option"
+        class="option-wrapper"
+      >
+        <span>{{ option }}</span>
+        <input
+          v-model="selectedOption"
+          :value="option"
+          class="m-0"
+          name="vote"
+          type="radio"
+        />
+      </label>
+    </div>
+    <SubmitButton
+      :disabled="!selectedOption"
+      :vote-submission
+      @submit="emit('submit')"
+    />
+  </article>
+</template>
+
+<style scoped>
+.vote-wrapper {
+  display: flex;
+  gap: 1rem 3rem;
+  margin-block-end: 1rem;
+
+  .option-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+</style>

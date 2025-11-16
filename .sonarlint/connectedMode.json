@@ -1,4 +1,4 @@
 {
-    "sonarQubeUri": "https://sqube.fsr.imn.htwk-leipzig.de",
-    "projectKey": "SSV-Abstimmung"
+  "sonarQubeUri": "https://sqube.fsr.imn.htwk-leipzig.de",
+  "projectKey": "SSV-Abstimmung"
 }

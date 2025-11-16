@@ -26,11 +26,13 @@ This is done by not storing any user identifier next to the vote itself.
 
 On normal votes, each cast vote has a personal identifier next to it. Secret votes do not have that and therefore cannot be traced back to a person. There also aren't any server logs that could be used to map a vote to a person.
 
-It is still tracked that someone *has* voted, but it is not tracked *for what* that person voted.
+It is still tracked that someone _has_ voted, but it is not tracked _for what_ that person voted.
 
 You can read more about the topic here: https://vote.fsr.imn.htwk-leipzig.de/transparency
 
 ## Architecture
+
+The app is written with the Nuxt metaframework.
 
 ### Frontend
 
@@ -40,7 +42,7 @@ The frontend is written with Vue.js and TypeScript.
 
 The backend is written in TypeScript with the Bun runtime.
 
-The data is stored in a SQLite database managed by Drizzle-ORM. The web server is created with Elysia.
+The data is stored in a SQLite database managed by Drizzle-ORM. The web server is handled by Nuxt which uses Nitro which internally uses h3.
 
 ## Project Setup
 
