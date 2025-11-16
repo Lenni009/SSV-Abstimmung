@@ -41,9 +41,10 @@ run-tests:
     - main
 
 test-build:
-  image: oven/bun:alpine
+  image: node:lts-alpine
   stage: test
   script:
+    - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
     - bun install --frozen-lockfile --production
     - bun run build
   only:
