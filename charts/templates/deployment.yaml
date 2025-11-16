@@ -53,7 +53,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: service
-              containerPort: {{ .Values.service.service.targetPort }}
+              containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
           volumeMounts:
             {{- if .Values.persistence.enabled }}
