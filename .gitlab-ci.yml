@@ -1,9 +1,6 @@
 stages:
   - sonarqube-check
   - test
-  - build
-  - package
-  - deploy
 
 sonarqube-check:
   stage: sonarqube-check
