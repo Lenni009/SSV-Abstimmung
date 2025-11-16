@@ -31,9 +31,10 @@ sonarqube-check:
     - main
 
 run-tests:
-  image: oven/bun:alpine
+  image: node:lts-alpine
   stage: test
   script:
+    - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
     - bun install --frozen-lockfile --production
     - bun run test-ci
   only:
