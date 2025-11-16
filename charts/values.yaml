@@ -6,7 +6,7 @@ replicaCount: 2
 image:
   repository: 'PLACEHOLDER'
   pullPolicy: Always
-  tag: latest
+  tag: 'latest'
 
 service:
   type: ClusterIP
