@@ -1,3 +1,9 @@
+<script setup lang="ts">
+definePageMeta({
+  isInfoPage: true,
+});
+</script>
+
 <template>
   <main>
     <h2>Datenschutzerklärung</h2>

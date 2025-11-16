@@ -1,5 +1,9 @@
 <script setup lang="ts">
 const isDark = useDark();
+
+definePageMeta({
+  isInfoPage: true,
+});
 </script>
 
 <template>
