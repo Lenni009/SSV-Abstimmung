@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ssv-abstimmung.name" . }}-service
+  name: {{ include "ssv-abstimmung.name" . }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
@@ -30,7 +30,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
       containers:
-        - name: {{ .Chart.Name }}-service
+        - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
