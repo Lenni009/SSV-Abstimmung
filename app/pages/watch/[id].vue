@@ -33,8 +33,8 @@ const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
 const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 
 const { data: voteMeta, refresh: refreshVoteMeta } = await getVoteMeta(voteId.value);
-const voteHasStarted = computed<boolean>((prev) => (prev || voteMeta.value?.hasStarted) ?? false);
-const voteIsClosed = computed<boolean>((prev) => (prev || voteMeta.value?.isClosed) ?? false);
+const voteHasStarted = computed<boolean>(() => voteMeta.value?.hasStarted ?? false);
+const voteIsClosed = computed<boolean>(() => voteMeta.value?.isClosed ?? false);
 
 watchEffect(() => {
   if (isLoggedIn.value) refreshUserVoteData();
