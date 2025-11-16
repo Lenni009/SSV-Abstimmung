@@ -2,7 +2,6 @@ import { getUserNameData } from '../db';
 import type { NameData } from '../types/name';
 import { getUserNameReturnObj } from '../utils/userName';
 import { errors } from '../variables/errors';
-import { nameOverrides } from '../variables/nameOverrides';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

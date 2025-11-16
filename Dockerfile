@@ -1,7 +1,7 @@
 # using a node container because bun is broken (see .gitlab-ci.yml and https://github.com/oven-sh/bun/issues/18661)
 FROM docker.io/node:lts-alpine AS build
 WORKDIR /app
-RUN npm i -g bun
+RUN npm i -g bun --ignore-scripts
 COPY package.json ./
 COPY bun.lock ./
 RUN bun install --frozen-lockfile --production
@@ -15,6 +15,6 @@ FROM docker.io/oven/bun:alpine AS prod
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
 
-RUN bun run /server/index.mjs
-
+USER bun
 EXPOSE 3000
+ENTRYPOINT [ "bun", "run", "/server/index.mjs" ]
