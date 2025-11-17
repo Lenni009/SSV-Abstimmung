@@ -4,14 +4,23 @@ hosts:
 replicaCount: 1
 
 image:
-  repository: 'PLACEHOLDER'
-  pullPolicy: Always
-  tag: 'latest'
+  app:
+    repository: 'PLACEHOLDER'
+    pullPolicy: Always
+    tag: 'latest'
+  drizzle:
+    repository: ghcr.io/drizzle-team/gateway
+    pullPolicy: Always
+    tag: 'latest'
+
+drizzle:
+  type: ClusterIP
+  port: &drizzle_port 4983
 
 service:
   type: ClusterIP
   # service port
-  port: &service_port 80
+  port: &service_port 3000
   # container port
   targetPort: 3000
   env:
@@ -53,3 +62,10 @@ ingress:
                 name: ssv-abstimmung
                 port:
                   number: *service_port
+          - path: /_db
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: drizzle-gateway
+                port:
+                  number: *drizzle_port
