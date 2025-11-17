@@ -37,7 +37,7 @@ spec:
               value: {{ .Values.service.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
               value: {{ .Values.service.env.dbFileName }}
-            - name: AUTH_CLIENT_ID
+            - name: NUXT_OAUTH_KEYCLOAK_CLIENT_ID
               value: {{ .Values.service.env.authClientId }}
             - name: NUXT_OAUTH_KEYCLOAK_REALM
               value: {{ .Values.service.env.authRealm }}
