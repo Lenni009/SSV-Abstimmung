@@ -1,0 +1,13 @@
+services:
+  server:
+    build:
+      dockerfile: ./Dockerfile
+      context: ./
+      target: prod
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./volumes/db:/db
+    environment:
+      - DB_MIGRATIONS_FOLDER=drizzle
+      - DB_FILE_NAME=/db/votes.db
