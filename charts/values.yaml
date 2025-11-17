@@ -1,7 +1,7 @@
 hosts:
   frontend: &frontend_host 'FRONTEND_URL'
 
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: 'PLACEHOLDER'
@@ -11,7 +11,7 @@ image:
 service:
   type: ClusterIP
   # service port
-  port: &service_port 80
+  port: &service_port 3000
   # container port
   targetPort: 3000
   env:
@@ -28,7 +28,7 @@ persistence:
   enabled: true
   accessModes:
     - ReadWriteOnce
-  storageClassName: 'PLACEHOLDER'
+  storageClassName: 'proxmox-csi'
   size: 10Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
