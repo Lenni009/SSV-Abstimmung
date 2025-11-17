@@ -3,7 +3,7 @@ FROM docker.io/node:lts-alpine AS build
 WORKDIR /app
 RUN npm i -g bun
 COPY . ./
-RUN bun install --frozen-lockfile --production
+RUN bun ci
 RUN bun run build
 
 # production stage

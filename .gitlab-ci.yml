@@ -35,7 +35,7 @@ run-tests:
   stage: test
   script:
     - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
-    - bun install --frozen-lockfile --production
+    - bun ci
     - bun run test-ci
   only:
     - merge_requests
@@ -46,7 +46,7 @@ test-build:
   stage: test
   script:
     - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
-    - bun install --frozen-lockfile --production
+    - bun ci
     - bun run build
   only:
     - merge_requests
