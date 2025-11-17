@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "drizzle-gateway.fullname" . }}
+spec:
+  type: {{ .Values.drizzle.type }}
+  ports:
+    - port: {{ .Values.drizzle.port }}
+      targetPort: {{ .Values.drizzle.port }}
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ include "drizzle-gateway.name" . }}
