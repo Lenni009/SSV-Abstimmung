@@ -1,39 +1,36 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "drizzle-gateway.fullname" . }}
-  labels:
-    app: {{ include "drizzle-gateway.name" . }}
+  name: drizzle-gateway
+  namespace: ssv-abstimmung
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ include "drizzle-gateway.name" . }}
+      app: drizzle-gateway
   template:
     metadata:
       labels:
-        app: {{ include "drizzle-gateway.name" . }}
+        app: drizzle-gateway
     spec:
       containers:
         - name: drizzle-gateway
-          image: "{{ .Values.image.drizzle.repository }}:{{ .Values.image.drizzle.tag }}"
-          imagePullPolicy: {{ .Values.image.drizzle.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.drizzle.port }}
+            - containerPort: {{ .Values.service.port }}
           env:
             - name: PORT
               value: {{ .Values.env.PORT | quote }}
           volumeMounts:
-          - name: drizzle-storage
-            persistentVolumeClaim:
-              claimName: drizzle-gateway-pvc
-            {{- if .Values.persistence.enabled }}
-            - name: {{ include "ssv-abstimmung.name" . }}-storage
+            - name: config-storage
+              mountPath: /app
+            - name: external-storage
               mountPath: /db
-            {{- end }}
       volumes:
-        {{- if .Values.persistence.enabled }}
+        - name: config-storage
+          persistentVolumeClaim:
+            claimName: drizzle-gateway-pvc
         - name: {{ include "ssv-abstimmung.name" . }}-storage
           persistentVolumeClaim:
             claimName: {{ include "ssv-abstimmung.name" . }}-storage
-        {{- end }}

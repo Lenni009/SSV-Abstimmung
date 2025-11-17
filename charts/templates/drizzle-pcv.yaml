@@ -1,7 +1,9 @@
+{{- if .Values.persistence.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "drizzle-gateway.fullname" . }}-pvc
+  name: drizzle-gateway-pvc
+  namespace: ssv-abstimmung
 spec:
   accessModes:
     - ReadWriteOnce
@@ -9,3 +11,4 @@ spec:
     requests:
       storage: {{ .Values.persistence.size }}
   storageClassName: {{ .Values.persistence.storageClass | quote }}
+{{- end }}
