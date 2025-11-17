@@ -15,7 +15,7 @@ service:
   # container port
   targetPort: 3000
   env:
-    dbMigrationsFolder: 'drizzle'
+    dbMigrationsFolder: '/drizzle'
     dbFileName: 'file:/db/votes.db'
     authClientId: 'vote'
     authRealm: 'vote'
