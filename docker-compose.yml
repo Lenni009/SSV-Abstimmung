@@ -8,6 +8,13 @@ services:
       - "3000:3000"
     volumes:
       - ./volumes/db:/db
+      - ./drizzle:/drizzle
     environment:
-      - DB_MIGRATIONS_FOLDER=drizzle
-      - DB_FILE_NAME=/db/votes.db
+      - DB_MIGRATIONS_FOLDER=/drizzle
+      - DB_FILE_NAME=file:/db/votes.db
+      - NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET=yourClientSecret
+      - NUXT_SESSION_PASSWORD=your32CharactersJwtSigningSecret
+      - NUXT_OAUTH_KEYCLOAK_CLIENT_ID=htwkalender-dev
+      - NUXT_OAUTH_KEYCLOAK_REALM=htwkalender-dev
+      - NUXT_OAUTH_KEYCLOAK_REDIRECT_URL=http://localhost:5173/callback
+      - NUXT_OAUTH_KEYCLOAK_SERVER_URL=https://keycloak.imn.htwk-leipzig.de
