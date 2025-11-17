@@ -48,7 +48,7 @@ spec:
             - name: NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET
               value: {{ .Values.service.env.oidcClientSecret }}
             - name: NUXT_SESSION_PASSWORD
-              value: {{ .Values.service.env.appAuthSecret }}
+              value: {{ .Values.service.env.nuxtSessionPassword }}
 
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
