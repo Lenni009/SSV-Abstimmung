@@ -1,7 +1,7 @@
 hosts:
   frontend: &frontend_host 'FRONTEND_URL'
 
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: 'PLACEHOLDER'
