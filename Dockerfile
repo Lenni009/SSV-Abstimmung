@@ -12,7 +12,6 @@ FROM docker.io/oven/bun:alpine AS prod
 # copy build files from build container
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
-COPY drizzle.config.ts /drizzle.config.ts
 RUN bun install
 
 USER bun
