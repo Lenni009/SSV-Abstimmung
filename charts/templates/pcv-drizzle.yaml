@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ .Values.drizzle.name }}-storage
+  name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
   namespace: {{ .Release.Namespace }}
 spec:
   {{- with .Values.drizzle.persistence.accessModes }}

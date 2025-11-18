@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ssv-abstimmung.name" . }}
+  name: {{ include "ssv-abstimmung.name" . }}-app
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-    component: service
+    component: app
   {{- with .Values.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -23,14 +23,14 @@ spec:
       {{- end }}
       labels:
         {{- include "ssv-abstimmung.labels" . | nindent 8 }}
-        component: service
+        component: app
     spec:
       securityContext:
         fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
       containers:
-        - name: {{ .Chart.Name }}
+        - name: {{ .Chart.Name }}-app
           image: "{{ .Values.image.app.repository }}:{{ .Values.image.app.tag | default .Chart.AppVersion }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
