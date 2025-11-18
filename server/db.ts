@@ -8,7 +8,7 @@ import { dayInMs } from '#shared/variables/time';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 
-export const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', schema });
+export const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {
