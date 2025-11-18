@@ -5,13 +5,10 @@ import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, i
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#shared/variables/time';
-import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 
-const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
-
-migrate(db, { migrationsFolder: process.env.DB_MIGRATIONS_FOLDER ?? '' });
+export const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {

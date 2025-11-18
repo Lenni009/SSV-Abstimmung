@@ -11,7 +11,7 @@ CREATE TABLE `__new_normal_votes` (
 	FOREIGN KEY (`vote_id`) REFERENCES `vote_data`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-INSERT INTO `__new_normal_votes`("id", "user_name", "vote_id", "agree", "disagree", "abstain") SELECT "id", "user_name", "vote_id", "agree", "disagree", "abstain" FROM `normal_votes`;--> statement-breakpoint
+INSERT INTO `__new_normal_votes`("id", "user_name", "vote_id", "agree", "disagree", "abstain") SELECT "id", "user_id", "vote_id", "agree", "disagree", "abstain" FROM `normal_votes`;--> statement-breakpoint
 DROP TABLE `normal_votes`;--> statement-breakpoint
 ALTER TABLE `__new_normal_votes` RENAME TO `normal_votes`;--> statement-breakpoint
 PRAGMA foreign_keys=ON;--> statement-breakpoint
@@ -30,7 +30,7 @@ CREATE TABLE `__new_person_votes` (
 	FOREIGN KEY (`vote2`) REFERENCES `vote_candidates`(`candidate`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-INSERT INTO `__new_person_votes`("id", "user_name", "vote_id", "vote0", "vote1", "vote2") SELECT "id", "user_name", "vote_id", "vote0", "vote1", "vote2" FROM `person_votes`;--> statement-breakpoint
+INSERT INTO `__new_person_votes`("id", "user_name", "vote_id", "vote0", "vote1", "vote2") SELECT "id", "user_id", "vote_id", "vote0", "vote1", "vote2" FROM `person_votes`;--> statement-breakpoint
 DROP TABLE `person_votes`;--> statement-breakpoint
 ALTER TABLE `__new_person_votes` RENAME TO `person_votes`;--> statement-breakpoint
 CREATE UNIQUE INDEX `person_votes_userName_voteId_unique` ON `person_votes` (`user_name`,`vote_id`);--> statement-breakpoint
@@ -46,7 +46,7 @@ CREATE TABLE `__new_user_votes` (
 	FOREIGN KEY (`vote_id`) REFERENCES `vote_data`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-INSERT INTO `__new_user_votes`("id", "user_name", "vote_id", "is_connected", "is_entitled", "has_voted", "is_blocked") SELECT "id", "user_name", "vote_id", "is_connected", "is_entitled", "has_voted", "is_blocked" FROM `user_votes`;--> statement-breakpoint
+INSERT INTO `__new_user_votes`("id", "user_name", "vote_id", "is_connected", "is_entitled", "has_voted", "is_blocked") SELECT "id", "user_id", "vote_id", "is_connected", "is_entitled", "has_voted", "is_blocked" FROM `user_votes`;--> statement-breakpoint
 DROP TABLE `user_votes`;--> statement-breakpoint
 ALTER TABLE `__new_user_votes` RENAME TO `user_votes`;--> statement-breakpoint
 CREATE UNIQUE INDEX `user_votes_userName_voteId_unique` ON `user_votes` (`user_name`,`vote_id`);--> statement-breakpoint
