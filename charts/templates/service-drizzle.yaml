@@ -1,12 +1,16 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: drizzle-gateway
-  namespace: ssv-abstimmung
+  name: {{ .Values.drizzle.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
 spec:
-  type: {{ .Values.service.type }}
+  type: {{ .Values.drizzle.type }}
   ports:
-    - port: {{ .Values.service.port }}
-      targetPort: {{ .Values.service.port }}
+    - port: {{ .Values.drizzle.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
   selector:
-    app: drizzle-gateway
+    {{- include "ssv-abstimmung.selectorLabels" . | nindent 4 }}
