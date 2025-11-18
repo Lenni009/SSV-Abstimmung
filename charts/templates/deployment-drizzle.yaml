@@ -1,21 +1,33 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.drizzle.name }}
+  name: {{ include "ssv-abstimmung.name" . }}-drizzle
   namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
+    component: drizzle
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Values.drizzle.name }}
+      {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- with .Values.annotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       labels:
-        app: {{ .Values.drizzle.name }}
+        {{- include "ssv-abstimmung.labels" . | nindent 8 }}
+        component: drizzle
     spec:
       containers:
-        - name: {{ .Values.drizzle.name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        - name: {{ .Chart.Name }}-drizzle
+          image: "{{ .Values.drizzle.image.repository }}:{{ .Values.drizzle.image.tag }}"
           imagePullPolicy: {{ .Values.drizzle.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.drizzle.targetPort }}
