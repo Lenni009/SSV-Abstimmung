@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.drizzle.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.drizzle.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.drizzle.name }}
+    spec:
+      containers:
+        - name: {{ .Values.drizzle.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.drizzle.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.drizzle.targetPort }}
+          volumeMounts:
+            {{- if .Values.drizzle.persistence.enabled }}
+            - name: {{ .Values.drizzle.name }}-storage
+              mountPath: /app
+            {{- end }}
+            {{- if .Values.app.persistence.enabled }}
+            - name: {{ include "ssv-abstimmung.name" . }}-storage
+              mountPath: /db
+            {{- end }}
+      volumes:
+        - name: {{ .Values.drizzle.name }}-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.drizzle.name }}-storage
+        - name: {{ include "ssv-abstimmung.name" . }}-storage
+          persistentVolumeClaim:
+            claimName: {{ include "ssv-abstimmung.name" . }}-storage
