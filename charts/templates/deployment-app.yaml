@@ -50,18 +50,18 @@ spec:
             - name: NUXT_SESSION_PASSWORD
               value: {{ .Values.service.env.nuxtSessionPassword }}
 
-          imagePullPolicy: {{ .Values.image.app.pullPolicy }}
+          imagePullPolicy: {{ .Values.app.image.pullPolicy }}
           ports:
-            - name: service
-              containerPort: {{ .Values.service.targetPort }}
+            - name: http
+              containerPort: {{ .Values.app.targetPort }}
               protocol: TCP
           volumeMounts:
-            {{- if .Values.persistence.enabled }}
+            {{- if .Values.app.persistence.enabled }}
             - name: {{ include "ssv-abstimmung.name" . }}-storage
               mountPath: /db
             {{- end }}
       volumes:
-        {{- if .Values.persistence.enabled }}
+        {{- if .Values.app.persistence.enabled }}
         - name: {{ include "ssv-abstimmung.name" . }}-storage
           persistentVolumeClaim:
             claimName: {{ include "ssv-abstimmung.name" . }}-storage
