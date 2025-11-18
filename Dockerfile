@@ -12,7 +12,7 @@ FROM docker.io/oven/bun:alpine AS prod
 # copy build files from build container
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
-RUN bun install
+RUN cd /server && bun install
 
 USER bun
 EXPOSE 3000
