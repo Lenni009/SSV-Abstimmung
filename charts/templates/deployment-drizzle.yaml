@@ -33,7 +33,7 @@ spec:
             - containerPort: {{ .Values.drizzle.targetPort }}
           volumeMounts:
             {{- if .Values.drizzle.persistence.enabled }}
-            - name: {{ .Values.drizzle.name }}-storage
+            - name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
               mountPath: /app
             {{- end }}
             {{- if .Values.app.persistence.enabled }}
@@ -41,9 +41,9 @@ spec:
               mountPath: /db
             {{- end }}
       volumes:
-        - name: {{ .Values.drizzle.name }}-storage
+        - name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
           persistentVolumeClaim:
-            claimName: {{ .Values.drizzle.name }}-storage
+            claimName: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
         - name: {{ include "ssv-abstimmung.name" . }}-storage
           persistentVolumeClaim:
             claimName: {{ include "ssv-abstimmung.name" . }}-storage

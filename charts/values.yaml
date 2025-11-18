@@ -4,7 +4,7 @@ hosts:
 replicaCount: 1
 
 drizzle:
-  name: &drizzle_name drizzle-gateway
+  name: &drizzle_name drizzle
   type: ClusterIP
   port: &drizzle_port 80
   targetPort: 4983
@@ -20,7 +20,7 @@ drizzle:
     size: 1Gi
 
 app:
-  name: &app_name ssv-abstimmung
+  name: &app_name app
   type: ClusterIP
   # service port
   port: &app_port 80
