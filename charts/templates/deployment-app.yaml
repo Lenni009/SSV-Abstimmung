@@ -52,7 +52,7 @@ spec:
 
           imagePullPolicy: {{ .Values.app.image.pullPolicy }}
           ports:
-            - name: http
+            - name: {{ .Values.app.name }}
               containerPort: {{ .Values.app.targetPort }}
               protocol: TCP
           volumeMounts:

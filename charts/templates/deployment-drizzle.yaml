@@ -30,7 +30,9 @@ spec:
           image: "{{ .Values.drizzle.image.repository }}:{{ .Values.drizzle.image.tag }}"
           imagePullPolicy: {{ .Values.drizzle.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.drizzle.targetPort }}
+            - name: {{ .Values.drizzle.name }}
+              containerPort: {{ .Values.drizzle.targetPort }}
+              protocol: TCP
           volumeMounts:
             {{- if .Values.drizzle.persistence.enabled }}
             - name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
