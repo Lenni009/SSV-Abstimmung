@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ssv-abstimmung.name" . }}-drizzle
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ssv-abstimmung.labels" . | nindent 4 }}
+    component: drizzle
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "ssv-abstimmung.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.annotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "ssv-abstimmung.labels" . | nindent 8 }}
+        component: drizzle
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}-drizzle
+          image: "{{ .Values.drizzle.image.repository }}:{{ .Values.drizzle.image.tag }}"
+          imagePullPolicy: {{ .Values.drizzle.image.pullPolicy }}
+          ports:
+            - name: {{ .Values.drizzle.name }}
+              containerPort: {{ .Values.drizzle.targetPort }}
+              protocol: TCP
+          volumeMounts:
+            {{- if .Values.drizzle.persistence.enabled }}
+            - name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
+              mountPath: /app
+            {{- end }}
+            {{- if .Values.app.persistence.enabled }}
+            - name: {{ include "ssv-abstimmung.name" . }}-storage
+              mountPath: /db
+            {{- end }}
+      volumes:
+        - name: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
+          persistentVolumeClaim:
+            claimName: {{ include "ssv-abstimmung.name" . }}-drizzle-storage
+        - name: {{ include "ssv-abstimmung.name" . }}-storage
+          persistentVolumeClaim:
+            claimName: {{ include "ssv-abstimmung.name" . }}-storage
