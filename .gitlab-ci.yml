@@ -1,9 +1,19 @@
 stages:
+  - generate-types
   - sonarqube-check
   - test
   - build
   - package
   - deploy
+
+generate-types:
+  stage: generate-types
+  image: oven/bun:alpine
+  script:
+    - bun ci
+  artifacts:
+    paths:
+      - .nuxt/
 
 sonarqube-check:
   stage: sonarqube-check
@@ -29,6 +39,8 @@ sonarqube-check:
   only:
     - merge_requests
     - main
+  dependencies:
+    - generate-types
 
 run-tests:
   image: node:lts-alpine
