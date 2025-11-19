@@ -39,7 +39,7 @@ package-helm-chart:
     - echo "PROJECT_URL=$PROJECT_URL" >> package.env
     - echo "Updating deployment URLs..."
     - yq e -i '(.hosts.frontend // "default_value") = env(PROJECT_URL_PROD)' $VALUES_FILE
-    - yq e -i '(.image.app.repository) = env(CI_REGISTRY_IMAGE)' $VALUES_FILE
+    - yq e -i '(.app.image.repository) = env(CI_REGISTRY_IMAGE)' $VALUES_FILE
     - yq e -i '(.service.env.oidcClientSecret) = env(NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET)' $VALUES_FILE
     - yq e -i '(.service.env.nuxtSessionPassword) = env(NUXT_SESSION_PASSWORD)' $VALUES_FILE
     - yq e -i 'explode(.)' "$VALUES_FILE"
