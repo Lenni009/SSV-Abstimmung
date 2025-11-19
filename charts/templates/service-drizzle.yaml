@@ -9,7 +9,7 @@ spec:
   type: {{ .Values.drizzle.type }}
   ports:
     - port: {{ .Values.drizzle.port }}
-      targetPort: http
+      targetPort: {{ .Values.drizzle.targetPort }}
       protocol: TCP
       name: http
   selector:
