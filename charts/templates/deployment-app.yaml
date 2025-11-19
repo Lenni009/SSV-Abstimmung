@@ -31,7 +31,7 @@ spec:
         runAsGroup: 1000
       containers:
         - name: {{ .Chart.Name }}-app
-          image: "{{ .Values.image.app.repository }}:{{ .Values.image.app.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag | default .Chart.AppVersion }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
               value: {{ .Values.service.env.dbMigrationsFolder }}
