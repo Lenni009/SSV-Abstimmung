@@ -11,7 +11,7 @@ spec:
     - port: {{ .Values.app.port }}
       targetPort: {{ .Values.app.targetPort }}
       protocol: TCP
-      name: http
+      name: app
   selector:
     {{- include "ssv-abstimmung.selectorLabels" . | nindent 4 }}
     component: app

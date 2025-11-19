@@ -11,7 +11,7 @@ spec:
     - port: {{ .Values.drizzle.port }}
       targetPort: {{ .Values.drizzle.targetPort }}
       protocol: TCP
-      name: http
+      name: drizzle
   selector:
     {{- include "ssv-abstimmung.selectorLabels" . | nindent 4 }}
     component: drizzle
