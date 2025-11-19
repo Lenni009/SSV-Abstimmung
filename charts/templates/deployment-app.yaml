@@ -34,21 +34,21 @@ spec:
           image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag | default .Chart.AppVersion }}"
           env:
             - name: DB_MIGRATIONS_FOLDER
-              value: {{ .Values.service.env.dbMigrationsFolder }}
+              value: {{ .Values.app.env.dbMigrationsFolder }}
             - name: DB_FILE_NAME
-              value: {{ .Values.service.env.dbFileName }}
+              value: {{ .Values.app.env.dbFileName }}
             - name: NUXT_OAUTH_KEYCLOAK_CLIENT_ID
-              value: {{ .Values.service.env.authClientId }}
+              value: {{ .Values.app.env.authClientId }}
             - name: NUXT_OAUTH_KEYCLOAK_REALM
-              value: {{ .Values.service.env.authRealm }}
+              value: {{ .Values.app.env.authRealm }}
             - name: NUXT_OAUTH_KEYCLOAK_REDIRECT_URL
-              value: {{ .Values.service.env.authRedirectUrl }}
+              value: {{ .Values.app.env.authRedirectUrl }}
             - name: NUXT_OAUTH_KEYCLOAK_SERVER_URL
-              value: {{ .Values.service.env.authServerUrl }}
+              value: {{ .Values.app.env.authServerUrl }}
             - name: NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET
-              value: {{ .Values.service.env.oidcClientSecret }}
+              value: {{ .Values.app.env.oidcClientSecret }}
             - name: NUXT_SESSION_PASSWORD
-              value: {{ .Values.service.env.nuxtSessionPassword }}
+              value: {{ .Values.app.env.nuxtSessionPassword }}
 
           imagePullPolicy: {{ .Values.app.image.pullPolicy }}
           ports:

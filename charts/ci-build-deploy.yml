@@ -40,8 +40,8 @@ package-helm-chart:
     - echo "Updating deployment URLs..."
     - yq e -i '(.hosts.frontend // "default_value") = env(PROJECT_URL_PROD)' $VALUES_FILE
     - yq e -i '(.app.image.repository) = env(CI_REGISTRY_IMAGE)' $VALUES_FILE
-    - yq e -i '(.service.env.oidcClientSecret) = env(NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET)' $VALUES_FILE
-    - yq e -i '(.service.env.nuxtSessionPassword) = env(NUXT_SESSION_PASSWORD)' $VALUES_FILE
+    - yq e -i '(.app.env.oidcClientSecret) = env(NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET)' $VALUES_FILE
+    - yq e -i '(.app.env.nuxtSessionPassword) = env(NUXT_SESSION_PASSWORD)' $VALUES_FILE
     - yq e -i 'explode(.)' "$VALUES_FILE"
     - helm dependency update $CHARTS_DIR
     - helm package $CHARTS_DIR --destination ./
