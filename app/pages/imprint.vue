@@ -1,9 +1,9 @@
 <script setup lang="ts">
-const isDark = useDark();
-
 definePageMeta({
   isInfoPage: true,
 });
+
+const isDark = useDark();
 </script>
 
 <template>
@@ -67,11 +67,13 @@ definePageMeta({
       rel="noopener"
       target="_blank"
     >
-      <img
-        :class="{ invert: isDark }"
-        alt="Fachschaftsrat Informatik und Medien Logo"
-        src="../assets/Logo_FSRIM_Transparent.png"
-      />
+      <ClientOnly>
+        <img
+          :class="{ invert: isDark }"
+          alt="Fachschaftsrat Informatik und Medien Logo"
+          src="../assets/Logo_FSRIM_Transparent.png"
+        />
+      </ClientOnly>
     </a>
   </footer>
 </template>
