@@ -2,8 +2,6 @@
 definePageMeta({
   isInfoPage: true,
 });
-
-const isDark = useDark();
 </script>
 
 <template>
@@ -67,13 +65,11 @@ const isDark = useDark();
       rel="noopener"
       target="_blank"
     >
-      <ClientOnly>
-        <img
-          :class="{ invert: isDark }"
-          alt="Fachschaftsrat Informatik und Medien Logo"
-          src="../assets/Logo_FSRIM_Transparent.png"
-        />
-      </ClientOnly>
+      <img
+        alt="Fachschaftsrat Informatik und Medien Logo"
+        class="fsr-logo"
+        src="../assets/Logo_FSRIM_Transparent.png"
+      />
     </a>
   </footer>
 </template>
@@ -86,7 +82,7 @@ const isDark = useDark();
   margin-block: 3rem;
 }
 
-.invert {
+[data-theme='dark'] .fsr-logo {
   filter: invert(1);
 }
 </style>
