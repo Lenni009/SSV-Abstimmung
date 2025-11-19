@@ -1,16 +1,16 @@
-{{- if .Values.persistence.enabled }}
+{{- if .Values.app.persistence.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ include "ssv-abstimmung.name" . }}-storage
   namespace: {{ .Release.Namespace }}
 spec:
-  {{- with .Values.persistence.accessModes }}
+  {{- with .Values.app.persistence.accessModes }}
   accessModes:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   resources:
     requests:
-      storage: {{ .Values.persistence.size }}
-  storageClassName: {{ .Values.persistence.storageClassName }}
+      storage: {{ .Values.app.persistence.size }}
+  storageClassName: {{ .Values.app.persistence.storageClassName }}
 {{- end }}
