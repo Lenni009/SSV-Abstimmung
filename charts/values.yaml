@@ -3,33 +3,17 @@ hosts:
 
 replicaCount: 1
 
-drizzle:
-  name: &drizzle_name drizzle
-  type: ClusterIP
-  port: &drizzle_port 80
-  targetPort: 4983
-  image:
-    repository: ghcr.io/drizzle-team/gateway
-    pullPolicy: Always
-    tag: 'latest'
-  persistence:
-    enabled: true
-    accessModes:
-      - ReadWriteOnce
-    storageClassName: 'proxmox-csi'
-    size: 1Gi
+image:
+  repository: 'PLACEHOLDER'
+  pullPolicy: Always
+  tag: 'latest'
 
-app:
-  name: &app_name app
+service:
   type: ClusterIP
   # service port
-  port: &app_port 80
+  port: &service_port 80
   # container port
   targetPort: 3000
-  image:
-    repository: 'PLACEHOLDER'
-    pullPolicy: Always
-    tag: 'latest'
   env:
     dbMigrationsFolder: '/drizzle'
     dbFileName: 'file:/db/votes.db'
@@ -39,12 +23,13 @@ app:
     authServerUrl: 'https://keycloak.imn.htwk-leipzig.de'
     oidcClientSecret: 'PLACEHOLDER'
     nuxtSessionPassword: 'PLACEHOLDER'
-  persistence:
-    enabled: true
-    accessModes:
-      - ReadWriteOnce
-    storageClassName: 'proxmox-csi'
-    size: 10Gi
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: 'proxmox-csi'
+  size: 10Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
@@ -65,13 +50,6 @@ ingress:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: *app_name
+                name: ssv-abstimmung
                 port:
-                  number: *app_port
-          - path: /_db
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: *drizzle_name
-                port:
-                  number: *drizzle_port
+                  number: *service_port
