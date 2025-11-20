@@ -16,6 +16,6 @@ spec:
       {{- range .Values.ingresses.abstimmung.hosts }}
         - {{ .host | quote }}
       {{- end }}
-      secretName: {{ $.Chart.Name }}-cert
+      secretName: {{ $.Chart.Name }}-app-cert
   rules:
     {{- toYaml .Values.ingresses.abstimmung.hosts | nindent 4 }}
