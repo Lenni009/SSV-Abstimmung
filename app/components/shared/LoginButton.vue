@@ -57,5 +57,10 @@ function close() {
 
 .dropdown {
   margin: 0;
+
+  &::details-content {
+    display: block;
+    position: relative;
+  }
 }
 </style>
