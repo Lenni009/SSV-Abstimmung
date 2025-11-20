@@ -5,10 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-  {{- with .Values.ingresses.drizzle.annotations }}
   annotations:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+    traefik.ingress.kubernetes.io/router.middlewares: "{{- printf "%s-%s@kubernetescrd" .Release.Namespace .Values.middlewares.httpsIPWhitelist.name }},traefik-https-redirect@kubernetescrd"
 spec:
   ingressClassName: "PLACEHOLDER"
   tls:

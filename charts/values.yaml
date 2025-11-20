@@ -57,6 +57,10 @@ readinessProbe:
     path: /
     port: http
 
+middlewares:
+  httpsIPWhitelist:
+    name: abstimmung-whitelist
+
 ingresses:
   abstimmung:
     hosts:
