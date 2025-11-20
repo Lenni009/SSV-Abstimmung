@@ -26,11 +26,12 @@ watchEffect(() => {
 const newName = refManualReset('');
 const resetName = newName.reset;
 
-async function changeName(name: string) {
-  const newUserNameData = await changeUserName(name);
+async function changeName(newUserName: string) {
+  const newUserNameData = await changeUserName(newUserName);
 
+  closeModal(); // popup is not visible (blurred) if modal isn't closed
+  if (!newUserNameData) return;
   toast.success(successMessages.nameUpdateSuccess);
-  closeModal();
   userNameData.value = newUserNameData;
 }
 
