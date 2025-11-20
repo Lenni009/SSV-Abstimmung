@@ -1,5 +1,6 @@
 hosts:
   frontend: &frontend_host 'FRONTEND_URL'
+  drizzle: &drizzle_host 'DRIZZLE_URL'
 
 replicaCount: 1
 
@@ -56,22 +57,32 @@ readinessProbe:
     path: /
     port: http
 
-ingress:
-  hosts:
-    - host: *frontend_host
-      http:
-        paths:
-          - path: /
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: *app_name
-                port:
-                  number: *app_port
-          - path: /_db
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: *drizzle_name
-                port:
-                  number: *drizzle_port
+middlewares:
+  httpsIPWhitelist:
+    name: abstimmung-whitelist
+
+ingresses:
+  abstimmung:
+    hosts:
+      - host: *frontend_host
+        http:
+          paths:
+            - path: /
+              pathType: ImplementationSpecific
+              backend:
+                service:
+                  name: *app_name
+                  port:
+                    number: *app_port
+  drizzle:
+    hosts:
+      - host: *drizzle_host
+        http:
+          paths:
+            - path: /
+              pathType: ImplementationSpecific
+              backend:
+                service:
+                  name: *drizzle_name
+                  port:
+                    number: *drizzle_port
