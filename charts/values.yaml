@@ -15,7 +15,7 @@ drizzle:
   persistence:
     enabled: true
     accessModes:
-      - ReadWriteMany
+      - ReadWriteOnce
     storageClassName: 'proxmox-csi'
     size: 1Gi
 
