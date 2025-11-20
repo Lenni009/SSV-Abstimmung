@@ -29,8 +29,9 @@ const resetName = newName.reset;
 async function changeName(name: string) {
   const newUserNameData = await changeUserName(name);
 
+  closeModal(); // popup is not visible (blurred) if modal isn't closed
+  if (!newUserNameData) return;
   toast.success(successMessages.nameUpdateSuccess);
-  closeModal();
   userNameData.value = newUserNameData;
 }
 
