@@ -15,8 +15,8 @@ drizzle:
   persistence:
     enabled: true
     accessModes:
-      - ReadWriteMany
-    storageClassName: 'proxmox-csi'
+      - ReadWriteOnce
+    storageClassName: 'PLACEHOLDER'
     size: 1Gi
 
 app:
@@ -43,7 +43,7 @@ app:
     enabled: true
     accessModes:
       - ReadWriteMany
-    storageClassName: 'proxmox-csi'
+    storageClassName: 'PLACEHOLDER'
     size: 10Gi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
