@@ -175,6 +175,11 @@ const dropdownPosition = computed(() => (left.value < width.value - right.value 
 .dropdown {
   margin: 0;
 
+  &::details-content {
+    display: block;
+    position: relative;
+  }
+
   .dropdown-button {
     all: unset;
     cursor: pointer;
