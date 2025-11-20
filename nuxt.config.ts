@@ -23,6 +23,10 @@ export default defineNuxtConfig({
     port: 5173,
   },
 
+  routeRules: {
+    '/_db': { redirect: process.env.PROJECT_DRIZZLE_URL_PROD },
+  },
+
   app: {
     head: {
       title: 'SSV-Abstimmung',
