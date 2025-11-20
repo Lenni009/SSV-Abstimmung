@@ -24,7 +24,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/_db': { redirect: process.env.PROJECT_DRIZZLE_URL_PROD },
+    '/_db': { redirect: `https://${process.env.PROJECT_DRIZZLE_URL_PROD}` },
   },
 
   app: {
