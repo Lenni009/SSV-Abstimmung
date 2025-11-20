@@ -16,6 +16,7 @@ build-image:
   script:
     - |
       docker build --pull \
+      --build-arg "PROJECT_DRIZZLE_URL_PROD=$PROJECT_DRIZZLE_URL_PROD" \
       -t $IMAGE_TAG \
       -f $DOCKERFILE \
       --target $BUILD_TARGET \
