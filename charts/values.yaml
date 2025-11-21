@@ -62,7 +62,7 @@ middlewares:
     name: abstimmung-whitelist
 
 ingresses:
-  abstimmung:
+  app:
     hosts:
       - host: *frontend_host
         http:

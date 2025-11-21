@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-  {{- with .Values.ingresses.abstimmung.annotations }}
+  {{- with .Values.ingresses.app.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
@@ -13,9 +13,9 @@ spec:
   ingressClassName: "PLACEHOLDER"
   tls:
     - hosts:
-      {{- range .Values.ingresses.abstimmung.hosts }}
+      {{- range .Values.ingresses.app.hosts }}
         - {{ .host | quote }}
       {{- end }}
       secretName: {{ $.Chart.Name }}-app-cert
   rules:
-    {{- toYaml .Values.ingresses.abstimmung.hosts | nindent 4 }}
+    {{- toYaml .Values.ingresses.app.hosts | nindent 4 }}
