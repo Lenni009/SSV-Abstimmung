@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { markVoteAsDeleted } from '~/utils/api';
-import BaseButton from './BaseButton.vue';
 
 defineProps<{
   showText?: boolean;
@@ -21,6 +20,7 @@ async function deleteVote() {
 
   if (!isDeleted) {
     isLoading.value = false;
+    closeModal();
     return;
   }
   await navigateTo('/');
@@ -28,14 +28,15 @@ async function deleteVote() {
 </script>
 
 <template>
-  <BaseButton
-    background-color="red"
+  <!-- TODO: proper red background styling -->
+  <button
+    class="outline delete-button"
     title="Abstimmung Löschen"
     @click="openModal"
   >
+    <Icon name="material-symbols:delete" />
     <template v-if="showText">Abstimmung Löschen</template>
-    <Icon name="material-symbols:delete"
-  /></BaseButton>
+  </button>
 
   <dialog
     ref="vote-delete-modal"
@@ -65,14 +66,13 @@ async function deleteVote() {
           class="confirm-options"
           method="dialog"
         >
-          <BaseButton
+          <button
             :aria-busy="isLoading"
             :disabled="isLoading"
-            background-color="red"
             @click="deleteVote"
           >
-            Starten
-          </BaseButton>
+            Löschen
+          </button>
           <button
             class="secondary"
             form="cancelDelete"
@@ -84,3 +84,11 @@ async function deleteVote() {
     </article>
   </dialog>
 </template>
+
+<style scoped>
+.delete-button {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+</style>

@@ -5,7 +5,7 @@ import ResultsCharts from '@/components/results/ResultsCharts.vue';
 import VoteDetails from '@/components/results/VoteDetails.vue';
 import ExportButton from '@/components/results/ExportButton.vue';
 import VoteVerification from '@/components/results/VoteVerification.vue';
-import type { VoteResultDetails, VoteResults } from '#shared/types/results';
+import type { VoteResultDetails } from '#shared/types/results';
 import { getVoteMeta, getVoteResults } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { hashStringToHex } from '#shared/utils/hash';
@@ -14,6 +14,8 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
+import DeleteButton from '~/components/shared/DeleteButton.vue';
+import type { VoteResults } from '~/types/voteMeta';
 
 definePageMeta({
   middleware: ['check-existence', 'block-before-end'],
@@ -126,11 +128,16 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
       <VoteVerification :resultsHash />
 
-      <NuxtLink
-        role="button"
-        to="/"
-        >Zurück zur Hauptseite</NuxtLink
-      >
+      <div class="bottom-nav">
+        <NuxtLink
+          role="button"
+          to="/"
+          >Zurück zur Hauptseite</NuxtLink
+        >
+
+        <!-- TODO: find proper position on this page -->
+        <DeleteButton show-text />
+      </div>
     </article>
 
     <LoadingPanel v-else />
@@ -138,6 +145,11 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 </template>
 
 <style scoped>
+.bottom-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
 .results-header {
   display: flex;
   flex-wrap: wrap;
