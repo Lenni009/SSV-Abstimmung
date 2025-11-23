@@ -85,9 +85,9 @@ export const personVotes = sqliteTable(
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
-    vote0: text().references(() => voteCandidates.candidate),
-    vote1: text().references(() => voteCandidates.candidate),
-    vote2: text().references(() => voteCandidates.candidate),
+    vote0: integer().references(() => voteCandidates.id),
+    vote1: integer().references(() => voteCandidates.id),
+    vote2: integer().references(() => voteCandidates.id),
   },
   (t) => [unique().on(t.userId, t.voteId)]
 );

@@ -26,7 +26,8 @@ export default defineEventHandler(async (event) => {
 
   if (isPersonVote) {
     const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
-    return generateVoteData(personVoteResults, candidates);
+    const candidateNames = candidates.map((candidate) => candidate.name);
+    return generateVoteData(personVoteResults, candidateNames);
   } else {
     const normalVoteResults = await getNormalVoteResults(voteId);
     const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
