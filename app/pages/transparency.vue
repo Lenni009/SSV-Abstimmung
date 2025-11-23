@@ -256,8 +256,12 @@ definePageMeta({
         zurückgegeben.
       </p>
       <p>
-        Das verwendete Datenbanksystem "Drizzle" maskiert automatisch alle Parameter, sodass keine SQL Injection möglich
-        ist.
+        Das verwendete Datenbanksystem "<a
+          href="https://orm.drizzle.team/"
+          rel="noopener"
+          target="_blank"
+          >Drizzle</a
+        >" maskiert automatisch alle Parameter, sodass keine SQL Injection möglich ist.
       </p>
       <p>
         Die Datenbank selbst hat strikte Vorgaben zu Datentypen, die in bestimmte Felder eingetragen werden können.
