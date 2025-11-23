@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { getUserIdFromPublicId, getUserVoteCreatorStatus, getVoteStartedStatus, setBlockStatus } from '~~/server/db';
+import {
+  getUserIdFromPublicId,
+  getUserVoteCreatorStatus,
+  getVoteActiveStatus,
+  setBlockStatus,
+} from '~~/server/db';
 import { errors } from '~~/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
@@ -11,13 +16,14 @@ export default defineEventHandler(async (event) => {
 
   const { userPublicId, newBlockStatus } = await readValidatedBody(event, bodySchema.parse);
 
-  const [isVoteCreator, hasVoteStarted, blockUserId] = await Promise.all([
+  const [isVoteCreator, voteActiveStatus, blockUserId] = await Promise.all([
     getUserVoteCreatorStatus(voteId, userId),
-    getVoteStartedStatus(voteId),
+    getVoteActiveStatus(voteId),
     getUserIdFromPublicId(userPublicId),
   ]);
 
-  if (!isVoteCreator || hasVoteStarted) throw errors.Forbidden;
+  if (!voteActiveStatus) throw errors['Not Found'];
+  if (!isVoteCreator || voteActiveStatus.hasStarted) throw errors.Forbidden;
   if (!blockUserId) throw errors['Not Found'];
 
   const isBlocked = await setBlockStatus(voteId, blockUserId, newBlockStatus);

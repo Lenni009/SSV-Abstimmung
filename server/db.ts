@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/libsql';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull, getTableColumns } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
@@ -87,13 +87,13 @@ export async function closeVote(voteId: number) {
   await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
-// whether a vote has started
-export async function getVoteStartedStatus(voteId: number) {
+// status flags of the vote (started, closed, deleted)
+export async function getVoteActiveStatus(voteId: number) {
   const result = await db
-    .select()
+    .select({ hasStarted: voteData.hasStarted, isClosed: voteData.isClosed, isDeleted: voteData.isDeleted })
     .from(voteData)
-    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, true)));
-  return Boolean(result.length);
+    .where(and(eq(voteData.id, voteId)));
+  return result.at(0);
 }
 
 // store user name and unique hash
@@ -119,7 +119,7 @@ export async function getClosedVotes(
   myVotes?: boolean,
   userId?: string
 ) {
-  const filters: SQL[] = [eq(voteData.isClosed, true)];
+  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
@@ -289,7 +289,10 @@ export async function getVoteMeta(voteId: number): Promise<VoteData | undefined>
   const firstResultRow = result.at(0);
   if (!firstResultRow) return;
 
-  const { vote_data: voteDataResult, users: userResults } = firstResultRow;
+  const {
+    vote_data: { isDeleted, ...voteDataResult },
+    users: userResults,
+  } = firstResultRow;
 
   return {
     ...voteDataResult,
@@ -416,6 +419,7 @@ export async function getNotificationEvent(userId: string) {
     .leftJoin(ignoredVotes, and(eq(ignoredVotes.userId, users.userId), eq(ignoredVotes.voteId, voteData.id)))
     .where(
       and(
+        eq(voteData.isDeleted, false),
         eq(users.userId, userId),
         or(
           and(eq(voteData.createdBy, userId), eq(voteData.isClosed, false)),
