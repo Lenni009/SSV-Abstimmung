@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
     getCandidates(voteId),
   ]);
-  if (!voteMeta) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   if (voteMeta.hasStarted && !isEntitled) throw errors.Forbidden;
 
   const data = VoteDataResponse.parse({ ...voteMeta, candidates });

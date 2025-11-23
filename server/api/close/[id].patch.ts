@@ -14,10 +14,12 @@ export default defineEventHandler(async (event) => {
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
+  const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+
   const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
   if (!isVoteCreator) throw errors.Forbidden;
-  const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
-  if (!voteMeta) throw errors['Not Found'];
+
   const { isPersonVote, isSecret } = voteMeta;
   const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
     const userIdToEnterInDB = isSecret ? null : userId;

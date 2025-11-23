@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getUserVoteCreatorStatus, getVoteActiveStatus, toggleVoteJoin } from '~~/server/db';
+import { getUserVoteCreatorStatus, getVoteMeta, toggleVoteJoin } from '~~/server/db';
 import { errors } from '~~/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
@@ -11,13 +11,10 @@ export default defineEventHandler(async (event) => {
   const bodySchema = z.object({ newJoinStatus: z.boolean() });
   const { newJoinStatus } = await readValidatedBody(event, bodySchema.parse);
 
-  const [isVoteCreator, voteActiveStatus] = await Promise.all([
-    getUserVoteCreatorStatus(voteId, userId),
-    getVoteActiveStatus(voteId),
-  ]);
+  const [isVoteCreator, voteMeta] = await Promise.all([getUserVoteCreatorStatus(voteId, userId), getVoteMeta(voteId)]);
 
-  if (!voteActiveStatus) throw errors['Not Found'];
-  if (!isVoteCreator || voteActiveStatus.hasStarted) throw errors.Forbidden;
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  if (!isVoteCreator || voteMeta.hasStarted) throw errors.Forbidden;
 
   const isJoinEnabled = await toggleVoteJoin(voteId, newJoinStatus);
   return { isJoinEnabled };

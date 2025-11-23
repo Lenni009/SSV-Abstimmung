@@ -1,4 +1,4 @@
-import { getUserVoteCreatorStatus, getVoteActiveStatus, markVoteAsDeleted } from '~~/server/db';
+import { getUserVoteCreatorStatus, getVoteMeta, markVoteAsDeleted } from '~~/server/db';
 import { errors } from '~~/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
@@ -7,13 +7,10 @@ export default defineEventHandler(async (event) => {
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
-  const [isVoteCreator, voteActiveStatus] = await Promise.all([
-    getUserVoteCreatorStatus(voteId, userId),
-    getVoteActiveStatus(voteId),
-  ]);
+  const [isVoteCreator, voteMeta] = await Promise.all([getUserVoteCreatorStatus(voteId, userId), getVoteMeta(voteId)]);
 
-  if (!voteActiveStatus) throw errors['Not Found'];
-  const voteInProcess = voteActiveStatus.hasStarted && !voteActiveStatus.isClosed;
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  const voteInProcess = voteMeta.hasStarted && !voteMeta.isClosed;
   if (!isVoteCreator || voteInProcess) throw errors.Forbidden;
 
   await markVoteAsDeleted(voteId);

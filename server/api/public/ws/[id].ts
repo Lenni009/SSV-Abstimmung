@@ -28,7 +28,7 @@ export default defineWebSocketHandler({
 
     // pooling these two requests to hopefully speed up the vote joining process a little
     const [voteMeta, { user }] = await Promise.all([getVoteMeta(voteId), requireUserSession(peer)]);
-    if (voteMeta?.hasStarted || !user) return;
+    if (!voteMeta || voteMeta.hasStarted || voteMeta.isDeleted || !user) return;
 
     const socketId = peer.id;
     const { userId } = user;
@@ -52,9 +52,10 @@ export default defineWebSocketHandler({
     // we're always executing the below code, even if the vote has started, to make sure that there are no dead entries in the connections map
     const userId = findUserIdFromConnection(socketId, connections);
     if (userId) {
-      connections.get(userId)?.delete(socketId);
+      const userConnections = connections.get(userId);
+      userConnections?.delete(socketId);
 
-      if (!connections.get(userId)?.size) {
+      if (!userConnections?.size) {
         // delete whole object to save memory
         connections.delete(userId);
 
