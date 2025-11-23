@@ -3,9 +3,9 @@ import { computed } from 'vue';
 import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { TableObj } from '../../types/metaTable';
 import { booleanToLanguage } from '../../utils/text';
-import type { VoteData } from '#shared/types/vote';
+import type { VoteMeta } from '~/types/voteMeta';
 
-const props = defineProps<VoteData>();
+const props = defineProps<VoteMeta>();
 
 const tableData = computed<TableObj[]>(() => [
   {

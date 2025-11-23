@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { VoteResults } from '#shared/types/results';
 import { computed } from 'vue';
 import UserName from '../shared/UserName.vue';
+import type { VoteResults } from '~/types/voteMeta';
 
 const props = defineProps<VoteResults>();
 

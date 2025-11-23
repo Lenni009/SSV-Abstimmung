@@ -1,8 +1,8 @@
-import type { VoteResults } from '#shared/types/results';
 import { csvHead, csvSeparator } from '../variables/export';
 import { formatTimestamp } from './time';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { booleanToLanguage } from './text';
+import type { VoteResults } from '~/types/voteMeta';
 
 const createVoteMeta = ({
   isSecret,

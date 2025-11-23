@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VoteResults } from '#shared/types/results';
+import type { VoteResults } from '~/types/voteMeta';
 import { buildExportFile } from '../../utils/export';
 
 const props = defineProps<{

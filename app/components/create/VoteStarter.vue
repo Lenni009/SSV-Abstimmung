@@ -3,11 +3,11 @@ import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
-import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
+import type { VoteMeta } from '~/types/voteMeta';
 
 const props = defineProps<
-  VoteData & {
+  VoteMeta & {
     connectedUsers: UserObj[];
   }
 >();

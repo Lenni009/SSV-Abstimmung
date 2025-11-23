@@ -4,6 +4,7 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId, UserObj } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
+import type { VoteMeta } from '~/types/voteMeta';
 
 const toast = useToast();
 
@@ -111,7 +112,7 @@ export async function getVoteNumbers(voteId: number, immediate?: boolean) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data, refresh } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
+  const { data, refresh } = await useFetch<VoteMeta>(`/api/public/meta/${voteId}`);
 
   if (!data.value) {
     toast.error(errorMessages.voteLoadFailed);
