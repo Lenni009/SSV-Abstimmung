@@ -472,3 +472,7 @@ export async function changeUserName(newName: string | null, userId: string) {
 export async function ignoreVote(userId: string, voteId: number) {
   await db.insert(ignoredVotes).values({ userId, voteId }).onConflictDoNothing();
 }
+
+export async function markVoteAsDeleted(voteId: number) {
+  await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
+}
