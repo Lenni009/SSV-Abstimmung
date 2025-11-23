@@ -92,6 +92,13 @@
       "when": 1763895120621,
       "tag": "0012_colorful_lorna_dane",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1763920821371,
+      "tag": "0013_loose_rockslide",
+      "breakpoints": true
     }
   ]
 }
