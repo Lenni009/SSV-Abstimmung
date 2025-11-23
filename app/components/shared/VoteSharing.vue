@@ -30,6 +30,7 @@ const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 
         <button
           :class="{ outline: !isCopied }"
           :title="copyBtnText"
+          class="copy-button"
           @click="copyUrl()"
         >
           <Icon
@@ -61,6 +62,12 @@ const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 
     justify-content: center;
     align-items: center;
     gap: 0.25rem 1rem;
+
+    .copy-button {
+      display: flex;
+      align-items: center;
+      aspect-ratio: 1;
+    }
   }
 }
 
