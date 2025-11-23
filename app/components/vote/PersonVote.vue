@@ -7,29 +7,37 @@ import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { randomiseArray } from '@/utils/randomiseArray';
 import VoteHeader from './VoteHeader.vue';
+import type { Candidate } from '~~/shared/types/candidate';
 
 const props = defineProps<{
   title: string;
   description: string;
-  candidates: string[];
+  candidates: Candidate[];
 }>();
 
 const emit = defineEmits(['submit']);
 
 const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
 
-const boxes = ref<string[]>([]);
+// using "reactive" here is kinda fucked up, but it works
+const voteBoxes = useArrayMap(shuffledCandidates, (item) => ({
+  name: item.name,
+  boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...item, index: i, isChecked: false })),
+}));
 
-const disableBoxes = computed(() => boxes.value.length >= amountOfValidVotes);
+const flatVoteBoxes = computed(() => voteBoxes.value.flatMap((item) => item.boxes));
+
+const checkedBoxes = useArrayFilter(flatVoteBoxes, (item) => item.isChecked);
+const selectedCandidateIds = useArrayMap(checkedBoxes, (item) => item.id);
+
+const disableBoxes = computed(() => checkedBoxes.value.length >= amountOfValidVotes);
 
 const voteData = computed(() => {
   const nullArray = Array.from({ length: amountOfValidVotes }, () => null);
-  const validVotes = [...boxes.value.map((item) => item.split('-').slice(0, -1).join('-')), ...nullArray].slice(
-    0,
-    amountOfValidVotes
-  );
+  const validVotes = [...selectedCandidateIds.value, ...nullArray].slice(0, amountOfValidVotes);
   return validVotes;
 });
+
 const voteSubmission: PersonVoteSubmission = reactive({
   voteType: 'person',
   votes: voteData,
@@ -64,16 +72,17 @@ const voteSubmission: PersonVoteSubmission = reactive({
       />
       <div class="ballot">
         <div
-          v-for="candidate in shuffledCandidates"
+          v-for="{ name, boxes } in voteBoxes"
+          :key="name"
           class="person-vote-section"
         >
-          <div>{{ candidate }}</div>
+          <div>{{ name }}</div>
           <div class="vote-boxes">
             <input
-              v-for="n in amountOfValidVotes"
-              v-model="boxes"
-              :disabled="disableBoxes && !boxes.includes(`${candidate}-${n}`)"
-              :value="`${candidate}-${n}`"
+              v-for="box in boxes"
+              v-model="box.isChecked"
+              :disabled="disableBoxes && !box.isChecked"
+              :key="box.index"
               type="checkbox"
             />
           </div>

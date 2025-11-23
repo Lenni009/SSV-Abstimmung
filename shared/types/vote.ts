@@ -3,9 +3,9 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
 import type { PublicUserObj, UserPublicId } from './user';
+import { Candidate } from './candidate';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
-type PersonVoteRaw = Omit<typeof personVotes.$inferSelect, 'id' | 'voteId'>;
 type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'createdBy'>;
 
 export interface VoteData extends VoteDataRaw {
@@ -16,8 +16,13 @@ export interface NormalVote extends NormalVoteRaw {
   userPublicId: UserPublicId | null;
 }
 
-export interface PersonVote extends PersonVoteRaw {
+// hardcoding the interface like this is necessary because the API return has strings instead of the numbers stored in the DB
+export interface PersonVote {
+  userId: string | null;
   userPublicId: UserPublicId | null;
+  vote0: string | null;
+  vote1: string | null;
+  vote2: string | null;
 }
 
 // submits a normal vote with yes/no/abstain
@@ -34,7 +39,7 @@ export type LooseNormalVoteSubmission = z.infer<typeof LooseNormalVoteSubmission
 // submits a ballot for a person
 export const PersonVoteSubmission = z.object({
   voteType: z.literal('person'),
-  votes: z.string().trim().nonempty().nullable().array().length(amountOfValidVotes),
+  votes: z.int().positive().nullable().array().length(amountOfValidVotes),
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 
@@ -62,16 +67,16 @@ export const VoteDataResponse = z.object({
   title: z.string().trim().nonempty(),
   description: z.string().trim(),
   isPersonVote: z.boolean(),
-  candidates: z.string().trim().nonempty().array(),
+  candidates: Candidate.array(),
   hasStarted: z.boolean(),
   isClosed: z.boolean(),
 });
 export type VoteDataResponse = z.infer<typeof VoteDataResponse>;
 
 export const VoteObject = z.object({
-  id: z.number().int().positive(),
+  id: z.int().positive(),
   title: z.string().trim().nonempty(),
   board: z.string().trim().nonempty(),
-  timestamp: z.number().int().positive(),
+  timestamp: z.int().positive(),
 });
 export type VoteObject = z.infer<typeof VoteObject>;
