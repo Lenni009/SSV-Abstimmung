@@ -1,6 +1,6 @@
 import * as schema from './db/schema';
 import { drizzle } from 'drizzle-orm/libsql';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull, getTableColumns } from 'drizzle-orm';
+import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
