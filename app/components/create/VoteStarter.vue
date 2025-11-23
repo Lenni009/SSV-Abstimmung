@@ -70,7 +70,7 @@ async function startVote() {
     <article>
       <header>
         <form
-          id="cancelForm"
+          id="cancelStart"
           method="dialog"
           @submit="resetVoteJoinStatus"
         >
@@ -109,7 +109,7 @@ async function startVote() {
           </button>
           <button
             class="secondary"
-            form="cancelForm"
+            form="cancelStart"
           >
             Abbrechen
           </button>
