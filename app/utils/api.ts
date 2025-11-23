@@ -190,7 +190,7 @@ export async function markVoteAsDeleted(voteId: number) {
     await $fetch(`/api/delete/${voteId}`, {
       method: 'PATCH',
     });
-    toast.error(successMessages.deleteSuccess);
+    toast.success(successMessages.deleteSuccess);
   } catch {
     result = false;
     toast.error(errorMessages.deleteFailed);
