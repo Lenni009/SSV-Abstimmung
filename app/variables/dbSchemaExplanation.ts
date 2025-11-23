@@ -62,6 +62,11 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description: 'Ob die Abstimmung geschlossen wurde',
       },
       {
+        name: 'isDeleted',
+        type: 'Wahr/Falsch',
+        description: 'Ob die Abstimmung als gelöscht markiert wurde',
+      },
+      {
         name: 'createdBy',
         type: 'Wort',
         description: 'Name der Person, die die Abstimmung erstellt hat',
