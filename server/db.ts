@@ -87,15 +87,6 @@ export async function closeVote(voteId: number) {
   await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
-// status flags of the vote (started, closed, deleted)
-export async function getVoteActiveStatus(voteId: number) {
-  const result = await db
-    .select({ hasStarted: voteData.hasStarted, isClosed: voteData.isClosed, isDeleted: voteData.isDeleted })
-    .from(voteData)
-    .where(and(eq(voteData.id, voteId)));
-  return result.at(0);
-}
-
 // store user name and unique hash
 export async function storeUser(userName: string, userId: string) {
   const userObj = {
@@ -289,10 +280,7 @@ export async function getVoteMeta(voteId: number): Promise<VoteData | undefined>
   const firstResultRow = result.at(0);
   if (!firstResultRow) return;
 
-  const {
-    vote_data: { isDeleted, ...voteDataResult },
-    users: userResults,
-  } = firstResultRow;
+  const { vote_data: voteDataResult, users: userResults } = firstResultRow;
 
   return {
     ...voteDataResult,
