@@ -175,7 +175,22 @@ export async function changeUserName(newName: string) {
 }
 
 export async function ignoreVote(voteId: number) {
-  await $fetch(`/api/ignore/${voteId}`, {
-    method: 'POST',
-  });
+  try {
+    await $fetch(`/api/ignore/${voteId}`, {
+      method: 'POST',
+    });
+  } catch {
+    toast.error(errorMessages.actionFailed);
+  }
+}
+
+export async function markVoteAsDeleted(voteId: number) {
+  try {
+    await $fetch(`/api/delete/${voteId}`, {
+      method: 'PATCH',
+    });
+    toast.error(successMessages.deleteSuccess);
+  } catch {
+    toast.error(errorMessages.deleteFailed);
+  }
 }

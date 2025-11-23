@@ -23,6 +23,8 @@ export const errorMessages = {
   freezeFailed: 'Umschalten fehlgeschlagen',
   nameUpdateFailed: 'Name konnte nicht geändert werden',
   nameLoadFailed: 'Name konnte nicht geladen werden',
+  actionFailed: 'Aktion fehlgeschlagen',
+  deleteFailed: 'Löschen fehlgeschlagen',
 };
 
 export const infoMessages = {
@@ -33,4 +35,5 @@ export const infoMessages = {
 export const successMessages = {
   voteSuccess: 'Stimme erfolgreich eingetragen',
   nameUpdateSuccess: 'Name erfolgreich geändert',
+  deleteSuccess: 'Abstimmung gelöscht',
 };
