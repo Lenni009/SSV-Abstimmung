@@ -185,12 +185,15 @@ export async function ignoreVote(voteId: number) {
 }
 
 export async function markVoteAsDeleted(voteId: number) {
+  let result = true;
   try {
     await $fetch(`/api/delete/${voteId}`, {
       method: 'PATCH',
     });
     toast.error(successMessages.deleteSuccess);
   } catch {
+    result = false;
     toast.error(errorMessages.deleteFailed);
   }
+  return result;
 }
