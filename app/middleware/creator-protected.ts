@@ -2,9 +2,9 @@ import { getUserVoteData } from '~/utils/api';
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const { id: voteId } = Id.parse(to.params);
-  const { data: isVoteCreator } = await getUserVoteData(voteId);
+  const { data: userVoteData } = await getUserVoteData(voteId);
 
-  if (!isVoteCreator?.value?.isCreator) {
+  if (!userVoteData?.value?.isCreator) {
     return abortNavigation();
   }
 });

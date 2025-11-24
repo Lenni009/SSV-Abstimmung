@@ -4,6 +4,7 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId, UserObj } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
+import type { VoteMeta } from '~/types/voteMeta';
 
 const toast = useToast();
 
@@ -111,7 +112,7 @@ export async function getVoteNumbers(voteId: number, immediate?: boolean) {
 }
 
 export async function getVoteMeta(voteId: number) {
-  const { data, refresh } = await useFetch<VoteData>(`/api/public/meta/${voteId}`);
+  const { data, refresh } = await useFetch<VoteMeta>(`/api/public/meta/${voteId}`);
 
   if (!data.value) {
     toast.error(errorMessages.voteLoadFailed);
@@ -175,7 +176,25 @@ export async function changeUserName(newName: string) {
 }
 
 export async function ignoreVote(voteId: number) {
-  await $fetch(`/api/ignore/${voteId}`, {
-    method: 'POST',
-  });
+  try {
+    await $fetch(`/api/ignore/${voteId}`, {
+      method: 'POST',
+    });
+  } catch {
+    toast.error(errorMessages.actionFailed);
+  }
+}
+
+export async function markVoteAsDeleted(voteId: number) {
+  let result = true;
+  try {
+    await $fetch(`/api/delete/${voteId}`, {
+      method: 'PATCH',
+    });
+    toast.success(successMessages.deleteSuccess);
+  } catch {
+    result = false;
+    toast.error(errorMessages.deleteFailed);
+  }
+  return result;
 }

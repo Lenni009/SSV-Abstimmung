@@ -215,6 +215,29 @@ definePageMeta({
       </p>
     </TransparencySection>
 
+    <TransparencySection title="Abstimmungen löschen">
+      <p>
+        Die erstellende Person kann eine Abstimmung löschen, wenn diese noch nicht angefangen hat oder bereits beendet
+        wurde.
+      </p>
+      <p>
+        Die Abstimmung kann nur durch die erstellende Person gelöscht werden. Für andere Personen wird der Knopf nicht
+        angezeigt.
+      </p>
+      <p>
+        Gelöschte Abstimmungen werden nicht in der Abstimmungsübersicht gelistet und können auch nicht aufgerufen
+        werden.
+      </p>
+      <p>
+        Es werden keine Daten aus der Datenbank gelöscht. Die Abstimmung wird in der Datenbank lediglich als gelöscht
+        markiert (isDeleted = true).
+      </p>
+      <p>
+        Die Abstimmung kann wiederhergestellt werden, indem diese Markierung in der Datenbank durch die Serveradmins des
+        FSR IM entfernt wird.
+      </p>
+    </TransparencySection>
+
     <TransparencySection title="Absicherung gegen bösartige Anfragen">
       <p>Die App ist durch mehrere Sicherheitsmechanismen gegen Anfragen mit inkorrekten Daten geschützt.</p>
       <ul>
@@ -233,8 +256,12 @@ definePageMeta({
         zurückgegeben.
       </p>
       <p>
-        Das verwendete Datenbanksystem "Drizzle" maskiert automatisch alle Parameter, sodass keine SQL Injection möglich
-        ist.
+        Das verwendete Datenbanksystem "<a
+          href="https://orm.drizzle.team/"
+          rel="noopener"
+          target="_blank"
+          >Drizzle</a
+        >" maskiert automatisch alle Parameter, sodass keine SQL Injection möglich ist.
       </p>
       <p>
         Die Datenbank selbst hat strikte Vorgaben zu Datentypen, die in bestimmte Felder eingetragen werden können.

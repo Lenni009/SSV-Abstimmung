@@ -3,10 +3,8 @@ import { useToast } from 'vue-toastification';
 import { changeUserName } from '~/utils/api';
 import { errorMessages, successMessages } from '~/variables/toastMessages';
 import UserName from './UserName.vue';
-
-defineProps<{
-  dropdownPosition: 'ltr' | 'rtl';
-}>();
+import DropdownButton from './DropdownButton.vue';
+import DropdownItem from './DropdownItem.vue';
 
 const emit = defineEmits(['open-modal']);
 
@@ -50,36 +48,26 @@ const closeModal = () => {
   nameChangeModal.value?.close();
   resetName();
 };
+
+async function logout() {
+  await clear();
+  await navigateTo('/');
+}
 </script>
 
 <template>
-  <ul :dir="dropdownPosition">
-    <li
-      class="username"
-      dir="ltr"
-    >
-      <UserName
-        :is-name-changed
-        :user-name
-      />
-    </li>
-    <li dir="ltr">
-      <button
-        class="dropdown-button"
-        @click="openModal"
-      >
-        Name ändern
-      </button>
-    </li>
-    <li dir="ltr">
-      <button
-        class="dropdown-button"
-        @click="clear()"
-      >
-        Logout
-      </button>
-    </li>
-  </ul>
+  <DropdownItem class="username">
+    <UserName
+      :is-name-changed
+      :user-name
+    />
+  </DropdownItem>
+  <DropdownItem>
+    <DropdownButton @click="openModal">Name ändern</DropdownButton>
+  </DropdownItem>
+  <DropdownItem>
+    <DropdownButton @click="logout">Logout</DropdownButton>
+  </DropdownItem>
 
   <Teleport to="body">
     <dialog
@@ -139,22 +127,6 @@ const closeModal = () => {
 </template>
 
 <style scoped>
-.dropdown-button {
-  all: unset;
-  cursor: pointer;
-  width: 100%;
-  padding: calc(var(--pico-form-element-spacing-vertical) * 0.5) var(--pico-form-element-spacing-horizontal);
-  margin: calc(var(--pico-form-element-spacing-vertical) * -0.5) calc(var(--pico-form-element-spacing-horizontal) * -1);
-  transition: background-color var(--pico-transition);
-
-  &:hover,
-  &:active,
-  &:focus,
-  &:focus-visible {
-    background-color: var(--pico-dropdown-hover-background-color);
-  }
-}
-
 .username {
   border-block-end: 1px solid var(--pico-secondary-border);
 }

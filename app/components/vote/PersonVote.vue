@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
 import type { PersonVoteSubmission } from '#shared/types/vote';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
@@ -19,9 +18,9 @@ const emit = defineEmits(['submit']);
 
 const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
 
-// using "reactive" here is kinda fucked up, but it works
 const voteBoxes = useArrayMap(shuffledCandidates, (item) => ({
   name: item.name,
+  // using "reactive" here is kinda fucked up, but it works
   boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...item, index: i, isChecked: false })),
 }));
 

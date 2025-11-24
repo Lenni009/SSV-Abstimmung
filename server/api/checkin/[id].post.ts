@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
   const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);
-  if (!voteMeta) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   const { board, hasStarted, isJoinEnabled } = voteMeta;
 
   if (hasStarted && !userExistsInDb) throw errors.Forbidden;

@@ -12,15 +12,15 @@ import { voteOptions } from '~~/shared/variables/voteOptions';
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
-  const [voteMetaData, autoAbstainVoters, presentPeople] = await Promise.all([
+  const [voteMeta, autoAbstainVoters, presentPeople] = await Promise.all([
     getVoteMeta(voteId),
     getAutoAbstainVoters(voteId),
     getEntitledPeople(voteId),
   ]);
 
-  if (!voteMetaData) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
 
-  const { isSecret, isPersonVote, isClosed } = voteMetaData;
+  const { isSecret, isPersonVote, isClosed } = voteMeta;
 
   if (!isClosed) throw errors.Forbidden;
 

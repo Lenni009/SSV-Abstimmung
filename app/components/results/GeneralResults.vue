@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { VoteResults } from '#shared/types/results';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { computed } from 'vue';
 import { booleanToLanguage } from '../../utils/text';
+import type { VoteResults } from '~/types/voteMeta';
 
 const props = defineProps<VoteResults>();
 

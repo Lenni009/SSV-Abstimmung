@@ -1,4 +1,4 @@
-import type { normalVotes, personVotes, voteData } from '@@/server/db/schema';
+import type { normalVotes, voteData } from '@@/server/db/schema';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';

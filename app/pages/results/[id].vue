@@ -5,7 +5,7 @@ import ResultsCharts from '@/components/results/ResultsCharts.vue';
 import VoteDetails from '@/components/results/VoteDetails.vue';
 import ExportButton from '@/components/results/ExportButton.vue';
 import VoteVerification from '@/components/results/VoteVerification.vue';
-import type { VoteResultDetails, VoteResults } from '#shared/types/results';
+import type { VoteResultDetails } from '#shared/types/results';
 import { getVoteMeta, getVoteResults } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { hashStringToHex } from '#shared/utils/hash';
@@ -14,17 +14,19 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
+import type { VoteResults } from '~/types/voteMeta';
+import DeleteButtonWrapper from '~/components/shared/DeleteButtonWrapper.vue';
+import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 
 definePageMeta({
   middleware: ['check-existence', 'block-before-end'],
 });
 
 const { voteId } = useVoteId();
-const notFound = ref(false);
-const isLoading = ref(true);
 
 const { data: voteMeta } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
+
 /*
 **************************
 THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
@@ -44,9 +46,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 watchEffect(() => {
   // this is split into two queries so we can properly differentiate between a 404 and 503 error code
   // kinda messy, I know, but that's what we have now
-  notFound.value = !voteMeta?.value;
   if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
-  isLoading.value = false;
 });
 
 const resultsHash = computedAsync(async () => await hashStringToHex(JSON.stringify(results.value)), null);
@@ -108,10 +108,13 @@ const sortedResults = computed<VoteResults | undefined>(() => {
     <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>
-        <ExportButton
-          :resultsHash
-          :vote-data="sortedResults"
-        />
+        <ActionButtonWrapper>
+          <ExportButton
+            :resultsHash
+            :vote-data="sortedResults"
+          />
+          <DeleteButtonWrapper />
+        </ActionButtonWrapper>
       </div>
 
       <div class="results-meta">
@@ -138,6 +141,11 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 </template>
 
 <style scoped>
+.bottom-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
 .results-header {
   display: flex;
   flex-wrap: wrap;

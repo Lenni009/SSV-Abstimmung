@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
     getUserVoteStatus(voteId, userId),
   ]);
 
-  if (!voteMeta) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
   const isOpen = hasStarted && !isClosed;

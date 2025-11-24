@@ -11,6 +11,7 @@ export const voteData = sqliteTable('vote_data', {
   isJoinEnabled: integer({ mode: 'boolean' }).notNull().default(true),
   hasStarted: integer({ mode: 'boolean' }).notNull().default(false),
   isClosed: integer({ mode: 'boolean' }).notNull().default(false),
+  isDeleted: integer({ mode: 'boolean' }).notNull().default(false),
   createdBy: text()
     .notNull()
     .references(() => users.userId),

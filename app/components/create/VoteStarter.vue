@@ -3,11 +3,13 @@ import { useToast } from 'vue-toastification';
 import { errorMessages } from '../../variables/toastMessages';
 import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
-import type { VoteData } from '#shared/types/vote';
 import type { UserObj } from '#shared/types/user';
+import type { VoteMeta } from '~/types/voteMeta';
+import DeleteButtonWrapper from '../shared/DeleteButtonWrapper.vue';
+import ActionButtonWrapper from '../shared/ActionButtonWrapper.vue';
 
 const props = defineProps<
-  VoteData & {
+  VoteMeta & {
     connectedUsers: UserObj[];
   }
 >();
@@ -54,13 +56,16 @@ async function startVote() {
 <template>
   <article class="page-header">
     <h2 class="m-0">{{ title }}</h2>
-    <button
-      :aria-busy="isLoading"
-      :disabled="isLoading"
-      @click="openModal"
-    >
-      Start
-    </button>
+    <ActionButtonWrapper>
+      <button
+        :aria-busy="isLoading"
+        :disabled="isLoading"
+        @click="openModal"
+      >
+        Start
+      </button>
+      <DeleteButtonWrapper />
+    </ActionButtonWrapper>
   </article>
 
   <dialog
@@ -70,7 +75,7 @@ async function startVote() {
     <article>
       <header>
         <form
-          id="cancelForm"
+          id="cancelStart"
           method="dialog"
           @submit="resetVoteJoinStatus"
         >
@@ -96,10 +101,7 @@ async function startVote() {
       </div>
 
       <footer>
-        <form
-          class="confirm-options"
-          method="dialog"
-        >
+        <form method="dialog">
           <button
             :aria-busy="isLoading"
             :disabled="isLoading"
@@ -109,7 +111,7 @@ async function startVote() {
           </button>
           <button
             class="secondary"
-            form="cancelForm"
+            form="cancelStart"
           >
             Abbrechen
           </button>
@@ -122,14 +124,9 @@ async function startVote() {
 <style scoped>
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-}
-
-.confirm-options {
-  display: flex;
-  flex-wrap: wrap;
   gap: 1rem;
 }
 </style>

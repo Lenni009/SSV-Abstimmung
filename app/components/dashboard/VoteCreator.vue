@@ -136,7 +136,12 @@ async function requestVoteCreation() {
               id="personAddInput"
               type="text"
             />
-            <button :disabled="!personToAdd">+</button>
+            <button
+              :disabled="!personToAdd"
+              title="Hinzufügen"
+            >
+              +
+            </button>
           </fieldset>
         </form>
 

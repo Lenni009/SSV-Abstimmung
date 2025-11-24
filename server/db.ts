@@ -87,15 +87,6 @@ export async function closeVote(voteId: number) {
   await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
 }
 
-// whether a vote has started
-export async function getVoteStartedStatus(voteId: number) {
-  const result = await db
-    .select()
-    .from(voteData)
-    .where(and(eq(voteData.id, voteId), eq(voteData.hasStarted, true)));
-  return Boolean(result.length);
-}
-
 // store user name and unique hash
 export async function storeUser(userName: string, userId: string) {
   const userObj = {
@@ -119,7 +110,7 @@ export async function getClosedVotes(
   myVotes?: boolean,
   userId?: string
 ) {
-  const filters: SQL[] = [eq(voteData.isClosed, true)];
+  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
@@ -416,6 +407,7 @@ export async function getNotificationEvent(userId: string) {
     .leftJoin(ignoredVotes, and(eq(ignoredVotes.userId, users.userId), eq(ignoredVotes.voteId, voteData.id)))
     .where(
       and(
+        eq(voteData.isDeleted, false),
         eq(users.userId, userId),
         or(
           and(eq(voteData.createdBy, userId), eq(voteData.isClosed, false)),
@@ -471,4 +463,8 @@ export async function changeUserName(newName: string | null, userId: string) {
 
 export async function ignoreVote(userId: string, voteId: number) {
   await db.insert(ignoredVotes).values({ userId, voteId }).onConflictDoNothing();
+}
+
+export async function markVoteAsDeleted(voteId: number) {
+  await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
 }
