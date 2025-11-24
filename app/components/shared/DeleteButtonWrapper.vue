@@ -2,10 +2,6 @@
 import { getUserVoteData } from '~/utils/api';
 import DeleteButton from './DeleteButton.vue';
 
-defineProps<{
-  showText?: boolean;
-}>();
-
 const { voteId } = useVoteId();
 const { loggedIn: isLoggedIn } = useUserSession();
 
@@ -17,8 +13,5 @@ watchEffect(() => {
 </script>
 
 <template>
-  <DeleteButton
-    v-if="userVoteData?.isCreator"
-    :show-text
-  />
+  <DeleteButton v-if="userVoteData?.isCreator" />
 </template>

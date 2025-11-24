@@ -5,6 +5,7 @@ import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { UserObj } from '#shared/types/user';
 import type { VoteMeta } from '~/types/voteMeta';
+import DeleteButtonWrapper from '../shared/DeleteButtonWrapper.vue';
 
 const props = defineProps<
   VoteMeta & {
@@ -54,13 +55,16 @@ async function startVote() {
 <template>
   <article class="page-header">
     <h2 class="m-0">{{ title }}</h2>
-    <button
-      :aria-busy="isLoading"
-      :disabled="isLoading"
-      @click="openModal"
-    >
-      Start
-    </button>
+    <div class="action-buttons">
+      <button
+        :aria-busy="isLoading"
+        :disabled="isLoading"
+        @click="openModal"
+      >
+        Start
+      </button>
+      <DeleteButtonWrapper />
+    </div>
   </article>
 
   <dialog
@@ -125,6 +129,11 @@ async function startVote() {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+  }
 }
 
 .confirm-options {

@@ -1,17 +1,11 @@
 <script setup lang="ts">
 import ProfileDropdown from './ProfileDropdown.vue';
+import Dropdown from './Dropdown.vue';
 
 const { loggedIn: isLoggedIn } = useUserSession();
 
-const profileDropdown = useTemplateRef('profile-dropdown');
-const { right, left } = useElementBounding(profileDropdown);
-const { width } = useWindowSize();
-
-const dropdownPosition = computed(() => (left.value < width.value - right.value ? 'ltr' : 'rtl'));
-
-function close() {
-  if (profileDropdown.value) profileDropdown.value.open = false;
-}
+const isOpen = ref(false);
+const toggleOpen = useToggle(isOpen);
 </script>
 
 <template>
@@ -26,26 +20,26 @@ function close() {
     <span>Login</span>
   </a>
 
-  <details
+  <Dropdown
     v-else
-    class="dropdown"
-    ref="profile-dropdown"
+    v-model="isOpen"
   >
-    <summary
-      class="outline login-button"
-      role="button"
-    >
-      <Icon name="qlementine-icons:user-16" />
-      <span>Profil</span>
-    </summary>
+    <template #summary>
+      <summary
+        class="outline login-button"
+        role="button"
+      >
+        <Icon name="qlementine-icons:user-16" />
+        <span>Profil</span>
+      </summary>
+    </template>
 
-    <ClientOnly>
-      <ProfileDropdown
-        :dropdown-position
-        @open-modal="close"
-      />
-    </ClientOnly>
-  </details>
+    <template #content>
+      <ClientOnly>
+        <ProfileDropdown @open-modal="toggleOpen(false)" />
+      </ClientOnly>
+    </template>
+  </Dropdown>
 </template>
 
 <style scoped>
@@ -53,14 +47,5 @@ function close() {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-}
-
-.dropdown {
-  margin: 0;
-
-  &::details-content {
-    display: block;
-    position: relative;
-  }
 }
 </style>

@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { markVoteAsDeleted } from '~/utils/api';
-
-defineProps<{
-  showText?: boolean;
-}>();
+import DropdownButton from './DropdownButton.vue';
+import Dropdown from './Dropdown.vue';
+import DropdownItem from './DropdownItem.vue';
 
 const { voteId } = useVoteId();
 
 const isLoading = ref(false);
+const isOpen = ref(false);
+const toggleOpen = useToggle(isOpen);
 
 const deleteLinkModal = useTemplateRef('vote-delete-modal');
 
-const openModal = () => deleteLinkModal.value?.showModal();
+const openModal = () => {
+  deleteLinkModal.value?.showModal();
+  toggleOpen();
+};
 const closeModal = () => deleteLinkModal.value?.close();
 
 async function deleteVote() {
@@ -28,15 +32,22 @@ async function deleteVote() {
 </script>
 
 <template>
-  <!-- TODO: proper red background styling -->
-  <button
-    class="outline delete-button"
-    title="Abstimmung Löschen"
-    @click="openModal"
-  >
-    <Icon name="material-symbols:delete" />
-    <template v-if="showText">Abstimmung Löschen</template>
-  </button>
+  <Dropdown v-model="isOpen">
+    <template #summary>
+      <summary
+        title="Mehr Optionen"
+        aria-label="Mehr Optionen"
+      >
+        <Icon name="pepicons-pop:dots-y" />
+      </summary>
+    </template>
+
+    <template #content>
+      <DropdownItem>
+        <DropdownButton @click="openModal">Abstimmung Löschen</DropdownButton>
+      </DropdownItem>
+    </template>
+  </Dropdown>
 
   <dialog
     ref="vote-delete-modal"
@@ -86,17 +97,13 @@ async function deleteVote() {
 </template>
 
 <style scoped>
-.delete-button {
+summary {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
   aspect-ratio: 1;
-  border-color: red;
-  color: red;
 
-  &:hover {
-    background-color: red;
-    color: white;
+  &::after {
+    display: none !important;
   }
 }
 </style>
