@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
 import type { PersonVoteSubmission } from '#shared/types/vote';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import SubmitButton from './SubmitButton.vue';
