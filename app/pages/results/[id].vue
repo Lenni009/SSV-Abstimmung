@@ -22,11 +22,10 @@ definePageMeta({
 });
 
 const { voteId } = useVoteId();
-const notFound = ref(false);
-const isLoading = ref(true);
 
 const { data: voteMeta } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
+
 /*
 **************************
 THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
@@ -46,9 +45,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 watchEffect(() => {
   // this is split into two queries so we can properly differentiate between a 404 and 503 error code
   // kinda messy, I know, but that's what we have now
-  notFound.value = !voteMeta?.value;
   if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
-  isLoading.value = false;
 });
 
 const resultsHash = computedAsync(async () => await hashStringToHex(JSON.stringify(results.value)), null);
