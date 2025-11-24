@@ -18,9 +18,9 @@ const emit = defineEmits(['submit']);
 
 const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
 
-// using "reactive" here is kinda fucked up, but it works
 const voteBoxes = useArrayMap(shuffledCandidates, (item) => ({
   name: item.name,
+  // using "reactive" here is kinda fucked up, but it works
   boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...item, index: i, isChecked: false })),
 }));
 
