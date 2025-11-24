@@ -14,8 +14,8 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
-import DeleteButton from '~/components/shared/DeleteButton.vue';
 import type { VoteResults } from '~/types/voteMeta';
+import DeleteButtonWrapper from '~/components/shared/DeleteButtonWrapper.vue';
 
 definePageMeta({
   middleware: ['check-existence', 'block-before-end'],
@@ -133,7 +133,7 @@ const sortedResults = computed<VoteResults | undefined>(() => {
         >
 
         <!-- TODO: find proper position on this page -->
-        <DeleteButton show-text />
+        <DeleteButtonWrapper show-text />
       </div>
     </article>
 
