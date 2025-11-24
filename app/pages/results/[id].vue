@@ -16,6 +16,7 @@ import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 import type { VoteResults } from '~/types/voteMeta';
 import DeleteButtonWrapper from '~/components/shared/DeleteButtonWrapper.vue';
+import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 
 definePageMeta({
   middleware: ['check-existence', 'block-before-end'],
@@ -107,10 +108,13 @@ const sortedResults = computed<VoteResults | undefined>(() => {
     <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>
-        <ExportButton
-          :resultsHash
-          :vote-data="sortedResults"
-        />
+        <ActionButtonWrapper>
+          <ExportButton
+            :resultsHash
+            :vote-data="sortedResults"
+          />
+          <DeleteButtonWrapper />
+        </ActionButtonWrapper>
       </div>
 
       <div class="results-meta">
@@ -125,16 +129,11 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
       <VoteVerification :resultsHash />
 
-      <div class="bottom-nav">
-        <NuxtLink
-          role="button"
-          to="/"
-          >Zurück zur Hauptseite</NuxtLink
-        >
-
-        <!-- TODO: find proper position on this page -->
-        <DeleteButtonWrapper show-text />
-      </div>
+      <NuxtLink
+        role="button"
+        to="/"
+        >Zurück zur Hauptseite</NuxtLink
+      >
     </article>
 
     <LoadingPanel v-else />
