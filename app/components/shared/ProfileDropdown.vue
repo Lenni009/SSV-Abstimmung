@@ -50,6 +50,11 @@ const closeModal = () => {
   nameChangeModal.value?.close();
   resetName();
 };
+
+async function logout() {
+  await clear();
+  await navigateTo('/');
+}
 </script>
 
 <template>
@@ -74,7 +79,7 @@ const closeModal = () => {
     <li dir="ltr">
       <button
         class="dropdown-button"
-        @click="clear()"
+        @click="logout()"
       >
         Logout
       </button>
