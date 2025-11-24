@@ -7,7 +7,13 @@ defineProps<{
 }>();
 
 const { voteId } = useVoteId();
-const { data: userVoteData } = await getUserVoteData(voteId.value);
+const { loggedIn: isLoggedIn } = useUserSession();
+
+const { data: userVoteData, refresh } = await getUserVoteData(voteId.value, false);
+
+watchEffect(() => {
+  if (isLoggedIn) refresh();
+});
 </script>
 
 <template>
