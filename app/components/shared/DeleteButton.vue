@@ -90,5 +90,13 @@ async function deleteVote() {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  aspect-ratio: 1;
+  border-color: red;
+  color: red;
+
+  &:hover {
+    background-color: red;
+    color: white;
+  }
 }
 </style>
