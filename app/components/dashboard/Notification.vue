@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../utils/api';
+import { useToast } from 'vue-toastification';
 
+const toast = useToast();
 const { loggedIn: isLoggedIn } = useUserSession();
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
 
+const [DefineTemplate, ReuseTemplate] = createReusableTemplate();
 const ignoreVoteCheckbox = ref(false);
 
 // I do not like this code, but I'm too lazy to make it better
@@ -24,7 +27,14 @@ onMounted(async () => {
   Object.assign(notificationObject, notification.at(0));
 });
 
-watch(notificationObject, openModal);
+watch(notificationObject, () =>
+  toast.info(ReuseTemplate, {
+    timeout: 10000, // 10 seconds before popup disappears
+    closeOnClick: false, // against accidental close
+    draggable: false,
+    closeButton: false,
+  })
+);
 
 const routes = {
   notStarted: 'create',
@@ -44,6 +54,18 @@ function handleClose() {
 </script>
 
 <template>
+  <DefineTemplate>
+    <div class="popup">
+      <span>Du hast noch eine offene Abstimmung!</span>
+      <button
+        class="outline contrast popup-button"
+        @click="openModal"
+      >
+        Anzeigen
+      </button>
+    </div>
+  </DefineTemplate>
+
   <dialog ref="notification-modal">
     <article>
       <header>
@@ -93,6 +115,22 @@ function handleClose() {
 </template>
 
 <style scoped>
+.popup {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+
+  @media (width < 325px) {
+    & {
+      flex-wrap: wrap;
+    }
+  }
+
+  .popup-button {
+    padding: 0.5rem;
+  }
+}
+
 .dialog-options {
   display: flex;
   flex-direction: column;

@@ -16,7 +16,7 @@
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
-    "prettier": "^3.6.2"
+    "prettier": "^3.7.3"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
@@ -26,19 +26,19 @@
     "@picocss/pico": "^2.1.1",
     "@vue.ts/complex-types": "1.0.0-beta.11",
     "@vue/test-utils": "^2.4.6",
-    "@vueuse/core": "^14.0.0",
-    "@vueuse/nuxt": "14.0.0",
+    "@vueuse/core": "^14.1.0",
+    "@vueuse/nuxt": "14.1.0",
     "chart.js": "^4.5.1",
     "drizzle-kit": "^0.31.7",
     "drizzle-orm": "^0.44.7",
-    "happy-dom": "^20.0.10",
+    "happy-dom": "^20.0.11",
     "nuxt": "^4.2.1",
     "nuxt-auth-utils": "0.5.25",
     "qrcode.vue": "^3.6.0",
     "typescript": "^5.9.3",
     "uuid": "^13.0.0",
     "vite": "^7.2.4",
-    "vitest": "^4.0.13",
+    "vitest": "^4.0.14",
     "vue": "^3.5.25",
     "vue-chartjs": "^5.3.3",
     "vue-router": "^4.6.3",

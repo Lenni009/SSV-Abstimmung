@@ -38,7 +38,7 @@ async function deleteVote() {
         title="Mehr Optionen"
         aria-label="Mehr Optionen"
       >
-        <Icon name="pepicons-pop:dots-y" />
+        <Icon name="vaadin:ellipsis-dots-v" />
       </summary>
     </template>
 

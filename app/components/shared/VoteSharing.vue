@@ -33,11 +33,7 @@ const copyBtnIcon = computed(() => (isCopied.value ? 'material-symbols:check' : 
           class="copy-button"
           @click="copyUrl()"
         >
-          <Icon
-            :name="copyBtnIcon"
-            height="24"
-            width="24"
-          />
+          <Icon :name="copyBtnIcon" />
         </button>
       </ClientOnly>
     </div>
