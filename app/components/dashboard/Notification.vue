@@ -36,6 +36,9 @@ watch(notificationObject, () =>
   })
 );
 
+// dismiss all toasts when navigating away from component (modal cannot be shown when component is not mounteds)
+onUnmounted(() => toast.clear());
+
 const routes = {
   notStarted: 'create',
   notVoted: 'vote',
