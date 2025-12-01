@@ -1,6 +1,6 @@
-import { connectUser, getUserExistsForVote, getVoteMeta, setBlockStatus } from '~~/server/db';
-import { entitledPeoplePerBoard } from '~~/server/variables/entitledToVote';
-import { errors } from '~~/server/variables/errors';
+import { connectUser, getUserExistsForVote, getVoteMeta, setBlockStatus } from '@@/server/db/queries';
+import { entitledPeoplePerBoard } from '@@/server/variables/entitledToVote';
+import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

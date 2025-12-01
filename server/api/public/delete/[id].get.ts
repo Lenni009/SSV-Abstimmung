@@ -1,4 +1,4 @@
-import { getVoteMeta } from '~~/server/db';
+import { getVoteMeta } from '@@/server/db/queries';
 
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);

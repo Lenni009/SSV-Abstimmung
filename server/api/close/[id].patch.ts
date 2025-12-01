@@ -5,8 +5,8 @@ import {
   getAutoAbstainVoters,
   getUserVoteCreatorStatus,
   getVoteMeta,
-} from '~~/server/db';
-import { errors } from '~~/server/variables/errors';
+} from '@@/server/db/queries';
+import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

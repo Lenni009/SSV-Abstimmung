@@ -1,4 +1,4 @@
-import { getNotificationEvent } from '../db';
+import { getNotificationEvent } from '../db/queries';
 import { errors } from '../variables/errors';
 
 export default defineEventHandler(async (event) => {

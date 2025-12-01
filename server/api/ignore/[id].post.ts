@@ -1,5 +1,5 @@
-import { getVoteMeta, ignoreVote } from '~~/server/db';
-import { errors } from '~~/server/variables/errors';
+import { getVoteMeta, ignoreVote } from '@@/server/db/queries';
+import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

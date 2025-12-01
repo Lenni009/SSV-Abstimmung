@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { getUserIdFromPublicId, getUserVoteCreatorStatus, getVoteMeta, setBlockStatus } from '~~/server/db';
-import { errors } from '~~/server/variables/errors';
+import { getUserIdFromPublicId, getUserVoteCreatorStatus, getVoteMeta, setBlockStatus } from '@@/server/db/queries';
+import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

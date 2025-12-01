@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { changeUserName, getUserNameData } from '../db';
+import { changeUserName, getUserNameData } from '../db/queries';
 import { errors } from '../variables/errors';
 import { getUserNameReturnObj } from '../utils/userName';
 import type { NameData } from '../types/name';

@@ -1,4 +1,4 @@
-import { createVote } from '../db';
+import { createVote } from '../db/queries';
 import { errors } from '../variables/errors';
 
 export default defineEventHandler(async (event) => {
