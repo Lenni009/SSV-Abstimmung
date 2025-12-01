@@ -99,6 +99,7 @@ async function broadcastSubmit() {
 
     <article v-else-if="!voteData?.hasStarted">
       <p>Die Abstimmung startet bald.</p>
+      <p>Bitte verlasse nicht die Seite.</p>
     </article>
 
     <component
