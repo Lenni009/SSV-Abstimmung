@@ -136,7 +136,9 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
               <NuxtLink :to="`/results/${vote.id}`">{{ vote.title }}</NuxtLink>
             </td>
             <td>{{ vote.board }}</td>
-            <td>{{ formatTimestamp(vote.timestamp) }}</td>
+            <td>
+              <ClientOnly>{{ formatTimestamp(vote.timestamp) }}</ClientOnly>
+            </td>
           </tr>
         </tbody>
       </table>
