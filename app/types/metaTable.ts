@@ -3,4 +3,5 @@ export interface TableObj {
   value: string;
   isUserName?: boolean;
   isNameChanged?: boolean;
+  clientOnly?: boolean;
 }

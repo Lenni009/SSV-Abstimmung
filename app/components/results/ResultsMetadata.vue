@@ -30,6 +30,7 @@ const tableData = computed<TableObj[]>(() => [
   {
     heading: 'Erstellt am',
     value: formatTimestamp(props.createdAt),
+    clientOnly: true,
   },
   {
     heading: 'Geheim',
