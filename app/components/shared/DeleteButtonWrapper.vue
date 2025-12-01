@@ -8,7 +8,7 @@ const { loggedIn: isLoggedIn } = useUserSession();
 const { data: userVoteData, refresh } = await getUserVoteData(voteId.value, false);
 
 watchEffect(() => {
-  if (isLoggedIn) refresh();
+  if (isLoggedIn.value) refresh();
 });
 </script>
 

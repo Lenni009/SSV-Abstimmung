@@ -11,15 +11,19 @@ defineProps<{
   <article>
     <h3>Metadaten</h3>
     <div class="meta-table">
-      <template v-for="{ heading, value, isUserName, isNameChanged } in tableData">
+      <template v-for="{ heading, value, isUserName, isNameChanged, clientOnly } in tableData">
         <p>{{ heading }}:</p>
-        <p v-if="!isUserName">{{ value }}</p>
-        <UserName
-          v-else
-          :is-name-changed="isNameChanged ?? false"
-          :user-name="value"
-          is="p"
-        />
+        <p>
+          <ClientOnly v-if="clientOnly">
+            <span>{{ value }}</span>
+          </ClientOnly>
+          <UserName
+            v-else-if="isUserName"
+            :is-name-changed="isNameChanged ?? false"
+            :user-name="value"
+          />
+          <span v-else>{{ value }}</span>
+        </p>
       </template>
     </div>
   </article>

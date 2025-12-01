@@ -70,22 +70,25 @@ const voteSubmission: PersonVoteSubmission = reactive({
         :title
       />
       <div class="ballot">
-        <div
-          v-for="{ name, boxes } in voteBoxes"
-          :key="name"
-          class="person-vote-section"
-        >
-          <div>{{ name }}</div>
-          <div class="vote-boxes">
-            <input
-              v-for="box in boxes"
-              v-model="box.isChecked"
-              :disabled="disableBoxes && !box.isChecked"
-              :key="box.index"
-              type="checkbox"
-            />
+        <!-- sorting is random and therefore different between server and client -->
+        <ClientOnly>
+          <div
+            v-for="{ name, boxes } in voteBoxes"
+            :key="name"
+            class="person-vote-section"
+          >
+            <div>{{ name }}</div>
+            <div class="vote-boxes">
+              <input
+                v-for="box in boxes"
+                v-model="box.isChecked"
+                :disabled="disableBoxes && !box.isChecked"
+                :key="box.index"
+                type="checkbox"
+              />
+            </div>
           </div>
-        </div>
+        </ClientOnly>
       </div>
     </article>
     <SubmitButton
