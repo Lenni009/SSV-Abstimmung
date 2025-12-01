@@ -1,5 +1,5 @@
 import { webSocketMessages } from '#shared/variables/websocket';
-import { getUserExistsForVote, disconnectUser, getVoteMeta } from '~~/server/db';
+import { getUserExistsForVote, disconnectUser, getVoteMeta } from '@@/server/db/queries';
 
 const connections = new Map<string, Set<string>>();
 type Connections = typeof connections;

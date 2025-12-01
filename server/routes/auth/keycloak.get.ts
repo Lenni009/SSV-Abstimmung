@@ -1,5 +1,5 @@
 import { KeycloakUserData } from '#shared/types/user';
-import { storeUser } from '@@/server/db';
+import { storeUser } from '@@/server/db/queries';
 
 export default defineOAuthKeycloakEventHandler({
   async onSuccess(event, { user }) {

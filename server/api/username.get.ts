@@ -1,4 +1,4 @@
-import { getUserNameData } from '../db';
+import { getUserNameData } from '../db/queries';
 import type { NameData } from '../types/name';
 import { getUserNameReturnObj } from '../utils/userName';
 import { errors } from '../variables/errors';

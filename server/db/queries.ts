@@ -1,15 +1,12 @@
-import * as schema from './db/schema';
-import { drizzle } from 'drizzle-orm/libsql';
+import { db } from './db';
 import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './db/schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '../shared/types/vote';
+import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
+import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#shared/variables/time';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
-
-export const db = drizzle({ connection: process.env.DB_FILE_NAME ?? '', casing: 'snake_case', schema });
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {
