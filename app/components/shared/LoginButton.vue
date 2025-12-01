@@ -35,9 +35,7 @@ const toggleOpen = useToggle(isOpen);
     </template>
 
     <template #content>
-      <ClientOnly>
-        <ProfileDropdown @open-modal="toggleOpen(false)" />
-      </ClientOnly>
+      <ProfileDropdown @open-modal="toggleOpen(false)" />
     </template>
   </Dropdown>
 </template>
