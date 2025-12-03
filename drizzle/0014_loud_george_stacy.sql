@@ -1,0 +1,1 @@
+ALTER TABLE `vote_data` ADD `is_published` integer DEFAULT false NOT NULL;
