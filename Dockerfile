@@ -10,16 +10,16 @@ RUN npm i -g bun
 COPY . ./
 RUN bun ci
 RUN bun run build
+RUN cd ./.output/server && bun install
 
 # production stage
-FROM docker.io/oven/bun:alpine AS prod
+FROM docker.io/node:lts-alpine AS prod
 
 # copy build files from build container
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
-RUN cd /server && bun install
 
-USER bun
+USER node
 EXPOSE 3000
 
-ENTRYPOINT [ "bun", "run", "/server/index.mjs" ]
+ENTRYPOINT [ "node", "/server/index.mjs" ]
