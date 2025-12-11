@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import toggleExpandIconPath from '@/assets/expand.svg';
-
 const props = defineProps<{
   isOpen: boolean;
 }>();
@@ -13,9 +10,9 @@ const expandIconTitle = computed(() => (props.isOpen ? 'Schließen' : 'Öffnen')
   <img
     :alt="expandIconTitle"
     :class="{ rotate: isOpen }"
-    :src="toggleExpandIconPath"
     :title="expandIconTitle"
     class="expand-toggle"
+    src="@/assets/expand.svg"
   />
 </template>
 
