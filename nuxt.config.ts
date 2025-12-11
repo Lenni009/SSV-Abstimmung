@@ -13,7 +13,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: 'node_server',
+    preset: 'bun',
     experimental: {
       websocket: true,
     },
