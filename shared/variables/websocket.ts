@@ -6,4 +6,5 @@ export const webSocketMessages = {
   block: 'block',
   user: 'user',
   end: 'end',
+  publish: 'publish',
 } as const;
