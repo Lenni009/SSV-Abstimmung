@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { publishVote } from '~/utils/api';
+import { getWebSocketUrl } from '~/utils/websocket';
+import { webSocketMessages } from '~~/shared/variables/websocket';
 
 const { voteId } = useVoteId();
 
@@ -11,9 +13,18 @@ const closeModal = () => votePublishModal.value?.close();
 const isPublished = ref(false);
 const isLoading = ref(false);
 
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
+  autoReconnect: true,
+  heartbeat: {
+    message: webSocketMessages.heartBeatMessage,
+    responseMessage: webSocketMessages.heartBeatResponse,
+  },
+});
+
 async function publish() {
   isLoading.value = true;
-  await publishVote(voteId.value);
+  const success = await publishVote(voteId.value);
+  if (success) send(webSocketMessages.publish);
   isPublished.value = false;
   isLoading.value = false;
 }
