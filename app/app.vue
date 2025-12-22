@@ -9,7 +9,10 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
-  <div id="custom-teleport">
+  <div
+    class="sticky-top"
+    id="banner-area"
+  >
     <!-- this is just an empty container so we can teleport things here -->
   </div>
   <div class="container">
@@ -29,6 +32,12 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 </template>
 
 <style scoped>
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .footer {
   margin-block: 3rem 2rem;
   display: flex;

@@ -37,7 +37,7 @@ async function publish() {
   <template v-if="!isPublished">
     <ClientOnly>
       <!-- non `#teleports` teleports are only possible with <ClientOnly> https://nuxt.com/docs/4.x/api/components/teleports -->
-      <Teleport to="#custom-teleport">
+      <Teleport to="#banner-area">
         <div class="publish-banner">
           <p class="container banner-text">
             Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
@@ -93,15 +93,11 @@ async function publish() {
 .publish-banner {
   display: flex;
   justify-content: center;
-  width: 100%;
-  position: sticky;
-  top: 0;
   background-color: red;
-  z-index: 1;
   padding-block-end: 0.25rem;
 
   .banner-text {
-    color: white;
+    color: white; /* white only has a 4.00 contrast to red whereas black would have 5.25, but white looks better IMO */
     text-align: center;
     text-wrap: balance;
     margin: 0;
