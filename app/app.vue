@@ -9,6 +9,9 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
+  <div id="custom-teleport">
+    <!-- this is just an empty container so we can teleport things here -->
+  </div>
   <div class="container">
     <PageHeader />
     <NuxtPage />

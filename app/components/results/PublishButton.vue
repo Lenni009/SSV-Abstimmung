@@ -13,7 +13,7 @@ const closeModal = () => votePublishModal.value?.close();
 const { data: isPublished } = await getPublishedStatus(voteId.value);
 const isLoading = ref(false);
 
-const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
+const { send, close } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -24,7 +24,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 async function publish() {
   isLoading.value = true;
   const success = await publishVote(voteId.value);
-  if (success) send(webSocketMessages.publish);
+  if (success) {
+    send(webSocketMessages.publish);
+    close();
+  }
   isPublished.value = success;
   isLoading.value = false;
 }
@@ -32,19 +35,22 @@ async function publish() {
 
 <template>
   <template v-if="!isPublished">
-    <Teleport to="#teleports">
-      <div class="publish-banner">
-        <p class="container banner-text">
-          Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
-          <button
-            class="publish-button"
-            @click="openModal"
-          >
-            Veröffentlichen
-          </button>
-        </p>
-      </div>
-    </Teleport>
+    <ClientOnly>
+      <!-- non `#teleports` teleports are only possible with <ClientOnly> https://nuxt.com/docs/4.x/api/components/teleports -->
+      <Teleport to="#custom-teleport">
+        <div class="publish-banner">
+          <p class="container banner-text">
+            Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
+            <button
+              class="publish-button"
+              @click="openModal"
+            >
+              Veröffentlichen
+            </button>
+          </p>
+        </div>
+      </Teleport>
+    </ClientOnly>
 
     <dialog
       ref="vote-publish-modal"
