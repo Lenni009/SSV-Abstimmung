@@ -5,6 +5,7 @@ import {
   getAutoAbstainVoters,
   getUserVoteCreatorStatus,
   getVoteMeta,
+  publishVote,
 } from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
 
@@ -29,6 +30,8 @@ export default defineEventHandler(async (event) => {
       return enterNormalAutoAbstain(voteId, userIdToEnterInDB);
     }
   });
-  await Promise.all(autoAbstainEntries);
-  await closeVote(voteId);
+
+  const endVotePromises = [...autoAbstainEntries, closeVote(voteId)];
+  if (!isSecret) endVotePromises.push(publishVote(voteId));
+  await Promise.all(endVotePromises);
 });
