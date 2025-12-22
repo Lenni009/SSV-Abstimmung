@@ -32,7 +32,7 @@ async function publish() {
 
 <template>
   <template v-if="!isPublished">
-    <Teleport to="body">
+    <Teleport to="#teleports">
       <div class="publish-banner">
         <p class="container banner-text">
           Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
