@@ -20,7 +20,7 @@ import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 
 definePageMeta({
-  middleware: ['check-existence', 'block-before-end'],
+  middleware: ['check-existence', 'block-before-end', 'redirect-before-publish'],
 });
 
 const { voteId } = useVoteId();
