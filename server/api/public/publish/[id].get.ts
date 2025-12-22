@@ -6,5 +6,5 @@ export default defineEventHandler(async (event) => {
 
   const voteMetaData = await getVoteMeta(voteId);
   if (!voteMetaData || voteMetaData.isDeleted) throw errors['Not Found'];
-  return { isPublished: voteMetaData.isPublished };
+  return voteMetaData.isDeleted;
 });
