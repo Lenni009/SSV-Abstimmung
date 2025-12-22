@@ -8,7 +8,7 @@ import {
   getUserVoteCreatorStatus,
 } from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
-import { voteOptions } from '@@/shared/variables/voteOptions';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
