@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
     getAutoAbstainVoters(voteId),
     getEntitledPeople(voteId),
-    getUserVoteCreatorStatus(voteId, userId),
+    getUserVoteCreatorStatus(voteId, userId ?? ''),
   ]);
 
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
