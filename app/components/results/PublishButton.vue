@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { publishVote } from '~/utils/api';
+import { getPublishedStatus, publishVote } from '~/utils/api';
 import { getWebSocketUrl } from '~/utils/websocket';
 import { webSocketMessages } from '~~/shared/variables/websocket';
 
@@ -10,7 +10,7 @@ const votePublishModal = useTemplateRef('vote-publish-modal');
 const openModal = () => votePublishModal.value?.showModal();
 const closeModal = () => votePublishModal.value?.close();
 
-const isPublished = ref(false);
+const { data: isPublished } = await getPublishedStatus(voteId.value);
 const isLoading = ref(false);
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -25,14 +25,26 @@ async function publish() {
   isLoading.value = true;
   const success = await publishVote(voteId.value);
   if (success) send(webSocketMessages.publish);
-  isPublished.value = false;
+  isPublished.value = success;
   isLoading.value = false;
 }
 </script>
 
 <template>
   <template v-if="!isPublished">
-    <button @click="openModal">Veröffentlichen</button>
+    <Teleport to="body">
+      <div class="publish-banner">
+        <p class="container banner-text">
+          Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
+          <button
+            class="publish-button"
+            @click="openModal"
+          >
+            Veröffentlichen
+          </button>
+        </p>
+      </div>
+    </Teleport>
 
     <dialog
       ref="vote-publish-modal"
@@ -70,3 +82,33 @@ async function publish() {
     </dialog>
   </template>
 </template>
+
+<style scoped>
+.publish-banner {
+  display: block;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  background-color: red;
+  z-index: 1;
+  padding-block-end: 0.25rem;
+
+  .banner-text {
+    color: white;
+    text-align: center;
+    text-wrap: balance;
+    margin: 0;
+
+    .publish-button {
+      all: unset;
+      text-decoration: underline;
+      transition: text-decoration-thickness var(--pico-transition);
+
+      &:hover {
+        cursor: pointer;
+        text-decoration-thickness: 0;
+      }
+    }
+  }
+}
+</style>
