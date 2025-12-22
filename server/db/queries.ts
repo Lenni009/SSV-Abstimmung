@@ -465,3 +465,7 @@ export async function ignoreVote(userId: string, voteId: number) {
 export async function markVoteAsDeleted(voteId: number) {
   await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
 }
+
+export async function publishVote(voteId: number) {
+  await db.update(voteData).set({ isPublished: true }).where(eq(voteData.id, voteId));
+}
