@@ -214,10 +214,11 @@ export async function publishVote(voteId: number) {
 }
 
 export async function getPublishedStatus(voteId: number) {
-  try {
-    const result = await $fetch(`/api/publish/${voteId}`);
-    return result;
-  } catch {
+  const { data, refresh } = await useFetch(`/api/publish/${voteId}`);
+
+  if (!data.value) {
     toast.error(errorMessages.metaFailed);
   }
+
+  return { data, refresh };
 }
