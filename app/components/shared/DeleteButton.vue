@@ -55,10 +55,7 @@ async function deleteVote() {
   >
     <article>
       <header>
-        <form
-          id="cancelDelete"
-          method="dialog"
-        >
+        <form method="dialog">
           <button
             aria-label="Schließen"
             class="close"
@@ -73,10 +70,7 @@ async function deleteVote() {
       </div>
 
       <footer>
-        <form
-          class="confirm-options"
-          method="dialog"
-        >
+        <form method="dialog">
           <button
             :aria-busy="isLoading"
             :disabled="isLoading"
@@ -84,12 +78,7 @@ async function deleteVote() {
           >
             Löschen
           </button>
-          <button
-            class="secondary"
-            form="cancelDelete"
-          >
-            Abbrechen
-          </button>
+          <button class="secondary">Abbrechen</button>
         </form>
       </footer>
     </article>
