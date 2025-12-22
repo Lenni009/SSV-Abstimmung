@@ -85,7 +85,8 @@ async function publish() {
 
 <style scoped>
 .publish-banner {
-  display: block;
+  display: flex;
+  justify-content: center;
   width: 100%;
   position: sticky;
   top: 0;
