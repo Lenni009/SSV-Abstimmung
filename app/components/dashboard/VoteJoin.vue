@@ -25,7 +25,7 @@ async function joinVote() {
   }
 
   if (voteData.value.isClosed) {
-    navigateTo(`/results/${inputVoteId.value}`);
+    navigateTo(`/await-results/${inputVoteId.value}`);
     toast.info(infoMessages.voteAlreadyClosed);
   } else if (voteData.value.hasStarted || !isLoggedIn.value) {
     navigateTo(`/watch/${inputVoteId.value}`);
