@@ -5,6 +5,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { data: isPublished } = await getPublishedStatus(voteId);
 
   if (isPublished.value) {
-    return navigateTo(`/results/${voteId}`);
+    return navigateTo(`/results/${voteId}`, { replace: true });
   }
 });
