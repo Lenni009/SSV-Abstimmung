@@ -13,7 +13,6 @@ const expandIconTitle = computed(() => (props.isOpen ? 'Schließen' : 'Öffnen')
     :title="expandIconTitle"
     class="expand-toggle"
     src="@/assets/expand.svg"
-    src="@/assets/expand.svg"
   />
 </template>
 
