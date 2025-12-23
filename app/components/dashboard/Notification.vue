@@ -62,6 +62,7 @@ function handleClose() {
       <span>Du hast noch eine offene Abstimmung!</span>
       <button
         class="outline contrast popup-button"
+        data-theme="dark"
         @click="openModal"
       >
         Anzeigen
