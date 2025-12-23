@@ -105,7 +105,7 @@ export async function getClosedVotes(
   board?: string,
   date?: number,
   myVotes?: boolean,
-  userId?: string
+  userId?: string,
 ) {
   const filters: SQL[] = [eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
@@ -149,7 +149,7 @@ export async function getClosedVotes(
     .from(voteData)
     .innerJoin(
       userQuery,
-      or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id))
+      or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id)),
     )
     .where(and(...filters))
     .orderBy(desc(voteData.createdAt));
@@ -201,21 +201,7 @@ export async function connectUser(voteId: number, userId: string) {
     voteId,
   };
 
-  await db
-    .insert(userVotes)
-    .values(user)
-    .onConflictDoUpdate({
-      target: [userVotes.userId, userVotes.voteId],
-      set: { isConnected: true },
-    });
-}
-
-// when user leaves vote lobby
-export async function disconnectUser(voteId: number, userId: string) {
-  await db
-    .update(userVotes)
-    .set({ isConnected: false })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+  await db.insert(userVotes).values(user).onConflictDoNothing();
 }
 
 // get connected userIds
@@ -224,7 +210,7 @@ export async function getConnectedUsers(voteId: number) {
     .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
-    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)));
+    .where(eq(userVotes.voteId, voteId));
   return result;
 }
 
@@ -410,10 +396,10 @@ export async function getNotificationEvent(userId: string) {
         eq(users.userId, userId),
         or(
           and(eq(voteData.createdBy, userId), eq(voteData.isPublished, false)),
-          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
+          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false)),
         ),
-        isNull(ignoredVotes.voteId)
-      )
+        isNull(ignoredVotes.voteId),
+      ),
     )
     .groupBy(voteData.id)
     .orderBy(voteData.id);
