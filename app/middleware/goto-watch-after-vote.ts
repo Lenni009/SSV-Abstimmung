@@ -5,6 +5,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { data: isVoteCreator } = await getUserVoteData(voteId);
 
   if (isVoteCreator?.value?.hasVoted) {
-    return navigateTo(`/watch/${voteId}`);
+    return navigateTo(`/watch/${voteId}`, { replace: true });
   }
 });

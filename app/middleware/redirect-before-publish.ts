@@ -12,6 +12,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   // creator can access this route regardless of publish status
   if (!userData.value?.isCreator && !isPublished.value) {
-    return navigateTo(`/await-results/${voteId}`);
+    return navigateTo(`/await-results/${voteId}`, { replace: true });
   }
 });
