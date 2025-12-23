@@ -20,21 +20,23 @@ const notificationObject = reactive({
   hasVoted: true,
 });
 
+const notification = await getNotification();
+
 onMounted(async () => {
   if (!isLoggedIn.value) return;
-  const notification = await getNotification();
-  if (!notification?.at(0)) return;
-  Object.assign(notificationObject, notification.at(0));
+  if (!notification.value?.at(0)) return;
+  Object.assign(notificationObject, notification.value.at(0));
 });
 
-watch(notificationObject, () =>
+watch(notificationObject, (newVal) => {
+  if (!newVal) return;
   toast.info(ReuseTemplate, {
     timeout: 10000, // 10 seconds before popup disappears
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,
-  })
-);
+  });
+});
 
 // dismiss all toasts when navigating away from component (modal cannot be shown when component is not mounted)
 onUnmounted(() => toast.clear());
@@ -43,6 +45,7 @@ const routes = {
   notStarted: 'create',
   notVoted: 'vote',
   notClosed: 'watch',
+  notPublished: 'results',
 } as const;
 
 const targetRoute = computed(() => {
