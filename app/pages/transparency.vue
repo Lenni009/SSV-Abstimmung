@@ -149,8 +149,12 @@ definePageMeta({
         haben, auf Enthaltung gesetzt. Der "hasVoted" Wert bleibt false.
       </p>
       <p>
-        Sobald der Server die Schließung in die Datenbank eingetragen hat, werden alle Clients auf die Ergebnis Seite
-        weitergeleitet.
+        Falls die Abstimmung öffentlich (nicht geheim) war und der Server die Schließung in die Datenbank eingetragen
+        hat, werden alle Clients auf die Ergebnis Seite weitergeleitet.
+      </p>
+      <p>
+        Falls die Abstimmung geheim war, werden die Ergebnisse nur der erstellenden Person angezeigt. Die erstellende
+        Person muss die Ergebnisse erst manuell freigeben, bevor die Abstimmung öffentlich eingesehen werden kann.
       </p>
     </TransparencySection>
 
