@@ -107,7 +107,7 @@ export async function getClosedVotes(
   myVotes?: boolean,
   userId?: string
 ) {
-  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
+  const filters: SQL[] = [eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
@@ -407,7 +407,7 @@ export async function getNotificationEvent(userId: string) {
         eq(voteData.isDeleted, false),
         eq(users.userId, userId),
         or(
-          and(eq(voteData.createdBy, userId), eq(voteData.isClosed, false)),
+          and(eq(voteData.createdBy, userId), eq(voteData.isPublished, false)),
           and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
         ),
         isNull(ignoredVotes.voteId)
