@@ -107,7 +107,7 @@ export async function getClosedVotes(
   myVotes?: boolean,
   userId?: string
 ) {
-  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false)];
+  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
