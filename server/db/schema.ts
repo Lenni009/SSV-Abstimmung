@@ -32,7 +32,6 @@ export const userVotes = sqliteTable(
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
-    isConnected: integer({ mode: 'boolean' }).notNull().default(true), // for the vote lobby to know who is currently there
     isEntitled: integer({ mode: 'boolean' }).notNull().default(false), // is entitled to vote
     hasVoted: integer({ mode: 'boolean' }).notNull().default(false), // not necessarily true if the person participated in the vote but did not send their ballot (auto-abstain)
     isBlocked: integer({ mode: 'boolean' }).notNull().default(false),
