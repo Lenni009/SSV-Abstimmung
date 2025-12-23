@@ -18,7 +18,7 @@ import type { VoteResults } from '~/types/voteMeta';
 import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
-import PublishButton from '~/components/results/PublishButton.vue';
+import PublishBanner from '~/components/results/PublishBanner.vue';
 
 definePageMeta({
   middleware: ['check-existence', 'block-before-end', 'redirect-before-publish'],
@@ -116,7 +116,7 @@ const sortedResults = computed<VoteResults | undefined>(() => {
             :vote-data="sortedResults"
           />
           <CreatorButtonWrapper>
-            <PublishButton />
+            <PublishBanner />
             <DeleteButton />
           </CreatorButtonWrapper>
         </ActionButtonWrapper>
