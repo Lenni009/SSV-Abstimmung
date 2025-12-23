@@ -105,11 +105,9 @@ async function publish() {
     .publish-button {
       all: unset;
       text-decoration: underline;
-      transition: text-decoration-thickness var(--pico-transition);
 
       &:hover {
         cursor: pointer;
-        text-decoration-thickness: 0;
       }
     }
   }
