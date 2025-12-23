@@ -14,6 +14,7 @@ const { data: isPublished } = await getPublishedStatus(voteId.value);
 const isLoading = ref(false);
 
 const { send, open, close } = useWebSocket(getWebSocketUrl(voteId.value), {
+  immediate: false,
   autoConnect: false,
   autoReconnect: true,
   heartbeat: {
