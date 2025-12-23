@@ -13,7 +13,8 @@ const closeModal = () => votePublishModal.value?.close();
 const { data: isPublished } = await getPublishedStatus(voteId.value);
 const isLoading = ref(false);
 
-const { send, close } = useWebSocket(getWebSocketUrl(voteId.value), {
+const { send, open, close } = useWebSocket(getWebSocketUrl(voteId.value), {
+  autoConnect: false,
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -21,13 +22,18 @@ const { send, close } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
+watchEffect(() => {
+  if (isPublished.value) {
+    close();
+  } else {
+    open();
+  }
+});
+
 async function publish() {
   isLoading.value = true;
   const success = await publishVote(voteId.value);
-  if (success) {
-    send(webSocketMessages.publish);
-    close();
-  }
+  send(webSocketMessages.publish);
   isPublished.value = success;
   isLoading.value = false;
 }
