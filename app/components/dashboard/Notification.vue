@@ -13,11 +13,14 @@ const [DefineTemplate, ReuseTemplate] = createReusableTemplate();
 const ignoreVoteCheckbox = ref(false);
 
 // I do not like this code, but I'm too lazy to make it better
+// the main pain point is that the response from getNotification() is potentially undefined and that its values are potentially null
 const notificationObject = reactive({
   voteId: 0,
   hasStarted: true,
   isEntitled: false,
   hasVoted: true,
+  isClosed: true,
+  isPublished: true,
 });
 
 const notification = await getNotification();
@@ -51,7 +54,8 @@ const routes = {
 const targetRoute = computed(() => {
   if (!notificationObject.hasStarted) return routes.notStarted;
   if (!notificationObject.hasVoted && notificationObject.isEntitled) return routes.notVoted;
-  return routes.notClosed;
+  if (!notificationObject.isClosed) return routes.notClosed;
+  return routes.notPublished;
 });
 
 function handleClose() {
