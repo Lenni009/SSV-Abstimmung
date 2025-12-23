@@ -198,3 +198,27 @@ export async function markVoteAsDeleted(voteId: number) {
   }
   return result;
 }
+
+export async function publishVote(voteId: number) {
+  let result = true;
+  try {
+    await $fetch(`/api/publish/${voteId}`, {
+      method: 'PATCH',
+    });
+    toast.success(successMessages.publishSuccess);
+  } catch {
+    result = false;
+    toast.error(errorMessages.publishFailed);
+  }
+  return result;
+}
+
+export async function getPublishedStatus(voteId: number) {
+  const { data, refresh, status } = await useFetch(`/api/public/publish/${voteId}`);
+
+  if (!data.value && status.value === 'error') {
+    toast.error(errorMessages.metaFailed);
+  }
+
+  return { data, refresh };
+}

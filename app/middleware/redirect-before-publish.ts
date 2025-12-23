@@ -1,0 +1,17 @@
+import { getPublishedStatus, getUserVoteData } from '~/utils/api';
+
+export default defineNuxtRouteMiddleware(async (to) => {
+  const { id: voteId } = Id.parse(to.params);
+  const { loggedIn: isLoggedIn } = useUserSession();
+  const [{ data: isPublished }, { data: userData, refresh }] = await Promise.all([
+    getPublishedStatus(voteId),
+    getUserVoteData(voteId, false),
+  ]);
+
+  if (isLoggedIn.value) await refresh();
+
+  // creator can access this route regardless of publish status
+  if (!userData.value?.isCreator && !isPublished.value) {
+    return navigateTo(`/await-results/${voteId}`, { replace: true });
+  }
+});

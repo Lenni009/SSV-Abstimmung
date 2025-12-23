@@ -1,11 +1,6 @@
 export const errorMessages = {
-  typeError: 'Format der Serverdaten fehlerhaft',
   blockFailed: 'Block-Status Update fehlgeschlagen',
-  loginFailed: 'Anmeldung fehlgeschlagen',
-  logoutFailed: 'Abmeldung fehlgeschlagen',
-  authFailed: 'Authentifizierung fehlgeschlagen',
   badVoteFormat: 'Datenformat ungültig',
-  voteDoesntExist: 'Die Abstimmung existiert nicht',
   voteLoadFailed: 'Abstimmung konnte nicht geladen werden',
   multiVoteLoadFailed: 'Abstimmungen konnten nicht geladen werden',
   voteCreationFailed: 'Abstimmung konnte nicht erstellt werden',
@@ -25,6 +20,7 @@ export const errorMessages = {
   nameLoadFailed: 'Name konnte nicht geladen werden',
   actionFailed: 'Aktion fehlgeschlagen',
   deleteFailed: 'Löschen fehlgeschlagen',
+  publishFailed: 'Veröffentlichen fehlgeschlagen',
 };
 
 export const infoMessages = {
@@ -36,4 +32,5 @@ export const successMessages = {
   voteSuccess: 'Stimme erfolgreich eingetragen',
   nameUpdateSuccess: 'Name erfolgreich geändert',
   deleteSuccess: 'Abstimmung gelöscht',
+  publishSuccess: 'Ergebnisse Veröffentlicht',
 };

@@ -69,7 +69,7 @@ async function logout() {
     <DropdownButton @click="logout">Logout</DropdownButton>
   </DropdownItem>
 
-  <Teleport to="body">
+  <Teleport to="#teleports">
     <dialog
       ref="name-change-modal"
       @click.self="closeModal"

@@ -5,7 +5,8 @@ import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { UserObj } from '#shared/types/user';
 import type { VoteMeta } from '~/types/voteMeta';
-import DeleteButtonWrapper from '../shared/DeleteButtonWrapper.vue';
+import CreatorButtonWrapper from '../shared/CreatorButtonWrapper.vue';
+import DeleteButton from '../shared/DeleteButton.vue';
 import ActionButtonWrapper from '../shared/ActionButtonWrapper.vue';
 
 const props = defineProps<
@@ -64,7 +65,9 @@ async function startVote() {
       >
         Start
       </button>
-      <DeleteButtonWrapper />
+      <CreatorButtonWrapper>
+        <DeleteButton />
+      </CreatorButtonWrapper>
     </ActionButtonWrapper>
   </article>
 

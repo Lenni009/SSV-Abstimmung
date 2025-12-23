@@ -33,7 +33,7 @@ watch(notificationObject, () =>
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,
-  })
+  }),
 );
 
 // dismiss all toasts when navigating away from component (modal cannot be shown when component is not mounted)
@@ -62,6 +62,7 @@ function handleClose() {
       <span>Du hast noch eine offene Abstimmung!</span>
       <button
         class="outline contrast popup-button"
+        data-theme="dark"
         @click="openModal"
       >
         Anzeigen

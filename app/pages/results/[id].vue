@@ -15,11 +15,13 @@ import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 import type { VoteResults } from '~/types/voteMeta';
-import DeleteButtonWrapper from '~/components/shared/DeleteButtonWrapper.vue';
+import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
+import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
+import PublishBanner from '~/components/results/PublishBanner.vue';
 
 definePageMeta({
-  middleware: ['check-existence', 'block-before-end'],
+  middleware: ['check-existence', 'block-before-end', 'redirect-before-publish'],
 });
 
 const { voteId } = useVoteId();
@@ -113,7 +115,10 @@ const sortedResults = computed<VoteResults | undefined>(() => {
             :resultsHash
             :vote-data="sortedResults"
           />
-          <DeleteButtonWrapper />
+          <CreatorButtonWrapper>
+            <PublishBanner />
+            <DeleteButton />
+          </CreatorButtonWrapper>
         </ActionButtonWrapper>
       </div>
 

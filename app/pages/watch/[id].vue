@@ -84,7 +84,7 @@ async function endVote() {
 }
 
 async function goToResults() {
-  await navigateTo(`/results/${voteId.value}`, { replace: true });
+  await navigateTo(`/await-results/${voteId.value}`, { replace: true });
 }
 </script>
 

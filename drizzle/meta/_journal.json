@@ -99,6 +99,13 @@
       "when": 1763920821371,
       "tag": "0013_loose_rockslide",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1764769902005,
+      "tag": "0014_loud_george_stacy",
+      "breakpoints": true
     }
   ]
 }

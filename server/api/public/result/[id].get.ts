@@ -5,24 +5,27 @@ import {
   getCandidates,
   getPersonVoteResults,
   getNormalVoteResults,
+  getUserVoteCreatorStatus,
 } from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
-import { voteOptions } from '@@/shared/variables/voteOptions';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+  const { userId } = event.context;
 
-  const [voteMeta, autoAbstainVoters, presentPeople] = await Promise.all([
+  const [voteMeta, autoAbstainVoters, presentPeople, isVoteCreator] = await Promise.all([
     getVoteMeta(voteId),
     getAutoAbstainVoters(voteId),
     getEntitledPeople(voteId),
+    getUserVoteCreatorStatus(voteId, userId ?? ''),
   ]);
 
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
 
-  const { isSecret, isPersonVote, isClosed } = voteMeta;
+  const { isSecret, isPersonVote, isClosed, isPublished } = voteMeta;
 
-  if (!isClosed) throw errors.Forbidden;
+  if (!isClosed || (!isPublished && !isVoteCreator)) throw errors.Forbidden;
 
   if (isPersonVote) {
     const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);

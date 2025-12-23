@@ -107,7 +107,7 @@ export async function getClosedVotes(
   myVotes?: boolean,
   userId?: string
 ) {
-  const filters: SQL[] = [eq(voteData.isClosed, true), eq(voteData.isDeleted, false)];
+  const filters: SQL[] = [eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
   if (board) filters.push(eq(voteData.board, board));
   if (date) {
@@ -395,6 +395,8 @@ export async function getNotificationEvent(userId: string) {
     .select({
       voteId: voteData.id,
       hasStarted: voteData.hasStarted,
+      isClosed: voteData.isClosed,
+      isPublished: voteData.isPublished,
       isEntitled: userVotes.isEntitled,
       hasVoted: userVotes.hasVoted,
     })
@@ -407,7 +409,7 @@ export async function getNotificationEvent(userId: string) {
         eq(voteData.isDeleted, false),
         eq(users.userId, userId),
         or(
-          and(eq(voteData.createdBy, userId), eq(voteData.isClosed, false)),
+          and(eq(voteData.createdBy, userId), eq(voteData.isPublished, false)),
           and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
         ),
         isNull(ignoredVotes.voteId)
@@ -464,4 +466,8 @@ export async function ignoreVote(userId: string, voteId: number) {
 
 export async function markVoteAsDeleted(voteId: number) {
   await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
+}
+
+export async function publishVote(voteId: number) {
+  await db.update(voteData).set({ isPublished: true }).where(eq(voteData.id, voteId));
 }

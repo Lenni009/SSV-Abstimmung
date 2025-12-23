@@ -50,6 +50,7 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
+    await refreshVoteData(); // refresh vote data (hasStarted, isClosed) in case someone disconnects before the vote is started
     if (voteData.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
     await connectToVote(voteId.value);
     refreshBlockStatus();
@@ -75,7 +76,7 @@ async function goToWatch() {
 }
 
 async function goToResults() {
-  await navigateTo(`/results/${voteId.value}`, { replace: true });
+  await navigateTo(`/await-results/${voteId.value}`, { replace: true });
 }
 
 async function broadcastSubmit() {
