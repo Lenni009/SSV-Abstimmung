@@ -22,7 +22,7 @@ const notificationObject = reactive({
 
 const notification = await getNotification();
 
-onMounted(async () => {
+watchEffect(() => {
   if (!isLoggedIn.value) return;
   if (!notification.value?.at(0)) return;
   Object.assign(notificationObject, notification.value.at(0));
