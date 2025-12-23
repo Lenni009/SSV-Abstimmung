@@ -395,6 +395,8 @@ export async function getNotificationEvent(userId: string) {
     .select({
       voteId: voteData.id,
       hasStarted: voteData.hasStarted,
+      isClosed: voteData.isClosed,
+      isPublished: voteData.isPublished,
       isEntitled: userVotes.isEntitled,
       hasVoted: userVotes.hasVoted,
     })
