@@ -65,7 +65,14 @@ const voteSubmission: PersonVoteSubmission = reactive({
         :description
         :title
       />
-      <div class="ballot">
+      <!-- I don't know why this HTML has to be this fucked up, but the loading spinner would persist if this was just a div. -->
+      <span v-if="!voteBoxes.length">
+        <div aria-busy="true"></div>
+      </span>
+      <div
+        v-else
+        class="ballot"
+      >
         <!-- sorting is random and therefore different between server and client -->
         <ClientOnly>
           <div
@@ -88,6 +95,7 @@ const voteSubmission: PersonVoteSubmission = reactive({
       </div>
     </article>
     <SubmitButton
+      v-if="voteBoxes.length"
       :vote-submission
       @submit="emit('submit')"
     />
