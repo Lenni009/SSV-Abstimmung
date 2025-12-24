@@ -6,5 +6,3 @@ declare module '#auth-utils' {
     userId: string;
   }
 }
-
-export {};
