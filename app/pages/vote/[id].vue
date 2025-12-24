@@ -6,6 +6,7 @@ import { getWebSocketUrl } from '@/utils/websocket';
 import PersonVote from '@/components/vote/PersonVote.vue';
 import NormalVote from '@/components/vote/NormalVote.vue';
 import type { VoteProps } from '~/types/voteProps';
+import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
 definePageMeta({
   middleware: [
@@ -20,11 +21,17 @@ definePageMeta({
 type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
+const isLoading = ref(true);
 
 const { data: voteMeta, refresh: refreshMeta } = await getVoteMeta(voteId.value);
 const { data: candidates, refresh: refreshCandidates } = await getCandidates(voteId.value, false);
 const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, false);
 const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
+
+async function updateEntitlementStatus() {
+  await refreshEntitlementStatus();
+  isLoading.value = false;
+}
 
 watchEffect(() => {
   // request is blocked before vote start, so we have to wait until the vote has started
@@ -54,9 +61,13 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
   onConnected: async () => {
     await refreshMeta(); // refresh vote metadata (hasStarted, isClosed) in case someone disconnects before the vote is started
-    if (voteMeta.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
+    if (voteMeta.value?.hasStarted) {
+      updateEntitlementStatus();
+      return;
+    }
+    // this is only relevant and dynamic before the vote has started
     await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set (this api call will throw an error if called after vote has started)
-    refreshEntitlementStatus();
+    updateEntitlementStatus();
     send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
@@ -86,7 +97,9 @@ async function broadcastSubmit() {
 
 <template>
   <main>
-    <article v-if="!isEntitled">
+    <LoadingPanel v-if="isLoading" />
+
+    <article v-else-if="!isEntitled">
       <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
       <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
       <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
