@@ -22,7 +22,7 @@ const { voteId } = useVoteId();
 const { data: voteMetaResponse } = await getVoteMeta(voteId.value);
 const { data: connectedUsers, refresh: refreshUsers } = await getUsers(voteId.value);
 
-const voteMeta = ref(voteMetaResponse.value);
+const voteMeta = ref(voteMetaResponse.value); // this is fucked up, but apparently anything deeply nested (like creator data) is not reactive -> creator is blank on the page without this
 
 watchEffect(() => (isJoinEnabled.value = voteMeta.value?.isJoinEnabled ?? isJoinEnabled.value));
 
@@ -66,7 +66,9 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
 });
 
-watch(connectedUsers, () => send(webSocketMessages.block));
+function broadcastBlock() {
+  send(webSocketMessages.block);
+}
 
 async function startVote() {
   send(webSocketMessages.start);
@@ -89,7 +91,7 @@ async function startVote() {
         <VoteUsers
           :connected-users="mappedConnectedUsers"
           :is-join-enabled="voteMeta.isJoinEnabled"
-          @block="refreshUsers"
+          @block="broadcastBlock"
         />
       </div>
 
