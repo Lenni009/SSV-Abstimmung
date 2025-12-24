@@ -42,7 +42,7 @@ const mappedConnectedUsers = computed<UserObj[]>(
         userPublicId,
         isEntitled,
       }))
-      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
+      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? [],
 );
 
 watchEffect(() => {

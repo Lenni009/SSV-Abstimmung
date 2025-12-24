@@ -9,5 +9,5 @@ const nameOverridesEncoded: Readonly<NameChangeStatusOverride> = {};
 
 // this is the generated, readable output for use in the app. The base64 conversions from the original object are reversed here.
 export const nameOverrides: Readonly<NameChangeStatusOverride> = transformObj<number>(nameOverridesEncoded, (entries) =>
-  entries.map(([id, timestamp]) => [atob(id), timestamp])
+  entries.map(([id, timestamp]) => [atob(id), timestamp]),
 );

@@ -72,7 +72,7 @@ const sortedPresentPeople = computed<PublicUserObj[]>(
         userName: nameMapping.value[userPublicId]?.userName ?? '',
         isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
       }))
-      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
+      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? [],
 );
 const sortedVoteDetails = computed<VoteResultDetails[]>(
   () =>
@@ -84,7 +84,7 @@ const sortedVoteDetails = computed<VoteResultDetails[]>(
         hasVoted,
         vote,
       }))
-      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
+      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? [],
 );
 
 const sortedResults = computed<VoteResults | undefined>(() => {

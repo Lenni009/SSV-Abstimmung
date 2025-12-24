@@ -42,7 +42,11 @@ export async function getEntitlementStatus(voteId: number) {
   return { data, refresh };
 }
 
-export async function updateEntitlementStatus(voteId: number, userPublicId: UserPublicId, newEntitlementStatus: boolean) {
+export async function updateEntitlementStatus(
+  voteId: number,
+  userPublicId: UserPublicId,
+  newEntitlementStatus: boolean,
+) {
   try {
     const data = await $fetch(`/api/entitlement/${voteId}`, {
       method: 'PATCH',

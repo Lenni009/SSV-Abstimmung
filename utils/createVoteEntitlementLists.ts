@@ -9,7 +9,7 @@ const structuredContent = await Promise.all(
   boardsWithEmails.map(async (item) => [
     item[0],
     await Promise.all(item.slice(1).map(async (email) => btoa(await hashStringToBase64(email)))),
-  ])
+  ]),
 );
 const mappingObj = Object.fromEntries(structuredContent);
 

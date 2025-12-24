@@ -105,8 +105,7 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
       {
         name: 'isEntitled',
         type: 'Wahr/Falsch',
-        description:
-          'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen',
+        description: 'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen',
       },
       {
         name: 'hasVoted',

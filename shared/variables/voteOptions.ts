@@ -7,5 +7,5 @@ export const voteOptions = {
 } as const;
 
 export const invertedVoteOptions: Readonly<Record<string, string>> = transformObj<string>(voteOptions, (entries) =>
-  entries.map(([key, value]) => [value, key])
+  entries.map(([key, value]) => [value, key]),
 );

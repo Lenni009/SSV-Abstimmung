@@ -14,11 +14,11 @@ const { focused: isBoardInputFocused } = useFocus(boardInput);
 
 // using .some instead of .includes here because otherwise TS would complain
 const isBoardTableVisible = computed(
-  () => isBoardInputFocused.value && !availableBoards.some((item) => item === board.value)
+  () => isBoardInputFocused.value && !availableBoards.some((item) => item === board.value),
 );
 
 const filteredBoards = computed(() =>
-  availableBoards.filter((item) => item.toLowerCase().includes(board.value?.toLowerCase()))
+  availableBoards.filter((item) => item.toLowerCase().includes(board.value?.toLowerCase())),
 );
 
 const selectBoard = (selectedBoard: string) => (board.value = selectedBoard);

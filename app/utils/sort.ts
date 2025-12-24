@@ -9,7 +9,7 @@ export function sortObjectBasedOnArray<T extends Record<string, unknown>>(objToS
       const indexA = orderMap.get(a);
       const indexB = orderMap.get(b);
       return (indexA ?? -1) - (indexB ?? -1);
-    })
+    }),
   );
 
   return sortedObj;

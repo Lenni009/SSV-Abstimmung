@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { getUserIdFromPublicId, getUserVoteCreatorStatus, getVoteMeta, setEntitlementStatus } from '@@/server/db/queries';
+import {
+  getUserIdFromPublicId,
+  getUserVoteCreatorStatus,
+  getVoteMeta,
+  setEntitlementStatus,
+} from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
