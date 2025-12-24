@@ -209,11 +209,11 @@ export async function setEntitlementStatus(voteId: number, userId: string, newEn
     .set({ isEntitled: newEntitlementStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
     .returning({ isEntitled: userVotes.isEntitled });
-  return result.at(0)?.isEntitled;
+  return Boolean(result.at(0)?.isEntitled);
 }
 
 // whether a user is allowed to participate in a vote
-export async function getUserVoteEntitlementStatus(voteId: number, userId: string) {
+export async function getUserEntitlementStatus(voteId: number, userId: string) {
   const result = await db
     .select()
     .from(userVotes)

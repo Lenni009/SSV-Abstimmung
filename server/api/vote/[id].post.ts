@@ -1,6 +1,6 @@
 import {
   getVoteMeta,
-  getUserVoteEntitlementStatus,
+  getUserEntitlementStatus,
   getUserVoteStatus,
   addNormalBallot,
   addPersonBallot,
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
 
   const [voteMeta, isAllowedToVote, hasVoted] = await Promise.all([
     getVoteMeta(voteId),
-    getUserVoteEntitlementStatus(voteId, userId),
+    getUserEntitlementStatus(voteId, userId),
     getUserVoteStatus(voteId, userId),
   ]);
 
