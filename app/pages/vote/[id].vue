@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { connectToVote, getEntitlementStatus, getVoteData, getVoteMeta } from '@/utils/api';
+import { connectToVote, getEntitlementStatus, getCandidates, getVoteMeta } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import PersonVote from '@/components/vote/PersonVote.vue';
 import NormalVote from '@/components/vote/NormalVote.vue';
+import type { VoteProps } from '~/types/voteProps';
 
 definePageMeta({
   middleware: [
@@ -20,27 +21,25 @@ type VoteComponent = typeof PersonVote | typeof NormalVote;
 
 const { voteId } = useVoteId();
 
-/*
-You may ask yourself: what the fuck is this doing here?!
-You're absolutely right asking this.
-The fucking middleware doesn't use the proper data if this isn't fetched in the component.
-Probably some caching issue, or something regarding useFetch running on the server.
-Anyway, we have it here. Doesn't do anything on initial site render I guess, but we can trigger it manually later.
-*/
-const { refresh: refreshMeta } = await getVoteMeta(voteId.value);
-
-const { data: voteData, refresh: refreshVoteData } = await getVoteData(voteId.value);
-const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value);
+const { data: voteMeta, refresh: refreshMeta } = await getVoteMeta(voteId.value);
+const { data: candidates } = await getCandidates(voteId.value);
+const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, false);
 const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
 
 const componentToUse = computed(() => {
-  if (!voteData.value) return;
-  const { isPersonVote } = voteData.value;
+  if (!voteMeta.value) return;
+  const { isPersonVote } = voteMeta.value;
   const voteComponent = defineAsyncComponent<VoteComponent>(
     () => import(`../../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`),
   );
   return voteComponent;
 });
+
+const voteComponentProps = computed<VoteProps>(() => ({
+  title: voteMeta.value?.title ?? '',
+  description: voteMeta.value?.description ?? '',
+  candidates: candidates.value ?? [],
+}));
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
@@ -49,20 +48,20 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     responseMessage: webSocketMessages.heartBeatResponse,
   },
   onConnected: async () => {
-    await refreshVoteData(); // refresh vote data (hasStarted, isClosed) in case someone disconnects before the vote is started
-    if (voteData.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
-    await connectToVote(voteId.value);
+    await refreshMeta(); // refresh vote metadata (hasStarted, isClosed) in case someone disconnects before the vote is started
+    if (voteMeta.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started (will throw an error if called after vote has started)
+    await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set
     refreshEntitlementStatus();
     send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteData();
+    if (data === webSocketMessages.start || data === webSocketMessages.end) refreshMeta();
     if (data === webSocketMessages.block) refreshEntitlementStatus();
   },
 });
 
 watchEffect(async () => {
-  if (!voteData.value?.isClosed) return;
+  if (!voteMeta.value?.isClosed) return;
 
   // this is seriously the most bullshit I have ever seen.
   // I have to manually call this API endpoint in the component before the navigation, because otherwise the middleware doesn't properly re-fetch it.
@@ -97,14 +96,14 @@ async function broadcastSubmit() {
       >
     </article>
 
-    <article v-else-if="!voteData?.hasStarted">
+    <article v-else-if="!voteMeta?.hasStarted">
       <p>Die Abstimmung startet bald.</p>
       <p>Bitte verlasse nicht die Seite.</p>
     </article>
 
     <component
       v-else
-      v-bind="voteData"
+      v-bind="voteComponentProps"
       :is="componentToUse"
       @submit="broadcastSubmit"
     />
