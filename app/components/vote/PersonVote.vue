@@ -6,13 +6,9 @@ import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { randomiseArray } from '@/utils/randomiseArray';
 import VoteHeader from './VoteHeader.vue';
-import type { Candidate } from '@@/shared/types/candidate';
+import type { VoteProps } from '~/types/voteProps';
 
-const props = defineProps<{
-  title: string;
-  description: string;
-  candidates: Candidate[];
-}>();
+const props = defineProps<VoteProps>();
 
 const emit = defineEmits(['submit']);
 
