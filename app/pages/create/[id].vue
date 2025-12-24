@@ -36,7 +36,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed<UserObj[]>(
   () =>
     connectedUsers.value
-      ?.map(({ userPublicId, isEntitled }) => ({
+      ?.map(({ userPublicId, isEntitled }) => reactive({
         userName: nameMapping.value[userPublicId]?.userName ?? '',
         isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
         userPublicId,
