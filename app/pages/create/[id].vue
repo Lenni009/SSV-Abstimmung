@@ -60,6 +60,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
+  onConnected: () => refreshUsers(),
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.user) refreshUsers();
   },
