@@ -2,7 +2,7 @@
 import { computed, toRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { type UserObj } from '#shared/types/user';
-import { blockUser } from '../../utils/api';
+import { updateEntitlementStatus } from '../../utils/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';
@@ -27,24 +27,25 @@ const connectedUsersRef = toRef(() => props.connectedUsers);
 const { cloned } = useCloned(connectedUsersRef);
 
 const loadedUsers = computed(() => cloned.value.filter((item) => item.userName));
-const validUsers = computed(() => loadedUsers.value.filter((item) => !item.isBlocked));
-const blockedUsers = computed(() => loadedUsers.value.filter((item) => item.isBlocked));
+const entitledUsers = computed(() => loadedUsers.value.filter((item) => item.isEntitled));
+const blockedUsers = computed(() => loadedUsers.value.filter((item) => !item.isEntitled));
 
-const changeBlockStatus = (user: UserObj, newStatus?: boolean) => (user.isBlocked = newStatus ?? !user.isBlocked);
+const changeEntitlementStatus = (user: UserObj, newStatus?: boolean) =>
+  (user.isEntitled = newStatus ?? !user.isEntitled);
 
 // optimistic rendering for better UX
 async function requestBlockStatusChange(user: UserObj) {
-  const oldBlockStatus = user.isBlocked; // temporary tracking variable
+  const oldEntitlementStatus = user.isEntitled; // temporary tracking variable
   try {
-    changeBlockStatus(user);
-    const isBlocked = await blockUser(voteId.value, user.userPublicId, !oldBlockStatus); // variable to store the actual state on the server
-    changeBlockStatus(user, Boolean(isBlocked));
-    if (isBlocked !== !oldBlockStatus) {
-      changeBlockStatus(user, Boolean(isBlocked)); // if in doubt, use server state
-      toast.error(errorMessages.blockFailed); // if they don't agree, notify the user about the mismatch
+    changeEntitlementStatus(user);
+    const isEntitled = await updateEntitlementStatus(voteId.value, user.userPublicId, !oldEntitlementStatus); // variable to store the actual state on the server
+    changeEntitlementStatus(user, Boolean(isEntitled));
+    if (isEntitled !== !oldEntitlementStatus) {
+      changeEntitlementStatus(user, Boolean(isEntitled)); // if in doubt, use server state
+      toast.error(errorMessages.entitlementFailed); // if they don't agree, notify the user about the mismatch
     }
   } catch (e) {
-    changeBlockStatus(user, oldBlockStatus); // if there's an error somewhere in between, revert to the old state
+    changeEntitlementStatus(user, oldEntitlementStatus); // if there's an error somewhere in between, revert to the old state
     console.error(e);
   }
 
@@ -73,13 +74,13 @@ async function requestBlockStatusChange(user: UserObj) {
       <FreezeJoinToggle />
     </div>
     <article>
-      <h4>Aktiv ({{ validUsers.length }})</h4>
+      <h4>Aktiv ({{ entitledUsers.length }})</h4>
       <div
         v-auto-animate="autoAnimateOptions"
         class="user-list"
       >
         <div
-          v-for="user in validUsers"
+          v-for="user in entitledUsers"
           :key="user.userPublicId"
           class="user-item"
         >

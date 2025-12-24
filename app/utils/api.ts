@@ -32,27 +32,27 @@ export async function getVoteData(voteId: number) {
   return { data, isEntitled: ref(error?.value?.message !== 'Forbidden'), refresh };
 }
 
-export async function getBlockStatus(voteId: number) {
-  const { data, refresh } = await useFetch(`/api/block/${voteId}`);
+export async function getEntitlementStatus(voteId: number) {
+  const { data, refresh } = await useFetch(`/api/entitlement/${voteId}`);
 
   if (!data.value) {
-    toast.error(errorMessages.blockStatusRequestFailed);
+    toast.error(errorMessages.entitlementStatusRequestFailed);
   }
 
   return { data, refresh };
 }
 
-export async function blockUser(voteId: number, userPublicId: UserPublicId, newBlockStatus: boolean) {
+export async function updateEntitlementStatus(voteId: number, userPublicId: UserPublicId, newEntitlementStatus: boolean) {
   try {
-    const data = await $fetch(`/api/block/${voteId}`, {
+    const data = await $fetch(`/api/entitlement/${voteId}`, {
       method: 'PATCH',
-      body: { userPublicId, newBlockStatus },
+      body: { userPublicId, newEntitlementStatus },
     });
 
-    const { isBlocked } = data;
-    return isBlocked;
+    const { isEntitled } = data;
+    return isEntitled;
   } catch {
-    toast.error(errorMessages.blockFailed);
+    toast.error(errorMessages.entitlementFailed);
   }
 }
 

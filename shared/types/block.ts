@@ -1,4 +1,4 @@
 import { z } from 'zod';
 
-export const UserBlockStatusResponse = z.object({ isBlocked: z.boolean() });
-export type UserBlockStatusResponse = z.infer<typeof UserBlockStatusResponse>;
+export const UserEntitlementStatusResponse = z.object({ isEntitled: z.boolean() });
+export type UserEntitlementStatusResponse = z.infer<typeof UserEntitlementStatusResponse>;

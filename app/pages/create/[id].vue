@@ -36,11 +36,11 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed<UserObj[]>(
   () =>
     connectedUsers.value
-      ?.map(({ userPublicId, isBlocked }) => ({
+      ?.map(({ userPublicId, isEntitled }) => ({
         userName: nameMapping.value[userPublicId]?.userName ?? '',
         isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
         userPublicId,
-        isBlocked,
+        isEntitled,
       }))
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
 );

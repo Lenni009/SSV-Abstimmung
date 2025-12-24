@@ -166,7 +166,7 @@ definePageMeta({
       </p>
       <p>
         Wenn eine Person durch die erstellende Person blockiert wird, ändert der Server den Eintrag dieser Person
-        entsprechend in der Datenbank (isBlocked = true). Beim Entblocken wird der Eintrag entsprechend wieder
+        entsprechend in der Datenbank (isEntitled = false). Beim Entblocken wird der Eintrag entsprechend wieder
         zurückgesetzt.
       </p>
     </TransparencySection>

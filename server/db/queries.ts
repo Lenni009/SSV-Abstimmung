@@ -156,18 +156,6 @@ export async function getClosedVotes(
   return result;
 }
 
-// get block status for a user on a specific vote
-export async function getUserBlockStatus(voteId: number, userId: string) {
-  const result = await db
-    .select({ isBlocked: userVotes.isBlocked })
-    .from(userVotes)
-    .innerJoin(users, eq(userVotes.userId, users.userId))
-    .where(and(eq(users.userId, userId), eq(userVotes.voteId, voteId)));
-
-  const isBlocked = Boolean(result.at(0)?.isBlocked);
-  return isBlocked;
-}
-
 export async function getUserExistsForVote(voteId: number, userId: string) {
   const result = await db
     .select()
@@ -207,7 +195,7 @@ export async function connectUser(voteId: number, userId: string) {
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result: ConnectedUser[] = await db
-    .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
+    .select({ userId: users.userId, userPublicId: users.id, isEntitled: userVotes.isEntitled })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(eq(userVotes.voteId, voteId));
@@ -215,13 +203,13 @@ export async function getConnectedUsers(voteId: number) {
 }
 
 // block/unblock a user from a vote
-export async function setBlockStatus(voteId: number, userId: string, newBlockStatus: boolean) {
+export async function setEntitlementStatus(voteId: number, userId: string, newEntitlementStatus: boolean) {
   const result = await db
     .update(userVotes)
-    .set({ isBlocked: newBlockStatus })
+    .set({ isEntitled: newEntitlementStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
-    .returning({ isBlocked: userVotes.isBlocked });
-  return result.at(0)?.isBlocked;
+    .returning({ isEntitled: userVotes.isEntitled });
+  return result.at(0)?.isEntitled;
 }
 
 // whether a user is allowed to participate in a vote
@@ -355,14 +343,6 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
   };
 
   await db.insert(normalVotes).values(vote);
-}
-
-// allow the given person to vote in the given vote
-export async function setEntitlement(voteId: number, userId: string) {
-  await db
-    .update(userVotes)
-    .set({ isEntitled: true })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
 // get all people who are allowed to vote in the given vote

@@ -17,7 +17,7 @@ const PublicUserObj = UserNameObj.extend({
 export type PublicUserObj = z.infer<typeof PublicUserObj>;
 
 export const UserObj = PublicUserObj.extend({
-  isBlocked: z.boolean(),
+  isEntitled: z.boolean(),
 });
 export type UserObj = z.infer<typeof UserObj>;
 

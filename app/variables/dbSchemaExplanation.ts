@@ -106,17 +106,12 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         name: 'isEntitled',
         type: 'Wahr/Falsch',
         description:
-          'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen. Wird erst bei Abstimmungsbeginn gesetzt.',
+          'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen.',
       },
       {
         name: 'hasVoted',
         type: 'Wahr/Falsch',
         description: 'Ob die Person abgestimmt hat',
-      },
-      {
-        name: 'isBlocked',
-        type: 'Wahr/Falsch',
-        description: 'Ob die Person blockiert wurde',
       },
     ],
   },
