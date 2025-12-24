@@ -23,10 +23,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['block']);
 
-const connectedUsersRef = toRef(() => props.connectedUsers);
-const { cloned } = useCloned(connectedUsersRef);
-
-const loadedUsers = computed(() => cloned.value.filter((item) => item.userName));
+const loadedUsers = computed(() => props.connectedUsers.filter((item) => item.userName));
 const entitledUsers = computed(() => loadedUsers.value.filter((item) => item.isEntitled));
 const blockedUsers = computed(() => loadedUsers.value.filter((item) => !item.isEntitled));
 

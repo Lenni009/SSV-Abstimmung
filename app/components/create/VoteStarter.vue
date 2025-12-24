@@ -21,7 +21,7 @@ const { isJoinEnabled } = useJoinEnabledState();
 
 const { voteId } = useVoteId();
 const isLoading = ref(false);
-const activeUsers = computed(() => props.connectedUsers.filter((user) => user.isEntitled));
+const entitledUsers = computed(() => props.connectedUsers.filter((user) => user.isEntitled));
 
 const voteStartModal = useTemplateRef('vote-start-modal');
 
@@ -37,7 +37,6 @@ const resetVoteJoinStatus = async () => await toggleVoteJoin(voteId.value, isJoi
 
 async function closeModal() {
   voteStartModal.value?.close();
-  await resetVoteJoinStatus();
 }
 
 async function startVote() {
@@ -74,13 +73,13 @@ async function startVote() {
   <dialog
     ref="vote-start-modal"
     @click.self="closeModal"
+    @close="resetVoteJoinStatus"
   >
     <article>
       <header>
         <form
           id="cancelStart"
           method="dialog"
-          @submit="resetVoteJoinStatus"
         >
           <button
             aria-label="Schließen"
@@ -92,10 +91,10 @@ async function startVote() {
 
       <div>
         <p>Wenn die Abstimmung gestartet wird, kann niemand mehr beitreten.</p>
-        <p>Die folgenden {{ activeUsers.length }} Personen können abstimmen:</p>
+        <p>Die folgenden {{ entitledUsers.length }} Personen können abstimmen:</p>
         <ol>
           <li
-            v-for="{ userName, userPublicId } in activeUsers"
+            v-for="{ userName, userPublicId } in entitledUsers"
             :key="userPublicId"
           >
             {{ userName }}

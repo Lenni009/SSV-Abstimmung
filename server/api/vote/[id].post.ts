@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
   const voteData = await readValidatedBody(event, VoteSubmission.parse);
 
-  const [voteMeta, isAllowedToVote, hasVoted] = await Promise.all([
+  const [voteMeta, isEntitled, hasVoted] = await Promise.all([
     getVoteMeta(voteId),
     getUserEntitlementStatus(voteId, userId),
     getUserVoteStatus(voteId, userId),
@@ -27,8 +27,8 @@ export default defineEventHandler(async (event) => {
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
-  const isOpen = hasStarted && !isClosed;
-  if (!isOpen || !isAllowedToVote || hasVoted) throw errors.Forbidden;
+  const voteInProgress = hasStarted && !isClosed;
+  if (!voteInProgress || !isEntitled || hasVoted) throw errors.Forbidden;
 
   if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
     throw errors['Bad Request'];

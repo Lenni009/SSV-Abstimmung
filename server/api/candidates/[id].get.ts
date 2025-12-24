@@ -13,9 +13,12 @@ export default defineEventHandler(async (event) => {
     getCandidates(voteId),
   ]);
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
-  if (voteMeta.hasStarted && !isEntitled) throw errors.Forbidden;
 
-  const data = VoteDataResponse.parse({ ...voteMeta, candidates });
+  // principle of least privilege: Request is refused, if any of these is true:
+  // not started yet (why would the candidates be needed?)
+  // already closed (why would the candidates be needed?)
+  // started and person is not entitled (you can't see them anyway, why would you need access)
+  if (!voteMeta.hasStarted || voteMeta.isClosed || (voteMeta.hasStarted && !isEntitled)) throw errors.Forbidden;
 
-  return data;
+  return candidates;
 });

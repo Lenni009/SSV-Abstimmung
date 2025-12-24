@@ -3,7 +3,6 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
 import type { PublicUserObj, UserPublicId } from './user';
-import { Candidate } from './candidate';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'createdBy'>;
@@ -56,17 +55,6 @@ export const VoteCreationRequest = z.object({
   candidates: z.string().trim().nonempty().array(),
 });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
-
-// data that is needed for voting
-export const VoteDataResponse = z.object({
-  title: z.string().trim().nonempty(),
-  description: z.string().trim(),
-  isPersonVote: z.boolean(),
-  candidates: Candidate.array(),
-  hasStarted: z.boolean(),
-  isClosed: z.boolean(),
-});
-export type VoteDataResponse = z.infer<typeof VoteDataResponse>;
 
 export const VoteObject = z.object({
   id: z.int().positive(),

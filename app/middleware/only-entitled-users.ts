@@ -1,10 +1,14 @@
-import { getVoteData } from '~/utils/api';
+import { getEntitlementStatus, getVoteMeta } from '~/utils/api';
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const { id: voteId } = Id.parse(to.params);
-  const { data: isVoteCreator, isEntitled } = await getVoteData(voteId);
 
-  if (!isEntitled.value && isVoteCreator?.value?.hasStarted) {
+  const [{ data: entitlementStatus }, { data: voteMeta }] = await Promise.all([
+    getEntitlementStatus(voteId),
+    getVoteMeta(voteId),
+  ]);
+
+  if (!entitlementStatus.value?.isEntitled && voteMeta.value?.hasStarted) {
     return navigateTo(`/watch/${voteId}`, { replace: true });
   }
 });

@@ -1,7 +1,7 @@
 export const errorMessages = {
   entitlementFailed: 'Berechtigungs-Status Update fehlgeschlagen',
   badVoteFormat: 'Datenformat ungültig',
-  voteLoadFailed: 'Abstimmung konnte nicht geladen werden',
+  candidatesLoadFailed: 'Kandidierende konnten nicht geladen werden',
   multiVoteLoadFailed: 'Abstimmungen konnten nicht geladen werden',
   voteCreationFailed: 'Abstimmung konnte nicht erstellt werden',
   entitlementStatusRequestFailed: 'Berechtigungs-Status konnte nicht abgefragt werden',

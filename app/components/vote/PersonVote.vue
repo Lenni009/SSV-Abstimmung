@@ -6,13 +6,9 @@ import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { randomiseArray } from '@/utils/randomiseArray';
 import VoteHeader from './VoteHeader.vue';
-import type { Candidate } from '@@/shared/types/candidate';
+import type { VoteProps } from '~/types/voteProps';
 
-const props = defineProps<{
-  title: string;
-  description: string;
-  candidates: Candidate[];
-}>();
+const props = defineProps<VoteProps>();
 
 const emit = defineEmits(['submit']);
 
@@ -69,7 +65,14 @@ const voteSubmission: PersonVoteSubmission = reactive({
         :description
         :title
       />
-      <div class="ballot">
+      <!-- I don't know why this HTML has to be this fucked up, but the loading spinner would persist if this was just a div. -->
+      <span v-if="!voteBoxes.length">
+        <div aria-busy="true"></div>
+      </span>
+      <div
+        v-else
+        class="ballot"
+      >
         <!-- sorting is random and therefore different between server and client -->
         <ClientOnly>
           <div
@@ -92,6 +95,7 @@ const voteSubmission: PersonVoteSubmission = reactive({
       </div>
     </article>
     <SubmitButton
+      v-if="voteBoxes.length"
       :vote-submission
       @submit="emit('submit')"
     />

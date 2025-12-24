@@ -6,11 +6,13 @@ export default defineEventHandler(async (event) => {
 
   const [userVoteStates, voteMeta] = await Promise.all([getUserVoteStates(voteId), getVoteMeta(voteId)]);
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
-  if (!voteMeta.hasStarted) throw errors.Forbidden;
+
+  const voteInProgress = voteMeta.hasStarted && !voteMeta.isClosed;
+  if (!voteInProgress) throw errors.Forbidden;
 
   const totalAmount = userVoteStates.length;
   const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;
-  const usersWhoHaventVoted = totalAmount - usersWhoVoted;
+  const usersWhoHaveNotVoted = totalAmount - usersWhoVoted;
 
-  return { voted: usersWhoVoted, notVoted: usersWhoHaventVoted };
+  return { voted: usersWhoVoted, notVoted: usersWhoHaveNotVoted };
 });
