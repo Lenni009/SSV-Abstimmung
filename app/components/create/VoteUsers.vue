@@ -65,9 +65,8 @@ async function requestBlockStatusChange(user: UserObj) {
           </p>
           <p>Blockierte Personen können immer noch zuschauen.</p>
           <p>
-            Wenn der Beitritt per Schalter deaktiviert wird, werden alle neuen Verbindungen blockiert, inklusive denen
-            von stimmberechtigten Personen wenn sie sich neu verbinden. Bestehende Verbindungen werden nicht
-            beeinträchtigt. Personen können weiterhin manuell blockiert oder entblockt werden.
+            Wenn der Beitritt per Schalter deaktiviert wird, werden alle neuen Verbindungen blockiert. Bestehende
+            Verbindungen werden nicht beeinträchtigt. Personen können weiterhin manuell blockiert oder entblockt werden.
           </p>
         </Explanation>
       </ExplanationHeader>

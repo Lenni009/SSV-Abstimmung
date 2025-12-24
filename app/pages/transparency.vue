@@ -113,16 +113,17 @@ definePageMeta({
         Abstimmung in der Datenbank erstellt.
       </p>
       <p>
-        Der erstellende Client fragt automatisch den Block-Status der neuen Personen ab und zeigt diese entsprechend an.
-        Nur der erstellende Client kann auf diese Daten zugreifen, für alle anderen verweigert der Server die Anfrage.
+        Der erstellende Client fragt automatisch den Berechtigungs-Status der neuen Personen ab und zeigt diese
+        entsprechend an. Nur der erstellende Client kann auf diese Daten zugreifen, für alle anderen verweigert der
+        Server die Anfrage.
+      </p>
+      <p>
+        Wenn Personen die Verbindung schließen, bleiben sie trotzdem in der Liste. Dadurch sollen potenzielle
+        Verbindungsfehler abgefangen werden.
       </p>
 
       <h4>Abstimmung</h4>
-      <p>
-        Sobald die Abstimmung gestartet wird, bekommen alle aktuell verbundenen und nicht blockierten Personen ein
-        Stimmrecht (isEntitled = true in der Datenbank). Wer kein Stimmrecht hat, kann auch nicht auf die
-        Abstimmungsseite zugreifen.
-      </p>
+      <p>Wer kein Stimmrecht hat, kann auch nicht auf die Abstimmungsseite zugreifen.</p>
       <p>
         Die Abstimmungsseite bekommt alle Abstimmungsrelevanten Daten vom Server, z. B. ob es eine Personenwahl ist und
         wer die kandidierenden Personen sind.
