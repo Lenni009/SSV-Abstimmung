@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   const { board, hasStarted, isJoinEnabled } = voteMeta;
 
-  if (hasStarted && !userExistsInDb) throw errors.Forbidden;
+  if (hasStarted) throw errors.Forbidden;
 
   try {
     await connectUser(voteId, userId);
