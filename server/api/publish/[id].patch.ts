@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
   const [isVoteCreator, voteMeta] = await Promise.all([getUserVoteCreatorStatus(voteId, userId), getVoteMeta(voteId)]);
 
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
-  const voteInProcess = voteMeta.hasStarted && !voteMeta.isClosed;
-  if (!isVoteCreator || voteInProcess) throw errors.Forbidden;
+  const voteInProgress = voteMeta.hasStarted && !voteMeta.isClosed;
+  if (!isVoteCreator || voteInProgress) throw errors.Forbidden;
 
   await publishVote(voteId);
 });
