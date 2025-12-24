@@ -3,7 +3,7 @@ import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull 
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { dayInMs } from '#shared/variables/time';
+import { dayInMs } from '@@/server/variables/time';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
