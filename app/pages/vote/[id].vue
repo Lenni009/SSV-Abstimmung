@@ -22,9 +22,14 @@ type VoteComponent = typeof PersonVote | typeof NormalVote;
 const { voteId } = useVoteId();
 
 const { data: voteMeta, refresh: refreshMeta } = await getVoteMeta(voteId.value);
-const { data: candidates } = await getCandidates(voteId.value);
+const { data: candidates, refresh: refreshCandidates } = await getCandidates(voteId.value, false);
 const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, false);
 const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
+
+watchEffect(() => {
+  // request is blocked before vote start, so we have to wait until the vote has started
+  if (voteMeta.value?.hasStarted && voteMeta.value.isPersonVote) refreshCandidates();
+});
 
 const componentToUse = computed(() => {
   if (!voteMeta.value) return;
@@ -49,8 +54,8 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
   onConnected: async () => {
     await refreshMeta(); // refresh vote metadata (hasStarted, isClosed) in case someone disconnects before the vote is started
-    if (voteMeta.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started (will throw an error if called after vote has started)
-    await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set
+    if (voteMeta.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
+    await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set (this api call will throw an error if called after vote has started)
     refreshEntitlementStatus();
     send(webSocketMessages.user);
   },
@@ -62,10 +67,6 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 
 watchEffect(async () => {
   if (!voteMeta.value?.isClosed) return;
-
-  // this is seriously the most bullshit I have ever seen.
-  // I have to manually call this API endpoint in the component before the navigation, because otherwise the middleware doesn't properly re-fetch it.
-  await refreshMeta();
   await goToResults();
 });
 

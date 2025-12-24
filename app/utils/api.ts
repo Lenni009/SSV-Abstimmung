@@ -22,14 +22,14 @@ export async function createVote(voteData: VoteCreationRequest): Promise<Id | vo
   }
 }
 
-export async function getCandidates(voteId: number) {
-  const { data } = await useFetch(`/api/candidates/${voteId}`);
+export async function getCandidates(voteId: number, immediate?: boolean) {
+  const { data, status, refresh } = await useFetch(`/api/candidates/${voteId}`, { immediate });
 
-  if (!data.value) {
+  if (!data.value && status.value === 'error') {
     toast.error(errorMessages.candidatesLoadFailed);
   }
 
-  return { data };
+  return { data, refresh };
 }
 
 export async function getEntitlementStatus(voteId: number, immediate?: boolean) {
