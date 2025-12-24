@@ -1,4 +1,4 @@
-import type { VoteCreationRequest, VoteSubmission, VoteDataResponse } from '#shared/types/vote';
+import type { VoteCreationRequest, VoteSubmission } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId, UserObj } from '#shared/types/user';
@@ -22,20 +22,20 @@ export async function createVote(voteData: VoteCreationRequest): Promise<Id | vo
   }
 }
 
-export async function getVoteData(voteId: number) {
-  const { data, error, refresh } = await useFetch<VoteDataResponse>(`/api/vote/${voteId}`);
+export async function getCandidates(voteId: number) {
+  const { data } = await useFetch(`/api/candidates/${voteId}`);
 
   if (!data.value) {
-    toast.error(errorMessages.voteLoadFailed);
+    toast.error(errorMessages.candidatesLoadFailed);
   }
 
-  return { data, isEntitled: ref(error?.value?.message !== 'Forbidden'), refresh };
+  return { data };
 }
 
-export async function getEntitlementStatus(voteId: number) {
-  const { data, refresh } = await useFetch(`/api/entitlement/${voteId}`);
+export async function getEntitlementStatus(voteId: number, immediate?: boolean) {
+  const { data, status, refresh } = await useFetch(`/api/entitlement/${voteId}`, { immediate });
 
-  if (!data.value) {
+  if (!data.value && status.value === 'error') {
     toast.error(errorMessages.entitlementStatusRequestFailed);
   }
 
@@ -119,7 +119,7 @@ export async function getVoteMeta(voteId: number) {
   const { data, refresh } = await useFetch<VoteMeta>(`/api/public/meta/${voteId}`);
 
   if (!data.value) {
-    toast.error(errorMessages.voteLoadFailed);
+    toast.error(errorMessages.metaFailed);
   }
 
   return { data, refresh };
