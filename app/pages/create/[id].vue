@@ -36,13 +36,13 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed<UserObj[]>(
   () =>
     connectedUsers.value
-      ?.map(({ userPublicId, isBlocked }) => ({
+      ?.map(({ userPublicId, isEntitled }) => ({
         userName: nameMapping.value[userPublicId]?.userName ?? '',
         isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
         userPublicId,
-        isBlocked,
+        isEntitled,
       }))
-      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? []
+      .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? [],
 );
 
 watchEffect(() => {
@@ -60,6 +60,7 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
+  onConnected: () => refreshUsers(),
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.user) refreshUsers();
   },

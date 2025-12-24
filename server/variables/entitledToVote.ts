@@ -17,5 +17,5 @@ const entitledPeoplePerBoardEncoded: EntitledPeople = {
 
 export const entitledPeoplePerBoard: Readonly<Record<string, string[]>> = transformObj<string[]>(
   entitledPeoplePerBoardEncoded,
-  (entries) => entries.map(([board, ids]) => [board, ids.map(atob)])
+  (entries) => entries.map(([board, ids]) => [board, ids.map(atob)]),
 );

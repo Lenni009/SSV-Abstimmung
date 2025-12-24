@@ -21,7 +21,7 @@ const { isJoinEnabled } = useJoinEnabledState();
 
 const { voteId } = useVoteId();
 const isLoading = ref(false);
-const activeUsers = computed(() => props.connectedUsers.filter((user) => !user.isBlocked));
+const activeUsers = computed(() => props.connectedUsers.filter((user) => user.isEntitled));
 
 const voteStartModal = useTemplateRef('vote-start-modal');
 

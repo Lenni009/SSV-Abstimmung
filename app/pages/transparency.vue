@@ -113,16 +113,17 @@ definePageMeta({
         Abstimmung in der Datenbank erstellt.
       </p>
       <p>
-        Der erstellende Client fragt automatisch den Block-Status der neuen Personen ab und zeigt diese entsprechend an.
-        Nur der erstellende Client kann auf diese Daten zugreifen, für alle anderen verweigert der Server die Anfrage.
+        Der erstellende Client fragt automatisch den Berechtigungs-Status der neuen Personen ab und zeigt diese
+        entsprechend an. Nur der erstellende Client kann auf diese Daten zugreifen, für alle anderen verweigert der
+        Server die Anfrage.
+      </p>
+      <p>
+        Wenn Personen die Verbindung schließen, bleiben sie trotzdem in der Liste. Dadurch sollen potenzielle
+        Verbindungsfehler abgefangen werden.
       </p>
 
       <h4>Abstimmung</h4>
-      <p>
-        Sobald die Abstimmung gestartet wird, bekommen alle aktuell verbundenen und nicht blockierten Personen ein
-        Stimmrecht (isEntitled = true in der Datenbank). Wer kein Stimmrecht hat, kann auch nicht auf die
-        Abstimmungsseite zugreifen.
-      </p>
+      <p>Wer kein Stimmrecht hat, kann auch nicht auf die Abstimmungsseite zugreifen.</p>
       <p>
         Die Abstimmungsseite bekommt alle Abstimmungsrelevanten Daten vom Server, z. B. ob es eine Personenwahl ist und
         wer die kandidierenden Personen sind.
@@ -149,8 +150,12 @@ definePageMeta({
         haben, auf Enthaltung gesetzt. Der "hasVoted" Wert bleibt false.
       </p>
       <p>
-        Sobald der Server die Schließung in die Datenbank eingetragen hat, werden alle Clients auf die Ergebnis Seite
-        weitergeleitet.
+        Falls die Abstimmung öffentlich (nicht geheim) war und der Server die Schließung in die Datenbank eingetragen
+        hat, werden alle Clients auf die Ergebnis Seite weitergeleitet.
+      </p>
+      <p>
+        Falls die Abstimmung geheim war, werden die Ergebnisse nur der erstellenden Person angezeigt. Die erstellende
+        Person muss die Ergebnisse erst manuell freigeben, bevor die Abstimmung öffentlich eingesehen werden kann.
       </p>
     </TransparencySection>
 
@@ -162,7 +167,7 @@ definePageMeta({
       </p>
       <p>
         Wenn eine Person durch die erstellende Person blockiert wird, ändert der Server den Eintrag dieser Person
-        entsprechend in der Datenbank (isBlocked = true). Beim Entblocken wird der Eintrag entsprechend wieder
+        entsprechend in der Datenbank (isEntitled = false). Beim Entblocken wird der Eintrag entsprechend wieder
         zurückgesetzt.
       </p>
     </TransparencySection>

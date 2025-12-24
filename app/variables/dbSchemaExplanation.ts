@@ -62,6 +62,11 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description: 'Ob die Abstimmung geschlossen wurde',
       },
       {
+        name: 'isPublished',
+        type: 'Wahr/Falsch',
+        description: 'Ob die Ergebnisse der Abstimmung veröffentlicht wurden',
+      },
+      {
         name: 'isDeleted',
         type: 'Wahr/Falsch',
         description: 'Ob die Abstimmung als gelöscht markiert wurde',
@@ -98,25 +103,14 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
         description: 'ID der Abstimmung. Kommt in Kombination mit `userId` nur 1x vor.',
       },
       {
-        name: 'isConnected',
-        type: 'Wahr/Falsch',
-        description: 'Ob die Person online mit der Abstimmung verbunden ist',
-      },
-      {
         name: 'isEntitled',
         type: 'Wahr/Falsch',
-        description:
-          'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen. Wird erst bei Abstimmungsbeginn gesetzt.',
+        description: 'Ob die Person berechtigt ist, an der Abstimmung teilzunehmen',
       },
       {
         name: 'hasVoted',
         type: 'Wahr/Falsch',
         description: 'Ob die Person abgestimmt hat',
-      },
-      {
-        name: 'isBlocked',
-        type: 'Wahr/Falsch',
-        description: 'Ob die Person blockiert wurde',
       },
     ],
   },

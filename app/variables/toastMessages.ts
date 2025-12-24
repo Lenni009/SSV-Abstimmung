@@ -1,10 +1,10 @@
 export const errorMessages = {
-  blockFailed: 'Block-Status Update fehlgeschlagen',
+  entitlementFailed: 'Berechtigungs-Status Update fehlgeschlagen',
   badVoteFormat: 'Datenformat ungültig',
   voteLoadFailed: 'Abstimmung konnte nicht geladen werden',
   multiVoteLoadFailed: 'Abstimmungen konnten nicht geladen werden',
   voteCreationFailed: 'Abstimmung konnte nicht erstellt werden',
-  blockStatusRequestFailed: 'Block-Status konnte nicht abgefragt werden',
+  entitlementStatusRequestFailed: 'Berechtigungs-Status konnte nicht abgefragt werden',
   serverConnectionFailed: 'Verbindung zum Server fehlgeschlagen',
   participantsListLoadFailed: 'Liste der Teilnehmenden konnte nicht geladen werden',
   voteFailed: 'Stimmabgabe fehlgeschlagen',

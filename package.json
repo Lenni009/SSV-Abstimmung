@@ -16,6 +16,7 @@
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
+    "@types/bun": "^1.3.5",
     "prettier": "^3.7.4"
   },
   "dependencies": {

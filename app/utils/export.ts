@@ -111,7 +111,7 @@ const buildResultExportText = (voteData: VoteResults, resultsHash: string | null
     csvArray.push(createFooter());
 
   const sanitisedCsvArray = csvArray.map((row) =>
-    row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`)
+    row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`),
   );
 
   const resultText = sanitisedCsvArray.map((row) => row.join(csvSeparator)).join('\n');

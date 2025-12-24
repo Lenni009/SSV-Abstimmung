@@ -3,7 +3,7 @@ import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull 
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { dayInMs } from '#shared/variables/time';
+import { dayInMs } from '@@/server/variables/time';
 import type { ConnectedUser, UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
@@ -105,7 +105,7 @@ export async function getClosedVotes(
   board?: string,
   date?: number,
   myVotes?: boolean,
-  userId?: string
+  userId?: string,
 ) {
   const filters: SQL[] = [eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
@@ -149,23 +149,11 @@ export async function getClosedVotes(
     .from(voteData)
     .innerJoin(
       userQuery,
-      or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id))
+      or(eq(userQuery.user_is_creator.id, voteData.id), eq(userQuery.user_is_entitled.id, voteData.id)),
     )
     .where(and(...filters))
     .orderBy(desc(voteData.createdAt));
   return result;
-}
-
-// get block status for a user on a specific vote
-export async function getUserBlockStatus(voteId: number, userId: string) {
-  const result = await db
-    .select({ isBlocked: userVotes.isBlocked })
-    .from(userVotes)
-    .innerJoin(users, eq(userVotes.userId, users.userId))
-    .where(and(eq(users.userId, userId), eq(userVotes.voteId, voteId)));
-
-  const isBlocked = Boolean(result.at(0)?.isBlocked);
-  return isBlocked;
 }
 
 export async function getUserExistsForVote(voteId: number, userId: string) {
@@ -201,45 +189,31 @@ export async function connectUser(voteId: number, userId: string) {
     voteId,
   };
 
-  await db
-    .insert(userVotes)
-    .values(user)
-    .onConflictDoUpdate({
-      target: [userVotes.userId, userVotes.voteId],
-      set: { isConnected: true },
-    });
-}
-
-// when user leaves vote lobby
-export async function disconnectUser(voteId: number, userId: string) {
-  await db
-    .update(userVotes)
-    .set({ isConnected: false })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+  await db.insert(userVotes).values(user).onConflictDoNothing();
 }
 
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result: ConnectedUser[] = await db
-    .select({ userId: users.userId, userPublicId: users.id, isBlocked: userVotes.isBlocked })
+    .select({ userId: users.userId, userPublicId: users.id, isEntitled: userVotes.isEntitled })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
-    .where(and(eq(userVotes.isConnected, true), eq(userVotes.voteId, voteId)));
+    .where(eq(userVotes.voteId, voteId));
   return result;
 }
 
 // block/unblock a user from a vote
-export async function setBlockStatus(voteId: number, userId: string, newBlockStatus: boolean) {
+export async function setEntitlementStatus(voteId: number, userId: string, newEntitlementStatus: boolean) {
   const result = await db
     .update(userVotes)
-    .set({ isBlocked: newBlockStatus })
+    .set({ isEntitled: newEntitlementStatus })
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
-    .returning({ isBlocked: userVotes.isBlocked });
-  return result.at(0)?.isBlocked;
+    .returning({ isEntitled: userVotes.isEntitled });
+  return Boolean(result.at(0)?.isEntitled);
 }
 
 // whether a user is allowed to participate in a vote
-export async function getUserVoteEntitlementStatus(voteId: number, userId: string) {
+export async function getUserEntitlementStatus(voteId: number, userId: string) {
   const result = await db
     .select()
     .from(userVotes)
@@ -371,14 +345,6 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
   await db.insert(normalVotes).values(vote);
 }
 
-// allow the given person to vote in the given vote
-export async function setEntitlement(voteId: number, userId: string) {
-  await db
-    .update(userVotes)
-    .set({ isEntitled: true })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
-}
-
 // get all people who are allowed to vote in the given vote
 export async function getEntitledPeople(voteId: number) {
   const result = await db
@@ -410,10 +376,10 @@ export async function getNotificationEvent(userId: string) {
         eq(users.userId, userId),
         or(
           and(eq(voteData.createdBy, userId), eq(voteData.isPublished, false)),
-          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false))
+          and(eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false), eq(voteData.isClosed, false)),
         ),
-        isNull(ignoredVotes.voteId)
-      )
+        isNull(ignoredVotes.voteId),
+      ),
     )
     .groupBy(voteData.id)
     .orderBy(voteData.id);

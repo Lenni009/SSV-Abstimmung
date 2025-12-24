@@ -1,4 +1,4 @@
-import { connectUser, getUserExistsForVote, getVoteMeta, setBlockStatus } from '@@/server/db/queries';
+import { connectUser, getUserExistsForVote, getVoteMeta, setEntitlementStatus } from '@@/server/db/queries';
 import { entitledPeoplePerBoard } from '@@/server/variables/entitledToVote';
 import { errors } from '@@/server/variables/errors';
 
@@ -20,11 +20,12 @@ export default defineEventHandler(async (event) => {
     throw errors['Not Found'];
   }
 
-  // block user if (joining is disabled AND the vote hasn't started yet) OR (they just joined AND are not in the allow list AND allow list is not empty)
+  // make someone entitled if (they don't exist in the DB (just joined) AND join is enabled AND (the allow list is empty OR the person is on the allow list))
   if (
-    (!isJoinEnabled && !hasStarted) ||
-    (!userExistsInDb && entitledPeoplePerBoard[board]?.length && !entitledPeoplePerBoard[board]?.includes(userId))
+    !userExistsInDb &&
+    isJoinEnabled &&
+    (!entitledPeoplePerBoard[board]?.length || entitledPeoplePerBoard[board]?.includes(userId))
   ) {
-    await setBlockStatus(voteId, userId, true);
+    await setEntitlementStatus(voteId, userId, true);
   }
 });

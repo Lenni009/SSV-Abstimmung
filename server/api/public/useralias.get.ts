@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
         userName: customName ?? userName,
         isNameChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
       },
-    ]
+    ],
   );
   const returnObj = Object.fromEntries(userMapping);
   return returnObj;

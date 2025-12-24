@@ -17,9 +17,7 @@ useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: () => {
-    refresh();
-  },
+  onConnected: () => refresh(),
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.publish) refresh();
   },

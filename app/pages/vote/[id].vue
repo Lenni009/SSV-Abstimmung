@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { connectToVote, getBlockStatus, getVoteData, getVoteMeta } from '@/utils/api';
+import { connectToVote, getEntitlementStatus, getVoteData, getVoteMeta } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
@@ -30,20 +30,19 @@ Anyway, we have it here. Doesn't do anything on initial site render I guess, but
 const { refresh: refreshMeta } = await getVoteMeta(voteId.value);
 
 const { data: voteData, refresh: refreshVoteData } = await getVoteData(voteId.value);
-const { data: blockStatus, refresh: refreshBlockStatus } = await getBlockStatus(voteId.value);
-const isBlocked = computed(() => blockStatus.value?.isBlocked ?? false);
+const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value);
+const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
 
 const componentToUse = computed(() => {
   if (!voteData.value) return;
   const { isPersonVote } = voteData.value;
   const voteComponent = defineAsyncComponent<VoteComponent>(
-    () => import(`../../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`)
+    () => import(`../../components/vote/${isPersonVote ? 'Person' : 'Normal'}Vote.vue`),
   );
   return voteComponent;
 });
 
-// kinda ugly, but couldn't find a better solution for detecting that we're sending the socket from the /vote route
-const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
+const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
   heartbeat: {
     message: webSocketMessages.heartBeatMessage,
@@ -53,12 +52,12 @@ const { send } = useWebSocket(`${getWebSocketUrl(voteId.value)}?vote`, {
     await refreshVoteData(); // refresh vote data (hasStarted, isClosed) in case someone disconnects before the vote is started
     if (voteData.value?.hasStarted) return; // this is only relevant and dynamic before the vote has started
     await connectToVote(voteId.value);
-    refreshBlockStatus();
+    refreshEntitlementStatus();
     send(webSocketMessages.user);
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteData();
-    if (data === webSocketMessages.block) refreshBlockStatus();
+    if (data === webSocketMessages.block) refreshEntitlementStatus();
   },
 });
 
@@ -87,7 +86,7 @@ async function broadcastSubmit() {
 
 <template>
   <main>
-    <article v-if="isBlocked">
+    <article v-if="!isEntitled">
       <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
       <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
       <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>

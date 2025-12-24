@@ -1,4 +1,4 @@
-import { getUserVoteEntitlementStatus, getVoteMeta, getCandidates } from '@@/server/db/queries';
+import { getUserEntitlementStatus, getVoteMeta, getCandidates } from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
   const [isEntitled, voteMeta, candidates] = await Promise.all([
-    getUserVoteEntitlementStatus(voteId, userId),
+    getUserEntitlementStatus(voteId, userId),
     getVoteMeta(voteId),
     getCandidates(voteId),
   ]);

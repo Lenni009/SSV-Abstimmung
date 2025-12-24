@@ -1,0 +1,1 @@
+ALTER TABLE `user_votes` DROP COLUMN `is_connected`;

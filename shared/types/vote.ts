@@ -46,11 +46,6 @@ export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 export const VoteSubmission = z.union([NormalVoteSubmission, PersonVoteSubmission]);
 export type VoteSubmission = z.infer<typeof VoteSubmission>;
 
-export const VoteResponse = z.object({
-  hasVoted: z.boolean(),
-});
-export type VoteResponse = z.infer<typeof VoteResponse>;
-
 // data to create a new vote on the server
 export const VoteCreationRequest = z.object({
   title: z.string().trim().nonempty(),

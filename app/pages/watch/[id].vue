@@ -54,7 +54,10 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: () => refreshVoteMeta(),
+  onConnected: () => {
+    refreshVoteMeta();
+    refreshVoteNumbers();
+  },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshVoteMeta();
     if (data === webSocketMessages.vote && voteMeta.value?.hasStarted) refreshVoteNumbers();
