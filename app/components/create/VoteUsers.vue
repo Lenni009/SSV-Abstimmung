@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
 import { useToast } from 'vue-toastification';
 import { type UserObj } from '#shared/types/user';
 import { updateEntitlementStatus } from '../../utils/api';
