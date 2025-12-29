@@ -21,9 +21,6 @@ export default defineOAuthKeycloakEventHandler({
     await Promise.all([userSession, userStorePromise]);
 
     const route = getCookie(event, cookies.route) || '/';
-    deleteCookie(event, cookies['block-route']);
-
-    console.log('route:', route);
 
     return sendRedirect(event, route);
   },
