@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ProfileDropdown from './ProfileDropdown.vue';
 import Dropdown from './Dropdown.vue';
+import { authRoute } from '~/variables/authProvider';
 
 const { loggedIn: isLoggedIn } = useUserSession();
 
@@ -12,8 +13,8 @@ const toggleOpen = useToggle(isOpen);
   <!-- this must be an a tag and not a NuxtLink. NuxtLink throws 404 -->
   <a
     v-if="!isLoggedIn"
+    :href="authRoute"
     class="outline login-button"
-    href="/auth/keycloak"
     role="button"
   >
     <Icon name="qlementine-icons:user-16" />
