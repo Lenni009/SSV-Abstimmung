@@ -1,5 +1,6 @@
 import { KeycloakUserData } from '#shared/types/user';
 import { storeUser } from '@@/server/db/queries';
+import { cookies } from '#shared/variables/cookies';
 
 export default defineOAuthKeycloakEventHandler({
   async onSuccess(event, { user }) {
@@ -19,6 +20,8 @@ export default defineOAuthKeycloakEventHandler({
 
     await Promise.all([userSession, userStorePromise]);
 
-    return sendRedirect(event, '/');
+    const route = getCookie(event, cookies.route) || '/';
+
+    return sendRedirect(event, route);
   },
 });
