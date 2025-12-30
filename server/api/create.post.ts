@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
 
   const body = await readValidatedBody(event, VoteCreationRequest.parse);
 
-  if (body.isPersonVote && body.candidates.length < 1) return errors['Bad Request'];
+  if (body.isPersonVote && body.candidates.length < 1) throw errors['Bad Request'];
 
   const voteId = await createVote(body, userId);
   return { id: voteId };
