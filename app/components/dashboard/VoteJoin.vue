@@ -18,6 +18,8 @@ const inputVoteId = ref<number>();
 const isValidVoteId = computed(() => IdNumber.safeParse(inputVoteId.value).success);
 const isLoading = ref(false);
 
+const buttonText = computed(() => (isLoggedIn.value ? 'Abstimmen' : 'Zuschauen'));
+
 async function joinVote() {
   isLoading.value = true;
   const { data: voteData } = await getVoteMeta(inputVoteId.value ?? 0);
@@ -59,7 +61,7 @@ async function joinVote() {
             :aria-busy="isLoading"
             :disabled="!isValidVoteId || isLoading"
           >
-            Beitreten
+            {{ buttonText }}
           </button>
         </fieldset>
       </form>
