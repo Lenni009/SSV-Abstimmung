@@ -5,7 +5,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { loggedIn: isLoggedIn } = useUserSession();
   const [{ data: isPublished }, { data: userData, refresh }] = await Promise.all([
     getPublishedStatus(voteId),
-    getUserVoteData(voteId, false),
+    getUserVoteData(voteId, { immediate: false }),
   ]);
 
   if (isLoggedIn.value) await refresh();

@@ -4,7 +4,7 @@ import { getUserVoteData } from '~/utils/api';
 const { voteId } = useVoteId();
 const { loggedIn: isLoggedIn } = useUserSession();
 
-const { data: userVoteData, refresh } = await getUserVoteData(voteId.value, false);
+const { data: userVoteData, refresh } = await getUserVoteData(voteId.value, { immediate: false });
 
 watchEffect(() => {
   if (isLoggedIn.value) refresh();
