@@ -21,7 +21,7 @@ import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
 
 definePageMeta({
-  middleware: ['check-existence', 'block-before-end', 'redirect-before-publish'],
+  middleware: ['block-before-end', 'redirect-before-publish'],
 });
 
 const { voteId } = useVoteId();

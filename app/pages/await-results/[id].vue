@@ -4,7 +4,7 @@ import { getWebSocketUrl } from '~/utils/websocket';
 import { webSocketMessages } from '~~/shared/variables/websocket';
 
 definePageMeta({
-  middleware: ['check-existence', 'block-before-end', 'redirect-after-publish', 'redirect-creator-to-results'],
+  middleware: ['block-before-end', 'redirect-after-publish', 'redirect-creator-to-results'],
 });
 
 const { voteId } = useVoteId();

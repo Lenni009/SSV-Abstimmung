@@ -12,7 +12,7 @@ import type { UserObj } from '#shared/types/user';
 import { useNameMapping } from '@/composables/useNameMapping';
 
 definePageMeta({
-  middleware: ['auth-protected', 'check-existence', 'creator-protected', 'block-after-start'],
+  middleware: ['auth-protected', 'creator-protected', 'block-after-start'],
 });
 
 const { isJoinEnabled } = useJoinEnabledState();
@@ -36,12 +36,14 @@ const { nameMapping } = useNameMapping(userPublicIds);
 const mappedConnectedUsers = computed<UserObj[]>(
   () =>
     connectedUsers.value
-      ?.map(({ userPublicId, isEntitled }) => reactive({
-        userName: nameMapping.value[userPublicId]?.userName ?? '',
-        isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
-        userPublicId,
-        isEntitled,
-      }))
+      ?.map(({ userPublicId, isEntitled }) =>
+        reactive({
+          userName: nameMapping.value[userPublicId]?.userName ?? '',
+          isNameChanged: nameMapping.value[userPublicId]?.isNameChanged ?? false,
+          userPublicId,
+          isEntitled,
+        }),
+      )
       .toSorted((a, b) => a.userName.localeCompare(b.userName)) ?? [],
 );
 
