@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { getVoteMeta } from '../../utils/api';
+import { getVoteMeta } from '@/utils/api';
 import { useToast } from 'vue-toastification';
-import { infoMessages } from '../../variables/toastMessages';
+import { infoMessages } from '@/variables/toastMessages';
 import ExpandableCard from './ExpandableCard.vue';
+import { IdNumber } from '#shared/types/id';
 
 const toast = useToast();
 
@@ -14,7 +15,10 @@ const idInput = useTemplateRef('idInput');
 useFocus(idInput, { initialValue: true });
 
 const inputVoteId = ref<number>();
+const isValidVoteId = computed(() => IdNumber.safeParse(inputVoteId.value).success);
 const isLoading = ref(false);
+
+const buttonText = computed(() => (isLoggedIn.value ? 'Abstimmen' : 'Zuschauen'));
 
 async function joinVote() {
   isLoading.value = true;
@@ -55,9 +59,9 @@ async function joinVote() {
           />
           <button
             :aria-busy="isLoading"
-            :disabled="(inputVoteId ?? 0) < 1 || isLoading"
+            :disabled="!isValidVoteId || isLoading"
           >
-            Beitreten
+            {{ buttonText }}
           </button>
         </fieldset>
       </form>

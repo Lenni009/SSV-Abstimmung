@@ -6,6 +6,14 @@ import { z } from 'zod';
 import { Id } from '#shared/types/id';
 import type { VoteMeta } from '~/types/voteMeta';
 
+interface FetchConfig {
+  immediate?: boolean;
+  showToast?: boolean;
+}
+
+type FetchConfigWithImmediate = Pick<FetchConfig, 'immediate'>;
+type FetchConfigWithToast = Pick<FetchConfig, 'showToast'>;
+
 const toast = useToast();
 
 export async function createVote(voteData: VoteCreationRequest): Promise<Id | void> {
@@ -22,7 +30,7 @@ export async function createVote(voteData: VoteCreationRequest): Promise<Id | vo
   }
 }
 
-export async function getCandidates(voteId: number, immediate?: boolean) {
+export async function getCandidates(voteId: number, { immediate = true }: FetchConfigWithImmediate = {}) {
   const { data, status, refresh } = await useFetch(`/api/candidates/${voteId}`, { immediate });
 
   if (!data.value && status.value === 'error') {
@@ -32,7 +40,7 @@ export async function getCandidates(voteId: number, immediate?: boolean) {
   return { data, refresh };
 }
 
-export async function getEntitlementStatus(voteId: number, immediate?: boolean) {
+export async function getEntitlementStatus(voteId: number, { immediate = true }: FetchConfigWithImmediate = {}) {
   const { data, status, refresh } = await useFetch(`/api/entitlement/${voteId}`, { immediate });
 
   if (!data.value && status.value === 'error') {
@@ -95,7 +103,7 @@ export async function sendVote(voteId: number, data: VoteSubmission) {
   return result;
 }
 
-export async function getUserVoteData(voteId: number, immediate?: boolean) {
+export async function getUserVoteData(voteId: number, { immediate = true }: FetchConfigWithImmediate = {}) {
   const { data, refresh, status } = await useFetch(`/api/uservote/${voteId}`, { immediate });
 
   if (!data.value && status.value === 'error') {
@@ -105,7 +113,7 @@ export async function getUserVoteData(voteId: number, immediate?: boolean) {
 }
 
 // x people have voted, y people have not voted
-export async function getVoteNumbers(voteId: number, immediate?: boolean) {
+export async function getVoteNumbers(voteId: number, { immediate = true }: FetchConfigWithImmediate = {}) {
   const { data, refresh, status } = await useFetch(`/api/public/uservotes/${voteId}`, { immediate });
 
   if (!data.value && status.value === 'error') {
@@ -115,10 +123,10 @@ export async function getVoteNumbers(voteId: number, immediate?: boolean) {
   return { data, refresh };
 }
 
-export async function getVoteMeta(voteId: number) {
+export async function getVoteMeta(voteId: number, { showToast = true }: FetchConfigWithToast = {}) {
   const { data, refresh } = await useFetch<VoteMeta>(`/api/public/meta/${voteId}`);
 
-  if (!data.value) {
+  if (!data.value && showToast) {
     toast.error(errorMessages.metaFailed);
   }
 

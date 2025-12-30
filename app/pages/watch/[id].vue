@@ -9,7 +9,7 @@ import VoteSharing from '@/components/shared/VoteSharing.vue';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
 definePageMeta({
-  middleware: ['check-existence', 'goto-results-after-end'],
+  middleware: ['goto-results-after-end'],
 });
 
 const toast = useToast();
@@ -24,11 +24,11 @@ const { loggedIn: isLoggedIn } = useUserSession();
 const currentRoute = computed(() => globalThis?.location?.href);
 const isLoading = ref(false);
 
-const { data: userVoteData, refresh: refreshUserVoteData } = await getUserVoteData(voteId.value, false);
+const { data: userVoteData, refresh: refreshUserVoteData } = await getUserVoteData(voteId.value, { immediate: false });
 const isVoteCreator = computed(() => userVoteData?.value?.isCreator ?? false);
 const isVoteRecorded = computed(() => userVoteData?.value?.hasVoted ?? false);
 
-const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value, false);
+const { data: voteNumbers, refresh: refreshVoteNumbers } = await getVoteNumbers(voteId.value, { immediate: false });
 const amountOfPeopleNotVoted = computed(() => voteNumbers.value?.notVoted);
 const amountOfPeopleVoted = computed(() => voteNumbers.value?.voted);
 

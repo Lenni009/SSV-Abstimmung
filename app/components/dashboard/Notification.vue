@@ -27,17 +27,20 @@ onMounted(async () => {
   Object.assign(notificationObject, notification.at(0));
 });
 
+const toastId = 'notification';
+
 watch(notificationObject, () =>
   toast.info(ReuseTemplate, {
     timeout: 10000, // 10 seconds before popup disappears
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,
+    id: toastId,
   }),
 );
 
-// dismiss all toasts when navigating away from component (modal cannot be shown when component is not mounted)
-onUnmounted(() => toast.clear());
+// dismiss notification toast when navigating away from component (modal cannot be shown when component is not mounted)
+onUnmounted(() => toast.dismiss(toastId));
 
 const routes = {
   notStarted: 'create',

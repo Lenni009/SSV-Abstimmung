@@ -9,13 +9,7 @@ import type { VoteProps } from '~/types/voteProps';
 import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
 definePageMeta({
-  middleware: [
-    'auth-protected',
-    'check-existence',
-    'goto-watch-after-vote',
-    'goto-results-after-end',
-    'only-entitled-users',
-  ],
+  middleware: ['auth-protected', 'goto-watch-after-vote', 'goto-results-after-end', 'only-entitled-users'],
 });
 
 type VoteComponent = typeof PersonVote | typeof NormalVote;
@@ -24,8 +18,10 @@ const { voteId } = useVoteId();
 const isLoading = ref(true);
 
 const { data: voteMeta, refresh: refreshMeta } = await getVoteMeta(voteId.value);
-const { data: candidates, refresh: refreshCandidates } = await getCandidates(voteId.value, false);
-const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, false);
+const { data: candidates, refresh: refreshCandidates } = await getCandidates(voteId.value, { immediate: false });
+const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, {
+  immediate: false,
+});
 const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
 
 async function updateEntitlementStatus() {
