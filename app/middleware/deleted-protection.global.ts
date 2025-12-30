@@ -5,9 +5,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (data) {
     const { id: voteId } = data;
 
-    const voteMeta = getVoteMeta(voteId, { showToast: false });
+    const { data: voteMeta } = await getVoteMeta(voteId, { showToast: false });
 
-    if (!voteMeta) {
+    if (!voteMeta.value) {
       return abortNavigation();
     }
   }
