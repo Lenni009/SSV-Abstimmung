@@ -1,15 +1,14 @@
+import { getVoteMeta } from '~/utils/api';
+
 export default defineNuxtRouteMiddleware(async (to) => {
-  if ('id' in to.params) {
-    const { id: voteId } = Id.parse(to.params);
+  const { data } = Id.safeParse(to.params);
+  if (data) {
+    const { id: voteId } = data;
 
-    try {
-      const isDeleted = await $fetch(`/api/public/delete/${voteId}`);
+    const voteMeta = getVoteMeta(voteId, { showToast: false });
 
-      if (isDeleted) {
-        return abortNavigation();
-      }
-    } catch (e) {
-      console.error(e);
+    if (!voteMeta) {
+      return abortNavigation();
     }
   }
 });
