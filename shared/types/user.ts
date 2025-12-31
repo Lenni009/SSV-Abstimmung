@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const UserPublicId = z.uuidv7();
 export type UserPublicId = z.infer<typeof UserPublicId>;
 
-const UserNameObj = z
+export const UserNameObj = z
   .object({
     userName: z.string().trim().nonempty(),
     isNameChanged: z.boolean(),
