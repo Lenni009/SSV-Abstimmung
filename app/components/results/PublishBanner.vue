@@ -10,8 +10,13 @@ const votePublishModal = useTemplateRef('vote-publish-modal');
 const openModal = () => votePublishModal.value?.showModal();
 const closeModal = () => votePublishModal.value?.close();
 
-const { data: isPublished } = await getPublishedStatus(voteId.value);
+const { data: publishedStatus } = await getPublishedStatus(voteId.value);
 const isLoading = ref(false);
+
+const serverPublishedValue = computed(() => publishedStatus.value?.isPublished ?? false);
+const isPublished = ref(false);
+
+syncRef(serverPublishedValue, isPublished);
 
 const { send, open, close } = useWebSocket(getWebSocketUrl(voteId.value), {
   immediate: false,

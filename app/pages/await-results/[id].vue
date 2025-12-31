@@ -9,7 +9,7 @@ definePageMeta({
 
 const { voteId } = useVoteId();
 
-const { data: isPublished, refresh } = await getPublishedStatus(voteId.value);
+const { data: publishedStatus, refresh } = await getPublishedStatus(voteId.value);
 
 useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
@@ -24,7 +24,7 @@ useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 watchEffect(async () => {
-  if (!isPublished.value) return;
+  if (!publishedStatus.value?.isPublished) return;
   // go to results page when vote is published
   await navigateTo(`/results/${voteId.value}`, { replace: true });
 });
