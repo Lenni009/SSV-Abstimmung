@@ -16,10 +16,7 @@ export default defineEventHandler(async (event) => {
   const userMapping = userObjects.map<[UserPublicId, UserNameObj]>(
     ({ id: userPublicId, userId, userName, customName, changedAt }) => [
       userPublicId,
-      {
-        userName: customName ?? userName,
-        isNameChanged: Boolean(customName) && (nameOverrides[userId] ?? 0) < changedAt,
-      },
+      getUserNameReturnObj({ userName, customName, changedAt }, userId),
     ],
   );
   const returnObj = Object.fromEntries(userMapping);

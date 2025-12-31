@@ -2,9 +2,9 @@ import { getPublishedStatus } from '~/utils/api';
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const { id: voteId } = Id.parse(to.params);
-  const { data: isPublished } = await getPublishedStatus(voteId);
+  const { data: publishedStatus } = await getPublishedStatus(voteId);
 
-  if (isPublished.value) {
+  if (publishedStatus.value?.isPublished) {
     return navigateTo(`/results/${voteId}`, { replace: true });
   }
 });

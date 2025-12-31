@@ -4,7 +4,7 @@ import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, i
 import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '@@/server/variables/time';
-import type { ConnectedUser, UserPublicId } from '#shared/types/user';
+import type { UserPublicId } from '#shared/types/user';
 import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
 
@@ -194,8 +194,8 @@ export async function connectUser(voteId: number, userId: string) {
 
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
-  const result: ConnectedUser[] = await db
-    .select({ userId: users.userId, userPublicId: users.id, isEntitled: userVotes.isEntitled })
+  const result = await db
+    .select({ userPublicId: users.id, isEntitled: userVotes.isEntitled })
     .from(userVotes)
     .innerJoin(users, eq(users.userId, userVotes.userId))
     .where(eq(userVotes.voteId, voteId));

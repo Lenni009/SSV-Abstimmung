@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
 
   const isVoteCreator = await getUserVoteCreatorStatus(voteId, userId);
-  if (!isVoteCreator) throw errors.Forbidden;
+  if (!isVoteCreator || !voteMeta.hasStarted) throw errors.Forbidden;
 
   const { isPersonVote, isSecret } = voteMeta;
   const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {

@@ -1,10 +1,11 @@
 import type { VoteCreationRequest, VoteSubmission } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
-import type { UserPublicId, UserObj } from '#shared/types/user';
+import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
 import type { VoteMeta } from '~/types/voteMeta';
+import { UserNameObj } from '#shared/types/user';
 
 interface FetchConfig {
   immediate?: boolean;
@@ -79,7 +80,7 @@ export async function connectToVote(voteId: number) {
 }
 
 export async function getUsers(voteId: number) {
-  const { data, refresh } = await useFetch<UserObj[]>(`/api/users/${voteId}`);
+  const { data, refresh } = await useFetch(`/api/users/${voteId}`);
 
   if (!data.value) {
     toast.error(errorMessages.participantsListLoadFailed);
@@ -155,7 +156,7 @@ export async function getNotification() {
 export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
   try {
     const response = await $fetch('/api/public/useralias', { query: { userPublicIds } });
-    const schema = z.record(z.string(), z.object({ userName: z.string(), isNameChanged: z.boolean() }).partial());
+    const schema = z.record(z.string(), UserNameObj);
     const data = schema.parse(response);
     return data;
   } catch {
