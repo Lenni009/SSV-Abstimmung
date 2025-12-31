@@ -1,7 +1,7 @@
 import type { VoteCreationRequest, VoteSubmission } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
-import type { UserPublicId, UserObj } from '#shared/types/user';
+import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
 import type { VoteMeta } from '~/types/voteMeta';
@@ -80,7 +80,7 @@ export async function connectToVote(voteId: number) {
 }
 
 export async function getUsers(voteId: number) {
-  const { data, refresh } = await useFetch<UserObj[]>(`/api/users/${voteId}`);
+  const { data, refresh } = await useFetch(`/api/users/${voteId}`);
 
   if (!data.value) {
     toast.error(errorMessages.participantsListLoadFailed);

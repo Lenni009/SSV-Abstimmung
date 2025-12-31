@@ -16,6 +16,5 @@ export default defineEventHandler(async (event) => {
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   if (!isVoteCreator || voteMeta.hasStarted) throw errors.Forbidden;
 
-  const returnData = UserObj.array().parse(connectedUsers);
-  return returnData;
+  return connectedUsers;
 });
