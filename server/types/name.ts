@@ -1,5 +1,4 @@
-export interface NameData {
-  userName: string;
-  customName: string | null;
-  changedAt: number;
-}
+import { users } from '../db/schema';
+
+type NameDataRaw = typeof users.$inferSelect;
+export type NameData = Pick<NameDataRaw, 'userName' | 'customName' | 'changedAt'>;
