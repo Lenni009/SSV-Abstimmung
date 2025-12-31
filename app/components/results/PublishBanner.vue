@@ -16,7 +16,7 @@ const isLoading = ref(false);
 const serverPublishedValue = computed(() => publishedStatus.value?.isPublished ?? false);
 const isPublished = ref(false);
 
-syncRef(serverPublishedValue, isPublished);
+syncRefs(serverPublishedValue, isPublished);
 
 const { send, open, close } = useWebSocket(getWebSocketUrl(voteId.value), {
   immediate: false,
