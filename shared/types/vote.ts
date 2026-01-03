@@ -56,7 +56,7 @@ export const VoteCreationRequest = z.object({
 });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
 
-export const VoteObject = z.object({
+const VoteObject = z.object({
   id: z.int().positive(),
   title: z.string().trim().nonempty(),
   board: z.string().trim().nonempty(),
