@@ -4,7 +4,7 @@ import { cookies } from '#shared/variables/cookies';
 
 export default defineOAuthKeycloakEventHandler({
   async onSuccess(event, { user }) {
-    const validatedUser: KeycloakUserData = KeycloakUserData.parse(user);
+    const validatedUser = KeycloakUserData.parse(user);
     const { name: userName, email } = validatedUser;
 
     const userId = await hashStringToBase64(email);
