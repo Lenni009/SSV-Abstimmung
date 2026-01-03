@@ -2,7 +2,7 @@ import { webSocketMessages } from '#shared/variables/websocket';
 
 export default defineWebSocketHandler({
   upgrade(request) {
-    // the built in functions don't work with the request object, so we're a custom one here.
+    // the built in functions don't work with the request object, so we're using a custom one here.
     const url = URL.parse(request.url);
 
     const id = url?.pathname.split('/').at(-1) ?? '0';

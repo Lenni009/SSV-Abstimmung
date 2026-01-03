@@ -2,7 +2,7 @@
 import { availableBoards } from '#shared/variables/boards';
 import { formatTimestamp } from '@/utils/time';
 import { pageSize } from '#shared/variables/pagination';
-import { VoteObject } from '#shared/types/vote';
+import type { VoteObject } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
 import { errorMessages } from '@/variables/toastMessages';
 import type { QueryObject } from '#shared/types/voteList';
