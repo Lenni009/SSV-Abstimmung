@@ -18,8 +18,8 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
     createdBy: userId,
   };
 
-  const queryResponse = (await db.insert(voteData).values(vote).returning({ voteId: voteData.id })).at(0);
-  return queryResponse?.voteId ?? 0;
+  const queryResponse = await db.insert(voteData).values(vote).returning({ voteId: voteData.id });
+  return queryResponse.at(0)?.voteId ?? 0;
 }
 
 async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
