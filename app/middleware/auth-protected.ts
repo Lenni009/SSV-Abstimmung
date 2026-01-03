@@ -1,6 +1,6 @@
-import { authRoute } from '~/variables/authProvider';
+import { authRoute } from '~/variables/auth';
 
-export default defineNuxtRouteMiddleware((to) => {
+export default defineNuxtRouteMiddleware(() => {
   const { loggedIn: isLoggedIn } = useUserSession();
   if (!isLoggedIn.value) {
     return navigateTo(authRoute);

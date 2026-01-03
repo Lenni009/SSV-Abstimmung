@@ -3,7 +3,6 @@ import { useToast } from 'vue-toastification';
 import { type UserObj } from '#shared/types/user';
 import { updateEntitlementStatus } from '../../utils/api';
 import { errorMessages } from '../../variables/toastMessages';
-import { vAutoAnimate } from '@formkit/auto-animate';
 import { autoAnimateOptions } from '../../variables/animate';
 import { useVoteId } from '../../composables/useVoteId';
 import BlockButton from '../shared/BlockButton.vue';
