@@ -19,10 +19,11 @@ const expandIconTitle = computed(() => (props.isOpen ? 'Schließen' : 'Öffnen')
 <style scoped>
 .expand-toggle {
   cursor: pointer;
+  user-select: none;
   transition: rotate var(--pico-transition);
 
-  &:not(.rotate) {
-    rotate: -90deg;
+  &.rotate {
+    rotate: 90deg;
   }
 
   [data-theme='dark'] & {
