@@ -9,10 +9,9 @@ export default defineEventHandler(async (event) => {
     board = '',
     date = '',
     myVotes = false,
-  } = await getValidatedQuery(event, QueryObject.partial().parse);
+  } = await getValidatedQuery(event, QueryObject.parse);
 
-  const closedVotesResponse = await getClosedVotes(searchText, board, date || undefined, myVotes, userId);
-  const closedVotes = VoteObject.array().parse(closedVotesResponse);
+  const closedVotes = await getClosedVotes(searchText, board, date || undefined, myVotes, userId);
 
   const totalVotes = closedVotes.length;
   const votes = closedVotes.slice(offset, offset + pageSize);
