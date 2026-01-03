@@ -2,7 +2,7 @@ import { getClosedVotes } from '@@/server/db/queries';
 import { pageSize } from '#shared/variables/pagination';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
+  const { userId = '' } = event.context;
   const {
     offset = 0,
     searchText = '',
