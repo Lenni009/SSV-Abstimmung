@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import ExpandHeader from './ExpandHeader.vue';
 import { autoAnimateOptions } from '../../variables/animate';
-import { vAutoAnimate } from '@formkit/auto-animate';
 
 defineProps<{
   title: string;
