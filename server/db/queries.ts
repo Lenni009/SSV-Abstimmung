@@ -101,11 +101,11 @@ export async function getUserIdFromPublicId(userPublicId: UserPublicId) {
 
 // get metadata for closed votes, optionally with filters applied
 export async function getClosedVotes(
-  searchText?: string,
-  board?: string,
-  date?: number,
-  myVotes?: boolean,
-  userId?: string,
+  searchText: string,
+  board: string,
+  date: number,
+  myVotes: boolean,
+  userId: string,
 ) {
   const filters: SQL[] = [eq(voteData.isDeleted, false), eq(voteData.isPublished, true)];
   if (searchText) filters.push(like(voteData.title, `%${searchText.toLowerCase()}%`));
@@ -137,7 +137,7 @@ export async function getClosedVotes(
     .select()
     .from(userIsEntitled)
     .fullJoin(userIsCreator, eq(userIsEntitled.id, userIsCreator.id))
-    .as('user_is_entitled');
+    .as('user_query');
 
   const result = await db
     .selectDistinct({
