@@ -1,5 +1,5 @@
 import { cookies } from '#shared/variables/cookies';
-import { authRoute } from '~/variables/authProvider';
+import { authRoute } from '~/variables/auth';
 
 export default defineNuxtRouteMiddleware((to) => {
   if (to.path !== authRoute) {
