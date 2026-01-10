@@ -29,7 +29,7 @@ const emit = defineEmits(['refresh-publish-status']);
 const { voteId } = useVoteId();
 
 const { data: voteMeta } = await getVoteMeta(voteId.value);
-const resultsResponse = await getVoteResults(voteId.value);
+const resultsResponse = await getVoteResults(voteId.value); // FIXME: this sometimes fails when the vote is not published
 
 /*
 **************************
