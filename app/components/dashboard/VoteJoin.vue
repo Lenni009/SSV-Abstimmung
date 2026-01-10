@@ -29,7 +29,7 @@ async function joinVote() {
   }
 
   if (voteData.value.isClosed) {
-    navigateTo(`/await-results/${inputVoteId.value}`);
+    navigateTo(`/results/${inputVoteId.value}`);
     toast.info(infoMessages.voteAlreadyClosed);
   } else if (voteData.value.hasStarted || !isLoggedIn.value) {
     navigateTo(`/watch/${inputVoteId.value}`);

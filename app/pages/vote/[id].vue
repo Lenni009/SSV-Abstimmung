@@ -3,8 +3,8 @@ import { connectToVote, getEntitlementStatus, getCandidates, getVoteMeta } from 
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
-import PersonVote from '@/components/vote/PersonVote.vue';
-import NormalVote from '@/components/vote/NormalVote.vue';
+import type PersonVote from '@/components/vote/PersonVote.vue';
+import type NormalVote from '@/components/vote/NormalVote.vue';
 import type { VoteProps } from '~/types/voteProps';
 import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
@@ -82,7 +82,7 @@ async function goToWatch() {
 }
 
 async function goToResults() {
-  await navigateTo(`/await-results/${voteId.value}`, { replace: true });
+  await navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 
 async function broadcastSubmit() {

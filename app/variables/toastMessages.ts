@@ -26,6 +26,7 @@ export const errorMessages = {
 export const infoMessages = {
   voteAlreadyClosed: 'Abstimmung ist bereits beendet',
   mustBeLoggedIn: 'Du musst angemeldet sein, um teilzunehmen',
+  closingVote: 'Abstimmung wird beendet',
 };
 
 export const successMessages = {
