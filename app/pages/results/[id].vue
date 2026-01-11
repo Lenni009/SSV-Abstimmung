@@ -18,6 +18,8 @@ const isPublished = computed(() => Boolean(publishedStatus.value?.isPublished));
 const isLoading = ref(isLoggedIn.value && !isPublished.value);
 
 const { data: userVoteData, refresh: refreshUserStatus } = await getUserVoteData(voteId.value, { immediate: false });
+
+// using onMounted instead of watchEffect because watchEffect is not executed on the server and leads to hydration mismatches for some reason
 onMounted(async () => {
   if (isLoggedIn.value) {
     await refreshUserStatus();
