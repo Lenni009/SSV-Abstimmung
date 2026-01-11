@@ -12,9 +12,8 @@ watchEffect(() => emit('input', board.value));
 const boardInput = useTemplateRef('board-input');
 const { focused: isBoardInputFocused } = useFocus(boardInput);
 
-// using .some instead of .includes here because otherwise TS would complain
 const isBoardTableVisible = computed(
-  () => isBoardInputFocused.value && !availableBoards.some((item) => item === board.value),
+  () => isBoardInputFocused.value && !availableBoards.some((item) => item === board.value), // NoSonar using .some instead of .includes here because otherwise TS would complain
 );
 
 const filteredBoards = computed(() =>
