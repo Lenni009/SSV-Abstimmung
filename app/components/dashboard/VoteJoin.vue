@@ -16,28 +16,65 @@ useFocus(idInput, { initialValue: true });
 
 const inputVoteId = ref<number>();
 const isValidVoteId = computed(() => IdNumber.safeParse(inputVoteId.value).success);
-const isLoading = ref(false);
 
-const buttonText = computed(() => (isLoggedIn.value ? 'Abstimmen' : 'Zuschauen'));
+const loadingStates = reactive({
+  join: false,
+  watch: false,
+});
+
+const isLoading = computed(() => Object.values(loadingStates).includes(true));
+
+type JoinMode = keyof typeof loadingStates;
+
+async function watchVote() {
+  await handleVoteFlow('watch');
+}
 
 async function joinVote() {
-  isLoading.value = true;
+  await handleVoteFlow('join');
+}
+
+async function handleVoteFlow(mode: JoinMode) {
+  const voteData = await handleJoin(mode);
+  if (!voteData?.value) return;
+
+  const { isClosed, hasStarted } = voteData.value;
+
+  if (isClosed) {
+    toast.info(infoMessages.voteAlreadyClosed);
+    await goToResults();
+  } else if (hasStarted || mode === 'watch') {
+    await goToWatch();
+  } else {
+    await goToVote();
+  }
+}
+
+async function handleJoin(mode: JoinMode) {
+  loadingStates[mode] = true;
   const { data: voteData } = await getVoteMeta(inputVoteId.value ?? 0);
   if (!voteData?.value) {
-    isLoading.value = false;
+    loadingStates[mode] = false;
     return;
   }
+  return voteData;
+}
 
-  if (voteData.value.isClosed) {
-    navigateTo(`/await-results/${inputVoteId.value}`);
-    toast.info(infoMessages.voteAlreadyClosed);
-  } else if (voteData.value.hasStarted || !isLoggedIn.value) {
-    navigateTo(`/watch/${inputVoteId.value}`);
-    if (!voteData.value.hasStarted && !isLoggedIn) toast.info(infoMessages.mustBeLoggedIn);
-  } else {
-    navigateTo(`/vote/${inputVoteId.value}`);
-  }
-  isLoading.value = false;
+async function handleSubmit() {
+  const mode: JoinMode = isLoggedIn.value ? 'join' : 'watch';
+  await handleVoteFlow(mode);
+}
+
+async function goToWatch() {
+  await navigateTo(`/watch/${inputVoteId.value}`);
+}
+
+async function goToResults() {
+  await navigateTo(`/results/${inputVoteId.value}`);
+}
+
+async function goToVote() {
+  await navigateTo(`/vote/${inputVoteId.value}`);
 }
 </script>
 
@@ -48,7 +85,7 @@ async function joinVote() {
   >
     <div>
       <label for="idInput">Abstimmungs-ID (Zahl):</label>
-      <form @submit.prevent="joinVote">
+      <form @submit.prevent="handleSubmit">
         <fieldset role="group">
           <input
             v-model="inputVoteId"
@@ -58,10 +95,20 @@ async function joinVote() {
             type="number"
           />
           <button
-            :aria-busy="isLoading"
+            v-if="isLoggedIn"
+            :aria-busy="loadingStates.join"
             :disabled="!isValidVoteId || isLoading"
+            @click="joinVote"
           >
-            {{ buttonText }}
+            Beitreten
+          </button>
+          <button
+            :aria-busy="loadingStates.watch"
+            :class="{ secondary: isLoggedIn }"
+            :disabled="!isValidVoteId || isLoading"
+            @click="watchVote"
+          >
+            Zuschauen
           </button>
         </fieldset>
       </form>
