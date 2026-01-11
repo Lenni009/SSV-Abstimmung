@@ -44,7 +44,13 @@ async function deleteVote() {
 
     <template #content>
       <DropdownItem>
-        <DropdownButton @click="openModal">Abstimmung Löschen</DropdownButton>
+        <DropdownButton @click="openModal">
+          <Icon
+            class="trash-icon"
+            name="material-symbols:delete"
+          />
+          <span>Abstimmung Löschen</span>
+        </DropdownButton>
       </DropdownItem>
     </template>
   </Dropdown>
@@ -94,5 +100,11 @@ summary {
   &::after {
     display: none !important;
   }
+}
+
+.trash-icon {
+  color: red;
+  vertical-align: sub;
+  margin-inline-end: 0.25rem;
 }
 </style>
