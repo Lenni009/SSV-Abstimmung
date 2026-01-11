@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { availableBoards } from '#shared/variables/boards';
 
-const emit = defineEmits<{
-  input: [board: string];
-}>();
-
-const board = ref('');
-
-watchEffect(() => emit('input', board.value));
+const board = defineModel<string>({ required: true });
 
 const boardInput = useTemplateRef('board-input');
 const { focused: isBoardInputFocused } = useFocus(boardInput);
