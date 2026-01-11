@@ -52,7 +52,7 @@ function toBase64(bytes: Uint8Array): string {
   let binary = '';
   const len = bytes.length;
   for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i] ?? 0);
+    binary += String.fromCodePoint(bytes[i] ?? 0);
   }
   return btoa(binary);
 }
