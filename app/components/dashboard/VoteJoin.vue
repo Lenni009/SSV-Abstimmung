@@ -18,7 +18,7 @@ const inputVoteId = ref<number>();
 const isValidVoteId = computed(() => IdNumber.safeParse(inputVoteId.value).success);
 const isLoading = ref(false);
 
-const buttonText = computed(() => (isLoggedIn.value ? 'Abstimmen' : 'Zuschauen'));
+const buttonText = computed(() => (isLoggedIn.value ? 'Beitreten' : 'Zuschauen'));
 
 async function joinVote() {
   isLoading.value = true;
@@ -29,7 +29,7 @@ async function joinVote() {
   }
 
   if (voteData.value.isClosed) {
-    navigateTo(`/await-results/${inputVoteId.value}`);
+    navigateTo(`/results/${inputVoteId.value}`);
     toast.info(infoMessages.voteAlreadyClosed);
   } else if (voteData.value.hasStarted || !isLoggedIn.value) {
     navigateTo(`/watch/${inputVoteId.value}`);

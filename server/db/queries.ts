@@ -273,7 +273,8 @@ export async function getNormalVoteResults(voteId: number) {
     })
     .from(normalVotes)
     .leftJoin(users, and(eq(normalVotes.userId, users.userId), isNotNull(normalVotes.userId)))
-    .where(eq(normalVotes.voteId, voteId));
+    .where(eq(normalVotes.voteId, voteId))
+    .orderBy(normalVotes.id);
   return result;
 }
 
@@ -297,8 +298,8 @@ export async function getPersonVoteResults(voteId: number) {
     .leftJoin(vc1, eq(personVotes.vote1, vc1.id))
     .leftJoin(vc2, eq(personVotes.vote2, vc2.id))
     .leftJoin(users, and(eq(personVotes.userId, users.userId), isNotNull(personVotes.userId)))
-
-    .where(eq(personVotes.voteId, voteId));
+    .where(eq(personVotes.voteId, voteId))
+    .orderBy(personVotes.id);
   return result;
 }
 
