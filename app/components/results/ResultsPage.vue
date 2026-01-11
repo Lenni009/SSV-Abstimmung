@@ -118,10 +118,10 @@ const sortedResults = computed<VoteResults | undefined>(() => {
             :vote-data="sortedResults"
           />
           <CreatorButtonWrapper>
-            <!-- <PublishBanner
+            <PublishBanner
               v-if="!isPublished"
               @refresh-publish-status="emit('refresh-publish-status')"
-            /> -->
+            />
             <DeleteButton />
           </CreatorButtonWrapper>
         </ActionButtonWrapper>
