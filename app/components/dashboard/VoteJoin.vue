@@ -18,7 +18,7 @@ const inputVoteId = ref<number>();
 const isValidVoteId = computed(() => IdNumber.safeParse(inputVoteId.value).success);
 const isLoading = ref(false);
 
-const buttonText = computed(() => (isLoggedIn.value ? 'Abstimmen' : 'Zuschauen'));
+const buttonText = computed(() => (isLoggedIn.value ? 'Beitreten' : 'Zuschauen'));
 
 async function joinVote() {
   isLoading.value = true;
