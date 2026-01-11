@@ -4,7 +4,7 @@ import { getUserVoteData, getVoteNumbers, getVoteMeta } from '@/utils/api';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '@/variables/toastMessages';
+import { errorMessages, infoMessages } from '@/variables/toastMessages';
 import VoteSharing from '@/components/shared/VoteSharing.vue';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
 
@@ -65,7 +65,12 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
 });
 
 watchEffect(async () => {
-  if (amountOfPeopleNotVoted.value === 0) await endVote(); // is initially undefined, so this must be compared to 0
+  // amountOfPeopleNotVoted is initially undefined, so this must be compared to 0
+  // the toast should only be displayed for the creator and only on auto-ending (not button press)
+  if (amountOfPeopleNotVoted.value === 0 && isVoteCreator.value) {
+    toast.info(infoMessages.closingVote);
+    await endVote();
+  }
 });
 
 async function endVote() {
@@ -81,13 +86,12 @@ async function endVote() {
     await goToResults();
   } catch {
     toast.error(errorMessages.voteCloseFailed);
-  } finally {
-    isLoading.value = false;
   }
+  isLoading.value = false;
 }
 
 async function goToResults() {
-  await navigateTo(`/await-results/${voteId.value}`, { replace: true });
+  await navigateTo(`/results/${voteId.value}`, { replace: true });
 }
 </script>
 

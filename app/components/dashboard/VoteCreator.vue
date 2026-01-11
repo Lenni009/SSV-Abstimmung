@@ -80,7 +80,7 @@ async function requestVoteCreation() {
         id="descInput"
       ></textarea>
 
-      <BoardInput @input="(newBoard) => (board = newBoard)" />
+      <BoardInput v-model="board" />
 
       <div class="advanced-controls">
         <div>
