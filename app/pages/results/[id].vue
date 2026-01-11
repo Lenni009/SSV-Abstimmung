@@ -18,7 +18,7 @@ const isPublished = computed(() => Boolean(publishedStatus.value?.isPublished));
 const isLoading = ref(isLoggedIn.value && !isPublished.value);
 
 const { data: userVoteData, refresh: refreshUserStatus } = await getUserVoteData(voteId.value, { immediate: false });
-watchEffect(async () => {
+onMounted(async () => {
   if (isLoggedIn.value) {
     await refreshUserStatus();
     isLoading.value = false;
