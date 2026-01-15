@@ -1,8 +1,8 @@
 stages:
   - generate-types
   - lint
-  - sonarqube-check
   - test
+  - sonarqube-check
   - build
   - package
   - deploy
