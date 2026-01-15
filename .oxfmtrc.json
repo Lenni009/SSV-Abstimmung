@@ -1,4 +1,5 @@
 {
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "singleQuote": true,
   "semi": true,
   "tabWidth": 2,
@@ -9,5 +10,15 @@
   "htmlWhitespaceSensitivity": "css",
   "useTabs": false,
   "vueIndentScriptAndStyle": false,
-  "singleAttributePerLine": true
+  "singleAttributePerLine": true,
+  "ignorePatterns": [
+    "/dist",
+    ".output",
+    ".nuxt",
+    "drizzle",
+    "node_modules",
+    "charts",
+    ".vscode",
+    ".sonarlint"
+  ]
 }

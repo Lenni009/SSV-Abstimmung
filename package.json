@@ -10,13 +10,17 @@
     "generate": "bun drizzle-kit generate",
     "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "typecheck": "nuxt prepare && nuxt typecheck",
-    "format": "prettier --write ./",
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "test": "vitest",
     "test-ci": "vitest run",
     "postinstall": "nuxt prepare"
   },
   "devDependencies": {
     "@types/bun": "^1.3.5",
+    "oxfmt": "^0.24.0",
+    "oxlint": "^1.39.0",
     "prettier": "^3.7.4"
   },
   "dependencies": {
