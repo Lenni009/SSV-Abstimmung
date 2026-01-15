@@ -1,8 +1,0 @@
-/dist
-.output
-.nuxt
-drizzle
-node_modules
-charts
-.vscode
-.sonarlint

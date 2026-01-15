@@ -1,5 +1,6 @@
 stages:
   - generate-types
+  - lint
   - sonarqube-check
   - test
   - build
@@ -14,6 +15,16 @@ generate-types:
   artifacts:
     paths:
       - .nuxt/
+  only:
+    - merge_requests
+    - main
+
+lint:
+  stage: lint
+  image: oven/bun:alpine
+  script:
+    - bun ci
+    - bun run lint:ci
   only:
     - merge_requests
     - main
@@ -51,7 +62,7 @@ run-tests:
   script:
     - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
     - bun ci
-    - bun run test-ci
+    - bun run test:ci
   only:
     - merge_requests
     - main

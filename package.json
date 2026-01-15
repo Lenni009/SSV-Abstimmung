@@ -1,7 +1,7 @@
 {
   "name": "ssv-abstimmung",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "nuxt dev --dotenv .env.development --dotenv .env.local",
@@ -10,14 +10,13 @@
     "generate": "bun drizzle-kit generate",
     "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "typecheck": "nuxt prepare && nuxt typecheck",
-    "format": "prettier --write ./",
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "lint:ci": "oxlint --deny-warnings",
     "test": "vitest",
-    "test-ci": "vitest run",
+    "test:ci": "vitest run",
     "postinstall": "nuxt prepare"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.3.5",
-    "prettier": "^3.7.4"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.9.0",
@@ -46,5 +45,10 @@
     "vue-toastification": "^2.0.0-rc.5",
     "vue-tsc": "^3.2.2",
     "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.5",
+    "oxfmt": "^0.24.0",
+    "oxlint": "^1.39.0"
   }
 }
