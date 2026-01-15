@@ -58,7 +58,8 @@ sonarqube-check:
   needs:
     - generate-types
     - lint
-    - test
+    - run-tests
+    - test-build
 
 run-tests:
   image: node:lts-alpine
