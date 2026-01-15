@@ -1,7 +1,7 @@
 stages:
-  - generate-types
   - lint
   - test
+  - generate-types
   - sonarqube-check
   - build
   - package
@@ -57,6 +57,8 @@ sonarqube-check:
     - main
   needs:
     - generate-types
+    - lint
+    - test
 
 run-tests:
   image: node:lts-alpine
@@ -68,6 +70,7 @@ run-tests:
   only:
     - merge_requests
     - main
+  needs: []
 
 test-build:
   image: node:lts-alpine
@@ -79,6 +82,7 @@ test-build:
   only:
     - merge_requests
     - main
+  needs: []
 
 include:
   - local: 'charts/ci-build-deploy.yml'
