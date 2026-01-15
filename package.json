@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "test": "vitest",
-    "test-ci": "vitest run",
+    "test:ci": "vitest run",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
