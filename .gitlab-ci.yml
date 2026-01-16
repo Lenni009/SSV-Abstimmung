@@ -1,8 +1,7 @@
 stages:
+  - generate-types
   - lint
   - test
-  - generate-types
-  - sonarqube-check
   - build
   - package
   - deploy
@@ -32,7 +31,7 @@ lint:
   needs: []
 
 sonarqube-check:
-  stage: sonarqube-check
+  stage: lint
   image:
     name: sonarsource/sonar-scanner-cli:11
     entrypoint:
