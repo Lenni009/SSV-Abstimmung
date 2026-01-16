@@ -1,8 +1,7 @@
 stages:
+  - generate-types
   - lint
   - test
-  - generate-types
-  - sonarqube-check
   - build
   - package
   - deploy
@@ -20,7 +19,7 @@ generate-types:
     - main
   needs: []
 
-lint:
+oxlint:
   stage: lint
   image: oven/bun:alpine
   script:
@@ -31,8 +30,8 @@ lint:
     - main
   needs: []
 
-sonarqube-check:
-  stage: sonarqube-check
+sonarqube:
+  stage: lint
   image:
     name: sonarsource/sonar-scanner-cli:11
     entrypoint:
