@@ -19,7 +19,7 @@ generate-types:
     - main
   needs: []
 
-lint:
+oxlint:
   stage: lint
   image: oven/bun:alpine
   script:
@@ -30,7 +30,7 @@ lint:
     - main
   needs: []
 
-sonarqube-check:
+sonarqube:
   stage: lint
   image:
     name: sonarsource/sonar-scanner-cli:11
