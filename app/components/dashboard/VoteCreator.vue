@@ -73,7 +73,7 @@ async function requestVoteCreation() {
         type="text"
       />
 
-      <label for="descInput">Beschreibung:</label>
+      <label for="descInput">Beschreibung (optional):</label>
       <textarea
         v-model="voteDescription"
         autocomplete="off"
