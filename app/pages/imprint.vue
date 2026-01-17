@@ -18,7 +18,7 @@ definePageMeta({
     </section>
 
     <section>
-      <h3>Verantwortlicher der Webseite</h3>
+      <h3>Für die Webseite verantwortliche Person</h3>
 
       <p>Lennart Yaguboglu</p>
 
