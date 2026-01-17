@@ -17,18 +17,18 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
   try {
     const data = await toggleVoteJoin(voteId.value, newJoinStatus);
 
-    if (data && newJoinStatus === data.isJoinEnabled) {
-      return;
+    // if in doubt, use server status
+    if (newJoinStatus !== data?.isJoinEnabled) {
+      toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus);
+      isError = true;
     }
-    toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus); // if in doubt, use server status
-    isError = true;
   } catch (e) {
     isError = true;
     toggleJoinEnabled(oldJoinStatus);
     console.error(e);
-  } finally {
-    if (isError) toast.error(errorMessages.freezeFailed);
   }
+
+  if (isError) toast.error(errorMessages.freezeFailed);
 });
 </script>
 
