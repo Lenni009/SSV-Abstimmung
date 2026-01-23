@@ -16,6 +16,7 @@ export default defineConfig({
           name: 'e2e',
           include: ['test/e2e/*.{test,spec}.ts'],
           environment: 'node',
+          setupFiles: ['./test/vitest.setup.ts'],
         },
       },
       await defineVitestProject({
@@ -23,6 +24,7 @@ export default defineConfig({
           name: 'nuxt',
           include: ['test/nuxt/**/*.{test,spec}.ts'],
           environment: 'nuxt',
+          setupFiles: ['./test/vitest.setup.ts'],
         },
       }),
     ],
