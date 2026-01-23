@@ -11,7 +11,7 @@ import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
-  if (!userId) throw errors.Unauthorized;
+  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
@@ -22,8 +22,8 @@ export default defineEventHandler(async (event) => {
   if (!isVoteCreator || !voteMeta.hasStarted) throw errors.Forbidden;
 
   const { isPersonVote, isSecret } = voteMeta;
-  const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
-    const userIdToEnterInDB = isSecret ? null : userId;
+  const autoAbstainEntries = peopleNotVoted.map(({ userId: id }) => {
+    const userIdToEnterInDB = isSecret ? null : id;
     if (isPersonVote) {
       return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
     } else {
