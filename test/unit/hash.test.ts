@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hashStringToBase64, hashStringToHex } from '../../shared/utils/hash'; // NoSonar shut up
+import { hashStringToBase64, hashStringToHex } from '../../shared/utils/hash';
 
 describe('resultsHash', () => {
   it('should calculate the hash correctly in hex', async () => {
@@ -11,7 +11,7 @@ describe('resultsHash', () => {
     expect(calculatedHash).toBe(expectedHash);
   });
 
-  it('should should calculate the hash for an empty string in hex', async () => {
+  it('should calculate the hash for an empty string in hex', async () => {
     const stringToHash = '';
     const calculatedHash = await hashStringToHex(stringToHash);
 
@@ -29,7 +29,7 @@ describe('resultsHash', () => {
     expect(calculatedHash).toBe(expectedHash);
   });
 
-  it('should should calculate the hash for an empty string in base64', async () => {
+  it('should calculate the hash for an empty string in base64', async () => {
     const stringToHash = '';
     const calculatedHash = await hashStringToBase64(stringToHash);
 
