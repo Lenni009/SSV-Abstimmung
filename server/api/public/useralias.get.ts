@@ -5,8 +5,8 @@ import { UserPublicId, type UserNameObj } from '#shared/types/user';
 export default defineEventHandler(async (event) => {
   const querySchema = z
     .object({ userPublicIds: z.union([z.uuidv7(), z.uuidv7().array()]) })
-    .transform(({ userPublicIds }) => ({
-      userPublicIds: [userPublicIds].flat(),
+    .transform(({ userPublicIds: ids }) => ({
+      userPublicIds: [ids].flat(),
     }));
 
   const { userPublicIds } = await getValidatedQuery(event, querySchema.parse);

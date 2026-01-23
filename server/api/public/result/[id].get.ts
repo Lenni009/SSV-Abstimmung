@@ -51,7 +51,7 @@ export default defineEventHandler(async (event) => {
     };
 
     if (!isSecret) {
-      const autoAbstainVoterIds = autoAbstainVoters.map(({ userId }) => userId);
+      const autoAbstainVoterIds = autoAbstainVoters.map(({ userId: id }) => id);
       const voteDetails = voteResults.map((vote) => generateDetailItem(vote, autoAbstainVoterIds));
       voteData.voteDetails = voteDetails;
     }
