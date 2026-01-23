@@ -53,17 +53,16 @@ watchEffect(() => {
   if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
 });
 
-const resultsHash = computedAsync(async () => await hashStringToHex(JSON.stringify(results.value)), null);
+const resultsHash = computedAsync(() => hashStringToHex(JSON.stringify(results.value)), null);
 
 const sortedVoteNumbers = computed(() => {
   if (!results.value) return {};
 
   const isPersonVote = results.value.isPersonVote;
   // the weird spread syntax here is required because otherwise it would throw a "proxy object cannot be cloned" error
-  const sortedVoteNumbers = isPersonVote
+  return isPersonVote
     ? sortObjectByValue({ ...results.value.voteNumbers })
     : sortObjectBasedOnArray({ ...results.value.voteNumbers }, Object.values(voteOptions));
-  return sortedVoteNumbers;
 });
 
 const sortedPresentPeople = computed<PublicUserObj[]>(
