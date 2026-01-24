@@ -4,7 +4,8 @@ import { webSocketMessages } from '~~/shared/variables/websocket';
 
 const { voteId } = useVoteId();
 
-const emit = defineEmits(['refresh-publish-status']);
+const emitName = 'refresh-publish-status'; // this is here so SonarQube doesn't complain
+const emit = defineEmits([emitName]);
 
 useWebSocket(getWebSocketUrl(voteId.value), {
   autoReconnect: true,
@@ -12,9 +13,9 @@ useWebSocket(getWebSocketUrl(voteId.value), {
     message: webSocketMessages.heartBeatMessage,
     responseMessage: webSocketMessages.heartBeatResponse,
   },
-  onConnected: () => emit('refresh-publish-status'),
+  onConnected: () => emit(emitName),
   onMessage: (_ws, { data }) => {
-    if (data === webSocketMessages.publish) emit('refresh-publish-status');
+    if (data === webSocketMessages.publish) emit(emitName);
   },
 });
 </script>
