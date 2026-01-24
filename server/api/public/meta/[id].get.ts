@@ -8,6 +8,6 @@ export default defineEventHandler(async (event) => {
   if (!voteMetaData || voteMetaData.isDeleted) throw errors['Not Found'];
 
   // removing isDeleted and isPublished from metadata api response
-  const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
+  const voteMeta = getCleanVoteMeta(voteMetaData);
   return voteMeta;
 });

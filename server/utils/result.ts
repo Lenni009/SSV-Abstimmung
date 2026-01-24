@@ -42,3 +42,8 @@ export async function queryResultData(voteId: number, userId: string = '') {
   ]);
   return { voteMeta, autoAbstainVoters, presentPeople, isVoteCreator };
 }
+
+export function getCleanVoteMeta(voteMetaData: VoteData) {
+  const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
+  return voteMeta;
+}

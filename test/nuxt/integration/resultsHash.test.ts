@@ -76,7 +76,7 @@ describe('resultsHash', () => {
 
     voteMetaData.id = 39;
     voteMetaData.createdAt = 1768143508;
-    const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
+    const voteMeta = getCleanVoteMeta(voteMetaData);
 
     const result = await getNormalVoteResults(voteId);
 
