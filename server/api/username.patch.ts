@@ -5,7 +5,7 @@ import { getUserNameReturnObj } from '../utils/userName';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
-  if (!userId) throw errors.Unauthorized;
+    if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
 
   const bodySchema = z.object({ newName: z.string() });
   const { newName } = await readValidatedBody(event, bodySchema.parse);
