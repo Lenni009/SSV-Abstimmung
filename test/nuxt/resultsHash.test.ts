@@ -7,15 +7,18 @@ import {
   connectUser,
   createVote,
   getNormalVoteResults,
-  getVoteMeta,
   publishVote,
   setEntitlementStatus,
   setUserVoteStatus,
   startVote,
   storeUser,
+  toggleVoteJoin,
 } from '@@/server/db/queries';
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
+import { voteOptions } from '#shared/variables/voteOptions';
+import { generateVoteData, queryResultData } from '~~/server/utils/result';
+import { convertToPersonVoteStructure } from '@@/server/utils/dataTransform';
 
 describe('resultsHash', () => {
   let userId: string;
@@ -59,24 +62,37 @@ describe('resultsHash', () => {
     await addNormalBallot(voteId, userId, voteData);
     await setUserVoteStatus(voteId, userId);
 
+    await toggleVoteJoin(voteId, false);
     await closeVote(voteId);
     await publishVote(voteId);
 
     // get results
-    const voteMetaData = await getVoteMeta(voteId);
+    const { voteMeta: voteMetaData, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
     if (!voteMetaData) throw new Error('undefined vote meta');
+
+    voteMetaData.id = 39;
+    voteMetaData.createdAt = 1768143508;
+    console.log(voteMetaData.createdAt);
     const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
 
     const result = await getNormalVoteResults(voteId);
 
-    const voteResultObj = { ...voteMeta, ...result };
+    const transformedNormalVoteResults = result.map(convertToPersonVoteStructure);
+    const voteResultData = generateVoteData(
+      transformedNormalVoteResults,
+      Object.values(voteOptions),
+      voteMeta.isSecret,
+      autoAbstainVoters,
+      presentPeople,
+    );
+
+    const voteResultObj = { ...voteMeta, ...voteResultData };
 
     const resultsJson = JSON.stringify(voteResultObj);
-    console.log(voteResultObj)
     const hash = await hashStringToHex(resultsJson);
 
     // compare hashes
-    const expectedHash = '6f93cc6a2de2afe69115b97a5a0978691e22dc3af63bd425a74698ea8b69f6c3';
+    const expectedHash = 'b7bfee35135119343c7f35e126c495fb3307e247b88ff1e3e6c4c1f0e75204fd';
     expect(hash).toBe(expectedHash);
   });
 });
