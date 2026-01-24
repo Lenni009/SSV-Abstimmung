@@ -94,8 +94,6 @@ describe('resultsHash', () => {
     const properVoteResultObj = replaceUserPublicId(voteResultObj, userPublidId);
 
     const resultsJson = JSON.stringify(properVoteResultObj);
-    const logJson = JSON.stringify(properVoteResultObj, null, 2);
-    console.log(logJson);
     const hash = await hashStringToHex(resultsJson);
 
     // compare hashes
