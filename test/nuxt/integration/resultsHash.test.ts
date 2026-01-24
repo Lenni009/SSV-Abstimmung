@@ -14,7 +14,7 @@ import {
   storeUser,
   toggleVoteJoin,
 } from '@@/server/db/queries';
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { generateVoteData, queryResultData } from '~~/server/utils/result';
@@ -72,7 +72,6 @@ describe('resultsHash', () => {
 
     voteMetaData.id = 39;
     voteMetaData.createdAt = 1768143508;
-    console.log(voteMetaData.createdAt);
     const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
 
     const result = await getNormalVoteResults(voteId);
@@ -92,7 +91,7 @@ describe('resultsHash', () => {
     const hash = await hashStringToHex(resultsJson);
 
     // compare hashes
-    // hash from commit 59eaf10bc28f00c33245a88ac413400e42b4b496 (2025-11-21, post-nitro-migration / pre-publish/delete functions)
+    // hash from commit 59eaf10bc28f00c33245a88ac413400e42b4b496 (2025-11-21, post-nuxt-migration / pre-publish/delete functions)
     const expectedHash = 'b7bfee35135119343c7f35e126c495fb3307e247b88ff1e3e6c4c1f0e75204fd';
     expect(hash).toBe(expectedHash);
   });
