@@ -33,7 +33,7 @@ async function openModal() {
   isLoading.value = false;
   voteStartModal.value?.showModal();
 }
-const resetVoteJoinStatus = async () => await toggleVoteJoin(voteId.value, isJoinEnabled.value);
+const resetVoteJoinStatus = () => toggleVoteJoin(voteId.value, isJoinEnabled.value);
 
 async function closeModal() {
   voteStartModal.value?.close();
