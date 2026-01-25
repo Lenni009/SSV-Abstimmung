@@ -1,6 +1,6 @@
 import { VoteResultsMeta } from '#shared/types/vote';
 import { VoteResultsResponse } from '#shared/types/results';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 // using `.extend` because the zod docs advise against intersections
 export const VoteResults = VoteResultsMeta.extend(VoteResultsResponse.shape);
