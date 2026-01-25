@@ -1,5 +1,6 @@
 import { VoteResultsResponse } from '../types/results';
-import { type VoteData, VoteMeta } from '../types/vote';
+import { VoteResults } from '@@/app/types/voteMeta';
 
-export const cleanVoteMeta = (voteMeta: VoteData) => VoteMeta.parse(voteMeta);
-export const cleanVoteResults = (voteResult: VoteResultsResponse) => VoteResultsResponse.parse(voteResult);
+export const cleanVoteResultsResponse = (voteResultResponse: VoteResultsResponse) =>
+  VoteResultsResponse.parse(voteResultResponse);
+export const cleanVoteResults = (voteResult: VoteResults) => VoteResults.safeParse(voteResult).data;

@@ -20,8 +20,7 @@ import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { generateVoteResult, queryResultData } from '~~/server/utils/result';
 import { convertToPersonVoteStructure } from '@@/server/utils/dataTransform';
-import { cleanVoteMeta, cleanVoteResults } from '#shared/utils/result';
-import { VoteResults } from '~/types/voteMeta';
+import { cleanVoteResultsResponse, cleanVoteResults } from '#shared/utils/result';
 
 vi.mock('uuid', () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
@@ -79,12 +78,11 @@ describe('resultsHash', () => {
       await publishVote(voteId);
 
       // get results
-      const { voteMeta: voteMetaData, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
-      if (!voteMetaData) throw new Error('undefined vote meta');
+      const { voteMeta, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
+      if (!voteMeta) throw new Error('undefined vote meta');
 
-      voteMetaData.id = 39;
-      voteMetaData.createdAt = 1768143508;
-      const voteMeta = cleanVoteMeta(voteMetaData);
+      voteMeta.id = 39;
+      voteMeta.createdAt = 1768143508;
 
       const result = await getNormalVoteResults(voteId);
 
@@ -97,12 +95,13 @@ describe('resultsHash', () => {
         presentPeople,
       );
 
-      const cleanVoteResult = cleanVoteResults(voteResultData);
+      const voteResultsResponse = cleanVoteResultsResponse(voteResultData);
+      if (!voteResultsResponse) throw new Error('bad results response');
 
-      const voteResultObj = { ...voteMeta, ...cleanVoteResult };
-      const parsedResults = VoteResults.parse(voteResultObj);
+      const voteResultObj = { ...voteMeta, ...voteResultsResponse };
+      const cleanResult = cleanVoteResults(voteResultObj);
 
-      const resultsJson = JSON.stringify(parsedResults);
+      const resultsJson = JSON.stringify(cleanResult);
       const hash = await hashStringToHex(resultsJson);
 
       // compare hashes

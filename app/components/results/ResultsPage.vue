@@ -19,7 +19,6 @@ import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
-import { cleanVoteMeta, cleanVoteResults } from '~~/shared/utils/result';
 
 const props = defineProps<{
   isPublished: boolean;
@@ -29,11 +28,8 @@ const emit = defineEmits(['refresh-publish-status']);
 
 const { voteId } = useVoteId();
 
-const { data: voteMetaResponse } = await getVoteMeta(voteId.value);
+const { data: voteMeta } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
-
-const cleanMeta = computed(() => (voteMetaResponse.value ? cleanVoteMeta(voteMetaResponse.value) : undefined));
-const cleanResults = computed(() => (resultsResponse?.value ? cleanVoteResults(resultsResponse.value) : undefined));
 
 /*
 **************************
@@ -41,10 +37,10 @@ THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDAT
 **************************
 */
 const results = computed<VoteResults | undefined>(() => {
-  if (!cleanResults?.value || !cleanMeta?.value) return;
+  if (!voteMeta?.value || !resultsResponse?.value) return;
 
-  const resultData = { ...cleanMeta.value, ...cleanResults.value };
-  const { data } = VoteResults.safeParse(resultData); // zod has authority over the hash
+  const resultData = { ...voteMeta.value, ...resultsResponse.value };
+  const data = cleanVoteResults(resultData); // zod has authority over the hash
   return data;
 });
 
