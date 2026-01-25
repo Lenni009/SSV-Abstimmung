@@ -1,6 +1,6 @@
 import { errors } from '@@/server/variables/errors';
 import { generateVoteResult, getVoteResultData, queryResultData } from '@@/server/utils/result';
-import { cleanVoteResults } from '#shared/utils/result';
+import { cleanVoteResultsResponse } from '#shared/utils/result';
 
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
@@ -15,5 +15,5 @@ export default defineEventHandler(async (event) => {
 
   const { voteResults, optionNames } = await getVoteResultData(voteId, isPersonVote);
   const resultData = generateVoteResult(voteResults, optionNames, isSecret, autoAbstainVoters, presentPeople);
-  return cleanVoteResults(resultData);
+  return cleanVoteResultsResponse(resultData);
 });
