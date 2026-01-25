@@ -2,7 +2,7 @@
 import AwaitResults from '~/components/results/AwaitResults.vue';
 import ResultsPage from '~/components/results/ResultsPage.vue';
 import LoadingPanel from '~/components/shared/LoadingPanel.vue';
-import { getPublishedStatus, getUserVoteData } from '~/utils/api';
+import { getUserVoteData, getVoteMeta } from '~/utils/api';
 
 definePageMeta({
   middleware: ['block-before-end'],
@@ -12,8 +12,8 @@ const { voteId } = useVoteId();
 
 const { loggedIn: isLoggedIn } = useUserSession();
 
-const { data: publishedStatus, refresh: refreshPublishedStatus } = await getPublishedStatus(voteId.value);
-const isPublished = computed(() => Boolean(publishedStatus.value?.isPublished));
+const { data: voteMeta, refresh: refreshPublishedStatus } = await getVoteMeta(voteId.value);
+const isPublished = computed(() => Boolean(voteMeta.value?.isPublished));
 
 const needsUserCreatorData = computed(() => isLoggedIn.value && !isPublished.value);
 const isLoading = ref(needsUserCreatorData.value);
