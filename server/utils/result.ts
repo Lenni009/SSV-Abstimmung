@@ -1,5 +1,6 @@
 import { getAutoAbstainVoters, getEntitledPeople, getUserVoteCreatorStatus, getVoteMeta } from '../db/queries';
 import { generateNumberResults, generateDetailItem } from './dataTransform';
+import type { VoteData } from '#shared/types/vote';
 
 export function generateVoteData(
   voteResults: PersonVote[],
