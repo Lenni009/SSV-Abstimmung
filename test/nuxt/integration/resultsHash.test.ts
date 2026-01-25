@@ -21,6 +21,7 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { generateVoteResult, queryResultData } from '~~/server/utils/result';
 import { convertToPersonVoteStructure } from '@@/server/utils/dataTransform';
 import { cleanVoteMeta, cleanVoteResults } from '#shared/utils/result';
+import { VoteResults } from '~/types/voteMeta';
 
 vi.mock('uuid', () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
@@ -99,8 +100,9 @@ describe('resultsHash', () => {
       const cleanVoteResult = cleanVoteResults(voteResultData);
 
       const voteResultObj = { ...voteMeta, ...cleanVoteResult };
+      const parsedResults = VoteResults.parse(voteResultObj);
 
-      const resultsJson = JSON.stringify(voteResultObj);
+      const resultsJson = JSON.stringify(parsedResults);
       const hash = await hashStringToHex(resultsJson);
 
       // compare hashes
