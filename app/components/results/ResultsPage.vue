@@ -19,6 +19,7 @@ import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
+import { cleanVoteResults } from '#shared/utils/result';
 
 const props = defineProps<{
   isPublished: boolean;
