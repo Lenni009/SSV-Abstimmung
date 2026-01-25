@@ -18,8 +18,9 @@ import {
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { voteOptions } from '#shared/variables/voteOptions';
-import { generateVoteData, queryResultData, getCleanVoteMeta } from '~~/server/utils/result';
+import { generateVoteResult, queryResultData } from '~~/server/utils/result';
 import { convertToPersonVoteStructure } from '@@/server/utils/dataTransform';
+import { cleanVoteMeta, cleanVoteResults } from '#shared/utils/result';
 
 vi.mock('uuid', () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
@@ -83,12 +84,12 @@ describe('resultsHash', () => {
 
       voteMetaData.id = 39;
       voteMetaData.createdAt = 1768143508;
-      const voteMeta = getCleanVoteMeta(voteMetaData);
+      const voteMeta = cleanVoteMeta(voteMetaData);
 
       const result = await getNormalVoteResults(voteId);
 
       const transformedNormalVoteResults = result.map(convertToPersonVoteStructure);
-      const voteResultData = generateVoteData(
+      const voteResultData = generateVoteResult(
         transformedNormalVoteResults,
         Object.values(voteOptions),
         voteMeta.isSecret,
@@ -96,7 +97,9 @@ describe('resultsHash', () => {
         presentPeople,
       );
 
-      const voteResultObj = { ...voteMeta, ...voteResultData };
+      const cleanVoteResult = cleanVoteResults(voteResultData);
+
+      const voteResultObj = { ...voteMeta, ...cleanVoteResult };
 
       const resultsJson = JSON.stringify(voteResultObj);
       const hash = await hashStringToHex(resultsJson);

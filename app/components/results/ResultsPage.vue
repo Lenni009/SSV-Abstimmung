@@ -19,6 +19,7 @@ import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
+import { cleanVoteMeta, cleanVoteResults } from '~~/shared/utils/result';
 
 const props = defineProps<{
   isPublished: boolean;
@@ -28,8 +29,11 @@ const emit = defineEmits(['refresh-publish-status']);
 
 const { voteId } = useVoteId();
 
-const { data: voteMeta } = await getVoteMeta(voteId.value);
+const { data: voteMetaResponse } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
+
+const cleanMeta = computed(() => cleanVoteMeta(voteMetaResponse?.value));
+const cleanResults = computed(() => cleanVoteResults(resultsResponse?.value));
 
 /*
 **************************
@@ -50,7 +54,7 @@ const { nameMapping } = useNameMapping(userPublicIds);
 watchEffect(() => {
   // this is split into two queries so we can properly differentiate between a 404 and 503 error code
   // kinda messy, I know, but that's what we have now
-  if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
+  if (cleanResults?.value && cleanMeta?.value) results.value = { ...cleanMeta.value, ...cleanResults.value };
 });
 
 const resultsHash = computedAsync(() => hashStringToHex(JSON.stringify(results.value)), null);
