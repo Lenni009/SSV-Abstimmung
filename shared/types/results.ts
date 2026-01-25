@@ -1,7 +1,7 @@
 import { PublicUserObj } from './user';
 import { z } from 'zod';
 
-export const VoteResultDetails = PublicUserObj.extend({
+const VoteResultDetails = PublicUserObj.extend({
   // whether they couldn't vote due to early vote closing or whether they just abstained
   hasVoted: z.boolean(),
   // what they voted for
