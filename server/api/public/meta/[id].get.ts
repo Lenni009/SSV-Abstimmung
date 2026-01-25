@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   const voteMetaData = await getVoteMeta(voteId);
   if (!voteMetaData || voteMetaData.isDeleted) throw errors['Not Found'];
 
-  // removing isDeleted and isPublished from metadata api response
+  // removing hash-breaking properties from metadata api response
   const voteMeta = getCleanVoteMeta(voteMetaData);
   return voteMeta;
 });
