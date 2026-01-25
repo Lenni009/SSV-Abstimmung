@@ -61,6 +61,7 @@ function selectItem() {
       <tbody>
         <tr
           v-for="(board, index) in filteredBoards"
+          :key="board"
           @mousedown="selectBoard(board)"
         >
           <td
