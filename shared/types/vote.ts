@@ -12,6 +12,7 @@ export const VoteData = voteDataSelectSchema.extend({
 });
 export type VoteData = z.infer<typeof VoteData>;
 
+// new properties must not be added to this object, otherwise the results hash will change
 export const VoteMeta = VoteData.omit({ isDeleted: true, isPublished: true });
 export type VoteMeta = z.infer<typeof VoteMeta>;
 

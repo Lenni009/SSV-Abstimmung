@@ -9,6 +9,7 @@ export const VoteResultDetails = PublicUserObj.extend({
 });
 export type VoteResultDetails = z.infer<typeof VoteResultDetails>;
 
+// new properties must not be added to this object, otherwise the results hash will change
 export const VoteResultsResponse = z.object({
   presentPeople: PublicUserObj.array(),
   autoAbstainAmount: z.number(),
