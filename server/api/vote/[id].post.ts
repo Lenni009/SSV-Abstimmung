@@ -5,10 +5,10 @@ import {
   addNormalBallot,
   addPersonBallot,
   setUserVoteStatus,
-} from '@@/server/db/queries';
+} from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { voteOptions } from '#shared/variables/voteOptions';
-import { errors } from '@@/server/variables/errors';
+import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

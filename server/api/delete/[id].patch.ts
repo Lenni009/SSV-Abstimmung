@@ -1,5 +1,5 @@
-import { getUserVoteCreatorStatus, getVoteMeta, markVoteAsDeleted } from '@@/server/db/queries';
-import { errors } from '@@/server/variables/errors';
+import { getUserVoteCreatorStatus, getVoteMeta, markVoteAsDeleted } from '#server/db/queries';
+import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
