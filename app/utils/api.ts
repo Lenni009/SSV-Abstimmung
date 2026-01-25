@@ -4,7 +4,7 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
-import type { VoteMeta } from '~/types/voteMeta';
+import type { VoteMeta } from '#shared/types/vote';
 import { UserNameObj } from '#shared/types/user';
 
 interface FetchConfig {

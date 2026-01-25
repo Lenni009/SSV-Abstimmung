@@ -1,15 +1,18 @@
-import type { PublicUserObj } from './user';
+import { PublicUserObj } from './user';
+import { z } from 'zod';
 
-export interface VoteResultDetails extends PublicUserObj {
+export const VoteResultDetails = PublicUserObj.extend({
   // whether they couldn't vote due to early vote closing or whether they just abstained
-  hasVoted: boolean;
+  hasVoted: z.boolean(),
   // what they voted for
-  vote: (string | null)[];
-}
+  vote: z.string().nullable().array(),
+});
+export type VoteResultDetails = z.infer<typeof VoteResultDetails>;
 
-export interface VoteResultsResponse {
-  presentPeople: PublicUserObj[];
-  voteNumbers: Record<string, number>;
-  autoAbstainAmount: number;
-  voteDetails?: VoteResultDetails[];
-}
+export const VoteResultsResponse = z.object({
+  presentPeople: PublicUserObj.array(),
+  voteNumbers: z.record(z.string(), z.number()),
+  autoAbstainAmount: z.number(),
+  voteDetails: VoteResultDetails.array().optional(),
+});
+export type VoteResultsResponse = z.infer<typeof VoteResultsResponse>;

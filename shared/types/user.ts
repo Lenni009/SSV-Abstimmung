@@ -9,7 +9,7 @@ export const UserNameObj = z.object({
 });
 export type UserNameObj = z.infer<typeof UserNameObj>;
 
-const PublicUserObj = UserNameObj.partial().extend({
+export const PublicUserObj = UserNameObj.partial().extend({
   userPublicId: UserPublicId,
 });
 export type PublicUserObj = z.infer<typeof PublicUserObj>;

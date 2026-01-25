@@ -1,15 +1,19 @@
-import type { normalVotes, voteData } from '@@/server/db/schema';
+import type { normalVotes } from '@@/server/db/schema';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
-import type { PublicUserObj, UserPublicId } from './user';
+import { PublicUserObj, type UserPublicId } from './user';
+import { voteDataSelectSchema } from './dbSchema';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
-type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'createdBy'>;
 
-export interface VoteData extends VoteDataRaw {
-  createdBy: PublicUserObj;
-}
+export const VoteData = voteDataSelectSchema.extend({
+  createdBy: PublicUserObj,
+});
+export type VoteData = z.infer<typeof VoteData>;
+
+export const VoteMeta = VoteData.omit({ isDeleted: true, isPublished: true });
+export type VoteMeta = z.infer<typeof VoteMeta>;
 
 export interface NormalVote extends NormalVoteRaw {
   userPublicId: UserPublicId | null;

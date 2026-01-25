@@ -1,6 +1,6 @@
 import { getAutoAbstainVoters, getEntitledPeople, getUserVoteCreatorStatus, getVoteMeta } from '../db/queries';
 import { generateNumberResults, generateDetailItem } from './dataTransform';
-import type { VoteData } from '#shared/types/vote';
+import { type VoteData, VoteMeta } from '#shared/types/vote';
 
 export function generateVoteData(
   voteResults: PersonVote[],
@@ -44,7 +44,4 @@ export async function queryResultData(voteId: number, userId: string = '') {
   return { voteMeta, autoAbstainVoters, presentPeople, isVoteCreator };
 }
 
-export function getCleanVoteMeta(voteMetaData: VoteData) {
-  const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
-  return voteMeta;
-}
+export const getCleanVoteMeta = (voteMeta: VoteData) => VoteMeta.parse(voteMeta);
