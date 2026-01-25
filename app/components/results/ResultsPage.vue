@@ -20,7 +20,6 @@ import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
 import { cleanVoteMeta, cleanVoteResults } from '~~/shared/utils/result';
-import { z } from 'zod';
 
 const props = defineProps<{
   isPublished: boolean;
