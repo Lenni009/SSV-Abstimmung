@@ -32,8 +32,8 @@ const { voteId } = useVoteId();
 const { data: voteMetaResponse } = await getVoteMeta(voteId.value);
 const resultsResponse = await getVoteResults(voteId.value);
 
-const cleanMeta = computed(() => cleanVoteMeta(voteMetaResponse?.value));
-const cleanResults = computed(() => cleanVoteResults(resultsResponse?.value));
+const cleanMeta = computed(() => (voteMetaResponse.value ? cleanVoteMeta(voteMetaResponse.value) : undefined));
+const cleanResults = computed(() => (resultsResponse?.value ? cleanVoteResults(resultsResponse.value) : undefined));
 
 /*
 **************************
