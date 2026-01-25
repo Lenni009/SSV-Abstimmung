@@ -1,7 +1,7 @@
 import { db } from './db';
 import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
 import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteData } from '#shared/types/vote';
+import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteMeta } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '@@/server/variables/time';
 import type { UserPublicId } from '#shared/types/user';
@@ -240,7 +240,7 @@ export async function getUserVoteStates(voteId: number) {
 }
 
 // get vote metadata
-export async function getVoteMeta(voteId: number): Promise<VoteData | undefined> {
+export async function getVoteMeta(voteId: number): Promise<VoteMeta | undefined> {
   const result = await db
     .select()
     .from(voteData)

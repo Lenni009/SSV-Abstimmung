@@ -1,7 +1,17 @@
-import { getAutoAbstainVoters, getEntitledPeople, getUserVoteCreatorStatus, getVoteMeta } from '../db/queries';
+import {
+  getAutoAbstainVoters,
+  getCandidates,
+  getEntitledPeople,
+  getNormalVoteResults,
+  getPersonVoteResults,
+  getUserVoteCreatorStatus,
+  getVoteMeta,
+} from '../db/queries';
 import { generateNumberResults, generateDetailItem } from './dataTransform';
+import { voteOptions } from '#shared/variables/voteOptions';
+import type { VoteResultsResponse } from '#shared/types/results';
 
-export function generateVoteData(
+export function generateVoteResult(
   voteResults: PersonVote[],
   votingOptions: string[],
   isSecret: boolean,
@@ -43,7 +53,24 @@ export async function queryResultData(voteId: number, userId: string = '') {
   return { voteMeta, autoAbstainVoters, presentPeople, isVoteCreator };
 }
 
-export function getCleanVoteMeta(voteMetaData: VoteData) {
-  const { isDeleted: _isDeleted, isPublished: _isPublished, ...voteMeta } = voteMetaData;
-  return voteMeta;
+export async function getVoteResultData(
+  voteId: number,
+  isPersonVote: boolean,
+): Promise<{ voteResults: PersonVote[]; optionNames: string[] }> {
+  if (isPersonVote) {
+    const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
+
+    return {
+      voteResults: personVoteResults,
+      optionNames: candidates.map(({ name }) => name),
+    };
+  }
+
+  // if not person vote
+  const normalVoteResults = await getNormalVoteResults(voteId);
+
+  return {
+    voteResults: normalVoteResults.map(convertToPersonVoteStructure),
+    optionNames: Object.values(voteOptions),
+  };
 }

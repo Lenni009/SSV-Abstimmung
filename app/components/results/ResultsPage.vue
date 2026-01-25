@@ -14,11 +14,12 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { useNameMapping } from '@/composables/useNameMapping';
 import type { PublicUserObj } from '#shared/types/user';
 import LoadingPanel from '@/components/shared/LoadingPanel.vue';
-import type { VoteResults } from '~/types/voteMeta';
+import { VoteResults } from '~/types/voteMeta';
 import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
 import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import PublishBanner from '~/components/results/PublishBanner.vue';
+import { cleanVoteResults } from '#shared/utils/result';
 
 const props = defineProps<{
   isPublished: boolean;
@@ -36,7 +37,13 @@ const resultsResponse = await getVoteResults(voteId.value);
 THIS MUST NEVER BE EDITED DIRECTLY, OTHERWISE THE HASH WILL CHANGE AND INVALIDATE THE VOTE!!
 **************************
 */
-const results = ref<VoteResults>();
+const results = computed<VoteResults | undefined>(() => {
+  if (!voteMeta?.value || !resultsResponse?.value) return;
+
+  const resultData = { ...voteMeta.value, ...resultsResponse.value };
+  const data = cleanVoteResults(resultData); // zod has authority over the hash
+  return data;
+});
 
 const userPublicIds = computed(() => {
   if (!results.value) return [];
@@ -46,12 +53,6 @@ const userPublicIds = computed(() => {
   return presentPeoplePublicIds;
 });
 const { nameMapping } = useNameMapping(userPublicIds);
-
-watchEffect(() => {
-  // this is split into two queries so we can properly differentiate between a 404 and 503 error code
-  // kinda messy, I know, but that's what we have now
-  if (resultsResponse?.value && voteMeta?.value) results.value = { ...voteMeta.value, ...resultsResponse.value };
-});
 
 const resultsHash = computedAsync(() => hashStringToHex(JSON.stringify(results.value)), null);
 

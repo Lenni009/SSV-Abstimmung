@@ -1,15 +1,20 @@
-import type { normalVotes, voteData } from '@@/server/db/schema';
+import type { normalVotes } from '@@/server/db/schema';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
-import type { PublicUserObj, UserPublicId } from './user';
+import { PublicUserObj, type UserPublicId } from './user';
+import { voteDataInsertSchema, voteDataSelectSchema } from './dbSchema';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
-type VoteDataRaw = Omit<typeof voteData.$inferSelect, 'createdBy'>;
 
-export interface VoteData extends VoteDataRaw {
-  createdBy: PublicUserObj;
-}
+const VoteMeta = voteDataSelectSchema.extend({
+  createdBy: PublicUserObj,
+});
+export type VoteMeta = z.infer<typeof VoteMeta>;
+
+// new properties must not be added to this object, otherwise the results hash will change
+export const VoteResultsMeta = VoteMeta.omit({ isDeleted: true, isPublished: true });
+export type VoteResultsMeta = z.infer<typeof VoteResultsMeta>;
 
 export interface NormalVote extends NormalVoteRaw {
   userPublicId: UserPublicId | null;
@@ -42,18 +47,16 @@ export const PersonVoteSubmission = z.object({
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 
-export const VoteSubmission = z.union([NormalVoteSubmission, PersonVoteSubmission]);
+export const VoteSubmission = z.discriminatedUnion('voteType', [NormalVoteSubmission, PersonVoteSubmission]);
 export type VoteSubmission = z.infer<typeof VoteSubmission>;
 
 // data to create a new vote on the server
-export const VoteCreationRequest = z.object({
-  title: z.string().trim().nonempty(),
-  description: z.string().trim(),
-  board: z.string().trim().nonempty(),
-  isSecret: z.boolean(),
-  isPersonVote: z.boolean(),
-  candidates: z.string().trim().nonempty().array(),
-});
+export const VoteCreationRequest = z
+  .object({
+    ...voteDataInsertSchema.shape,
+    candidates: z.string().trim().nonempty().array(),
+  })
+  .omit({ createdBy: true });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
 
 const VoteObject = z.object({

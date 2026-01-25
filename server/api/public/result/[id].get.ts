@@ -1,7 +1,6 @@
-import { getCandidates, getPersonVoteResults, getNormalVoteResults } from '@@/server/db/queries';
 import { errors } from '@@/server/variables/errors';
-import { voteOptions } from '#shared/variables/voteOptions';
-import { generateVoteData, queryResultData } from '@@/server/utils/result';
+import { generateVoteResult, getVoteResultData, queryResultData } from '@@/server/utils/result';
+import { cleanVoteResultsResponse } from '#shared/utils/result';
 
 export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
@@ -14,19 +13,7 @@ export default defineEventHandler(async (event) => {
 
   if (!isClosed || (!isPublished && !isVoteCreator)) throw errors.Forbidden;
 
-  if (isPersonVote) {
-    const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
-    const candidateNames = candidates.map((candidate) => candidate.name);
-    return generateVoteData(personVoteResults, candidateNames, isSecret, autoAbstainVoters, presentPeople);
-  } else {
-    const normalVoteResults = await getNormalVoteResults(voteId);
-    const transformedNormalVoteResults = normalVoteResults.map(convertToPersonVoteStructure);
-    return generateVoteData(
-      transformedNormalVoteResults,
-      Object.values(voteOptions),
-      isSecret,
-      autoAbstainVoters,
-      presentPeople,
-    );
-  }
+  const { voteResults, optionNames } = await getVoteResultData(voteId, isPersonVote);
+  const resultData = generateVoteResult(voteResults, optionNames, isSecret, autoAbstainVoters, presentPeople);
+  return cleanVoteResultsResponse(resultData);
 });

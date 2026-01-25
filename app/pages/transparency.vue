@@ -210,8 +210,10 @@ definePageMeta({
         eine 40-stellige Zeichenfolge konvertiert. Diese Konvertierung kann nicht rückgängig gemacht werden.
       </p>
       <p>
-        Die Konvertierung erfolgt vor der Sortierung und Verarbeitung der Daten durch die App, d. h. es werden die rohen
-        Daten verwendet, die vom Server gesendet wurden.
+        Die vom Server gesendeten Rohdaten werden erst durch die App validiert, sodass sie ein einheitliches Format
+        haben. Dieses Format ist auch über mehrere Versionen der App hinweg konstant. Erst dann wird der
+        Verifikationscode aus diesen validierten Daten berechnet. Sortierung und weitere Verarbeitung der Daten findet
+        danach statt und ist unabhängig vom Verifikationscode.
       </p>
       <p>
         Jede kleine Änderung der Quelldaten, wie z. B. eine Änderung der Reihenfolge der Ergebnisse, würde einen
@@ -270,7 +272,7 @@ definePageMeta({
       </p>
       <p>
         Die Datenbank selbst hat strikte Vorgaben zu Datentypen, die in bestimmte Felder eingetragen werden können.
-        Außerdem können manche Werte oder Kombination von Werten nur 1x in der gesamten Datenbank auftreten.
+        Außerdem können manche Werte oder Kombinationen von Werten nur 1x in der gesamten Datenbank auftreten.
       </p>
     </TransparencySection>
 

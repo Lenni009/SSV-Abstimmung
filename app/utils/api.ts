@@ -4,7 +4,6 @@ import { errorMessages, successMessages } from '../variables/toastMessages';
 import type { UserPublicId } from '#shared/types/user';
 import { z } from 'zod';
 import { Id } from '#shared/types/id';
-import type { VoteMeta } from '~/types/voteMeta';
 import { UserNameObj } from '#shared/types/user';
 
 interface FetchConfig {
@@ -125,7 +124,7 @@ export async function getVoteNumbers(voteId: number, { immediate = true }: Fetch
 }
 
 export async function getVoteMeta(voteId: number, { showToast = true }: FetchConfigWithToast = {}) {
-  const { data, refresh } = await useFetch<VoteMeta>(`/api/public/meta/${voteId}`);
+  const { data, refresh } = await useFetch(`/api/public/meta/${voteId}`);
 
   if (!data.value && showToast) {
     toast.error(errorMessages.metaFailed);
@@ -224,14 +223,4 @@ export async function publishVote(voteId: number) {
     toast.error(errorMessages.publishFailed);
   }
   return result;
-}
-
-export async function getPublishedStatus(voteId: number) {
-  const { data, refresh } = await useFetch(`/api/public/publish/${voteId}`);
-
-  if (!data.value) {
-    toast.error(errorMessages.metaFailed);
-  }
-
-  return { data, refresh };
 }
