@@ -43,11 +43,8 @@ describe('resultsHash', () => {
   it.for([{ changeName: false }, { changeName: true }])(
     'should have a consistent results hash for public normal votes',
     async ({ changeName }) => {
-      if (changeName) {
-        await changeUserName('newName', userId);
-      } else {
-
-      }
+      const nameToEnter = changeName ? 'newName' : null;
+      await changeUserName(nameToEnter, userId);
 
       // create voting data
       const body: VoteCreationRequest = {
