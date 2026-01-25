@@ -9,7 +9,7 @@ import { errors } from '@@/server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
-    if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
 
   const bodySchema = z.object({ userPublicId: UserPublicId, newEntitlementStatus: z.boolean() });
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
