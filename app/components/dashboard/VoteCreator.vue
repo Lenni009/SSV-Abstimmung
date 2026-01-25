@@ -23,16 +23,20 @@ const board = ref('');
 const isPersonVote = ref(false);
 const isSecret = ref(false);
 
-const personToAdd = ref('');
-const peopleToVote = ref<string[]>([]);
+const candidateToAdd = ref('');
+const candidates = ref<string[]>([]);
+
+const isCreateButtonDisabled = computed(
+  () => !board.value || !voteTitle.value || isLoading.value || (isPersonVote && !candidates.value.length),
+);
 
 function addPerson() {
-  peopleToVote.value.push(personToAdd.value);
-  personToAdd.value = '';
+  candidates.value.push(candidateToAdd.value);
+  candidateToAdd.value = '';
 }
 
 function removePerson(personIndex: number) {
-  peopleToVote.value.splice(personIndex, 1);
+  candidates.value.splice(personIndex, 1);
 }
 
 async function requestVoteCreation() {
@@ -43,7 +47,7 @@ async function requestVoteCreation() {
     board: board.value,
     isSecret: isSecret.value,
     isPersonVote: isPersonVote.value,
-    candidates: isPersonVote.value ? peopleToVote.value : [],
+    candidates: isPersonVote.value ? candidates.value : [],
   };
   const createVoteResponse = await createVote(voteData);
   if (!createVoteResponse) {
@@ -117,7 +121,7 @@ async function requestVoteCreation() {
         </div>
         <button
           :aria-busy="isLoading"
-          :disabled="!board || !voteTitle || isLoading"
+          :disabled="isCreateButtonDisabled"
           @click="requestVoteCreation"
         >
           Abstimmung erstellen
@@ -131,13 +135,13 @@ async function requestVoteCreation() {
         >
           <fieldset role="group">
             <input
-              v-model.trim="personToAdd"
+              v-model.trim="candidateToAdd"
               autocomplete="off"
               id="personAddInput"
               type="text"
             />
             <button
-              :disabled="!personToAdd"
+              :disabled="!candidateToAdd"
               title="Hinzufügen"
             >
               +
@@ -145,12 +149,12 @@ async function requestVoteCreation() {
           </fieldset>
         </form>
 
-        <template v-if="peopleToVote.length">
+        <template v-if="candidates.length">
           <div>Personen zur Wahl:</div>
 
           <div class="candidates-list">
             <div
-              v-for="(person, index) in peopleToVote"
+              v-for="(person, index) in candidates"
               class="candidate"
             >
               <BlockButton
