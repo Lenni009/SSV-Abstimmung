@@ -22,7 +22,7 @@ import { generateVoteResult, queryResultData } from '#server/utils/result';
 import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
 import { cleanVoteResultsResponse, cleanVoteResults } from '#shared/utils/result';
 
-vi.mock('uuid', () => ({
+vi.mock(import('uuid'), () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
 }));
 
