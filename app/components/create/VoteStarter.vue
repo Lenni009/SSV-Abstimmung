@@ -4,13 +4,13 @@ import { errorMessages } from '../../variables/toastMessages';
 import { toggleVoteJoin } from '../../utils/api';
 import { useVoteId } from '../../composables/useVoteId';
 import type { UserObj } from '#shared/types/user';
-import type { VoteMeta } from '#shared/types/vote';
+import type { VoteResultsMeta } from '#shared/types/vote';
 import CreatorButtonWrapper from '../shared/CreatorButtonWrapper.vue';
 import DeleteButton from '../shared/DeleteButton.vue';
 import ActionButtonWrapper from '../shared/ActionButtonWrapper.vue';
 
 const props = defineProps<
-  VoteMeta & {
+  VoteResultsMeta & {
     connectedUsers: UserObj[];
   }
 >();

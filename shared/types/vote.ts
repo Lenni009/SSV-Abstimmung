@@ -7,14 +7,14 @@ import { voteDataSelectSchema } from './dbSchema';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 
-export const VoteData = voteDataSelectSchema.extend({
+const VoteMeta = voteDataSelectSchema.extend({
   createdBy: PublicUserObj,
 });
-export type VoteData = z.infer<typeof VoteData>;
+export type VoteMeta = z.infer<typeof VoteMeta>;
 
 // new properties must not be added to this object, otherwise the results hash will change
-export const VoteMeta = VoteData.omit({ isDeleted: true, isPublished: true });
-export type VoteMeta = z.infer<typeof VoteMeta>;
+export const VoteResultsMeta = VoteMeta.omit({ isDeleted: true, isPublished: true });
+export type VoteResultsMeta = z.infer<typeof VoteResultsMeta>;
 
 export interface NormalVote extends NormalVoteRaw {
   userPublicId: UserPublicId | null;
