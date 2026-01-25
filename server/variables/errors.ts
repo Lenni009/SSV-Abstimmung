@@ -1,19 +1,19 @@
 // this is kinda horrible regarding code duplication, but I couldn't work with TS to programmatically construct this object for some reason
 export const errors = {
   'Bad Request': createError({
-    statusCode: 400,
-    statusMessage: 'Bad Request',
+    status: 400,
+    statusText: 'Bad Request',
   }),
   Unauthorized: createError({
-    statusCode: 401,
-    statusMessage: 'Unauthorized',
+    status: 401,
+    statusText: 'Unauthorized',
   }),
   Forbidden: createError({
-    statusCode: 403,
+    status: 403,
     message: 'Forbidden',
   }),
   'Not Found': createError({
-    statusCode: 404,
-    statusMessage: 'Not Found',
+    status: 404,
+    statusText: 'Not Found',
   }),
 } as const;
