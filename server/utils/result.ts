@@ -9,6 +9,7 @@ import {
 } from '../db/queries';
 import { generateNumberResults, generateDetailItem } from './dataTransform';
 import { voteOptions } from '#shared/variables/voteOptions';
+import type { VoteResultsResponse } from '#shared/types/results';
 
 export function generateVoteResult(
   voteResults: PersonVote[],

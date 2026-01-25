@@ -45,6 +45,8 @@ describe('resultsHash', () => {
     async ({ changeName }) => {
       if (changeName) {
         await changeUserName('newName', userId);
+      } else {
+
       }
 
       // create voting data
