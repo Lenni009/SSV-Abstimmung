@@ -11,8 +11,8 @@ export type VoteResultDetails = z.infer<typeof VoteResultDetails>;
 
 export const VoteResultsResponse = z.object({
   presentPeople: PublicUserObj.array(),
-  voteNumbers: z.record(z.string(), z.number()),
   autoAbstainAmount: z.number(),
+  voteNumbers: z.record(z.string(), z.number()),
   voteDetails: VoteResultDetails.array().optional(),
 });
 export type VoteResultsResponse = z.infer<typeof VoteResultsResponse>;
