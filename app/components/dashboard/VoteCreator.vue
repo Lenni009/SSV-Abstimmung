@@ -27,7 +27,7 @@ const candidateToAdd = ref('');
 const candidates = ref<string[]>([]);
 
 const isCreateButtonDisabled = computed(
-  () => !board.value || !voteTitle.value || isLoading.value || (isPersonVote && !candidates.value.length),
+  () => !board.value || !voteTitle.value || isLoading.value || (isPersonVote.value && !candidates.value.length),
 );
 
 function addPerson() {
