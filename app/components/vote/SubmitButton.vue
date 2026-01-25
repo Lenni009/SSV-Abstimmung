@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NormalVoteSubmission, PersonVoteSubmission, type LooseNormalVoteSubmission } from '#shared/types/vote';
+import { VoteSubmission, type LooseNormalVoteSubmission, type PersonVoteSubmission } from '#shared/types/vote';
 import { useVoteId } from '@/composables/useVoteId';
 import { sendVote } from '@/utils/api';
 import { useToast } from 'vue-toastification';
@@ -19,9 +19,7 @@ const emit = defineEmits(['submit']);
 
 async function submitVote() {
   isLoading.value = true;
-  const submissionStructure = props.voteSubmission.voteType === 'normal' ? NormalVoteSubmission : PersonVoteSubmission;
-
-  const { data, success } = submissionStructure.safeParse(props.voteSubmission);
+  const { data, success } = VoteSubmission.safeParse(props.voteSubmission);
 
   if (!success) {
     toast.error(errorMessages.badVoteFormat);

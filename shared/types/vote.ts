@@ -3,7 +3,7 @@ import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 import { amountOfValidVotes } from '../variables/vote';
 import { PublicUserObj, type UserPublicId } from './user';
-import { voteDataSelectSchema } from './dbSchema';
+import { voteDataInsertSchema, voteDataSelectSchema } from './dbSchema';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 
@@ -47,18 +47,16 @@ export const PersonVoteSubmission = z.object({
 });
 export type PersonVoteSubmission = z.infer<typeof PersonVoteSubmission>;
 
-export const VoteSubmission = z.union([NormalVoteSubmission, PersonVoteSubmission]);
+export const VoteSubmission = z.discriminatedUnion('voteType', [NormalVoteSubmission, PersonVoteSubmission]);
 export type VoteSubmission = z.infer<typeof VoteSubmission>;
 
 // data to create a new vote on the server
-export const VoteCreationRequest = z.object({
-  title: z.string().trim().nonempty(),
-  description: z.string().trim(),
-  board: z.string().trim().nonempty(),
-  isSecret: z.boolean(),
-  isPersonVote: z.boolean(),
-  candidates: z.string().trim().nonempty().array(),
-});
+export const VoteCreationRequest = z
+  .object({
+    ...voteDataInsertSchema.shape,
+    candidates: z.string().trim().nonempty().array(),
+  })
+  .omit({ createdBy: true });
 export type VoteCreationRequest = z.infer<typeof VoteCreationRequest>;
 
 const VoteObject = z.object({
