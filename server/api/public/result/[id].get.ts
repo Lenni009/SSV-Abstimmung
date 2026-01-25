@@ -1,5 +1,5 @@
-import { errors } from '@@/server/variables/errors';
-import { generateVoteResult, getVoteResultData, queryResultData } from '@@/server/utils/result';
+import { errors } from '#server/variables/errors';
+import { generateVoteResult, getVoteResultData, queryResultData } from '#server/utils/result';
 import { cleanVoteResultsResponse } from '#shared/utils/result';
 
 export default defineEventHandler(async (event) => {

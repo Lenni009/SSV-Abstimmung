@@ -1,4 +1,4 @@
-import { getClosedVotes } from '@@/server/db/queries';
+import { getClosedVotes } from '#server/db/queries';
 import { pageSize } from '#shared/variables/pagination';
 
 export default defineEventHandler(async (event) => {

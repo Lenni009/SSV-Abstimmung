@@ -1,5 +1,5 @@
 import { KeycloakUserData } from '#shared/types/user';
-import { storeUser } from '@@/server/db/queries';
+import { storeUser } from '#server/db/queries';
 import { cookies } from '#shared/variables/cookies';
 
 export default defineOAuthKeycloakEventHandler({
