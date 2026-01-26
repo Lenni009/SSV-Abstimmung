@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sortObjectBasedOnArray } from '@@/app/utils/sort';
+import { sortObjectBasedOnArray, sortObjectByValue } from '@@/app/utils/sort';
 
 // app/utils/sort
 describe('sortObjectBasedOnArray', () => {
@@ -46,8 +46,8 @@ describe('sortObjectBasedOnArray', () => {
   });
 
   it('should not mutate the original object', () => {
-    const obj = { b: 2, a: 1 };
-    const sortingArr = ['a', 'b'];
+    const obj: Record<string, unknown> = { b: 2, a: 1 };
+    const sortingArr: string[] = ['a', 'b'];
 
     const originalJson = JSON.stringify(obj);
 
@@ -57,6 +57,38 @@ describe('sortObjectBasedOnArray', () => {
 
     expect(originalJson).toBe(postSortJson);
   });
+});
 
-  it.todo('sortObjectByValue');
+describe('sortObjectByValue', () => {
+  const testingObjects: [Record<string, number>, Record<string, number>][] = [
+    // happy path
+    [
+      { a: 1, b: 2 },
+      { b: 2, a: 1 },
+    ],
+    // "2" > "11" JS type coercion pitfall (make sure numbers are treated as numbers, not strings)
+    [
+      { a: 2, b: 11 },
+      { b: 11, a: 2 },
+    ],
+  ];
+
+  it.for(testingObjects)('should sort an object correctly', ([input, expectedOutput]) => {
+    const sortedObj = sortObjectByValue(input);
+    const sortedObjString = JSON.stringify(sortedObj);
+    const expectedJson = JSON.stringify(expectedOutput);
+    expect(sortedObjString).toBe(expectedJson);
+  });
+
+  it('should not mutate the original object', () => {
+    const obj: Record<string, number> = { b: 1, a: 2 };
+
+    const originalJson = JSON.stringify(obj);
+
+    sortObjectByValue(obj);
+
+    const postSortJson = JSON.stringify(obj);
+
+    expect(originalJson).toBe(postSortJson);
+  });
 });
