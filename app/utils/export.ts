@@ -36,7 +36,7 @@ const createResultsHash = (resultsHash: string | null) => [
 ];
 
 // Ja, 3 \n Nein, 2 \n Enthaltung, 1
-const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount, presentPeople }: VoteResults) => {
+function createGeneralResultList({ voteNumbers, isPersonVote, autoAbstainAmount, presentPeople }: VoteResults) {
   const notVotedRow = [
     `${isPersonVote ? 'A' : 'Davon a'}utomatische Enthaltungen (nicht abgestimmt)`,
     autoAbstainAmount,
@@ -66,7 +66,7 @@ const createGeneralResultList = ({ voteNumbers, isPersonVote, autoAbstainAmount,
   if (autoAbstainAmount) resultData.push(notVotedRow);
 
   return resultData;
-};
+}
 
 // Person1, Ja \n Person2, Nein \n Person3, Enthaltung
 // Person1, Person1, Person2, Person3 \n Person2, Person1, Person2, \n Person3, Person3
@@ -93,7 +93,7 @@ const createFooter = () => ['*Name angepasst'];
 
 const escapeDoubleQuotes = (content: string) => content.replaceAll('"', '""');
 
-const buildResultExportText = (voteData: VoteResults, resultsHash: string | null) => {
+function buildResultExportText(voteData: VoteResults, resultsHash: string | null) {
   const csvArray = [
     ...createVoteMeta(voteData),
     [],
@@ -118,7 +118,7 @@ const buildResultExportText = (voteData: VoteResults, resultsHash: string | null
 
   return `${csvHead}
 ${resultText}`;
-};
+}
 
 export function buildExportFile(voteData: VoteResults, resultsHash: string | null) {
   const { createdAt, title, board } = voteData;
