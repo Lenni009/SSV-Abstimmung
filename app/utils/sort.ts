@@ -8,7 +8,7 @@ export function sortObjectBasedOnArray<T extends Record<string, unknown>>(objToS
     entries.toSorted(([a], [b]) => {
       const indexA = orderMap.get(a);
       const indexB = orderMap.get(b);
-      return (indexA ?? -1) - (indexB ?? -1);
+      return (indexA ?? 1) - (indexB ?? 1);
     }),
   );
 
