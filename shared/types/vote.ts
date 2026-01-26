@@ -51,9 +51,11 @@ export const VoteSubmission = z.discriminatedUnion('voteType', [NormalVoteSubmis
 export type VoteSubmission = z.infer<typeof VoteSubmission>;
 
 // data to create a new vote on the server
-export const VoteCreationRequest = z
-  .object({
-    ...voteDataInsertSchema.shape,
+export const VoteCreationRequest = voteDataInsertSchema
+  .safeExtend({
+    title: z.string().trim().nonempty(),
+    description: z.string().trim(),
+    board: z.string().trim().nonempty(),
     candidates: z.string().trim().nonempty().array(),
   })
   .omit({ createdBy: true });
