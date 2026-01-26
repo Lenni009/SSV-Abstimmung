@@ -1,6 +1,7 @@
 import { it, describe, expect } from 'vitest';
 import type { VoteResults } from '~/types/voteMeta';
 import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
+import type { VoteResultsResponse } from '#imports';
 
 // this technically tests library code, which should not happen, but a big security part of the app depends on it
 describe('cleanVoteResults', () => {
@@ -84,11 +85,59 @@ describe('cleanVoteResults', () => {
     const expectedJson = JSON.stringify(expectedOutput);
     expect(sortedObjString).toBe(expectedJson);
   });
+
+  it('should not mutate the original object', () => {
+    const input: VoteResults = {
+      hasStarted: true,
+      isSecret: true,
+      isJoinEnabled: true,
+      title: 'test',
+      isPersonVote: true,
+      isClosed: true,
+      id: 1,
+      description: 'test',
+      createdBy: {
+        isNameChanged: true,
+        userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        userName: 'hello',
+      },
+      board: 'test',
+      autoAbstainAmount: 4,
+      createdAt: 3,
+      presentPeople: [
+        {
+          userName: 'hello',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          isNameChanged: true,
+        },
+      ],
+      voteDetails: [
+        {
+          vote: ['hi', null, 'null'],
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          hasVoted: true,
+          isNameChanged: true,
+          userName: 'hello',
+        },
+      ],
+      voteNumbers: {
+        test: 5,
+      },
+    };
+
+    const originalJson = JSON.stringify(input);
+
+    cleanVoteResultsResponse(input);
+
+    const postSortJson = JSON.stringify(input);
+
+    expect(originalJson).toBe(postSortJson);
+  });
 });
 
 describe('cleanVoteResultsResponse', () => {
   it('should return properties in the correct order', () => {
-    const input = {
+    const input: VoteResultsResponse = {
       voteDetails: [
         {
           vote: ['abc', null, 'null'],
@@ -108,7 +157,7 @@ describe('cleanVoteResultsResponse', () => {
       ],
       autoAbstainAmount: 4,
     };
-    const expectedOutput = {
+    const expectedOutput: VoteResultsResponse = {
       presentPeople: [
         {
           userName: 'hi',
@@ -133,5 +182,36 @@ describe('cleanVoteResultsResponse', () => {
     const sortedObjString = JSON.stringify(sortedObj);
     const expectedJson = JSON.stringify(expectedOutput);
     expect(sortedObjString).toBe(expectedJson);
+  });
+
+  it('should not mutate the original object', () => {
+    const input: VoteResultsResponse = {
+      voteDetails: [
+        {
+          vote: ['abc', null, 'null'],
+          isNameChanged: true,
+          hasVoted: true,
+          userName: 'baum',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        },
+      ],
+      voteNumbers: { baum: 6 },
+      presentPeople: [
+        {
+          userName: 'hi',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          isNameChanged: true,
+        },
+      ],
+      autoAbstainAmount: 4,
+    };
+
+    const originalJson = JSON.stringify(input);
+
+    cleanVoteResultsResponse(input);
+
+    const postSortJson = JSON.stringify(input);
+
+    expect(originalJson).toBe(postSortJson);
   });
 });
