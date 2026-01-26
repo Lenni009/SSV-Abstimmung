@@ -15,6 +15,7 @@ export function sortObjectBasedOnArray<T extends Record<string, unknown>>(objToS
   return sortedObj;
 }
 
+// sorts numbers descending (highest value first)
 export function sortObjectByValue(objToSort: Record<string, number>): Record<string, number> {
   const sortedData = transformObj<number>(objToSort, (entries) => entries.toSorted((a, b) => b[1] - a[1]));
   return sortedData;
