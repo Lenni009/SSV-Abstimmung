@@ -743,5 +743,3 @@ describe('generateVoteResult', () => {
     expect(originalPresentPeopleJson).toBe(postConvertPresentPeopleJson);
   });
 });
-
-it.todo('getVoteResultData');
