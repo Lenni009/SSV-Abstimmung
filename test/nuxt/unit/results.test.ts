@@ -424,7 +424,7 @@ describe('generateDetailItem', () => {
     expect(originalVoteJson).toBe(postConvertVoteJson);
   });
 
-  it('should not mutate the original vote object', () => {
+  it('should not mutate the original autoAbstainVoters object', () => {
     const input: PersonVote = {
       userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
       userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
@@ -510,6 +510,7 @@ describe('generateVoteResult', () => {
     presentPeople: { userPublicId: string }[];
     expectedOutput: VoteResultsResponse;
   }[] = [
+    // secret vote
     {
       voteResults: [{ userId: null, userPublicId: null, vote0: 'Person1', vote1: 'Person2', vote2: 'Person3' }],
       votingOptions: ['Person1', 'Person2', 'Person3'],
@@ -520,6 +521,118 @@ describe('generateVoteResult', () => {
         presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
         autoAbstainAmount: 0,
         voteNumbers: { Person1: 1, Person2: 1, Person3: 1 },
+      },
+    },
+    // public vote
+    {
+      voteResults: [
+        {
+          userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          vote0: 'Person1',
+          vote1: 'Person2',
+          vote2: 'Person3',
+        },
+      ],
+      votingOptions: ['Person1', 'Person2', 'Person3'],
+      isSecret: false,
+      autoAbstainVoters: [],
+      presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+      expectedOutput: {
+        presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+        autoAbstainAmount: 0,
+        voteNumbers: { Person1: 1, Person2: 1, Person3: 1 },
+        voteDetails: [
+          {
+            userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+            hasVoted: true,
+            vote: ['Person1', 'Person2', 'Person3'],
+          },
+        ],
+      },
+    },
+    // auto abstain
+    {
+      voteResults: [
+        {
+          userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          vote0: null,
+          vote1: null,
+          vote2: null,
+        },
+      ],
+      votingOptions: ['Person1', 'Person2', 'Person3'],
+      isSecret: false,
+      autoAbstainVoters: [{ userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c' }],
+      presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+      expectedOutput: {
+        presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+        autoAbstainAmount: 1,
+        voteNumbers: { Person1: 0, Person2: 0, Person3: 0 },
+        voteDetails: [
+          {
+            userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+            hasVoted: false,
+            vote: [null, null, null],
+          },
+        ],
+      },
+    },
+    // vote for invalid people (illegal, this result seems horrible)
+    {
+      voteResults: [
+        {
+          userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          vote0: 'Person1',
+          vote1: 'Person2',
+          vote2: 'Person3',
+        },
+      ],
+      votingOptions: [],
+      isSecret: false,
+      autoAbstainVoters: [],
+      presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+      expectedOutput: {
+        presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+        autoAbstainAmount: 0,
+        voteNumbers: { Person1: 1, Person2: 1, Person3: 1 },
+        voteDetails: [
+          {
+            userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+            hasVoted: true,
+            vote: ['Person1', 'Person2', 'Person3'],
+          },
+        ],
+      },
+    },
+    // auto abstain with vote (illegal)
+    {
+      voteResults: [
+        {
+          userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+          userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+          vote0: 'Person1',
+          vote1: 'Person2',
+          vote2: 'Person3',
+        },
+      ],
+      votingOptions: ['Person1', 'Person2', 'Person3'],
+      isSecret: false,
+      autoAbstainVoters: [{ userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c' }],
+      presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+      expectedOutput: {
+        presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+        autoAbstainAmount: 1,
+        voteNumbers: { Person1: 1, Person2: 1, Person3: 1 },
+        voteDetails: [
+          {
+            userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+            hasVoted: false,
+            vote: ['Person1', 'Person2', 'Person3'],
+          },
+        ],
       },
     },
   ];
@@ -533,6 +646,102 @@ describe('generateVoteResult', () => {
       expect(voteResultJson).toBe(expectedJson);
     },
   );
+
+  it('should not mutate the original voteResults array', () => {
+    const voteResults: PersonVote[] = [
+      {
+        userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+        userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        vote0: null,
+        vote1: null,
+        vote2: null,
+      },
+    ];
+    const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
+    const isSecret: boolean = false;
+    const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+    const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+
+    const originalVoteResultsJson = JSON.stringify(voteResults);
+
+    generateVoteResult(voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople);
+
+    const postConvertVoteResutlsJson = JSON.stringify(voteResults);
+
+    expect(originalVoteResultsJson).toBe(postConvertVoteResutlsJson);
+  });
+
+  it('should not mutate the original votingOptions array', () => {
+    const voteResults: PersonVote[] = [
+      {
+        userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+        userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        vote0: null,
+        vote1: null,
+        vote2: null,
+      },
+    ];
+    const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
+    const isSecret: boolean = false;
+    const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+    const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+
+    const originalVotingOptionsJson = JSON.stringify(votingOptions);
+
+    generateVoteResult(voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople);
+
+    const postConvertVotingOptionsJson = JSON.stringify(votingOptions);
+
+    expect(originalVotingOptionsJson).toBe(postConvertVotingOptionsJson);
+  });
+
+  it('should not mutate the original autoAbstainVoters array', () => {
+    const voteResults: PersonVote[] = [
+      {
+        userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+        userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        vote0: null,
+        vote1: null,
+        vote2: null,
+      },
+    ];
+    const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
+    const isSecret: boolean = false;
+    const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+    const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+
+    const originalAutoAbstainerJson = JSON.stringify(autoAbstainVoters);
+
+    generateVoteResult(voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople);
+
+    const postConvertAutoAbstainerJson = JSON.stringify(autoAbstainVoters);
+
+    expect(originalAutoAbstainerJson).toBe(postConvertAutoAbstainerJson);
+  });
+
+  it('should not mutate the original presentPeople array', () => {
+    const voteResults: PersonVote[] = [
+      {
+        userId: '65a835d430735eaa3b89f9a9ce32d52205e9313d7178dfda061cdf54637bd73c',
+        userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a',
+        vote0: null,
+        vote1: null,
+        vote2: null,
+      },
+    ];
+    const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
+    const isSecret: boolean = false;
+    const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+    const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
+
+    const originalPresentPeopleJson = JSON.stringify(presentPeople);
+
+    generateVoteResult(voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople);
+
+    const postConvertPresentPeopleJson = JSON.stringify(presentPeople);
+
+    expect(originalPresentPeopleJson).toBe(postConvertPresentPeopleJson);
+  });
 });
 
 it.todo('getVoteResultData');
