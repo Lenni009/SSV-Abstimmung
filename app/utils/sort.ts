@@ -8,13 +8,14 @@ export function sortObjectBasedOnArray<T extends Record<string, unknown>>(objToS
     entries.toSorted(([a], [b]) => {
       const indexA = orderMap.get(a);
       const indexB = orderMap.get(b);
-      return (indexA ?? -1) - (indexB ?? -1);
+      return (indexA ?? 1) - (indexB ?? 1);
     }),
   );
 
   return sortedObj;
 }
 
+// sorts numbers descending (highest value first)
 export function sortObjectByValue(objToSort: Record<string, number>): Record<string, number> {
   const sortedData = transformObj<number>(objToSort, (entries) => entries.toSorted((a, b) => b[1] - a[1]));
   return sortedData;

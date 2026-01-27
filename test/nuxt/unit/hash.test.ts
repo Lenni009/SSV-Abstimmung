@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hashStringToBase64, hashStringToHex } from '../../shared/utils/hash';
+import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 
 describe('resultsHash', () => {
   it('should calculate the hash correctly in hex', async () => {
