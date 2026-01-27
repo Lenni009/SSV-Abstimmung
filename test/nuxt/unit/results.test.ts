@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateNumberResults, convertToPersonVoteStructure, generateDetailItem } from '#server/utils/dataTransform';
+import { generateVoteResult } from '#server/utils/result';
+import type { VoteResultsResponse } from '#shared/types/results';
 
 // server/utils/dataTransform
 describe('generateNumberResults', () => {
@@ -497,8 +499,40 @@ describe('generateDetailItem', () => {
   });
 });
 
-describe('', () => {
-  // server/utils/result
-  it.todo('generateVoteResult');
-  it.todo('getVoteResultData');
+// server/utils/result
+describe('generateVoteResult', () => {
+  // TODO: add more test data
+  const testingObjects: {
+    voteResults: PersonVote[];
+    votingOptions: string[];
+    isSecret: boolean;
+    autoAbstainVoters: { userId: string }[];
+    presentPeople: { userPublicId: string }[];
+    expectedOutput: VoteResultsResponse;
+  }[] = [
+    {
+      voteResults: [{ userId: null, userPublicId: null, vote0: 'Person1', vote1: 'Person2', vote2: 'Person3' }],
+      votingOptions: ['Person1', 'Person2', 'Person3'],
+      isSecret: true,
+      autoAbstainVoters: [],
+      presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+      expectedOutput: {
+        presentPeople: [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }],
+        autoAbstainAmount: 0,
+        voteNumbers: { Person1: 1, Person2: 1, Person3: 1 },
+      },
+    },
+  ];
+
+  it.for(testingObjects)(
+    'should generate a proper vote result',
+    ({ voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople, expectedOutput }) => {
+      const voteResult = generateVoteResult(voteResults, votingOptions, isSecret, autoAbstainVoters, presentPeople);
+      const voteResultJson = JSON.stringify(voteResult);
+      const expectedJson = JSON.stringify(expectedOutput);
+      expect(voteResultJson).toBe(expectedJson);
+    },
+  );
 });
+
+it.todo('getVoteResultData');
