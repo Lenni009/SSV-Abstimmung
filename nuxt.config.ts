@@ -26,10 +26,6 @@ export default defineNuxtConfig({
     },
   },
 
-  devServer: {
-    port: 5173,
-  },
-
   routeRules: {
     '/_db': { redirect: `https://${process.env.PROJECT_DRIZZLE_URL_PROD}` },
   },
