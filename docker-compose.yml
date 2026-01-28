@@ -14,7 +14,7 @@ services:
       - DB_FILE_NAME=file:/db/votes.db
       - NUXT_OAUTH_KEYCLOAK_CLIENT_SECRET=yourClientSecret
       - NUXT_SESSION_PASSWORD=your32CharactersJwtSigningSecret
-      - NUXT_OAUTH_KEYCLOAK_CLIENT_ID=htwkalender-dev
-      - NUXT_OAUTH_KEYCLOAK_REALM=htwkalender-dev
-      - NUXT_OAUTH_KEYCLOAK_REDIRECT_URL=http://localhost:5173/callback
+      - NUXT_OAUTH_KEYCLOAK_CLIENT_ID=vote-dev-local
+      - NUXT_OAUTH_KEYCLOAK_REALM=fsrim
+      - NUXT_OAUTH_KEYCLOAK_REDIRECT_URL=http://localhost:3000/
       - NUXT_OAUTH_KEYCLOAK_SERVER_URL=https://keycloak.imn.htwk-leipzig.de

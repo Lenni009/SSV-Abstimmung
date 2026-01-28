@@ -35,7 +35,7 @@ app:
     dbMigrationsFolder: '/drizzle'
     dbFileName: 'file:/db/votes.db'
     authClientId: 'vote'
-    authRealm: 'vote'
+    authRealm: 'fsrim'
     authRedirectUrl: 'https://vote.fsr.imn.htwk-leipzig.de'
     authServerUrl: 'https://keycloak.imn.htwk-leipzig.de'
     oidcClientSecret: 'PLACEHOLDER'
