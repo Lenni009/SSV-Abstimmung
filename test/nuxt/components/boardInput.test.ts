@@ -1,15 +1,10 @@
-import { VueWrapper, mount } from '@vue/test-utils';
+import { mountSuspended } from '@nuxt/test-utils/runtime';
 import BoardInput from '@@/app/components/dashboard/BoardInput.vue';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 describe('BoardInput', () => {
-  let wrapper: VueWrapper;
-
-  beforeEach(() => {
-    wrapper = mount(BoardInput);
-  });
-
-  it('should render correctly', () => {
-    expect(wrapper.html()).toMatchSnapshot();
+  it('should render correctly', async () => {
+    const component = await mountSuspended(BoardInput);
+    expect(component.html()).toMatchSnapshot();
   });
 });
