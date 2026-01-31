@@ -83,10 +83,13 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
             />
           </search>
           <div>
-            <select v-model="filter.board">
+            <select
+              v-model="filter.board"
+              aria-label="Nach Gremium filtern"
+            >
               <option
-                value=""
                 class="text-italic"
+                value=""
               >
                 Gremium auswählen
               </option>
@@ -101,6 +104,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
           <div>
             <input
               v-model="filter.date"
+              aria-label="Nach Datum filtern"
               type="date"
             />
           </div>
