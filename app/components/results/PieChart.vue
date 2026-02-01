@@ -12,7 +12,7 @@ import {
 } from 'chart.js';
 import { computed } from 'vue';
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/variables/chart';
-import { getRandomColour } from '../../utils/colours';
+import { getChartColours } from '../../utils/colours';
 import ChartWrapper from './ChartWrapper.vue';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);
@@ -28,7 +28,7 @@ const isSinglePersonVote = computed(() => votingOptions.value.length === 1);
 
 const chartColours = computed(() => {
   if (isSinglePersonVote.value) return singlePersonChartColours;
-  if (props.isPersonVote) return votingOptions.value.map(getRandomColour);
+  if (props.isPersonVote) return getChartColours(votingOptions.value.length);
   return normalVoteChartColours;
 });
 const chartNumbers = computed(() => {
