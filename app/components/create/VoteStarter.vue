@@ -105,17 +105,17 @@ async function startVote() {
       <footer>
         <form method="dialog">
           <button
+            class="secondary"
+            form="cancelStart"
+          >
+            Abbrechen
+          </button>
+          <button
             :aria-busy="isLoading"
             :disabled="isLoading"
             @click="startVote"
           >
             Starten
-          </button>
-          <button
-            class="secondary"
-            form="cancelStart"
-          >
-            Abbrechen
           </button>
         </form>
       </footer>
