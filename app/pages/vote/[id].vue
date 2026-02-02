@@ -31,7 +31,7 @@ async function updateEntitlementStatus() {
 
 watchEffect(() => {
   // request is blocked before vote start, so we have to wait until the vote has started
-  if (voteMeta.value?.hasStarted && voteMeta.value.isPersonVote) refreshCandidates();
+  if (!candidates.value && voteMeta.value?.hasStarted && voteMeta.value.isPersonVote) refreshCandidates();
 });
 
 const componentToUse = computed(() => {
