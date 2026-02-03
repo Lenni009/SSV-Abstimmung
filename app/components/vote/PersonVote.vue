@@ -6,18 +6,24 @@ import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import { randomiseArray } from '@/utils/randomiseArray';
 import VoteHeader from './VoteHeader.vue';
-import type { VoteProps } from '~/types/voteProps';
+import type { VoteProps } from '~/types/voteMeta';
+import { getCandidates } from '~/utils/api';
 
 const props = defineProps<VoteProps>();
 
 const emit = defineEmits(['submit']);
 
-const shuffledCandidates = computed(() => randomiseArray([...props.candidates]));
+const { voteId } = useVoteId();
 
-const voteBoxes = useArrayMap(shuffledCandidates, (item) => ({
-  name: item.name,
+const { data: fetchedCandidates } = await getCandidates(voteId.value);
+const candidates = computed(() => fetchedCandidates.value ?? []);
+
+const shuffledCandidates = computed(() => randomiseArray([...candidates.value]));
+
+const voteBoxes = useArrayMap(shuffledCandidates, (candidate) => ({
+  name: candidate.name,
   // using "reactive" here is kinda fucked up, but it works
-  boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...item, index: i, isChecked: false })),
+  boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...candidate, index: i, isChecked: false })),
 }));
 
 const flatVoteBoxes = computed(() => voteBoxes.value.flatMap((item) => item.boxes));
@@ -65,14 +71,7 @@ const voteSubmission: PersonVoteSubmission = reactive({
         :description
         :title
       />
-      <!-- I don't know why this HTML has to be this fucked up, but the loading spinner would persist if this was just a div. -->
-      <span v-if="!voteBoxes.length">
-        <div aria-busy="true"></div>
-      </span>
-      <div
-        v-else
-        class="ballot"
-      >
+      <div class="ballot">
         <!-- sorting is random and therefore different between server and client -->
         <ClientOnly>
           <div

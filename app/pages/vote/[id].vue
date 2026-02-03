@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { connectToVote, getEntitlementStatus, getCandidates, getVoteMeta } from '@/utils/api';
+import { connectToVote, getEntitlementStatus, getVoteMeta } from '@/utils/api';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import type PersonVote from '@/components/vote/PersonVote.vue';
 import type NormalVote from '@/components/vote/NormalVote.vue';
-import type { VoteProps } from '~/types/voteProps';
+import type { VoteProps } from '~/types/voteMeta';
 import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
 definePageMeta({
@@ -18,21 +18,10 @@ const { voteId } = useVoteId();
 const isLoading = ref(true);
 
 const { data: voteMeta, refresh: refreshMeta } = await getVoteMeta(voteId.value);
-const { data: candidates, refresh: refreshCandidates } = await getCandidates(voteId.value, { immediate: false });
 const { data: entitlementStatus, refresh: refreshEntitlementStatus } = await getEntitlementStatus(voteId.value, {
   immediate: false,
 });
 const isEntitled = computed(() => entitlementStatus.value?.isEntitled ?? true);
-
-async function updateEntitlementStatus() {
-  await refreshEntitlementStatus();
-  isLoading.value = false;
-}
-
-watchEffect(() => {
-  // request is blocked before vote start, so we have to wait until the vote has started
-  if (!candidates.value && voteMeta.value?.hasStarted && voteMeta.value.isPersonVote) refreshCandidates();
-});
 
 const componentToUse = computed(() => {
   if (!voteMeta.value) return;
@@ -46,7 +35,6 @@ const componentToUse = computed(() => {
 const voteComponentProps = computed<VoteProps>(() => ({
   title: voteMeta.value?.title ?? '',
   description: voteMeta.value?.description ?? '',
-  candidates: candidates.value ?? [],
 }));
 
 const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
@@ -57,14 +45,13 @@ const { send } = useWebSocket(getWebSocketUrl(voteId.value), {
   },
   onConnected: async () => {
     await refreshMeta(); // refresh vote metadata (hasStarted, isClosed) in case someone disconnects before the vote is started
-    if (voteMeta.value?.hasStarted) {
-      updateEntitlementStatus();
-      return;
+    if (!voteMeta.value?.hasStarted) {
+      // this is only relevant and dynamic before the vote has started
+      await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set (this api call will throw an error if called after vote has started)
+      send(webSocketMessages.user);
     }
-    // this is only relevant and dynamic before the vote has started
-    await connectToVote(voteId.value); // connecting to the vote here instead of in `onMounted` so we can be sure the DB record is created and the entitlement set (this api call will throw an error if called after vote has started)
-    updateEntitlementStatus();
-    send(webSocketMessages.user);
+    await refreshEntitlementStatus();
+    isLoading.value = false;
   },
   onMessage: (_ws, { data }) => {
     if (data === webSocketMessages.start || data === webSocketMessages.end) refreshMeta();

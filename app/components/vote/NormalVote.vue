@@ -5,7 +5,7 @@ import type { LooseNormalVoteSubmission } from '#shared/types/vote';
 import type { ValueOf } from '#shared/types/utility';
 import SubmitButton from './SubmitButton.vue';
 import VoteHeader from './VoteHeader.vue';
-import type { VoteProps } from '~/types/voteProps';
+import type { VoteProps } from '~/types/voteMeta';
 
 defineProps<VoteProps>();
 
