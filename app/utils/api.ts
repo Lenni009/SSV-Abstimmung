@@ -30,8 +30,8 @@ export async function createVote(voteData: VoteCreationRequest): Promise<Id | vo
   }
 }
 
-export async function getCandidates(voteId: number, { immediate = true }: FetchConfigWithImmediate = {}) {
-  const { data, status, refresh } = await useFetch(`/api/candidates/${voteId}`, { immediate });
+export async function getCandidates(voteId: number) {
+  const { data, status, refresh } = await useFetch(`/api/candidates/${voteId}`);
 
   if (!data.value && status.value === 'error') {
     toast.error(errorMessages.candidatesLoadFailed);
