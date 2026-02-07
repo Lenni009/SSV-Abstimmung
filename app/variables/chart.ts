@@ -34,10 +34,10 @@ export const barChartOptions = {
 } as const;
 
 export const chartColours = {
-  blue: 'hsl(195, 80%, 40%)',
-  red: 'hsl(0, 65%, 50%)',
-  green: 'hsl(120, 60%, 40%)',
-  grey: 'hsl(0, 0%, 50%)',
+  blue: 'oklch(60% 60% 210)',
+  red: 'oklch(60% 60% 40)',
+  green: 'oklch(60% 60% 140)',
+  grey: 'oklch(60% 0% 0)',
 } as const;
 
 export const normalVoteChartColours = [chartColours.green, chartColours.red, chartColours.grey] as const;
