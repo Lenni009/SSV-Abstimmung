@@ -93,11 +93,14 @@ const voteSubmission: PersonVoteSubmission = reactive({
         </ClientOnly>
       </div>
     </article>
-    <SubmitButton
-      v-if="voteBoxes.length"
-      :vote-submission
-      @submit="emit('submit')"
-    />
+    <!-- make double sure that the button is rendered at the same time as the boxes -->
+    <ClientOnly>
+      <SubmitButton
+        v-if="voteBoxes.length"
+        :vote-submission
+        @submit="emit('submit')"
+      />
+    </ClientOnly>
   </article>
 </template>
 
