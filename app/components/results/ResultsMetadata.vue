@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatTimestamp } from '../../utils/time';
+import { timestampToDate } from '../../utils/time';
 import { booleanToLanguage } from '../../utils/text';
 import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { TableObj } from '@/types/metaTable';
@@ -29,8 +29,7 @@ const tableData = computed<TableObj[]>(() => [
   },
   {
     heading: 'Erstellt am',
-    value: formatTimestamp(props.createdAt),
-    clientOnly: true,
+    value: timestampToDate(props.createdAt),
   },
   {
     heading: 'Geheim',
