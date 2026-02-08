@@ -124,7 +124,7 @@ export function buildExportFile(voteData: VoteResults, resultsHash: string | nul
   const { createdAt, title, board } = voteData;
   const text = buildResultExportText(voteData, resultsHash);
 
-  const textFile = new File([text], `${timestampToDate(createdAt).toLocaleString()}_${board}_${title}.csv`, {
+  const textFile = new File([text], `${timestampToDate(createdAt).toLocaleDateString()}_${board}_${title}.csv`, {
     type: 'text/plain',
   });
   return textFile;
