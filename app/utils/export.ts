@@ -17,7 +17,7 @@ const createVoteMeta = ({
   ['Beschreibung', description],
   ['Gremium', board],
   ['Erstellt von', `${createdBy.userName ?? ''}${createdBy.isNameChanged ? '*' : ''}`],
-  ['Erstellt am', timestampToDate(createdAt)],
+  ['Erstellt am', timestampToDate(createdAt).toLocaleDateString()],
   ['Geheim', booleanToLanguage(isSecret)],
   ['Vorzeitig beendet', booleanToLanguage(Boolean(autoAbstainAmount))],
   ['URL', globalThis?.location?.href],
