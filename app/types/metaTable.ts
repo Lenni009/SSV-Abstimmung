@@ -1,7 +1,6 @@
 export interface TableObj {
   heading: string;
-  value: string;
+  value: string | Date;
   isUserName?: boolean;
   isNameChanged?: boolean;
-  clientOnly?: boolean;
 }

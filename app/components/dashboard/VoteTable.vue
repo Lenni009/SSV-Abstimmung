@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { availableBoards } from '#shared/variables/boards';
-import { formatTimestamp } from '@/utils/time';
+import { timestampToDate } from '@/utils/time';
 import { pageSize } from '#shared/variables/pagination';
 import type { VoteObject } from '#shared/types/vote';
 import { useToast } from 'vue-toastification';
@@ -141,7 +141,7 @@ const lastPage = computed(() => Math.ceil(totalAmountOfVotes.value / pageSize));
             </td>
             <td>{{ vote.board }}</td>
             <td>
-              <ClientOnly>{{ formatTimestamp(vote.timestamp) }}</ClientOnly>
+              <NuxtTime :datetime="timestampToDate(vote.timestamp)" />
             </td>
           </tr>
         </tbody>

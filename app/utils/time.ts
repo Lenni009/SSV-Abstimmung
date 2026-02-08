@@ -1,1 +1,1 @@
-export const formatTimestamp = (timestamp: number) => new Date(timestamp * 1000).toLocaleDateString();
+export const timestampToDate = (timestamp: number) => new Date(timestamp * 1000);

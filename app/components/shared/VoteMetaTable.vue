@@ -11,12 +11,13 @@ defineProps<{
   <article>
     <h3>Metadaten</h3>
     <div class="meta-table">
-      <template v-for="{ heading, value, isUserName, isNameChanged, clientOnly } in tableData">
+      <template v-for="{ heading, value, isUserName, isNameChanged } in tableData">
         <p>{{ heading }}:</p>
         <p>
-          <ClientOnly v-if="clientOnly">
-            <span>{{ value }}</span>
-          </ClientOnly>
+          <NuxtTime
+            v-if="value instanceof Date"
+            :datetime="value"
+          />
           <UserName
             v-else-if="isUserName"
             :is-name-changed="isNameChanged ?? false"

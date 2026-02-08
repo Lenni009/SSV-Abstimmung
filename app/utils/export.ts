@@ -1,5 +1,5 @@
 import { csvHead, csvSeparator } from '../variables/export';
-import { formatTimestamp } from './time';
+import { timestampToDate } from './time';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { booleanToLanguage } from './text';
 import type { VoteResults } from '~/types/voteMeta';
@@ -17,7 +17,7 @@ const createVoteMeta = ({
   ['Beschreibung', description],
   ['Gremium', board],
   ['Erstellt von', `${createdBy.userName ?? ''}${createdBy.isNameChanged ? '*' : ''}`],
-  ['Erstellt am', formatTimestamp(createdAt)],
+  ['Erstellt am', timestampToDate(createdAt).toLocaleDateString()],
   ['Geheim', booleanToLanguage(isSecret)],
   ['Vorzeitig beendet', booleanToLanguage(Boolean(autoAbstainAmount))],
   ['URL', globalThis?.location?.href],
@@ -124,7 +124,7 @@ export function buildExportFile(voteData: VoteResults, resultsHash: string | nul
   const { createdAt, title, board } = voteData;
   const text = buildResultExportText(voteData, resultsHash);
 
-  const textFile = new File([text], `${formatTimestamp(createdAt)}_${board}_${title}.csv`, {
+  const textFile = new File([text], `${timestampToDate(createdAt).toLocaleDateString()}_${board}_${title}.csv`, {
     type: 'text/plain',
   });
   return textFile;
