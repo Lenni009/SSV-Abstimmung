@@ -80,29 +80,34 @@ async function broadcastSubmit() {
 
 <template>
   <main>
-    <LoadingPanel v-if="isLoading" />
+    <!-- using v-show instead of v-if because v-if would create a flash of no content when the condition switches state -->
+    <LoadingPanel v-show="isLoading" />
 
-    <article v-else-if="!isEntitled">
-      <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
-      <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
-      <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
-      <NuxtLink
-        :to="`/watch/${voteId}`"
-        role="button"
-        >Zuschauen</NuxtLink
-      >
-    </article>
+    <!-- the docs say that v-show doesn't work with <template>, so we're using a wrapper div here -->
+    <!-- https://vuejs.org/guide/essentials/conditional.html#v-show -->
+    <div v-show="!isLoading">
+      <article v-if="!isEntitled">
+        <p class="text-bold">Du wurdest aus der Abstimmung entfernt.</p>
+        <p>Du kannst an dieser Abstimmung nicht mehr teilnehmen, allerdings kannst du noch zuschauen.</p>
+        <p>Dies betrifft nur diese Abstimmung, du kannst immer noch an anderen Abstimmungen teilnehmen.</p>
+        <NuxtLink
+          :to="`/watch/${voteId}`"
+          role="button"
+          >Zuschauen</NuxtLink
+        >
+      </article>
 
-    <article v-else-if="!voteMeta?.hasStarted">
-      <p>Die Abstimmung startet bald.</p>
-      <p>Bitte verlasse nicht die Seite.</p>
-    </article>
+      <article v-else-if="!voteMeta?.hasStarted">
+        <p>Die Abstimmung startet bald.</p>
+        <p>Bitte verlasse nicht die Seite.</p>
+      </article>
 
-    <component
-      v-else
-      v-bind="voteComponentProps"
-      :is="componentToUse"
-      @submit="broadcastSubmit"
-    />
+      <component
+        v-else
+        v-bind="voteComponentProps"
+        :is="componentToUse"
+        @submit="broadcastSubmit"
+      />
+    </div>
   </main>
 </template>
