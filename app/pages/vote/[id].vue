@@ -80,6 +80,7 @@ async function broadcastSubmit() {
 
 <template>
   <main>
+    <!-- using v-show instead of v-if because v-if would create a flash of no content when the condition switches state -->
     <LoadingPanel v-show="isLoading" />
 
     <!-- the docs say that v-show doesn't work with <template>, so we're using a wrapper div here -->
