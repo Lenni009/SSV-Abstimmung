@@ -4,7 +4,7 @@
   "categories": {},
   "rules": {
     // eslint
-    "curly": ["warn", "multi-or-nest", "consistent"],
+    "curly": ["warn", "multi-line", "consistent"],
     "default-case-last": "warn",
     "default-param-last": "warn",
     "eqeqeq": "error",
@@ -194,6 +194,7 @@
     "vitest/prefer-to-be-object": "warn",
     "vitest/require-local-test-context-for-concurrent-snapshots": "warn",
     "vitest/warn-todo": "warn",
+    "jest/valid-title": "off",
 
     // jsdoc
     "jsdoc/check-access": "warn",
@@ -245,7 +246,7 @@
 
     // typescript
 
-// TODO: add more rules for typescript, unicorn and vue (vitest is already done)
+    // TODO: add more rules for typescript, unicorn and vue (vitest is already done)
 
     "typescript/await-thenable": "warn",
     "typescript/no-array-delete": "warn",

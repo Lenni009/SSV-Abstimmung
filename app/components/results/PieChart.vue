@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { Pie } from 'vue-chartjs';
-import {
-  Chart as ChartJS,
-  Tooltip,
-  Legend,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  ArcElement,
-  type ChartData,
-} from 'chart.js';
+import { ArcElement, BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip } from 'chart.js';
+import type { ChartData } from 'chart.js';
 import { computed } from 'vue';
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/variables/chart';
 import { getChartColours } from '../../utils/colours';

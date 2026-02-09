@@ -25,6 +25,7 @@ onMounted(async () => {
   if (needsUserCreatorData.value) {
     await refreshUserStatus();
   }
+
   isLoading.value = false;
 });
 </script>

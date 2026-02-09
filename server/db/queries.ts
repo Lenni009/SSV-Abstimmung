@@ -1,7 +1,8 @@
 import { db } from './db';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteMeta } from '#shared/types/vote';
+import { and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
+import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest, VoteMeta } from '#shared/types/vote';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 import { dayInMs } from '#server/variables/time';
 import type { UserPublicId } from '#shared/types/user';
@@ -40,6 +41,7 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
   if (data.candidates.length) {
     enterPersonVoteCandidates(voteId, data.candidates);
   }
+
   return voteId;
 }
 

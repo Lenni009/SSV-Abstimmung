@@ -7,7 +7,7 @@ import {
   getUserVoteCreatorStatus,
   getVoteMeta,
 } from '../db/queries';
-import { generateNumberResults, generateDetailItem } from './dataTransform';
+import { generateDetailItem, generateNumberResults } from './dataTransform';
 import { voteOptions } from '#shared/variables/voteOptions';
 import type { VoteResultsResponse } from '#shared/types/results';
 

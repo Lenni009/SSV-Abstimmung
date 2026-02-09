@@ -1,4 +1,4 @@
-import type { VoteCreationRequest, NormalVoteSubmission } from '#shared/types/vote';
+import type { NormalVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { db } from '#server/db/db';
 import {
@@ -15,12 +15,12 @@ import {
   storeUser,
   toggleVoteJoin,
 } from '#server/db/queries';
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { generateVoteResult, queryResultData } from '#server/utils/result';
 import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
-import { cleanVoteResultsResponse, cleanVoteResults } from '#shared/utils/result';
+import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
 
 vi.mock(import('uuid'), () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',

@@ -54,5 +54,6 @@ function toBase64(bytes: Uint8Array): string {
   for (let i = 0; i < len; i++) {
     binary += String.fromCodePoint(bytes[i] ?? 0);
   }
+
   return btoa(binary);
 }

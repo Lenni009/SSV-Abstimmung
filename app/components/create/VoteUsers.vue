@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useToast } from 'vue-toastification';
-import { type UserObj } from '#shared/types/user';
+import type { UserObj } from '#shared/types/user';
 import { updateEntitlementStatus } from '../../utils/api';
 import { errorMessages } from '../../variables/toastMessages';
 import { autoAnimateOptions } from '../../variables/animate';

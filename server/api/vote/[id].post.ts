@@ -1,9 +1,9 @@
 import {
-  getVoteMeta,
-  getUserEntitlementStatus,
-  getUserVoteStatus,
   addNormalBallot,
   addPersonBallot,
+  getUserEntitlementStatus,
+  getUserVoteStatus,
+  getVoteMeta,
   setUserVoteStatus,
 } from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
@@ -30,8 +30,9 @@ export default defineEventHandler(async (event) => {
   const voteInProgress = hasStarted && !isClosed;
   if (!voteInProgress || !isEntitled || hasVoted) throw errors.Forbidden;
 
-  if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+  if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal')) {
     throw errors['Bad Request'];
+  }
 
   const userIdToEnterInDB = isSecret ? null : userId;
   if (voteData.voteType === 'normal') {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVoteId } from '@/composables/useVoteId';
-import { getUserVoteData, getVoteNumbers, getVoteMeta } from '@/utils/api';
+import { getUserVoteData, getVoteMeta, getVoteNumbers } from '@/utils/api';
 import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
 import { useToast } from 'vue-toastification';

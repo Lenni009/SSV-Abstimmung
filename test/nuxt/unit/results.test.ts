@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { generateNumberResults, convertToPersonVoteStructure, generateDetailItem } from '#server/utils/dataTransform';
+import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '#server/utils/dataTransform';
 import { generateVoteResult } from '#server/utils/result';
 import type { VoteResultsResponse } from '#shared/types/results';
 
 // server/utils/dataTransform
-describe('generateNumberResults', () => {
+describe(generateNumberResults, () => {
   const testingObjects: [PersonVote[], Record<string, number>][] = [
     // normal vote
     [
@@ -175,7 +175,7 @@ describe('generateNumberResults', () => {
   });
 });
 
-describe('convertToPersonVoteStructure', () => {
+describe(convertToPersonVoteStructure, () => {
   const testingObjects: [NormalVote, PersonVote][] = [
     // happy path
     [
@@ -290,7 +290,7 @@ describe('convertToPersonVoteStructure', () => {
   });
 });
 
-describe('generateDetailItem', () => {
+describe(generateDetailItem, () => {
   const testingObjects: [PersonVote, string[], VoteResultDetails][] = [
     // person has voted
     [
@@ -500,7 +500,7 @@ describe('generateDetailItem', () => {
 });
 
 // server/utils/result
-describe('generateVoteResult', () => {
+describe(generateVoteResult, () => {
   // TODO: add more test data
   const testingObjects: {
     voteResults: PersonVote[];

@@ -109,6 +109,7 @@ export async function getUserVoteData(voteId: number, { immediate = true }: Fetc
   if (!data.value && status.value === 'error') {
     toast.error(errorMessages.metaFailed);
   }
+
   return { data, refresh };
 }
 

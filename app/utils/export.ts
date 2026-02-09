@@ -63,6 +63,7 @@ function createGeneralResultList({ voteNumbers, isPersonVote, autoAbstainAmount,
   } else {
     resultData.push(...voteNumberEntries);
   }
+
   if (autoAbstainAmount) resultData.push(notVotedRow);
 
   return resultData;
@@ -107,8 +108,9 @@ function buildResultExportText(voteData: VoteResults, resultsHash: string | null
     [],
   ];
 
-  if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged))
+  if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged)) {
     csvArray.push(createFooter());
+  }
 
   const sanitisedCsvArray = csvArray.map((row) =>
     row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`),
