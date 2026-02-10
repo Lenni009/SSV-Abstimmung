@@ -1,5 +1,5 @@
 import { transformObj } from '#shared/utils/objectMutation';
-import { availableBoards } from '#shared/variables/boards';
+import type { availableBoards } from '#shared/variables/boards';
 
 type EntitledPeople = Record<(typeof availableBoards)[number], string[]>;
 

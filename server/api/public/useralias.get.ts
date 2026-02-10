@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { getPreferredUserNames } from '#server/db/queries';
-import { UserPublicId } from '#shared/types/user';
+import type { UserPublicId } from '#shared/types/user';
 import type { UserNameObj } from '#shared/types/user';
 
 export default defineEventHandler(async (event) => {
