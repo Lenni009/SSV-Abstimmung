@@ -469,6 +469,7 @@
     "unicorn/switch-case-braces": ["warn", "avoid"],
     "unicorn/text-encoding-identifier-case": "warn",
     "unicorn/throw-new-error": "warn",
+    "unicorn/relative-url-style": ["warn", "always"],
 
     // vue
     "vue/define-props-declaration": "warn",
