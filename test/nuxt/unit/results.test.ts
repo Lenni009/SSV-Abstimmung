@@ -501,7 +501,6 @@ describe(generateDetailItem, () => {
 
 // server/utils/result
 describe(generateVoteResult, () => {
-  // TODO: add more test data
   const testingObjects: {
     voteResults: PersonVote[];
     votingOptions: string[];
