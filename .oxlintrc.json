@@ -511,8 +511,7 @@
       "tagNamePreference": {}
     },
     "vitest": {
-      "files": ["/**/*.test.ts"],
-      "typecheck": true
+      "typecheck": false
     }
   },
   "env": {
