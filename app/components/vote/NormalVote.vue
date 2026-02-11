@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
 import type { LooseNormalVoteSubmission } from '#shared/types/vote';
 import SubmitButton from './SubmitButton.vue';
 import type { ValueOf } from '#shared/types/utility';

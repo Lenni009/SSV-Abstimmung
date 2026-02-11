@@ -6,7 +6,6 @@ import Explanation from '../shared/Explanation.vue';
 import type { VoteCreationRequest } from '#shared/types/vote';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { createVote } from '../../utils/api';
-import { ref } from 'vue';
 
 const isOpen = defineModel<boolean>({ required: true });
 

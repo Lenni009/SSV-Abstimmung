@@ -17,7 +17,6 @@ import type { VoteResults } from '~/types/voteMeta';
 import VoteVerification from './VoteVerification.vue';
 import { cleanVoteResults } from '#shared/utils/result';
 import { hashStringToHex } from '#shared/utils/hash';
-import { useNameMapping } from '@/composables/useNameMapping';
 import { useVoteId } from '@/composables/useVoteId';
 import { voteOptions } from '#shared/variables/voteOptions';
 

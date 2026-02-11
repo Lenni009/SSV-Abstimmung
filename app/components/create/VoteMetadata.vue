@@ -3,7 +3,6 @@ import type { TableObj } from '../../types/metaTable';
 import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { VoteResultsMeta } from '#shared/types/vote';
 import { booleanToLanguage } from '../../utils/text';
-import { computed } from 'vue';
 
 const props = defineProps<VoteResultsMeta>();
 

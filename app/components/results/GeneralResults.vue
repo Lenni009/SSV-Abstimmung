@@ -2,7 +2,6 @@
 import type { VoteResults } from '~/types/voteMeta';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { booleanToLanguage } from '../../utils/text';
-import { computed } from 'vue';
 
 const props = defineProps<VoteResults>();
 

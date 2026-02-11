@@ -3,7 +3,6 @@ import ExpandableCard from './ExpandableCard.vue';
 import { IdNumber } from '#shared/types/id';
 import { getVoteMeta } from '@/utils/api';
 import { infoMessages } from '@/variables/toastMessages';
-import { ref } from 'vue';
 import { useToast } from 'vue-toastification';
 
 const toast = useToast();

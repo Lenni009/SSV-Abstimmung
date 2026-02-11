@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { type LooseNormalVoteSubmission, type PersonVoteSubmission, VoteSubmission } from '#shared/types/vote';
 import { errorMessages } from '@/variables/toastMessages';
-import { ref } from 'vue';
 import { sendVote } from '@/utils/api';
 import { useToast } from 'vue-toastification';
 import { useVoteId } from '@/composables/useVoteId';

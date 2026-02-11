@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 

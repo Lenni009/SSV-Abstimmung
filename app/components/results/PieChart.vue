@@ -12,7 +12,6 @@ import {
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/variables/chart';
 import ChartWrapper from './ChartWrapper.vue';
 import { Pie } from 'vue-chartjs';
-import { computed } from 'vue';
 import { getChartColours } from '../../utils/colours';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);

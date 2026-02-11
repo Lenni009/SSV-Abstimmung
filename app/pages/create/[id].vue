@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue';
 import { getUsers, getVoteMeta } from '@/utils/api';
 import type { UserObj } from '#shared/types/user';
 import VoteMetadata from '@/components/create/VoteMetadata.vue';
@@ -7,7 +6,6 @@ import VoteSharing from '@/components/shared/VoteSharing.vue';
 import VoteStarter from '@/components/create/VoteStarter.vue';
 import VoteUsers from '@/components/create/VoteUsers.vue';
 import { getWebSocketUrl } from '@/utils/websocket';
-import { useNameMapping } from '@/composables/useNameMapping';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
 
