@@ -203,6 +203,9 @@
     "vitest/warn-todo": "warn",
     "jest/valid-title": "off",
 
+    // jest
+    "jest/require-hook": "off", // causes errors with vue files, also covered by vitest
+
     // jsdoc
     "jsdoc/check-access": "warn",
     "jsdoc/check-property-names": "warn",
@@ -347,7 +350,6 @@
     "typescript/unbound-method": "warn",
     "typescript/use-unknown-in-catch-callback-variable": "warn",
 
-    // TODO: add unicorn rules
     // unicorn
     "unicorn/catch-error-name": "warn",
     "unicorn/consistent-assert": "warn",
