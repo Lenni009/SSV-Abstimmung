@@ -38,3 +38,4 @@ utils/*.json
 
 .fuse*
 gitlab-oxlint-report.json
+gitlab-vitest-report.xml
