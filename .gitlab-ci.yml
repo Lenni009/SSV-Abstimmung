@@ -73,6 +73,12 @@ run-tests:
     - merge_requests
     - main
   needs: []
+  artifacts:
+    when: always
+    paths:
+      - gitlab-vitest-report.xml
+    reports:
+      junit: gitlab-vitest-report.xml
 
 test-build:
   image: node:lts-alpine
