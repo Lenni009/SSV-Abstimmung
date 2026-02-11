@@ -109,9 +109,9 @@ describe('resultsHash', () => {
       expect(hash).toBe(expectedHash);
     },
   );
-});
 
-it.todo('manual close with auto abstain');
-it.todo('person vote');
-it.todo('anonymous normal vote');
-it.todo('anonymous person vote');
+  it.todo('manual close with auto abstain');
+  it.todo('person vote');
+  it.todo('anonymous normal vote');
+  it.todo('anonymous person vote');
+});
