@@ -112,6 +112,13 @@
     "symbol-description": "warn",
     "use-isnan": "warn",
     "valid-typeof": "warn",
+    "array-callback-return": "warn",
+    "arrow-body-style": "warn",
+    "block-scoped-var": "warn",
+    "class-methods-use-this": "warn",
+    "no-div-regex": "warn",
+    "no-empty-function": "warn",
+
     // standard eslint
     "constructor-super": "warn",
     "no-async-promise-executor": "warn",
