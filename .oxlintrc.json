@@ -411,7 +411,7 @@
     "unicorn/prefer-array-flat-map": "warn",
     "unicorn/prefer-array-index-of": "warn",
     "unicorn/prefer-array-some": "warn",
-    "unicorn/prefer-at": ["warn", { "checkAllIndexAccess": true }],
+    "unicorn/prefer-at": "warn",
     "unicorn/prefer-bigint-literals": "warn",
     "unicorn/prefer-blob-reading-methods": "warn",
     "unicorn/prefer-class-fields": "warn",
