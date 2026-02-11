@@ -13,7 +13,7 @@
     "format": "oxfmt",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "lint:ci": "oxlint --allow no-warning-comments vitest/warn-todo --deny-warnings --format=gitlab > gitlab-oxlint-report.json",
+    "lint:ci": "oxlint --config .oxlintrc-ci.json --deny-warnings --format=gitlab > gitlab-oxlint-report.json",
     "test": "vitest",
     "test:ci": "vitest run",
     "postinstall": "nuxt prepare"
