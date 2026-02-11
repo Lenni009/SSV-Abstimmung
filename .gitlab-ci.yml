@@ -29,6 +29,11 @@ oxlint:
     - merge_requests
     - main
   needs: []
+  artifacts:
+    reports:
+      codequality:
+        # This is relative to your repository root, so adjust if your repo has a different structure or you put the report in a different location
+        - gitlab-oxlint-report.json
 
 sonarqube:
   stage: lint

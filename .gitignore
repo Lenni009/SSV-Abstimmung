@@ -37,3 +37,4 @@ utils/*.txt
 utils/*.json
 
 .fuse*
+gitlab-oxlint-report.json
