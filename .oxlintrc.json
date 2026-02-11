@@ -18,7 +18,7 @@
     "no-case-declarations": "error",
     "no-compare-neg-zero": "warn",
     "no-cond-assign": ["error", "always"],
-    "no-console": "warn",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
     "no-constant-binary-expression": "warn",
     "no-constant-condition": "warn",
     "no-constructor-return": "error",
