@@ -360,7 +360,7 @@
     "unicorn/empty-brace-spaces": "warn",
     "unicorn/error-message": "warn",
     "unicorn/escape-case": "warn",
-    "unicorn/filename-case": ["warn", { "cases": { "kebabCase": true, "pascalCase": true } }],
+    "unicorn/filename-case": ["warn", { "cases": { "kebabCase": true, "pascalCase": true, "camelCase": true } }],
     "unicorn/new-for-builtins": "warn",
     "unicorn/no-abusive-eslint-disable": "warn",
     "unicorn/no-accessor-recursion": "warn",
