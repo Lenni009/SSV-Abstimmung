@@ -62,7 +62,7 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   const vote: typeof personVotes.$inferInsert = {
     userId,
     voteId,
-    vote0: data.votes[0],
+    vote0: data.votes.at(0),
     vote1: data.votes.at(1),
     vote2: data.votes.at(2),
   };
