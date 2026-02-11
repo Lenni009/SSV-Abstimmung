@@ -135,7 +135,7 @@
     "no-unused-labels": "warn",
 
     // import
-    "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
+    "import/consistent-type-specifier-style": "off",
     "import/export": "warn",
     "import/first": "warn",
     "import/no-amd": "error",
