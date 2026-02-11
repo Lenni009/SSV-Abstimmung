@@ -8,6 +8,7 @@ import {
 } from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { errors } from '#server/variables/errors';
+import { getUserIdForDb } from '#server/utils/userName';
 import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
@@ -34,7 +35,7 @@ export default defineEventHandler(async (event) => {
     throw errors['Bad Request'];
   }
 
-  const userIdToEnterInDB = isSecret ? null : userId;
+  const userIdToEnterInDB = getUserIdForDb(isSecret, userId);
   if (voteData.voteType === 'normal') {
     if (!Object.values(voteOptions).includes(voteData.vote)) throw errors['Bad Request'];
     await addNormalBallot(voteId, userIdToEnterInDB, voteData);
