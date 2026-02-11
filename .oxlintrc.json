@@ -149,7 +149,7 @@
     "import/no-named-default": "warn",
     "import/no-self-import": "warn",
     "import/no-webpack-loader-syntax": "warn",
-    "import/unambiguous": "warn",
+    "import/unambiguous": "off", // reports some Vue components erroneously if they don't have imports/exports
 
     // vitest
     "vitest/consistent-test-it": ["error", { "fn": "it" }],
