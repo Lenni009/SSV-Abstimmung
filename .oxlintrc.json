@@ -201,9 +201,9 @@
     "vitest/prefer-to-be-object": "warn",
     "vitest/require-local-test-context-for-concurrent-snapshots": "warn",
     "vitest/warn-todo": "warn",
-    "jest/valid-title": "off",
 
     // jest
+    "jest/valid-title": ["warn", { "ignoreTypeOfDescribeName": true }],
     "jest/require-hook": "off", // causes errors with vue files, also covered by vitest
 
     // jsdoc
