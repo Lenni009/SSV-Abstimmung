@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '#server/utils/dataTransform';
-import { generateVoteResult } from '#server/utils/result';
+import { describe, expect, it } from 'vitest';
 import type { VoteResultsResponse } from '#shared/types/results';
+import { generateVoteResult } from '#server/utils/result';
 
 // server/utils/dataTransform
 describe(generateNumberResults, () => {
@@ -658,7 +658,7 @@ describe(generateVoteResult, () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -682,7 +682,7 @@ describe(generateVoteResult, () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -706,7 +706,7 @@ describe(generateVoteResult, () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -730,7 +730,7 @@ describe(generateVoteResult, () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 

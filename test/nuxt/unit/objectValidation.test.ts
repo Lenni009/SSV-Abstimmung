@@ -1,6 +1,6 @@
+import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
 import { describe, expect, it } from 'vitest';
 import type { VoteResults } from '~/types/voteMeta';
-import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
 import type { VoteResultsResponse } from '#imports';
 
 // this technically tests library code, which should not happen, but a big security part of the app depends on it

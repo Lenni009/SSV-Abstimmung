@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Bar } from 'vue-chartjs';
-import { computed } from 'vue';
-import { barChartOptions, chartColours, normalVoteChartColours } from '@/variables/chart';
-import ChartWrapper from './ChartWrapper.vue';
 import type { ChartData, ChartDataset } from 'chart.js';
+import { barChartOptions, chartColours, normalVoteChartColours } from '@/variables/chart';
+import { Bar } from 'vue-chartjs';
+import ChartWrapper from './ChartWrapper.vue';
+import { computed } from 'vue';
 
 const props = defineProps<{
   voteNumbers: Record<string, number>;

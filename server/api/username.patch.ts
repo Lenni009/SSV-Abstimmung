@@ -1,7 +1,7 @@
-import { z } from 'zod';
 import { changeUserName, getUserNameData } from '../db/queries';
 import { errors } from '../variables/errors';
 import { getUserNameReturnObj } from '../utils/userName';
+import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { timestampToDate } from '../../utils/time';
-import { booleanToLanguage } from '../../utils/text';
-import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { TableObj } from '@/types/metaTable';
+import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import type { VoteResults } from '~/types/voteMeta';
+import { booleanToLanguage } from '../../utils/text';
+import { timestampToDate } from '../../utils/time';
 
 const props = defineProps<VoteResults>();
 

@@ -1,7 +1,6 @@
-import { z } from 'zod';
+import type { UserNameObj, UserPublicId } from '#shared/types/user';
 import { getPreferredUserNames } from '#server/db/queries';
-import type { UserPublicId } from '#shared/types/user';
-import type { UserNameObj } from '#shared/types/user';
+import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
   const querySchema = z

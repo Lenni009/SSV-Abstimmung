@@ -7,8 +7,8 @@ import {
   setUserVoteStatus,
 } from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
-import { voteOptions } from '#shared/variables/voteOptions';
 import { errors } from '#server/variables/errors';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

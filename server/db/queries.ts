@@ -1,13 +1,12 @@
-import { db } from './db';
-import { and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
-import type { SQL } from 'drizzle-orm';
-import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
 import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest, VoteMeta } from '#shared/types/vote';
-import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { dayInMs } from '#server/variables/time';
+import { type SQL, and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
+import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
 import type { UserPublicId } from '#shared/types/user';
-import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
+import { dayInMs } from '#server/variables/time';
+import { db } from './db';
+import { invertedVoteOptions } from '#shared/variables/voteOptions';
+import { v7 as uuidv7 } from 'uuid';
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {

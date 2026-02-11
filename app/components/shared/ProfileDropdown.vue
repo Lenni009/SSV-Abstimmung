@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useToast } from 'vue-toastification';
-import { changeUserName } from '~/utils/api';
 import { errorMessages, successMessages } from '~/variables/toastMessages';
-import UserName from './UserName.vue';
 import DropdownButton from './DropdownButton.vue';
 import DropdownItem from './DropdownItem.vue';
+import UserName from './UserName.vue';
+import { changeUserName } from '~/utils/api';
+import { useToast } from 'vue-toastification';
 
 const emit = defineEmits(['open-modal']);
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { publishVote } from '~/utils/api';
 import { getWebSocketUrl } from '~/utils/websocket';
+import { publishVote } from '~/utils/api';
 import { webSocketMessages } from '~~/shared/variables/websocket';
 
 const { voteId } = useVoteId();

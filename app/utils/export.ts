@@ -1,8 +1,8 @@
 import { csvHead, csvSeparator } from '../variables/export';
-import { timestampToDate } from './time';
+import type { VoteResults } from '~/types/voteMeta';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { booleanToLanguage } from './text';
-import type { VoteResults } from '~/types/voteMeta';
+import { timestampToDate } from './time';
 
 const createVoteMeta = ({
   isSecret,

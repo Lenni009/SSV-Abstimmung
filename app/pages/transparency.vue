@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { dbSchemaExplanation } from '../variables/dbSchemaExplanation';
 import TransparencySection from '../components/info/TransparencySection.vue';
+import { dbSchemaExplanation } from '../variables/dbSchemaExplanation';
 
 definePageMeta({
   isInfoPage: true,

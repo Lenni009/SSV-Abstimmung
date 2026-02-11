@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { PersonVoteSubmission } from '#shared/types/vote';
-import { amountOfValidVotes } from '#shared/variables/vote';
-import SubmitButton from './SubmitButton.vue';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
-import { randomiseArray } from '@/utils/randomiseArray';
+import type { PersonVoteSubmission } from '#shared/types/vote';
+import SubmitButton from './SubmitButton.vue';
 import VoteHeader from './VoteHeader.vue';
 import type { VoteProps } from '~/types/voteMeta';
+import { amountOfValidVotes } from '#shared/variables/vote';
 import { getCandidates } from '~/utils/api';
+import { randomiseArray } from '@/utils/randomiseArray';
 
 const props = defineProps<VoteProps>();
 

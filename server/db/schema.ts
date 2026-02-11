@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
 import { integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
 
 export const voteData = sqliteTable('vote_data', {
   id: integer().primaryKey({ autoIncrement: true }),

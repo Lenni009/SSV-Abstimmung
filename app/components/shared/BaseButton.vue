@@ -1,7 +1,11 @@
 <script setup lang="ts">
-const { backgroundColor = 'var(--pico-primary)' } = defineProps<{
+interface Props {
   backgroundColor?: string;
-}>();
+}
+
+withDefaults(defineProps<Props>(), {
+  backgroundColor: 'var(--pico-primary)',
+});
 </script>
 
 <template>

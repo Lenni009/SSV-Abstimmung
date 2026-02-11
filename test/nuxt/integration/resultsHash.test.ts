@@ -1,6 +1,4 @@
 import type { NormalVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
-import { migrate } from 'drizzle-orm/libsql/migrator';
-import { db } from '#server/db/db';
 import {
   addNormalBallot,
   changeUserName,
@@ -15,12 +13,14 @@ import {
   storeUser,
   toggleVoteJoin,
 } from '#server/db/queries';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
-import { voteOptions } from '#shared/variables/voteOptions';
-import { generateVoteResult, queryResultData } from '#server/utils/result';
-import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
+import { assert, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
+import { generateVoteResult, queryResultData } from '#server/utils/result';
+import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
+import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
+import { db } from '#server/db/db';
+import { migrate } from 'drizzle-orm/libsql/migrator';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 vi.mock(import('uuid'), () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
@@ -79,7 +79,7 @@ describe('resultsHash', () => {
 
       // get results
       const { voteMeta, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
-      if (!voteMeta) throw new Error('undefined vote meta');
+      assert.isDefined(voteMeta);
 
       voteMeta.id = 39;
       voteMeta.createdAt = 1_768_143_508;
@@ -96,7 +96,7 @@ describe('resultsHash', () => {
       );
 
       const voteResultsResponse = cleanVoteResultsResponse(voteResultData);
-      if (!voteResultsResponse) throw new Error('bad results response');
+      assert.isDefined(voteResultsResponse);
 
       const voteResultObj = { ...voteMeta, ...voteResultsResponse };
       const cleanResult = cleanVoteResults(voteResultObj);

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useVoteId } from '@/composables/useVoteId';
-import { toggleVoteJoin } from '@/utils/api';
 import { errorMessages } from '@/variables/toastMessages';
+import { toggleVoteJoin } from '@/utils/api';
 import { useToast } from 'vue-toastification';
+import { useVoteId } from '@/composables/useVoteId';
 
 const toast = useToast();
 
