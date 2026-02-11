@@ -118,6 +118,7 @@
     "class-methods-use-this": "warn",
     "no-div-regex": "warn",
     "no-empty-function": "warn",
+    "no-warning-comments": ["warn", { "terms": ["todo", "fixme"] }],
 
     // standard eslint
     "constructor-super": "warn",
