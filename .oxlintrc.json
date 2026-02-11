@@ -155,7 +155,7 @@
     // vitest
     "vitest/consistent-test-it": ["error", { "fn": "it" }],
     "vitest/expect-expect": "warn",
-    "vitest/max-nested-describe": 0,
+    "vitest/max-nested-describe": ["warn", { "max": 1 }],
     "vitest/no-alias-methods": "error",
     "vitest/no-commented-out-tests": "warn",
     "vitest/no-conditional-expect": "warn",
