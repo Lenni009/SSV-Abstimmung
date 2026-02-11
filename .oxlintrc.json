@@ -510,7 +510,8 @@
       "tagNamePreference": {}
     },
     "vitest": {
-      "typecheck": false
+      "files": ["/**/*.test.ts"],
+      "typecheck": true
     }
   },
   "env": {
