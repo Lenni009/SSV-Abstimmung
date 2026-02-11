@@ -31,7 +31,7 @@ const toastId = 'notification';
 
 watch(notificationObject, () =>
   toast.info(ReuseTemplate, {
-    timeout: 10000, // 10 seconds before popup disappears
+    timeout: 10_000, // 10 seconds before popup disappears
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,

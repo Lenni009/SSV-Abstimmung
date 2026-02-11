@@ -39,9 +39,9 @@ async function requestBlockStatusChange(user: UserObj) {
       changeEntitlementStatus(user, Boolean(isEntitled)); // if in doubt, use server state
       toast.error(errorMessages.entitlementFailed); // if they don't agree, notify the user about the mismatch
     }
-  } catch (e) {
+  } catch (error) {
     changeEntitlementStatus(user, oldEntitlementStatus); // if there's an error somewhere in between, revert to the old state
-    console.error(e);
+    console.error(error);
   }
 
   emit('block'); // refresh source list and notify other clients if necessary

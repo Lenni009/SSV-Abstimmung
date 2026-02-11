@@ -22,10 +22,10 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
       toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus);
       isError = true;
     }
-  } catch (e) {
+  } catch (error) {
     isError = true;
     toggleJoinEnabled(oldJoinStatus);
-    console.error(e);
+    console.error(error);
   }
 
   if (isError) toast.error(errorMessages.freezeFailed);

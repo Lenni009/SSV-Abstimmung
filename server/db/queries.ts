@@ -25,7 +25,7 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
 
 async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
   const uniqueCandidatesSet = new Set(candidates);
-  const uniqueCandidates = Array.from(uniqueCandidatesSet);
+  const uniqueCandidates = [...uniqueCandidatesSet];
   const enteredEntries = uniqueCandidates.map((candidate) => {
     const entry = {
       voteId,
@@ -64,8 +64,8 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
     userId,
     voteId,
     vote0: data.votes[0],
-    vote1: data.votes[1],
-    vote2: data.votes[2],
+    vote1: data.votes.at(1),
+    vote2: data.votes.at(2),
   };
 
   await db.insert(personVotes).values(vote);

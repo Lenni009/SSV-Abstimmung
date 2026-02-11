@@ -37,7 +37,7 @@ export async function hashStringToBase64(inputString: string) {
  * @returns hex string made from the Uint8Array
  */
 function toHex(bytes: Uint8Array): string {
-  return Array.from(bytes)
+  return [...bytes]
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }

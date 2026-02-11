@@ -82,7 +82,7 @@ describe('resultsHash', () => {
       if (!voteMeta) throw new Error('undefined vote meta');
 
       voteMeta.id = 39;
-      voteMeta.createdAt = 1768143508;
+      voteMeta.createdAt = 1_768_143_508;
 
       const result = await getNormalVoteResults(voteId);
 
