@@ -78,7 +78,7 @@
     "no-template-curly-in-string": "warn",
     "no-throw-literal": "warn",
     "no-unassigned-vars": "error",
-    "no-undefined": "error",
+    "no-undefined": "off", // no reassignment handled by eslint/no-shadow-restricted-names
     "no-unexpected-multiline": "warn",
     "no-unneeded-ternary": "warn",
     "no-unsafe-finally": "warn",
@@ -360,7 +360,7 @@
     "unicorn/empty-brace-spaces": "warn",
     "unicorn/error-message": "warn",
     "unicorn/escape-case": "warn",
-    "unicorn/filename-case": "warn",
+    "unicorn/filename-case": ["warn", { "cases": { "kebabCase": true, "pascalCase": true } }],
     "unicorn/new-for-builtins": "warn",
     "unicorn/no-abusive-eslint-disable": "warn",
     "unicorn/no-accessor-recursion": "warn",
