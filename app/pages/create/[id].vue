@@ -1,15 +1,13 @@
 <script setup lang="ts">
+import { getUsers, getVoteMeta } from '@/utils/api';
+import type { UserObj } from '#shared/types/user';
+import VoteMetadata from '@/components/create/VoteMetadata.vue';
 import VoteSharing from '@/components/shared/VoteSharing.vue';
 import VoteStarter from '@/components/create/VoteStarter.vue';
 import VoteUsers from '@/components/create/VoteUsers.vue';
-import VoteMetadata from '@/components/create/VoteMetadata.vue';
-import { computed, ref, watchEffect } from 'vue';
-import { useVoteId } from '@/composables/useVoteId';
-import { getUsers, getVoteMeta } from '@/utils/api';
-import { webSocketMessages } from '#shared/variables/websocket';
 import { getWebSocketUrl } from '@/utils/websocket';
-import type { UserObj } from '#shared/types/user';
-import { useNameMapping } from '@/composables/useNameMapping';
+import { useVoteId } from '@/composables/useVoteId';
+import { webSocketMessages } from '#shared/variables/websocket';
 
 definePageMeta({
   middleware: ['auth-protected', 'creator-protected', 'block-after-start'],
@@ -24,7 +22,9 @@ const { data: connectedUsers, refresh: refreshUsers } = await getUsers(voteId.va
 
 const voteMeta = ref(voteMetaResponse.value); // this is fucked up, but apparently anything deeply nested (like creator data) is not reactive -> creator is blank on the page without this
 
-watchEffect(() => (isJoinEnabled.value = voteMeta.value?.isJoinEnabled ?? isJoinEnabled.value));
+watchEffect(() => {
+  isJoinEnabled.value = voteMeta.value?.isJoinEnabled ?? isJoinEnabled.value;
+});
 
 const userPublicIds = computed(() => {
   const connectedUsersPublicIds = connectedUsers.value?.map(({ userPublicId }) => userPublicId) ?? [];

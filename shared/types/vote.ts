@@ -1,9 +1,9 @@
+import { PublicUserObj, type UserPublicId } from './user';
+import { voteDataInsertSchema, voteDataSelectSchema } from './dbSchema';
+import { amountOfValidVotes } from '../variables/vote';
 import type { normalVotes } from '@@/server/db/schema';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
-import { amountOfValidVotes } from '../variables/vote';
-import { PublicUserObj, type UserPublicId } from './user';
-import { voteDataInsertSchema, voteDataSelectSchema } from './dbSchema';
 
 type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
 

@@ -1,10 +1,10 @@
-import { it, describe, expect } from 'vitest';
-import type { VoteResults } from '~/types/voteMeta';
 import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
+import { describe, expect, it } from 'vitest';
+import type { VoteResults } from '~/types/voteMeta';
 import type { VoteResultsResponse } from '#imports';
 
 // this technically tests library code, which should not happen, but a big security part of the app depends on it
-describe('cleanVoteResults', () => {
+describe(cleanVoteResults, () => {
   it('should return properties in the correct order', () => {
     const input: VoteResults = {
       hasStarted: true,
@@ -135,7 +135,7 @@ describe('cleanVoteResults', () => {
   });
 });
 
-describe('cleanVoteResultsResponse', () => {
+describe(cleanVoteResultsResponse, () => {
   it('should return properties in the correct order', () => {
     const input: VoteResultsResponse = {
       voteDetails: [

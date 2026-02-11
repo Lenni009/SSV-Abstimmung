@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { VoteCreationRequest } from '#shared/types/vote';
-import { ref } from 'vue';
-import { createVote } from '../../utils/api';
-import BoardInput from './BoardInput.vue';
 import BlockButton from '../shared/BlockButton.vue';
-import { amountOfValidVotes } from '#shared/variables/vote';
+import BoardInput from './BoardInput.vue';
 import ExpandableCard from './ExpandableCard.vue';
 import Explanation from '../shared/Explanation.vue';
+import type { VoteCreationRequest } from '#shared/types/vote';
+import { amountOfValidVotes } from '#shared/variables/vote';
+import { createVote } from '../../utils/api';
 
 const isOpen = defineModel<boolean>({ required: true });
 

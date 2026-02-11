@@ -3,6 +3,8 @@ import { defineVitestProject } from '@nuxt/test-utils/config';
 
 export default defineConfig({
   test: {
+    outputFile: 'gitlab-vitest-report.xml',
+    reporters: ['junit'],
     projects: [
       await defineVitestProject({
         test: {

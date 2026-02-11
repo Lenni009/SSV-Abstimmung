@@ -14,7 +14,9 @@ const filteredBoards = computed(() =>
   availableBoards.filter((item) => item.toLowerCase().includes(board.value?.toLowerCase())),
 );
 
-const selectBoard = (selectedBoard: string) => (board.value = selectedBoard);
+function selectBoard(selectedBoard: string) {
+  board.value = selectedBoard;
+}
 
 // using 1-based indexing and reserve the 0 as "nothing selected" to avoid type errors and simplify code
 const highlightedItem = ref(0);

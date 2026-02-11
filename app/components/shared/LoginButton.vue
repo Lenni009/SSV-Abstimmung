@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import ProfileDropdown from './ProfileDropdown.vue';
 import Dropdown from './Dropdown.vue';
+import ProfileDropdown from './ProfileDropdown.vue';
 import { authRoute } from '~/variables/auth';
 
 const { loggedIn: isLoggedIn } = useUserSession();

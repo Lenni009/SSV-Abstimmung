@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import UserName from '../shared/UserName.vue';
 import type { VoteResults } from '~/types/voteMeta';
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useVoteId } from '@/composables/useVoteId';
-import { getUserVoteData, getVoteNumbers, getVoteMeta } from '@/utils/api';
-import { webSocketMessages } from '#shared/variables/websocket';
+import { errorMessages, infoMessages } from '@/variables/toastMessages';
+import { getUserVoteData, getVoteMeta, getVoteNumbers } from '@/utils/api';
+import LoadingPanel from '@/components/shared/LoadingPanel.vue';
+import VoteSharing from '@/components/shared/VoteSharing.vue';
 import { getWebSocketUrl } from '@/utils/websocket';
 import { useToast } from 'vue-toastification';
-import { errorMessages, infoMessages } from '@/variables/toastMessages';
-import VoteSharing from '@/components/shared/VoteSharing.vue';
-import LoadingPanel from '@/components/shared/LoadingPanel.vue';
+import { useVoteId } from '@/composables/useVoteId';
+import { webSocketMessages } from '#shared/variables/websocket';
 
 definePageMeta({
   middleware: ['goto-results-after-end'],

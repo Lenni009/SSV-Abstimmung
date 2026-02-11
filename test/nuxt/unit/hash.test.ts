@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 
-describe('resultsHash', () => {
-  it('should calculate the hash correctly in hex', async () => {
+describe(hashStringToHex, () => {
+  it('should calculate the hash correctly', async () => {
     const stringToHash = 'hello world';
     const calculatedHash = await hashStringToHex(stringToHash);
 
@@ -11,7 +11,7 @@ describe('resultsHash', () => {
     expect(calculatedHash).toBe(expectedHash);
   });
 
-  it('should calculate the hash for an empty string in hex', async () => {
+  it('should calculate the hash for an empty string', async () => {
     const stringToHash = '';
     const calculatedHash = await hashStringToHex(stringToHash);
 
@@ -19,8 +19,10 @@ describe('resultsHash', () => {
     const expectedHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
     expect(calculatedHash).toBe(expectedHash);
   });
+});
 
-  it('should calculate the hash correctly in base64', async () => {
+describe(hashStringToBase64, () => {
+  it('should calculate the hash correctly', async () => {
     const stringToHash = 'hello world';
     const calculatedHash = await hashStringToBase64(stringToHash);
 
@@ -29,7 +31,7 @@ describe('resultsHash', () => {
     expect(calculatedHash).toBe(expectedHash);
   });
 
-  it('should calculate the hash for an empty string in base64', async () => {
+  it('should calculate the hash for an empty string', async () => {
     const stringToHash = '';
     const calculatedHash = await hashStringToBase64(stringToHash);
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { markVoteAsDeleted } from '~/utils/api';
-import DropdownButton from './DropdownButton.vue';
 import Dropdown from './Dropdown.vue';
+import DropdownButton from './DropdownButton.vue';
 import DropdownItem from './DropdownItem.vue';
+import { markVoteAsDeleted } from '~/utils/api';
 
 const { voteId } = useVoteId();
 

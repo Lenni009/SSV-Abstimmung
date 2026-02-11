@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sortObjectBasedOnArray, sortObjectByValue } from '@@/app/utils/sort';
 
 // app/utils/sort
-describe('sortObjectBasedOnArray', () => {
+describe(sortObjectBasedOnArray, () => {
   const testingObjects: [Record<string, unknown>, string[], Record<string, unknown>][] = [
     // happy path
     [
@@ -59,7 +59,7 @@ describe('sortObjectBasedOnArray', () => {
   });
 });
 
-describe('sortObjectByValue', () => {
+describe(sortObjectByValue, () => {
   const testingObjects: [Record<string, number>, Record<string, number>][] = [
     // happy path
     [

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { getVoteMeta } from '@/utils/api';
-import { useToast } from 'vue-toastification';
-import { infoMessages } from '@/variables/toastMessages';
 import ExpandableCard from './ExpandableCard.vue';
 import { IdNumber } from '#shared/types/id';
+import { getVoteMeta } from '@/utils/api';
+import { infoMessages } from '@/variables/toastMessages';
+import { useToast } from 'vue-toastification';
 
 const toast = useToast();
 

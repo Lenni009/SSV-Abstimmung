@@ -1,14 +1,15 @@
 import {
-  getVoteMeta,
-  getUserEntitlementStatus,
-  getUserVoteStatus,
   addNormalBallot,
   addPersonBallot,
+  getUserEntitlementStatus,
+  getUserVoteStatus,
+  getVoteMeta,
   setUserVoteStatus,
 } from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
-import { voteOptions } from '#shared/variables/voteOptions';
 import { errors } from '#server/variables/errors';
+import { getUserIdForDb } from '#server/utils/userName';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
@@ -30,10 +31,11 @@ export default defineEventHandler(async (event) => {
   const voteInProgress = hasStarted && !isClosed;
   if (!voteInProgress || !isEntitled || hasVoted) throw errors.Forbidden;
 
-  if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal'))
+  if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal')) {
     throw errors['Bad Request'];
+  }
 
-  const userIdToEnterInDB = isSecret ? null : userId;
+  const userIdToEnterInDB = getUserIdForDb(isSecret, userId);
   if (voteData.voteType === 'normal') {
     if (!Object.values(voteOptions).includes(voteData.vote)) throw errors['Bad Request'];
     await addNormalBallot(voteId, userIdToEnterInDB, voteData);

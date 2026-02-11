@@ -1,10 +1,9 @@
+import { UserNameObj, type UserPublicId } from '#shared/types/user';
 import type { VoteCreationRequest, VoteSubmission } from '#shared/types/vote';
-import { useToast } from 'vue-toastification';
 import { errorMessages, successMessages } from '../variables/toastMessages';
-import type { UserPublicId } from '#shared/types/user';
-import { z } from 'zod';
 import { Id } from '#shared/types/id';
-import { UserNameObj } from '#shared/types/user';
+import { useToast } from 'vue-toastification';
+import { z } from 'zod';
 
 interface FetchConfig {
   immediate?: boolean;
@@ -109,6 +108,7 @@ export async function getUserVoteData(voteId: number, { immediate = true }: Fetc
   if (!data.value && status.value === 'error') {
     toast.error(errorMessages.metaFailed);
   }
+
   return { data, refresh };
 }
 

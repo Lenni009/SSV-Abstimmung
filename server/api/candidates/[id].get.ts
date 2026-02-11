@@ -1,4 +1,4 @@
-import { getUserEntitlementStatus, getVoteMeta, getCandidates } from '#server/db/queries';
+import { getCandidates, getUserEntitlementStatus, getVoteMeta } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {

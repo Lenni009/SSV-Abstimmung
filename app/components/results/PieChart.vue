@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { Pie } from 'vue-chartjs';
 import {
-  Chart as ChartJS,
-  Tooltip,
-  Legend,
+  ArcElement,
   BarElement,
   CategoryScale,
-  LinearScale,
-  ArcElement,
   type ChartData,
+  Chart as ChartJS,
+  Legend,
+  LinearScale,
+  Tooltip,
 } from 'chart.js';
-import { computed } from 'vue';
 import { chartOptions, normalVoteChartColours, singlePersonChartColours } from '@/variables/chart';
-import { getChartColours } from '../../utils/colours';
 import ChartWrapper from './ChartWrapper.vue';
+import { Pie } from 'vue-chartjs';
+import { getChartColours } from '../../utils/colours';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);
 

@@ -1,6 +1,6 @@
+import type { UserNameObj, UserPublicId } from '#shared/types/user';
 import type { Reactive } from 'vue';
 import { getPreferredUserNames } from '../utils/api';
-import type { UserNameObj, UserPublicId } from '#shared/types/user';
 
 export function useNameMapping(userPublicIds: Ref<UserPublicId[]> | Reactive<UserPublicId[]>) {
   const nameMapping = ref<Record<UserPublicId, UserNameObj>>({});

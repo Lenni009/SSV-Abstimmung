@@ -1,10 +1,10 @@
+import { convertToPersonVoteStructure, generateDetailItem, generateNumberResults } from '#server/utils/dataTransform';
 import { describe, expect, it } from 'vitest';
-import { generateNumberResults, convertToPersonVoteStructure, generateDetailItem } from '#server/utils/dataTransform';
-import { generateVoteResult } from '#server/utils/result';
 import type { VoteResultsResponse } from '#shared/types/results';
+import { generateVoteResult } from '#server/utils/result';
 
 // server/utils/dataTransform
-describe('generateNumberResults', () => {
+describe(generateNumberResults, () => {
   const testingObjects: [PersonVote[], Record<string, number>][] = [
     // normal vote
     [
@@ -175,7 +175,7 @@ describe('generateNumberResults', () => {
   });
 });
 
-describe('convertToPersonVoteStructure', () => {
+describe(convertToPersonVoteStructure, () => {
   const testingObjects: [NormalVote, PersonVote][] = [
     // happy path
     [
@@ -290,7 +290,7 @@ describe('convertToPersonVoteStructure', () => {
   });
 });
 
-describe('generateDetailItem', () => {
+describe(generateDetailItem, () => {
   const testingObjects: [PersonVote, string[], VoteResultDetails][] = [
     // person has voted
     [
@@ -500,8 +500,7 @@ describe('generateDetailItem', () => {
 });
 
 // server/utils/result
-describe('generateVoteResult', () => {
-  // TODO: add more test data
+describe(generateVoteResult, () => {
   const testingObjects: {
     voteResults: PersonVote[];
     votingOptions: string[];
@@ -658,7 +657,7 @@ describe('generateVoteResult', () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -682,7 +681,7 @@ describe('generateVoteResult', () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -706,7 +705,7 @@ describe('generateVoteResult', () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 
@@ -730,7 +729,7 @@ describe('generateVoteResult', () => {
       },
     ];
     const votingOptions: string[] = ['Person1', 'Person2', 'Person3'];
-    const isSecret: boolean = false;
+    const isSecret = false;
     const autoAbstainVoters: { userId: string }[] = [{ userId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
     const presentPeople: { userPublicId: string }[] = [{ userPublicId: '0192ce11-26d5-7dc3-9305-1426de888c5a' }];
 

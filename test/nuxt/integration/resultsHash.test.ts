@@ -1,6 +1,4 @@
-import type { VoteCreationRequest, NormalVoteSubmission } from '#shared/types/vote';
-import { migrate } from 'drizzle-orm/libsql/migrator';
-import { db } from '#server/db/db';
+import type { NormalVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
 import {
   addNormalBallot,
   changeUserName,
@@ -15,12 +13,14 @@ import {
   storeUser,
   toggleVoteJoin,
 } from '#server/db/queries';
-import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
-import { voteOptions } from '#shared/variables/voteOptions';
+import { assert, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
 import { generateVoteResult, queryResultData } from '#server/utils/result';
+import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
-import { cleanVoteResultsResponse, cleanVoteResults } from '#shared/utils/result';
+import { db } from '#server/db/db';
+import { migrate } from 'drizzle-orm/libsql/migrator';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 vi.mock(import('uuid'), () => ({
   v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
@@ -40,11 +40,10 @@ describe('resultsHash', () => {
     await storeUser(userName, userId);
   });
 
-  it.for([{ changeName: false }, { changeName: true }])(
+  it.for([{ newName: null }, { newName: 'newName' }])(
     'should have a consistent results hash for public normal votes',
-    async ({ changeName }) => {
-      const nameToEnter = changeName ? 'newName' : null;
-      await changeUserName(nameToEnter, userId);
+    async ({ newName }) => {
+      await changeUserName(newName, userId);
 
       // create voting data
       const body: VoteCreationRequest = {
@@ -79,10 +78,10 @@ describe('resultsHash', () => {
 
       // get results
       const { voteMeta, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
-      if (!voteMeta) throw new Error('undefined vote meta');
+      assert.isDefined(voteMeta);
 
       voteMeta.id = 39;
-      voteMeta.createdAt = 1768143508;
+      voteMeta.createdAt = 1_768_143_508;
 
       const result = await getNormalVoteResults(voteId);
 
@@ -96,7 +95,7 @@ describe('resultsHash', () => {
       );
 
       const voteResultsResponse = cleanVoteResultsResponse(voteResultData);
-      if (!voteResultsResponse) throw new Error('bad results response');
+      assert.isDefined(voteResultsResponse);
 
       const voteResultObj = { ...voteMeta, ...voteResultsResponse };
       const cleanResult = cleanVoteResults(voteResultObj);
@@ -110,9 +109,9 @@ describe('resultsHash', () => {
       expect(hash).toBe(expectedHash);
     },
   );
-});
 
-it.todo('manual close with auto abstain');
-it.todo('person vote');
-it.todo('anonymous normal vote');
-it.todo('anonymous person vote');
+  it.todo('manual close with auto abstain');
+  it.todo('person vote');
+  it.todo('anonymous normal vote');
+  it.todo('anonymous person vote');
+});

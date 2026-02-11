@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import BarChart from './BarChart.vue';
 import PieChart from './PieChart.vue';
-import { computed } from 'vue';
-import { amountOfValidVotes } from '#shared/variables/vote';
 import type { VoteResults } from '~/types/voteMeta';
+import { amountOfValidVotes } from '#shared/variables/vote';
 
 const props = defineProps<VoteResults>();
 

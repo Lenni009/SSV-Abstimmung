@@ -1,4 +1,4 @@
-import { getUserVoteStatus, getUserVoteCreatorStatus } from '#server/db/queries';
+import { getUserVoteCreatorStatus, getUserVoteStatus } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {

@@ -1,6 +1,6 @@
+import { errors } from '../variables/errors';
 import { getUserNameData } from '../db/queries';
 import { getUserNameReturnObj } from '../utils/userName';
-import { errors } from '../variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;

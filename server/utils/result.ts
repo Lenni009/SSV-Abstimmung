@@ -1,3 +1,4 @@
+import { generateDetailItem, generateNumberResults } from './dataTransform';
 import {
   getAutoAbstainVoters,
   getCandidates,
@@ -7,9 +8,8 @@ import {
   getUserVoteCreatorStatus,
   getVoteMeta,
 } from '../db/queries';
-import { generateNumberResults, generateDetailItem } from './dataTransform';
-import { voteOptions } from '#shared/variables/voteOptions';
 import type { VoteResultsResponse } from '#shared/types/results';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 export function generateVoteResult(
   voteResults: PersonVote[],

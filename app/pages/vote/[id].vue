@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { connectToVote, getEntitlementStatus, getVoteMeta } from '@/utils/api';
+import LoadingPanel from '~/components/shared/LoadingPanel.vue';
+import type NormalVote from '@/components/vote/NormalVote.vue';
+import type PersonVote from '@/components/vote/PersonVote.vue';
+import type { VoteProps } from '~/types/voteMeta';
+import { getWebSocketUrl } from '@/utils/websocket';
 import { useVoteId } from '@/composables/useVoteId';
 import { webSocketMessages } from '#shared/variables/websocket';
-import { getWebSocketUrl } from '@/utils/websocket';
-import type PersonVote from '@/components/vote/PersonVote.vue';
-import type NormalVote from '@/components/vote/NormalVote.vue';
-import type { VoteProps } from '~/types/voteMeta';
-import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 
 definePageMeta({
   middleware: ['auth-protected', 'goto-watch-after-vote', 'goto-results-after-end', 'only-entitled-users'],

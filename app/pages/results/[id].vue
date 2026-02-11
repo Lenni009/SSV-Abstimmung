@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import AwaitResults from '~/components/results/AwaitResults.vue';
-import ResultsPage from '~/components/results/ResultsPage.vue';
-import LoadingPanel from '~/components/shared/LoadingPanel.vue';
 import { getUserVoteData, getVoteMeta } from '~/utils/api';
+import AwaitResults from '~/components/results/AwaitResults.vue';
+import LoadingPanel from '~/components/shared/LoadingPanel.vue';
+import ResultsPage from '~/components/results/ResultsPage.vue';
 
 definePageMeta({
   middleware: ['block-before-end'],
@@ -25,6 +25,7 @@ onMounted(async () => {
   if (needsUserCreatorData.value) {
     await refreshUserStatus();
   }
+
   isLoading.value = false;
 });
 </script>

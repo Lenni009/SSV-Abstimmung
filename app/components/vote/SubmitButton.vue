@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { VoteSubmission, type LooseNormalVoteSubmission, type PersonVoteSubmission } from '#shared/types/vote';
-import { useVoteId } from '@/composables/useVoteId';
+import { type LooseNormalVoteSubmission, type PersonVoteSubmission, VoteSubmission } from '#shared/types/vote';
+import { errorMessages } from '@/variables/toastMessages';
 import { sendVote } from '@/utils/api';
 import { useToast } from 'vue-toastification';
-import { errorMessages } from '@/variables/toastMessages';
-import { ref } from 'vue';
+import { useVoteId } from '@/composables/useVoteId';
 
 const props = defineProps<{
   voteSubmission: PersonVoteSubmission | LooseNormalVoteSubmission;

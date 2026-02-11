@@ -1,12 +1,12 @@
-import { db } from './db';
-import { and, between, or, desc, eq, like, isNotNull, type SQL, inArray, isNull } from 'drizzle-orm';
-import { voteData, normalVotes, personVotes, voteCandidates, users, userVotes, ignoredVotes } from './schema';
-import type { PersonVoteSubmission, VoteCreationRequest, NormalVoteSubmission, VoteMeta } from '#shared/types/vote';
-import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { dayInMs } from '#server/variables/time';
+import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest, VoteMeta } from '#shared/types/vote';
+import { type SQL, and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
+import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
 import type { UserPublicId } from '#shared/types/user';
-import { v7 as uuidv7 } from 'uuid';
 import { alias } from 'drizzle-orm/sqlite-core';
+import { dayInMs } from '#server/variables/time';
+import { db } from './db';
+import { invertedVoteOptions } from '#shared/variables/voteOptions';
+import { v7 as uuidv7 } from 'uuid';
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
   const vote: typeof voteData.$inferInsert = {
@@ -24,7 +24,7 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
 
 async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
   const uniqueCandidatesSet = new Set(candidates);
-  const uniqueCandidates = Array.from(uniqueCandidatesSet);
+  const uniqueCandidates = [...uniqueCandidatesSet];
   const enteredEntries = uniqueCandidates.map((candidate) => {
     const entry = {
       voteId,
@@ -40,6 +40,7 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
   if (data.candidates.length) {
     enterPersonVoteCandidates(voteId, data.candidates);
   }
+
   return voteId;
 }
 
@@ -61,9 +62,9 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
   const vote: typeof personVotes.$inferInsert = {
     userId,
     voteId,
-    vote0: data.votes[0],
-    vote1: data.votes[1],
-    vote2: data.votes[2],
+    vote0: data.votes.at(0),
+    vote1: data.votes.at(1),
+    vote2: data.votes.at(2),
   };
 
   await db.insert(personVotes).values(vote);

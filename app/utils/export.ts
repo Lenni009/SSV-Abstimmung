@@ -1,8 +1,8 @@
 import { csvHead, csvSeparator } from '../variables/export';
-import { timestampToDate } from './time';
+import type { VoteResults } from '~/types/voteMeta';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { booleanToLanguage } from './text';
-import type { VoteResults } from '~/types/voteMeta';
+import { timestampToDate } from './time';
 
 const createVoteMeta = ({
   isSecret,
@@ -63,6 +63,7 @@ function createGeneralResultList({ voteNumbers, isPersonVote, autoAbstainAmount,
   } else {
     resultData.push(...voteNumberEntries);
   }
+
   if (autoAbstainAmount) resultData.push(notVotedRow);
 
   return resultData;
@@ -107,8 +108,9 @@ function buildResultExportText(voteData: VoteResults, resultsHash: string | null
     [],
   ];
 
-  if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged))
+  if (voteData.createdBy.isNameChanged || voteData.presentPeople.some((item) => item.isNameChanged)) {
     csvArray.push(createFooter());
+  }
 
   const sanitisedCsvArray = csvArray.map((row) =>
     row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`),

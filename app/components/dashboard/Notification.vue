@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { getNotification, ignoreVote } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 
@@ -31,7 +30,7 @@ const toastId = 'notification';
 
 watch(notificationObject, () =>
   toast.info(ReuseTemplate, {
-    timeout: 10000, // 10 seconds before popup disappears
+    timeout: 10_000, // 10 seconds before popup disappears
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,

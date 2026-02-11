@@ -8,6 +8,7 @@ import {
   publishVote,
 } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
+import { getUserIdForDb } from '#server/utils/userName';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
@@ -23,7 +24,7 @@ export default defineEventHandler(async (event) => {
 
   const { isPersonVote, isSecret } = voteMeta;
   const autoAbstainEntries = peopleNotVoted.map(({ userId: id }) => {
-    const userIdToEnterInDB = isSecret ? null : id;
+    const userIdToEnterInDB = getUserIdForDb(isSecret, id);
     if (isPersonVote) {
       return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
     } else {

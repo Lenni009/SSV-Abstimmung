@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useToast } from 'vue-toastification';
-import { errorMessages } from '../../variables/toastMessages';
-import { toggleVoteJoin } from '../../utils/api';
-import { useVoteId } from '../../composables/useVoteId';
-import type { UserObj } from '#shared/types/user';
-import type { VoteResultsMeta } from '#shared/types/vote';
+import ActionButtonWrapper from '../shared/ActionButtonWrapper.vue';
 import CreatorButtonWrapper from '../shared/CreatorButtonWrapper.vue';
 import DeleteButton from '../shared/DeleteButton.vue';
-import ActionButtonWrapper from '../shared/ActionButtonWrapper.vue';
+import type { UserObj } from '#shared/types/user';
+import type { VoteResultsMeta } from '#shared/types/vote';
+import { errorMessages } from '../../variables/toastMessages';
+import { toggleVoteJoin } from '../../utils/api';
+import { useToast } from 'vue-toastification';
+import { useVoteId } from '../../composables/useVoteId';
 
 const props = defineProps<
   VoteResultsMeta & {
@@ -33,11 +33,9 @@ async function openModal() {
   isLoading.value = false;
   voteStartModal.value?.showModal();
 }
-const resetVoteJoinStatus = () => toggleVoteJoin(voteId.value, isJoinEnabled.value);
+const closeModal = () => voteStartModal.value?.close();
 
-async function closeModal() {
-  voteStartModal.value?.close();
-}
+const resetVoteJoinStatus = () => toggleVoteJoin(voteId.value, isJoinEnabled.value);
 
 async function startVote() {
   isLoading.value = true;

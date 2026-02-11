@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useVoteId } from '@/composables/useVoteId';
-import { toggleVoteJoin } from '@/utils/api';
 import { errorMessages } from '@/variables/toastMessages';
+import { toggleVoteJoin } from '@/utils/api';
 import { useToast } from 'vue-toastification';
+import { useVoteId } from '@/composables/useVoteId';
 
 const toast = useToast();
 
@@ -22,10 +22,10 @@ watch(isJoinEnabled, async (newJoinStatus, oldJoinStatus) => {
       toggleJoinEnabled(data?.isJoinEnabled ?? oldJoinStatus);
       isError = true;
     }
-  } catch (e) {
+  } catch (error) {
     isError = true;
     toggleJoinEnabled(oldJoinStatus);
-    console.error(e);
+    console.error(error);
   }
 
   if (isError) toast.error(errorMessages.freezeFailed);

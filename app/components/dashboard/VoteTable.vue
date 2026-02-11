@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { availableBoards } from '#shared/variables/boards';
-import { timestampToDate } from '@/utils/time';
-import { pageSize } from '#shared/variables/pagination';
-import type { VoteObject } from '#shared/types/vote';
-import { useToast } from 'vue-toastification';
-import { errorMessages } from '@/variables/toastMessages';
 import type { QueryObject } from '#shared/types/voteList';
+import type { VoteObject } from '#shared/types/vote';
+import { availableBoards } from '#shared/variables/boards';
+import { errorMessages } from '@/variables/toastMessages';
+import { pageSize } from '#shared/variables/pagination';
+import { timestampToDate } from '@/utils/time';
+import { useToast } from 'vue-toastification';
 
 const breakpoints = useBreakpoints({
   tablet: 768,
@@ -29,6 +29,7 @@ const { currentPage, isFirstPage, isLastPage, prev, next } = useOffsetPagination
 const offset = computed(() => (currentPage.value - 1) * pageSize);
 
 const rawSearchText = ref('');
+// oxlint-disable-next-line no-magic-numbers
 const debouncedSearchText = refDebounced(rawSearchText, 500); // NoSonar 500ms debounce time
 
 const filter = reactive({

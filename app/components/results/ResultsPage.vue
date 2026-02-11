@@ -1,25 +1,24 @@
 <script setup lang="ts">
-import ResultsMetadata from './ResultsMetadata.vue';
-import GeneralResults from './GeneralResults.vue';
-import ResultsCharts from './ResultsCharts.vue';
-import VoteDetails from './VoteDetails.vue';
-import ExportButton from './ExportButton.vue';
-import VoteVerification from './VoteVerification.vue';
-import type { VoteResultDetails } from '#shared/types/results';
 import { getVoteMeta, getVoteResults } from '@/utils/api';
-import { useVoteId } from '@/composables/useVoteId';
-import { hashStringToHex } from '#shared/utils/hash';
 import { sortObjectBasedOnArray, sortObjectByValue } from '@/utils/sort';
-import { voteOptions } from '#shared/variables/voteOptions';
-import { useNameMapping } from '@/composables/useNameMapping';
-import type { PublicUserObj } from '#shared/types/user';
-import LoadingPanel from '@/components/shared/LoadingPanel.vue';
-import { VoteResults } from '~/types/voteMeta';
+import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
 import CreatorButtonWrapper from '~/components/shared/CreatorButtonWrapper.vue';
 import DeleteButton from '~/components/shared/DeleteButton.vue';
-import ActionButtonWrapper from '~/components/shared/ActionButtonWrapper.vue';
+import ExportButton from './ExportButton.vue';
+import GeneralResults from './GeneralResults.vue';
+import LoadingPanel from '@/components/shared/LoadingPanel.vue';
+import type { PublicUserObj } from '#shared/types/user';
 import PublishBanner from '~/components/results/PublishBanner.vue';
+import ResultsCharts from './ResultsCharts.vue';
+import ResultsMetadata from './ResultsMetadata.vue';
+import VoteDetails from './VoteDetails.vue';
+import type { VoteResultDetails } from '#shared/types/results';
+import type { VoteResults } from '~/types/voteMeta';
+import VoteVerification from './VoteVerification.vue';
 import { cleanVoteResults } from '#shared/utils/result';
+import { hashStringToHex } from '#shared/utils/hash';
+import { useVoteId } from '@/composables/useVoteId';
+import { voteOptions } from '#shared/variables/voteOptions';
 
 const props = defineProps<{
   isPublished: boolean;

@@ -1,5 +1,5 @@
-import { getNotificationEvent } from '../db/queries';
 import { errors } from '../variables/errors';
+import { getNotificationEvent } from '../db/queries';
 
 export default defineEventHandler(async (event) => {
   const { userId } = event.context;
