@@ -4,6 +4,5 @@
   "rules": {
     "no-warning-comments": "off", // general TODOs and FIXME annotations are allowed
     "vitest/warn-todo": "off", // testing TODOs are allowed
-    "vitest/require-hook": "off" // if this isn't off, the jest hook stuff is reported for vue files
   }
 }

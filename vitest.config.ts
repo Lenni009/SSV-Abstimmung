@@ -9,7 +9,7 @@ export default defineConfig({
       await defineVitestProject({
         test: {
           name: 'nuxt',
-          include: ['test/nuxt/**/*.{test,spec}.ts'],
+          include: ['test/nuxt/**/*.test.ts'],
           environment: 'nuxt',
           setupFiles: ['./test/nuxt/env.setup.ts', './test/nuxt/auth.setup.ts'],
         },

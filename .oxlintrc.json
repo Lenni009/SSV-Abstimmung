@@ -150,7 +150,7 @@
     "import/no-named-default": "warn",
     "import/no-self-import": "warn",
     "import/no-webpack-loader-syntax": "warn",
-    "import/unambiguous": "off", // reports some Vue components erroneously if they don't have imports/exports
+    "import/unambiguous": "warn",
 
     // vitest
     "vitest/consistent-test-it": ["error", { "fn": "it" }],
@@ -186,7 +186,7 @@
     "vitest/prefer-to-contain": "warn",
     "vitest/prefer-to-have-length": "warn",
     "vitest/prefer-todo": "error",
-    "vitest/require-hook": "warn",
+    "vitest/require-hook": "off",
     "vitest/require-to-throw-message": "warn",
     "vitest/require-top-level-describe": "warn",
     "vitest/valid-describe-callback": "warn",
@@ -489,6 +489,21 @@
     "vue/valid-define-emits": "warn",
     "vue/valid-define-props": "warn"
   },
+  "overrides": [
+    {
+      "files": ["*.vue"],
+      "rules": {
+        "import/unambiguous": "off" // reports some Vue components erroneously if they don't have imports/exports
+      }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "vitest/require-hook": "warn",
+        "jest/require-hook": "warn"
+      }
+    }
+  ],
   "settings": {
     "jsx-a11y": {
       "polymorphicPropName": null,
