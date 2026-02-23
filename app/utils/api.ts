@@ -15,7 +15,7 @@ type FetchConfigWithToast = Pick<FetchConfig, 'showToast'>;
 
 const toast = useToast();
 
-export async function createVote(voteData: VoteCreationRequest): Promise<Id | void> {
+export async function createVote(voteData: VoteCreationRequest): Promise<Id | undefined> {
   try {
     const voteIdResponse = await $fetch('/api/create', {
       method: 'POST',

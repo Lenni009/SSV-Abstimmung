@@ -1,6 +1,7 @@
 import type { User } from '#auth-utils';
 import { vi } from 'vitest';
 
+// oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('../../node_modules/nuxt-auth-utils/dist/runtime/server/utils/session', () => ({
   requireUserSession: (): { user: User } => ({
     user: {
