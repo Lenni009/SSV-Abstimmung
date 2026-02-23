@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:ci": "oxlint --config .oxlintrc-ci.json --deny-warnings --format=gitlab > gitlab-oxlint-report.json",
-    "test": "vitest",
+    "test": "vitest --reporter default",
     "test:ci": "vitest run",
     "postinstall": "nuxt prepare"
   },
