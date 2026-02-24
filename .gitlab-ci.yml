@@ -21,6 +21,8 @@ generate-types:
 
 oxlint:
   stage: lint
+  tags:
+    - fdit
   image: oven/bun:alpine
   script:
     - bun ci
@@ -37,6 +39,8 @@ oxlint:
 
 sonarqube:
   stage: lint
+  tags:
+    - fdit
   image:
     name: sonarsource/sonar-scanner-cli:11
     entrypoint:
