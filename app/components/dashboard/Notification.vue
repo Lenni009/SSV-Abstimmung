@@ -3,40 +3,29 @@ import { getNotification, ignoreVote } from '../../utils/api';
 import { useToast } from 'vue-toastification';
 
 const toast = useToast();
-const { loggedIn: isLoggedIn } = useUserSession();
+
+const notificationResponse = await getNotification();
+const notification = computed(() => notificationResponse?.value?.at(0));
+
+const ignoreVoteCheckbox = ref(false);
 
 const notificationModal = useTemplateRef('notification-modal');
 const openModal = () => notificationModal.value?.showModal();
 
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate();
-const ignoreVoteCheckbox = ref(false);
-
-// I do not like this code, but I'm too lazy to make it better
-const notificationObject = reactive({
-  voteId: 0,
-  hasStarted: true,
-  isEntitled: false,
-  hasVoted: true,
-});
-
-onMounted(async () => {
-  if (!isLoggedIn.value) return;
-  const notification = await getNotification();
-  if (!notification?.at(0)) return;
-  Object.assign(notificationObject, notification.at(0));
-});
 
 const toastId = 'notification';
 
-watch(notificationObject, () =>
+onMounted(() => {
+  if (!notification.value) return;
   toast.info(ReuseTemplate, {
     timeout: 10_000, // 10 seconds before popup disappears
     closeOnClick: false, // against accidental close
     draggable: false,
     closeButton: false,
     id: toastId,
-  }),
-);
+  });
+});
 
 // dismiss notification toast when navigating away from component (modal cannot be shown when component is not mounted)
 onUnmounted(() => toast.dismiss(toastId));
@@ -48,13 +37,13 @@ const routes = {
 } as const;
 
 const targetRoute = computed(() => {
-  if (!notificationObject.hasStarted) return routes.notStarted;
-  if (!notificationObject.hasVoted && notificationObject.isEntitled) return routes.notVoted;
+  if (!notification.value?.hasStarted) return routes.notStarted;
+  if (!notification.value?.hasVoted && notification.value?.isEntitled) return routes.notVoted;
   return routes.notClosed;
 });
 
 function handleClose() {
-  if (ignoreVoteCheckbox.value) ignoreVote(notificationObject.voteId);
+  if (notification.value?.voteId && ignoreVoteCheckbox.value) ignoreVote(notification.value.voteId);
 }
 </script>
 
@@ -102,7 +91,7 @@ function handleClose() {
           </label>
           <div class="buttons">
             <NuxtLink
-              :to="`/${targetRoute}/${notificationObject.voteId}`"
+              :to="`/${targetRoute}/${notification?.voteId}`"
               role="button"
               autofocus
               >Zur Abstimmung</NuxtLink

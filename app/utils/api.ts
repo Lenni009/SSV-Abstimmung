@@ -144,12 +144,14 @@ export async function getVoteResults(voteId: number) {
 }
 
 export async function getNotification() {
-  try {
-    const data = await $fetch('/api/notification');
-    return data;
-  } catch {
+  const { data: notificationResponse } = await useFetch('/api/notification');
+
+  if (!notificationResponse.value) {
     toast.error(errorMessages.notificationsFailed);
+    return;
   }
+
+  return notificationResponse;
 }
 
 export async function getPreferredUserNames(userPublicIds: UserPublicId[]) {
