@@ -24,6 +24,16 @@ watchEffect(() => {
 const newName = refManualReset('');
 const resetName = newName.reset;
 
+const nameChangeModal = useTemplateRef('name-change-modal');
+const openModal = () => {
+  nameChangeModal.value?.showModal();
+  emit('open-modal');
+};
+const closeModal = () => {
+  nameChangeModal.value?.close();
+  resetName();
+};
+
 async function changeName(newUserName: string) {
   const newUserNameData = await changeUserName(newUserName);
 
@@ -38,16 +48,6 @@ async function sendNewName() {
   await changeName(newName.value);
   isLoading.value = false;
 }
-
-const nameChangeModal = useTemplateRef('name-change-modal');
-const openModal = () => {
-  nameChangeModal.value?.showModal();
-  emit('open-modal');
-};
-const closeModal = () => {
-  nameChangeModal.value?.close();
-  resetName();
-};
 
 async function logout() {
   await clear();

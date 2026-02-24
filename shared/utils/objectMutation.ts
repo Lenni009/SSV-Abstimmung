@@ -6,5 +6,6 @@ export function transformObj<T, U extends Record<string, T> = Record<string, T>>
   const entries = Object.entries(clonedObj);
   const transformedEntries = transformFunc(entries);
   const transformedObj = Object.fromEntries(transformedEntries);
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return transformedObj as U;
 }

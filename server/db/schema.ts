@@ -1,6 +1,15 @@
 import { integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
+// usernames and their unique id (hashed email)
+export const users = sqliteTable('users', {
+  id: text().primaryKey(),
+  userId: text().notNull().unique(),
+  userName: text().notNull(),
+  customName: text(),
+  changedAt: integer().notNull().default(0),
+});
+
 export const voteData = sqliteTable('vote_data', {
   id: integer().primaryKey({ autoIncrement: true }),
   title: text().notNull(),
@@ -37,15 +46,6 @@ export const userVotes = sqliteTable(
   },
   (t) => [unique().on(t.userId, t.voteId)],
 );
-
-// usernames and their unique id (hashed email)
-export const users = sqliteTable('users', {
-  id: text().primaryKey(),
-  userId: text().notNull().unique(),
-  userName: text().notNull(),
-  customName: text(),
-  changedAt: integer().notNull().default(0),
-});
 
 // people that can be voted for
 export const voteCandidates = sqliteTable(

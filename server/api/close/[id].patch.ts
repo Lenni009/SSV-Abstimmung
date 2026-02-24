@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
   const { isPersonVote, isSecret } = voteMeta;
   const autoAbstainEntries = peopleNotVoted.map(({ userId: id }) => {
     const userIdToEnterInDB = getUserIdForDb(isSecret, id);
+    // oxlint-disable-next-line unicorn/prefer-ternary ternary is not very readable here
     if (isPersonVote) {
       return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
     } else {
