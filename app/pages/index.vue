@@ -4,6 +4,8 @@ import VoteCreator from '../components/dashboard/VoteCreator.vue';
 import VoteJoin from '../components/dashboard/VoteJoin.vue';
 import VoteTable from '../components/dashboard/VoteTable.vue';
 
+const { loggedIn: isLoggedIn } = useUserSession();
+
 const isCreatorOpen = ref(false);
 const isJoinOpen = ref(false);
 
@@ -22,6 +24,6 @@ watchEffect(() => {
     <VoteJoin v-model="isJoinOpen" />
     <hr />
     <VoteTable />
-    <Notification />
+    <Notification v-if="isLoggedIn" />
   </main>
 </template>
