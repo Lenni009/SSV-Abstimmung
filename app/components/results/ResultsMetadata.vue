@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableObj } from '@/types/metaTable';
-import VoteMetaTable from '../shared/VoteMetaTable.vue';
+import VoteMetaTableCard from '../shared/VoteMetaTableCard.vue';
 import type { VoteResults } from '~/types/voteMeta';
 import { booleanToLanguage } from '../../utils/text';
 import { timestampToDate } from '../../utils/time';
@@ -42,5 +42,5 @@ const tableData = computed<TableObj[]>(() => [
 </script>
 
 <template>
-  <VoteMetaTable :table-data />
+  <VoteMetaTableCard :table-data />
 </template>
