@@ -13,7 +13,7 @@ import { getUserIdForDb } from '#server/utils/userName';
 import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
-  const { userId: emailHash } = event.context;
+  const { emailHash } = event.context;
   if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const [{ id: voteId }, voteData] = await Promise.all([

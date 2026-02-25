@@ -4,7 +4,7 @@ import { getUserNameReturnObj } from '../utils/userName';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
-  const { userId: emailHash } = event.context;
+  const { emailHash } = event.context;
   if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const bodySchema = z.object({ newName: z.string() });

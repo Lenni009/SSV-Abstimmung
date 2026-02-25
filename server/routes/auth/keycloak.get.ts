@@ -12,7 +12,7 @@ export default defineOAuthKeycloakEventHandler({
     const userSession = setUserSession(event, {
       // the id generator is open source, the email address is already in the token.
       // the userId is just the email address in a different format. So no security issue by including it here.
-      user: { ...validatedUser, userId: emailHash },
+      user: { ...validatedUser, emailHash },
     });
 
     // store user data in DB

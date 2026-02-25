@@ -2,7 +2,7 @@ import { getUserVoteCreatorStatus, getVoteMeta, publishVote } from '#server/db/q
 import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
-  const { userId: emailHash } = event.context;
+  const { emailHash } = event.context;
   if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);

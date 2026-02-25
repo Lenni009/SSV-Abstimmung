@@ -2,7 +2,7 @@ import { createVote, getUserIdFromEmailHash } from '../db/queries';
 import { errors } from '../variables/errors';
 
 export default defineEventHandler(async (event) => {
-  const { userId: emailHash } = event.context;
+  const { emailHash } = event.context;
   if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const [body, userId] = await Promise.all([
