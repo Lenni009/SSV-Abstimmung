@@ -24,7 +24,7 @@ export const voteData = sqliteTable('vote_data', {
   isDeleted: integer({ mode: 'boolean' }).notNull().default(false),
   createdBy: text()
     .notNull()
-    .references(() => users.userId),
+    .references(() => users.id),
   createdAt: integer()
     .notNull()
     .default(sql`(unixepoch())`),
@@ -37,7 +37,7 @@ export const userVotes = sqliteTable(
     id: integer().primaryKey({ autoIncrement: true }),
     userId: text()
       .notNull()
-      .references(() => users.userId),
+      .references(() => users.id),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -65,7 +65,7 @@ export const normalVotes = sqliteTable(
   'normal_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text().references(() => users.userId),
+    userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -81,7 +81,7 @@ export const personVotes = sqliteTable(
   'person_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text().references(() => users.userId),
+    userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
@@ -97,7 +97,7 @@ export const ignoredVotes = sqliteTable(
   'ignored_votes',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    userId: text().references(() => users.userId),
+    userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
