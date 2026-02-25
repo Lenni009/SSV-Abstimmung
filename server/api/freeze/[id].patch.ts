@@ -3,15 +3,19 @@ import { errors } from '#server/variables/errors';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
-
-  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
+  const { userId: emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const bodySchema = z.object({ newJoinStatus: z.boolean() });
-  const { newJoinStatus } = await readValidatedBody(event, bodySchema.parse);
+  const [{ id: voteId }, { newJoinStatus }] = await Promise.all([
+    getValidatedRouterParams(event, Id.parse),
+    readValidatedBody(event, bodySchema.parse),
+  ]);
 
-  const [isVoteCreator, voteMeta] = await Promise.all([getUserVoteCreatorStatus(voteId, userId), getVoteMeta(voteId)]);
+  const [isVoteCreator, voteMeta] = await Promise.all([
+    getUserVoteCreatorStatus(voteId, emailHash),
+    getVoteMeta(voteId),
+  ]);
 
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   if (!isVoteCreator || voteMeta.hasStarted) throw errors.Forbidden;

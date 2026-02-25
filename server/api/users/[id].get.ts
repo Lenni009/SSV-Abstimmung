@@ -2,14 +2,14 @@ import { getConnectedUsers, getUserVoteCreatorStatus, getVoteMeta } from '#serve
 import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  const { userId: emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
   const [connectedUsers, isVoteCreator, voteMeta] = await Promise.all([
     getConnectedUsers(voteId),
-    getUserVoteCreatorStatus(voteId, userId),
+    getUserVoteCreatorStatus(voteId, emailHash),
     getVoteMeta(voteId),
   ]);
 

@@ -2,6 +2,7 @@ import {
   addNormalBallot,
   addPersonBallot,
   getUserEntitlementStatus,
+  getUserIdFromEmailHash,
   getUserVoteStatus,
   getVoteMeta,
   setUserVoteStatus,
@@ -12,20 +13,22 @@ import { getUserIdForDb } from '#server/utils/userName';
 import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  const { userId: emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
-  const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
-
-  const voteData = await readValidatedBody(event, VoteSubmission.parse);
-
-  const [voteMeta, isEntitled, hasVoted] = await Promise.all([
-    getVoteMeta(voteId),
-    getUserEntitlementStatus(voteId, userId),
-    getUserVoteStatus(voteId, userId),
+  const [{ id: voteId }, voteData] = await Promise.all([
+    getValidatedRouterParams(event, Id.parse),
+    readValidatedBody(event, VoteSubmission.parse),
   ]);
 
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  const [voteMeta, isEntitled, hasVoted, userId] = await Promise.all([
+    getVoteMeta(voteId),
+    getUserEntitlementStatus(voteId, emailHash),
+    getUserVoteStatus(voteId, emailHash),
+    getUserIdFromEmailHash(emailHash),
+  ]);
+
+  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors['Not Found'];
   const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
   const voteInProgress = hasStarted && !isClosed;

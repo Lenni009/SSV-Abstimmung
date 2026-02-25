@@ -22,12 +22,13 @@ import { db } from '#server/db/db';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { voteOptions } from '#shared/variables/voteOptions';
 
+const expectedUserPublicId = '0196860e-ff7b-7000-91b5-bbb2e8ed8206';
 vi.mock(import('uuid'), () => ({
-  v7: () => '0196860e-ff7b-7000-91b5-bbb2e8ed8206',
+  v7: () => expectedUserPublicId,
 }));
 
 describe('resultsHash', () => {
-  let userId: string;
+  let emailHash: string;
 
   beforeAll(async () => {
     // create DB
@@ -36,14 +37,14 @@ describe('resultsHash', () => {
     // create user
     const userName = 'example';
     const userEmail = 'example@htwk-leipzig.de';
-    userId = await hashStringToBase64(userEmail);
-    await storeUser(userName, userId);
+    emailHash = await hashStringToBase64(userEmail);
+    await storeUser(userName, emailHash);
   });
 
   it.for([{ newName: null }, { newName: 'newName' }])(
     'should have a consistent results hash for public normal votes',
     async ({ newName }) => {
-      await changeUserName(newName, userId);
+      await changeUserName(newName, emailHash);
 
       // create voting data
       const body: VoteCreationRequest = {
@@ -55,11 +56,11 @@ describe('resultsHash', () => {
         candidates: [],
       };
 
-      const voteId = await createVote(body, userId);
+      const voteId = await createVote(body, expectedUserPublicId);
 
       // check in
-      await connectUser(voteId, userId);
-      await setEntitlementStatus(voteId, userId, true);
+      await connectUser(voteId, expectedUserPublicId);
+      await setEntitlementStatus(voteId, expectedUserPublicId, true);
 
       await startVote(voteId);
 
@@ -69,15 +70,15 @@ describe('resultsHash', () => {
         voteType: 'normal',
       };
 
-      await addNormalBallot(voteId, userId, voteData);
-      await setUserVoteStatus(voteId, userId);
+      await addNormalBallot(voteId, expectedUserPublicId, voteData);
+      await setUserVoteStatus(voteId, expectedUserPublicId);
 
       await toggleVoteJoin(voteId, false);
       await closeVote(voteId);
       await publishVote(voteId);
 
       // get results
-      const { voteMeta, autoAbstainVoters, presentPeople } = await queryResultData(voteId, userId);
+      const { voteMeta, autoAbstainVoters, presentPeople } = await queryResultData(voteId, emailHash);
       assert.isDefined(voteMeta);
 
       voteMeta.id = 39;
