@@ -13,9 +13,9 @@ export default defineEventHandler(async (event) => {
 
   const userObjects = await getPreferredUserNames(userPublicIds);
   const userMapping = userObjects.map<[UserPublicId, UserNameObj]>(
-    ({ id: userPublicId, userId, userName, customName, changedAt }) => [
+    ({ id: userPublicId, emailHash, userName, customName, changedAt }) => [
       userPublicId,
-      getUserNameReturnObj({ userName, customName, changedAt }, userId),
+      getUserNameReturnObj({ userName, customName, changedAt }, emailHash),
     ],
   );
   const returnObj = Object.fromEntries(userMapping);

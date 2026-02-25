@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 // usernames and their unique id (hashed email)
 export const users = sqliteTable('users', {
   id: text().primaryKey(),
-  userId: text().notNull().unique(),
+  emailHash: text().notNull().unique(),
   userName: text().notNull(),
   customName: text(),
   changedAt: integer().notNull().default(0),
