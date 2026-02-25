@@ -362,6 +362,8 @@ export async function getNotificationEvent(userId: string) {
   const result = await db
     .select({
       voteId: voteData.id,
+      title: voteData.title,
+      board: voteData.board,
       hasStarted: voteData.hasStarted,
       isClosed: voteData.isClosed,
       isPublished: voteData.isPublished,
