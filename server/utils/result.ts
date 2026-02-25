@@ -67,7 +67,6 @@ export async function getVoteResultData(
 
   // if not person vote
   const normalVoteResults = await getNormalVoteResults(voteId);
-  console.log(normalVoteResults)
 
   return {
     voteResults: normalVoteResults.map(convertToPersonVoteStructure),

@@ -7,7 +7,10 @@ export default defineEventHandler(async (event) => {
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
-  const [isVoteCreator, voteMeta] = await Promise.all([getUserVoteCreatorStatus(voteId, emailHash), getVoteMeta(voteId)]);
+  const [isVoteCreator, voteMeta] = await Promise.all([
+    getUserVoteCreatorStatus(voteId, emailHash),
+    getVoteMeta(voteId),
+  ]);
 
   if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
   if (!isVoteCreator || !voteMeta.isClosed) throw errors.Forbidden;
