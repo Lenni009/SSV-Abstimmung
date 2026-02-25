@@ -239,22 +239,16 @@ export async function getUserVoteStates(voteId: number) {
 
 // get vote metadata
 export async function getVoteMeta(voteId: number): Promise<VoteMeta | undefined> {
-  const result = await db
-    .select()
-    .from(voteData)
-    .innerJoin(users, eq(users.id, voteData.createdBy))
-    .where(eq(voteData.id, voteId));
+  const result = await db.select().from(voteData).where(eq(voteData.id, voteId));
 
   // TS is stupid and cannot properly infer the types, so I have to assemble the combined object myself
   const firstResultRow = result.at(0);
   if (!firstResultRow) return;
 
-  const { vote_data: voteDataResult, users: userResults } = firstResultRow;
-
   return {
-    ...voteDataResult,
+    ...firstResultRow,
     createdBy: {
-      userPublicId: userResults.id,
+      userPublicId: firstResultRow.createdBy,
     },
   };
 }
@@ -304,9 +298,8 @@ export async function getPersonVoteResults(voteId: number) {
 // returns the people who did not vote before the vote was ended
 export async function getAutoAbstainVoters(voteId: number) {
   const result = await db
-    .select({ userId: users.id })
+    .select({ userId: userVotes.userId })
     .from(userVotes)
-    .innerJoin(users, eq(users.id, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true), eq(userVotes.hasVoted, false)));
   return result;
 }
@@ -347,9 +340,8 @@ export async function enterNormalAutoAbstain(voteId: number, userId: string | nu
 // get all people who are allowed to vote in the given vote
 export async function getEntitledPeople(voteId: number) {
   const result = await db
-    .select({ userPublicId: users.id })
+    .select({ userPublicId: userVotes.userId })
     .from(userVotes)
-    .innerJoin(users, eq(users.id, userVotes.userId))
     .where(and(eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return result;
 }
