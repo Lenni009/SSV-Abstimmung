@@ -8,6 +8,8 @@ stages:
 
 generate-types:
   stage: generate-types
+  tags:
+    - fdit
   image: oven/bun:alpine
   script:
     - bun ci
