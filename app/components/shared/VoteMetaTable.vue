@@ -8,26 +8,23 @@ defineProps<{
 </script>
 
 <template>
-  <article>
-    <h3>Metadaten</h3>
-    <div class="meta-table">
-      <template v-for="{ heading, value, isUserName, isNameChanged } in tableData">
-        <p>{{ heading }}:</p>
-        <p>
-          <NuxtTime
-            v-if="value instanceof Date"
-            :datetime="value"
-          />
-          <UserName
-            v-else-if="isUserName"
-            :is-name-changed="isNameChanged ?? false"
-            :user-name="value"
-          />
-          <span v-else>{{ value }}</span>
-        </p>
-      </template>
-    </div>
-  </article>
+  <div class="meta-table">
+    <template v-for="{ heading, value, isUserName, isNameChanged } in tableData">
+      <p>{{ heading }}:</p>
+      <p>
+        <NuxtTime
+          v-if="value instanceof Date"
+          :datetime="value"
+        />
+        <UserName
+          v-else-if="isUserName"
+          :is-name-changed="isNameChanged ?? false"
+          :user-name="value"
+        />
+        <span v-else>{{ value }}</span>
+      </p>
+    </template>
+  </div>
 </template>
 
 <style scoped>

@@ -1,11 +1,24 @@
 <script setup lang="ts">
 import { getNotification, ignoreVote } from '../../utils/api';
+import type { TableObj } from '@/types/metaTable';
+import VoteMetaTable from '../shared/VoteMetaTable.vue';
 import { useToast } from 'vue-toastification';
 
 const toast = useToast();
 
 const notificationResponse = await getNotification();
 const notification = computed(() => notificationResponse?.value?.at(0));
+
+const voteMetaTableData = computed<TableObj[]>(() => [
+  {
+    heading: 'Titel',
+    value: notification.value?.title ?? '',
+  },
+  {
+    heading: 'Gremium',
+    value: notification.value?.board ?? '',
+  },
+]);
 
 const ignoreVoteCheckbox = ref(false);
 
@@ -74,6 +87,7 @@ function handleClose() {
 
       <div>
         <p>Du hast noch eine offene Abstimmung!</p>
+        <VoteMetaTable :tableData="voteMetaTableData" />
       </div>
 
       <footer>
