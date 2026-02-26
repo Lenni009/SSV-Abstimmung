@@ -1,24 +1,20 @@
 import type { NormalVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
+import { addNormalBallot, connectUser, createVote, storeUser } from '#server/db/inserts';
+import { assert, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  addNormalBallot,
   changeUserName,
   closeVote,
-  connectUser,
-  createVote,
-  getNormalVoteResults,
   publishVote,
-  setEntitlementStatus,
   setUserVoteStatus,
   startVote,
-  storeUser,
   toggleVoteJoin,
-} from '#server/db/queries';
-import { assert, beforeAll, describe, expect, it, vi } from 'vitest';
+} from '#server/db/updates';
 import { cleanVoteResults, cleanVoteResultsResponse } from '#shared/utils/result';
 import { generateVoteResult, queryResultData } from '#server/utils/result';
 import { hashStringToBase64, hashStringToHex } from '#shared/utils/hash';
 import { convertToPersonVoteStructure } from '#server/utils/dataTransform';
 import { db } from '#server/db/db';
+import { getNormalVoteResults } from '#server/db/queries';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { voteOptions } from '#shared/variables/voteOptions';
 
