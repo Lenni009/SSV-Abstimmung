@@ -1,5 +1,13 @@
 import { type SQL, and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
-import { voteIgnores, voteNormalBallots, votePersonBallots, voteParticipants, users, voteCandidates, votes } from './schema';
+import {
+  users,
+  voteCandidates,
+  voteIgnores,
+  voteNormalBallots,
+  voteParticipants,
+  votePersonBallots,
+  votes,
+} from './schema';
 import type { VoteMeta } from '#shared/types/vote';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { dayInMs } from '#server/variables/time';
@@ -11,7 +19,9 @@ export async function getUserVoteStatus(voteId: number, emailHash: string) {
     .select()
     .from(voteParticipants)
     .innerJoin(users, eq(voteParticipants.userId, users.id))
-    .where(and(eq(users.emailHash, emailHash), eq(voteParticipants.voteId, voteId), eq(voteParticipants.hasVoted, true)));
+    .where(
+      and(eq(users.emailHash, emailHash), eq(voteParticipants.voteId, voteId), eq(voteParticipants.hasVoted, true)),
+    );
   return Boolean(result.length);
 }
 
@@ -50,7 +60,9 @@ export async function getClosedVotes(
     .select({ id: voteParticipants.voteId })
     .from(voteParticipants)
     .innerJoin(users, eq(users.id, voteParticipants.userId))
-    .where(myVotes && emailHash ? and(eq(users.emailHash, emailHash), eq(voteParticipants.isEntitled, true)) : undefined)
+    .where(
+      myVotes && emailHash ? and(eq(users.emailHash, emailHash), eq(voteParticipants.isEntitled, true)) : undefined,
+    )
     .as('user_is_entitled');
 
   // votes that the user created OR was entitled to vote in
@@ -68,10 +80,7 @@ export async function getClosedVotes(
       timestamp: votes.createdAt,
     })
     .from(votes)
-    .innerJoin(
-      userQuery,
-      or(eq(userQuery.user_is_creator.id, votes.id), eq(userQuery.user_is_entitled.id, votes.id)),
-    )
+    .innerJoin(userQuery, or(eq(userQuery.user_is_creator.id, votes.id), eq(userQuery.user_is_entitled.id, votes.id)))
     .where(and(...filters))
     .orderBy(desc(votes.createdAt));
   return result;
@@ -113,7 +122,9 @@ export async function getUserEntitlementStatus(voteId: number, emailHash: string
     .select()
     .from(voteParticipants)
     .innerJoin(users, eq(voteParticipants.userId, users.id))
-    .where(and(eq(users.emailHash, emailHash), eq(voteParticipants.voteId, voteId), eq(voteParticipants.isEntitled, true)));
+    .where(
+      and(eq(users.emailHash, emailHash), eq(voteParticipants.voteId, voteId), eq(voteParticipants.isEntitled, true)),
+    );
   return Boolean(result.length);
 }
 
@@ -189,7 +200,13 @@ export async function getAutoAbstainVoters(voteId: number) {
   const result = await db
     .select({ userId: voteParticipants.userId })
     .from(voteParticipants)
-    .where(and(eq(voteParticipants.voteId, voteId), eq(voteParticipants.isEntitled, true), eq(voteParticipants.hasVoted, false)));
+    .where(
+      and(
+        eq(voteParticipants.voteId, voteId),
+        eq(voteParticipants.isEntitled, true),
+        eq(voteParticipants.hasVoted, false),
+      ),
+    );
   return result;
 }
 
@@ -261,9 +278,6 @@ export async function getPreferredUserNames(userPublicIds: string[]) {
 }
 
 export async function getVoteJoinStatus(voteId: number) {
-  const result = await db
-    .select({ isJoinEnabled: votes.isJoinEnabled })
-    .from(votes)
-    .where(eq(votes.id, voteId));
+  const result = await db.select({ isJoinEnabled: votes.isJoinEnabled }).from(votes).where(eq(votes.id, voteId));
   return result.at(0)?.isJoinEnabled;
 }

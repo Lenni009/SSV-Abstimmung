@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { voteParticipants, users, votes } from './schema';
+import { users, voteParticipants, votes } from './schema';
 import { db } from './db';
 
 export async function toggleVoteJoin(voteId: number, newIsJoinEnabled: boolean) {

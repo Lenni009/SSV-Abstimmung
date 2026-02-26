@@ -1,5 +1,13 @@
 import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
-import { voteIgnores, voteNormalBallots, votePersonBallots, voteParticipants, users, voteCandidates, votes } from './schema';
+import {
+  users,
+  voteCandidates,
+  voteIgnores,
+  voteNormalBallots,
+  voteParticipants,
+  votePersonBallots,
+  votes,
+} from './schema';
 import { db } from './db';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 
