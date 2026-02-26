@@ -5,6 +5,7 @@ import {
   changeUserName,
   closeVote,
   publishVote,
+  setEntitlementStatus,
   setUserVoteStatus,
   startVote,
   toggleVoteJoin,
