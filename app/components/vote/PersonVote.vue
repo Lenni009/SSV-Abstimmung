@@ -41,7 +41,8 @@ const flatVoteBoxes = computed(() => voteBoxes.value.flatMap((item) => item.boxe
 const checkedBoxes = useArrayFilter(flatVoteBoxes, (item) => item.isChecked);
 const selectedCandidateIds = useArrayMap(checkedBoxes, (item) => item.id);
 
-const disableBoxes = computed(() => checkedBoxes.value.length >= amountOfValidVotes);
+const amountOfCheckedBoxes = computed(() => checkedBoxes.value.length);
+const disableBoxes = computed(() => amountOfCheckedBoxes.value >= amountOfValidVotes);
 
 const voteData = computed(() => {
   const nullArray = Array.from({ length: amountOfValidVotes }, () => null);
@@ -55,12 +56,16 @@ const voteSubmission: PersonVoteSubmission = reactive({
 });
 
 function fillBoxes(boxes: VoteBox[], index: number) {
-  for (let i = 0; i < index; i++) {
-    if (disableBoxes.value || boxes[index]?.isChecked) break;
-    const box = boxes[i];
-    if (!box) continue;
+  // return if clicked box goes from checked -> unchecked state (don't want to check boxes when unchecking one)
+  if (boxes[index]?.isChecked) return;
 
-    box.isChecked = true;
+  // check all boxes up to (but excluding) the box that was clicked
+  for (let i = 0; i < index; i++) {
+    // make sure no more than amountOfValidVotes boxes are checked at a time. -1 to account for the actually clicked box that is handled by Vue
+    if (amountOfCheckedBoxes.value >= amountOfValidVotes - 1) break;
+
+    const box = boxes.at(i);
+    if (box) box.isChecked = true;
   }
 }
 </script>
