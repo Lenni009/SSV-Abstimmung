@@ -43,12 +43,12 @@ export function generateVoteResult(
   return voteData;
 }
 
-export async function queryResultData(voteId: number, userId: string = '') {
+export async function queryResultData(voteId: number, emailHash: string = '') {
   const [voteMeta, autoAbstainVoters, presentPeople, isVoteCreator] = await Promise.all([
     getVoteMeta(voteId),
     getAutoAbstainVoters(voteId),
     getEntitledPeople(voteId),
-    getUserVoteCreatorStatus(voteId, userId),
+    getUserVoteCreatorStatus(voteId, emailHash),
   ]);
   return { voteMeta, autoAbstainVoters, presentPeople, isVoteCreator };
 }
@@ -59,7 +59,6 @@ export async function getVoteResultData(
 ): Promise<{ voteResults: PersonVote[]; optionNames: string[] }> {
   if (isPersonVote) {
     const [candidates, personVoteResults] = await Promise.all([getCandidates(voteId), getPersonVoteResults(voteId)]);
-
     return {
       voteResults: personVoteResults,
       optionNames: candidates.map(({ name }) => name),

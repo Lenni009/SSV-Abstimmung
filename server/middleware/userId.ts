@@ -1,9 +1,9 @@
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event);
 
-  const userId = session?.user?.userId;
+  const emailHash = session?.user?.emailHash;
 
-  if (userId) {
-    event.context.userId = userId;
+  if (emailHash) {
+    event.context.emailHash = emailHash;
   }
 });

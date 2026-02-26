@@ -1,15 +1,25 @@
-import { connectUser, getUserExistsForVote, getVoteMeta, setEntitlementStatus } from '#server/db/queries';
+import {
+  connectUser,
+  getUserExistsForVote,
+  getUserIdFromEmailHash,
+  getVoteMeta,
+  setEntitlementStatus,
+} from '#server/db/queries';
 import { entitledPeoplePerBoard } from '#server/variables/entitledToVote';
 import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  const { emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
-  const [userExistsInDb, voteMeta] = await Promise.all([getUserExistsForVote(voteId, userId), getVoteMeta(voteId)]);
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  const [userExistsInDb, voteMeta, userId] = await Promise.all([
+    getUserExistsForVote(voteId, emailHash),
+    getVoteMeta(voteId),
+    getUserIdFromEmailHash(emailHash),
+  ]);
+  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors['Not Found'];
   const { board, hasStarted, isJoinEnabled } = voteMeta;
 
   if (hasStarted) throw errors.Forbidden;
@@ -24,7 +34,7 @@ export default defineEventHandler(async (event) => {
   if (
     !userExistsInDb &&
     isJoinEnabled &&
-    (!entitledPeoplePerBoard[board]?.length || entitledPeoplePerBoard[board]?.includes(userId))
+    (!entitledPeoplePerBoard[board]?.length || entitledPeoplePerBoard[board]?.includes(emailHash))
   ) {
     await setEntitlementStatus(voteId, userId, true);
   }

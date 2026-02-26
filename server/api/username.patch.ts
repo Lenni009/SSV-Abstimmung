@@ -4,19 +4,21 @@ import { getUserNameReturnObj } from '../utils/userName';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  const { emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
 
   const bodySchema = z.object({ newName: z.string() });
-  const { newName } = await readValidatedBody(event, bodySchema.parse);
+  const [{ newName }, nameData] = await Promise.all([
+    readValidatedBody(event, bodySchema.parse),
+    getUserNameData(emailHash),
+  ]);
 
-  const nameData = await getUserNameData(userId);
   if (!nameData) throw errors['Not Found'];
 
   const nameToEnterInDb = nameData.userName === newName || !newName ? null : newName;
-  const newNameData = await changeUserName(nameToEnterInDb, userId);
+  const newNameData = await changeUserName(nameToEnterInDb, emailHash);
   if (!newNameData) throw errors['Not Found'];
 
-  const userObj = getUserNameReturnObj(newNameData, userId);
+  const userObj = getUserNameReturnObj(newNameData, emailHash);
   return userObj;
 });

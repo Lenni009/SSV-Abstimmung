@@ -1,9 +1,12 @@
+import { getNotificationEvent, getUserIdFromEmailHash } from '../db/queries';
 import { errors } from '../variables/errors';
-import { getNotificationEvent } from '../db/queries';
 
 export default defineEventHandler(async (event) => {
-  const { userId } = event.context;
-  if (!userId || typeof userId !== 'string') throw errors.Unauthorized;
+  const { emailHash } = event.context;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+
+  const userId = await getUserIdFromEmailHash(emailHash);
+  if (!userId) throw errors['Not Found'];
 
   const notification = await getNotificationEvent(userId);
   return notification;
