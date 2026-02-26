@@ -11,6 +11,13 @@ import { randomiseArray } from '@/utils/randomiseArray';
 
 const props = defineProps<VoteProps>();
 
+interface VoteBox {
+  id: number;
+  name: string;
+  index: number;
+  isChecked: boolean;
+}
+
 const emit = defineEmits(['submit']);
 
 const { voteId } = useVoteId();
@@ -23,7 +30,10 @@ const shuffledCandidates = computed(() => randomiseArray([...candidates.value]))
 const voteBoxes = useArrayMap(shuffledCandidates, (candidate) => ({
   name: candidate.name,
   // using "reactive" here is kinda fucked up, but it works
-  boxes: Array.from({ length: amountOfValidVotes }, (_v, i) => reactive({ ...candidate, index: i, isChecked: false })),
+  boxes: Array.from(
+    { length: amountOfValidVotes },
+    (_v, i): VoteBox => reactive({ ...candidate, index: i, isChecked: false }),
+  ),
 }));
 
 const flatVoteBoxes = computed(() => voteBoxes.value.flatMap((item) => item.boxes));
@@ -43,6 +53,16 @@ const voteSubmission: PersonVoteSubmission = reactive({
   voteType: 'person',
   votes: voteData,
 });
+
+function fillBoxes(boxes: VoteBox[], index: number) {
+  for (let i = 0; i < index; i++) {
+    if (disableBoxes.value || boxes[index]?.isChecked) break;
+    const box = boxes[i];
+    if (!box) continue;
+
+    box.isChecked = true;
+  }
+}
 </script>
 
 <template>
@@ -87,6 +107,7 @@ const voteSubmission: PersonVoteSubmission = reactive({
                 :disabled="disableBoxes && !box.isChecked"
                 :key="box.index"
                 type="checkbox"
+                @click.shift="fillBoxes(boxes, box.index)"
               />
             </div>
           </div>
