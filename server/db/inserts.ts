@@ -2,7 +2,6 @@ import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest } 
 import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
 import { db } from './db';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { v7 as uuidv7 } from 'uuid';
 
 export async function createVote(data: VoteCreationRequest, userId: string) {
   const voteId = await enterVoteCreationData(data, userId);
@@ -69,7 +68,6 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
 // store user name and unique hash
 export async function storeUser(userName: string, emailHash: string) {
   const userObj = {
-    id: uuidv7(),
     emailHash,
     userName,
   };
