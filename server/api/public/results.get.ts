@@ -2,7 +2,7 @@ import { getClosedVotes } from '#server/db/queries';
 import { pageSize } from '#shared/variables/pagination';
 
 export default defineEventHandler(async (event) => {
-  const { userId = '' } = event.context;
+  const { emailHash = '' } = event.context;
   const {
     offset = 0,
     searchText = '',
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     myVotes = false,
   } = await getValidatedQuery(event, QueryObject.parse);
 
-  const closedVotes = await getClosedVotes(searchText, board, date || 0, myVotes, userId);
+  const closedVotes = await getClosedVotes(searchText, board, date || 0, myVotes, emailHash);
 
   const totalVotes = closedVotes.length;
   const votes = closedVotes.slice(offset, offset + pageSize);
