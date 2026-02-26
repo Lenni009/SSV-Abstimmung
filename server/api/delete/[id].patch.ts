@@ -1,5 +1,6 @@
-import { getUserVoteCreatorStatus, getVoteMeta, markVoteAsDeleted } from '#server/db/queries';
+import { getUserVoteCreatorStatus, getVoteMeta } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
+import { markVoteAsDeleted } from '#server/db/updates';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;

@@ -1,15 +1,9 @@
-import {
-  addNormalBallot,
-  addPersonBallot,
-  getUserEntitlementStatus,
-  getUserIdFromEmailHash,
-  getUserVoteStatus,
-  getVoteMeta,
-  setUserVoteStatus,
-} from '#server/db/queries';
+import { addNormalBallot, addPersonBallot } from '#server/db/inserts';
+import { getUserEntitlementStatus, getUserIdFromEmailHash, getUserVoteStatus, getVoteMeta } from '#server/db/queries';
 import { amountOfValidVotes } from '#shared/variables/vote';
 import { errors } from '#server/variables/errors';
 import { getUserIdForDb } from '#server/utils/userName';
+import { setUserVoteStatus } from '#server/db/updates';
 import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {

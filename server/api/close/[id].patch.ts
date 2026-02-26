@@ -1,12 +1,6 @@
-import {
-  closeVote,
-  enterNormalAutoAbstain,
-  enterPersonAutoAbstain,
-  getAutoAbstainVoters,
-  getUserVoteCreatorStatus,
-  getVoteMeta,
-  publishVote,
-} from '#server/db/queries';
+import { closeVote, publishVote } from '#server/db/updates';
+import { enterNormalAutoAbstain, enterPersonAutoAbstain } from '#server/db/inserts';
+import { getAutoAbstainVoters, getUserVoteCreatorStatus, getVoteMeta } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
 import { getUserIdForDb } from '#server/utils/userName';
 

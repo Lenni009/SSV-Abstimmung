@@ -1,5 +1,6 @@
-import { getUserIdFromEmailHash, getVoteMeta, ignoreVote } from '#server/db/queries';
+import { getUserIdFromEmailHash, getVoteMeta } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
+import { ignoreVote } from '#server/db/inserts';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
