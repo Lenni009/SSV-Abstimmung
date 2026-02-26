@@ -11,7 +11,7 @@ interface DBSchemaExplanation {
 
 export const dbSchemaExplanation: DBSchemaExplanation[] = [
   {
-    name: 'voteData',
+    name: 'votes',
     description: 'Metadaten der Abstimmungen',
     fields: [
       {
@@ -84,14 +84,9 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     ],
   },
   {
-    name: 'userVotes',
+    name: 'voteParticipants',
     description: 'Metadaten zu den Teilnehmenden der Abstimmung',
     fields: [
-      {
-        name: 'id',
-        type: 'Zahl',
-        description: 'Eindeutige Identifikation der Zeile in der Tabelle',
-      },
       {
         name: 'userId',
         type: 'Wort',
@@ -115,13 +110,13 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     ],
   },
   {
-    name: 'normalVotes',
+    name: 'voteNormalBallots',
     description: 'Stimmen zu normalen Abstimmungen',
     fields: [
       {
         name: 'id',
         type: 'Zahl',
-        description: 'Eindeutige Identifikation der Zeile in der Tabelle',
+        description: 'Eindeutige Identifikation der Zeile in der Tabelle. Wird auch zum Sortieren genutzt.',
       },
       {
         name: 'userId',
@@ -153,13 +148,13 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     ],
   },
   {
-    name: 'personVotes',
+    name: 'votePersonBallots',
     description: 'Stimmen zu Personenwahlen',
     fields: [
       {
         name: 'id',
         type: 'Zahl',
-        description: 'Eindeutige Identifikation der Zeile in der Tabelle',
+        description: 'Eindeutige Identifikation der Zeile in der Tabelle. Wird auch zum Sortieren genutzt.',
       },
       {
         name: 'userId',
@@ -224,15 +219,15 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
           'Eindeutige Identifikation der Zeile in der Tabelle. Nutzt eine zufällige UUIDv7 (z. B. "0192ce11-26d5-7dc3-9305-1426de888c5a"). Wenn Informationen mit anderen Personen geteilt werden, wird dieses Feld genutzt.',
       },
       {
-        name: 'userName',
-        type: 'Wort',
-        description: 'Name der Person',
-      },
-      {
-        name: 'userId',
+        name: 'emailHash',
         type: 'Wort',
         description:
           'Einzigartige Zeichenkombination für diese Person, basierend auf der E-Mail Adresse. Wird zur Identifizierung der Person innerhalb der Datenbank genutzt.',
+      },
+      {
+        name: 'userName',
+        type: 'Wort',
+        description: 'Name der Person',
       },
       {
         name: 'customName',
@@ -247,14 +242,9 @@ export const dbSchemaExplanation: DBSchemaExplanation[] = [
     ],
   },
   {
-    name: 'ignoredVotes',
+    name: 'voteIgnores',
     description: 'Abstimmungen, über die auf dem Hauptbildschirm nicht mehr informiert werden soll',
     fields: [
-      {
-        name: 'id',
-        type: 'Zahl',
-        description: 'Eindeutige Identifikation der Zeile in der Tabelle',
-      },
       {
         name: 'userId',
         type: 'Wort',

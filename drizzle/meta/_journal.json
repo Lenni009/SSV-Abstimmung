@@ -141,6 +141,13 @@
       "when": 1772108205052,
       "tag": "0019_stiff_miek",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1772110579748,
+      "tag": "0020_aspiring_magus",
+      "breakpoints": true
     }
   ]
 }

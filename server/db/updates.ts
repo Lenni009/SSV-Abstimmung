@@ -1,13 +1,13 @@
 import { and, eq } from 'drizzle-orm';
-import { userVotes, users, voteData } from './schema';
+import { users, voteParticipants, votes } from './schema';
 import { db } from './db';
 
 export async function toggleVoteJoin(voteId: number, newIsJoinEnabled: boolean) {
   const result = await db
-    .update(voteData)
+    .update(votes)
     .set({ isJoinEnabled: newIsJoinEnabled })
-    .where(eq(voteData.id, voteId))
-    .returning({ isJoinEnabled: voteData.isJoinEnabled });
+    .where(eq(votes.id, voteId))
+    .returning({ isJoinEnabled: votes.isJoinEnabled });
   return result.at(0)?.isJoinEnabled;
 }
 
@@ -21,37 +21,37 @@ export async function changeUserName(newName: string | null, emailHash: string) 
 }
 
 export async function markVoteAsDeleted(voteId: number) {
-  await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
+  await db.update(votes).set({ isDeleted: true }).where(eq(votes.id, voteId));
 }
 
 export async function publishVote(voteId: number) {
-  await db.update(voteData).set({ isPublished: true }).where(eq(voteData.id, voteId));
+  await db.update(votes).set({ isPublished: true }).where(eq(votes.id, voteId));
 }
 
 // closes a vote
 export async function closeVote(voteId: number) {
-  await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
+  await db.update(votes).set({ isClosed: true }).where(eq(votes.id, voteId));
 }
 
 // starts a vote by setting `hasStarted` to true
 export async function startVote(voteId: number) {
-  await db.update(voteData).set({ hasStarted: true }).where(eq(voteData.id, voteId));
+  await db.update(votes).set({ hasStarted: true }).where(eq(votes.id, voteId));
 }
 
 // block/unblock a user from a vote
 export async function setEntitlementStatus(voteId: number, userId: string, newEntitlementStatus: boolean) {
   const result = await db
-    .update(userVotes)
+    .update(voteParticipants)
     .set({ isEntitled: newEntitlementStatus })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
-    .returning({ isEntitled: userVotes.isEntitled });
+    .where(and(eq(voteParticipants.voteId, voteId), eq(voteParticipants.userId, userId)))
+    .returning({ isEntitled: voteParticipants.isEntitled });
   return Boolean(result.at(0)?.isEntitled);
 }
 
 // set hasVoted property for user
 export async function setUserVoteStatus(voteId: number, userId: string) {
   await db
-    .update(userVotes)
+    .update(voteParticipants)
     .set({ hasVoted: true })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
+    .where(and(eq(voteParticipants.voteId, voteId), eq(voteParticipants.userId, userId)));
 }

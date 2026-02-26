@@ -1,5 +1,5 @@
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
-import { voteData } from '@@/server/db/schema';
+import { votes } from '@@/server/db/schema';
 
-export const voteDataSelectSchema = createSelectSchema(voteData);
-export const voteDataInsertSchema = createInsertSchema(voteData);
+export const votesSelectSchema = createSelectSchema(votes);
+export const votesInsertSchema = createInsertSchema(votes);

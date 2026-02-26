@@ -1,5 +1,13 @@
 import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest } from '#shared/types/vote';
-import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
+import {
+  users,
+  voteCandidates,
+  voteIgnores,
+  voteNormalBallots,
+  voteParticipants,
+  votePersonBallots,
+  votes,
+} from './schema';
 import { db } from './db';
 import { invertedVoteOptions } from '#shared/variables/voteOptions';
 
@@ -13,7 +21,7 @@ export async function createVote(data: VoteCreationRequest, userId: string) {
 }
 
 async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
-  const vote: typeof voteData.$inferInsert = {
+  const vote: typeof votes.$inferInsert = {
     title: data.title,
     description: data.description,
     board: data.board,
@@ -22,7 +30,7 @@ async function enterVoteCreationData(data: VoteCreationRequest, userId: string) 
     createdBy: userId,
   };
 
-  const queryResponse = await db.insert(voteData).values(vote).returning({ voteId: voteData.id });
+  const queryResponse = await db.insert(votes).values(vote).returning({ voteId: votes.id });
   return queryResponse.at(0)?.voteId ?? 0;
 }
 
@@ -43,18 +51,18 @@ async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
 export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
   const voteString = invertedVoteOptions[data.vote] ?? '';
 
-  const vote: typeof normalVotes.$inferInsert = {
+  const vote: typeof voteNormalBallots.$inferInsert = {
     userId,
     voteId,
     [voteString]: true,
   };
 
-  await db.insert(normalVotes).values(vote);
+  await db.insert(voteNormalBallots).values(vote);
 }
 
 // person1,person1,person2
 export async function addPersonBallot(voteId: number, userId: string | null, data: PersonVoteSubmission) {
-  const vote: typeof personVotes.$inferInsert = {
+  const vote: typeof votePersonBallots.$inferInsert = {
     userId,
     voteId,
     vote0: data.votes.at(0),
@@ -62,7 +70,7 @@ export async function addPersonBallot(voteId: number, userId: string | null, dat
     vote2: data.votes.at(2),
   };
 
-  await db.insert(personVotes).values(vote);
+  await db.insert(votePersonBallots).values(vote);
 }
 
 // store user name and unique hash
@@ -76,17 +84,17 @@ export async function storeUser(userName: string, emailHash: string) {
 
 // when user enters vote lobby
 export async function connectUser(voteId: number, userId: string) {
-  const user: typeof userVotes.$inferInsert = {
+  const user: typeof voteParticipants.$inferInsert = {
     userId,
     voteId,
   };
 
-  await db.insert(userVotes).values(user).onConflictDoNothing();
+  await db.insert(voteParticipants).values(user).onConflictDoNothing();
 }
 
 // add vote rows for the people who have not voted
 export async function enterPersonAutoAbstain(voteId: number, userId: string | null) {
-  const vote: typeof personVotes.$inferInsert = {
+  const vote: typeof votePersonBallots.$inferInsert = {
     userId,
     voteId,
     vote0: null,
@@ -94,20 +102,20 @@ export async function enterPersonAutoAbstain(voteId: number, userId: string | nu
     vote2: null,
   };
 
-  await db.insert(personVotes).values(vote);
+  await db.insert(votePersonBallots).values(vote);
 }
 
 // add vote rows for the people who have not voted
 export async function enterNormalAutoAbstain(voteId: number, userId: string | null) {
-  const vote: typeof normalVotes.$inferInsert = {
+  const vote: typeof voteNormalBallots.$inferInsert = {
     userId,
     voteId,
     abstain: true,
   };
 
-  await db.insert(normalVotes).values(vote);
+  await db.insert(voteNormalBallots).values(vote);
 }
 
 export async function ignoreVote(userId: string, voteId: number) {
-  await db.insert(ignoredVotes).values({ userId, voteId }).onConflictDoNothing();
+  await db.insert(voteIgnores).values({ userId, voteId }).onConflictDoNothing();
 }
