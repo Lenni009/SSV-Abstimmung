@@ -8,7 +8,7 @@ import { voteOptions } from '#shared/variables/voteOptions';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const [{ id: voteId }, voteData] = await Promise.all([
     getValidatedRouterParams(event, Id.parse),
@@ -22,19 +22,19 @@ export default defineEventHandler(async (event) => {
     getUserIdFromEmailHash(emailHash),
   ]);
 
-  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors.notFound;
   const { isSecret, hasStarted, isClosed, isPersonVote } = voteMeta;
 
   const voteInProgress = hasStarted && !isClosed;
-  if (!voteInProgress || !isEntitled || hasVoted) throw errors.Forbidden;
+  if (!voteInProgress || !isEntitled || hasVoted) throw errors.forbidden;
 
   if ((isPersonVote && voteData.voteType !== 'person') || (!isPersonVote && voteData.voteType !== 'normal')) {
-    throw errors['Bad Request'];
+    throw errors.badRequest;
   }
 
   const userIdToEnterInDB = getUserIdForDb(isSecret, userId);
   if (voteData.voteType === 'normal') {
-    if (!Object.values(voteOptions).includes(voteData.vote)) throw errors['Bad Request'];
+    if (!Object.values(voteOptions).includes(voteData.vote)) throw errors.badRequest;
     await addNormalBallot(voteId, userIdToEnterInDB, voteData);
   } else {
     voteData.votes = voteData.votes.slice(0, amountOfValidVotes).filter(Boolean);

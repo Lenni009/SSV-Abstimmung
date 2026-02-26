@@ -6,7 +6,7 @@ import { setEntitlementStatus } from '#server/db/updates';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
@@ -15,15 +15,15 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
     getUserIdFromEmailHash(emailHash),
   ]);
-  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted || !userId) throw errors.notFound;
   const { board, hasStarted, isJoinEnabled } = voteMeta;
 
-  if (hasStarted) throw errors.Forbidden;
+  if (hasStarted) throw errors.forbidden;
 
   try {
     await connectUser(voteId, userId);
   } catch {
-    throw errors['Not Found'];
+    throw errors.notFound;
   }
 
   // make someone entitled if (they don't exist in the DB (just joined) AND join is enabled AND (the allow list is empty OR the person is on the allow list))

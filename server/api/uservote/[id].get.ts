@@ -3,7 +3,7 @@ import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 

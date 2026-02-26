@@ -6,15 +6,15 @@ import { getUserIdForDb } from '#server/utils/userName';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
   const [voteMeta, peopleNotVoted] = await Promise.all([getVoteMeta(voteId), getAutoAbstainVoters(voteId)]);
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
 
   const isVoteCreator = await getUserVoteCreatorStatus(voteId, emailHash);
-  if (!isVoteCreator || !voteMeta.hasStarted) throw errors.Forbidden;
+  if (!isVoteCreator || !voteMeta.hasStarted) throw errors.forbidden;
 
   const { isPersonVote, isSecret } = voteMeta;
   const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
