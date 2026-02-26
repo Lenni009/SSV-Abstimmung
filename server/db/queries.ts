@@ -1,73 +1,9 @@
-import type { NormalVoteSubmission, PersonVoteSubmission, VoteCreationRequest, VoteMeta } from '#shared/types/vote';
 import { type SQL, and, between, desc, eq, inArray, isNotNull, isNull, like, or } from 'drizzle-orm';
 import { ignoredVotes, normalVotes, personVotes, userVotes, users, voteCandidates, voteData } from './schema';
+import type { VoteMeta } from '#shared/types/vote';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { dayInMs } from '#server/variables/time';
 import { db } from './db';
-import { invertedVoteOptions } from '#shared/variables/voteOptions';
-import { v7 as uuidv7 } from 'uuid';
-
-async function enterVoteCreationData(data: VoteCreationRequest, userId: string) {
-  const vote: typeof voteData.$inferInsert = {
-    title: data.title,
-    description: data.description,
-    board: data.board,
-    isPersonVote: data.isPersonVote,
-    isSecret: data.isSecret,
-    createdBy: userId,
-  };
-
-  const queryResponse = await db.insert(voteData).values(vote).returning({ voteId: voteData.id });
-  return queryResponse.at(0)?.voteId ?? 0;
-}
-
-async function enterPersonVoteCandidates(voteId: number, candidates: string[]) {
-  const uniqueCandidatesSet = new Set(candidates);
-  const uniqueCandidates = [...uniqueCandidatesSet];
-  const enteredEntries = uniqueCandidates.map((candidate) => {
-    const entry = {
-      voteId,
-      candidate,
-    };
-    return db.insert(voteCandidates).values(entry);
-  });
-  await Promise.all(enteredEntries);
-}
-
-export async function createVote(data: VoteCreationRequest, userId: string) {
-  const voteId = await enterVoteCreationData(data, userId);
-  if (data.candidates.length) {
-    await enterPersonVoteCandidates(voteId, data.candidates);
-  }
-
-  return voteId;
-}
-
-// yes/no/abstain
-export async function addNormalBallot(voteId: number, userId: string | null, data: NormalVoteSubmission) {
-  const voteString = invertedVoteOptions[data.vote] ?? '';
-
-  const vote: typeof normalVotes.$inferInsert = {
-    userId,
-    voteId,
-    [voteString]: true,
-  };
-
-  await db.insert(normalVotes).values(vote);
-}
-
-// person1,person1,person2
-export async function addPersonBallot(voteId: number, userId: string | null, data: PersonVoteSubmission) {
-  const vote: typeof personVotes.$inferInsert = {
-    userId,
-    voteId,
-    vote0: data.votes.at(0),
-    vote1: data.votes.at(1),
-    vote2: data.votes.at(2),
-  };
-
-  await db.insert(personVotes).values(vote);
-}
 
 // has person x voted?
 export async function getUserVoteStatus(voteId: number, emailHash: string) {
@@ -77,21 +13,6 @@ export async function getUserVoteStatus(voteId: number, emailHash: string) {
     .innerJoin(users, eq(userVotes.userId, users.id))
     .where(and(eq(users.emailHash, emailHash), eq(userVotes.voteId, voteId), eq(userVotes.hasVoted, true)));
   return Boolean(result.length);
-}
-
-// closes a vote
-export async function closeVote(voteId: number) {
-  await db.update(voteData).set({ isClosed: true }).where(eq(voteData.id, voteId));
-}
-
-// store user name and unique hash
-export async function storeUser(userName: string, emailHash: string) {
-  const userObj = {
-    id: uuidv7(),
-    emailHash,
-    userName,
-  };
-  await db.insert(users).values(userObj).onConflictDoNothing();
 }
 
 export async function getUserIdFromEmailHash(emailHash: string) {
@@ -166,11 +87,6 @@ export async function getUserExistsForVote(voteId: number, emailHash: string) {
   return Boolean(result.length);
 }
 
-// starts a vote by setting `hasStarted` to true
-export async function startVote(voteId: number) {
-  await db.update(voteData).set({ hasStarted: true }).where(eq(voteData.id, voteId));
-}
-
 // whether a user has created a vote and is therefore authorised to edit it
 // checks whether the vote with the given voteId was created by the user the given userId belongs to
 export async function getUserVoteCreatorStatus(voteId: number, emailHash: string) {
@@ -182,16 +98,6 @@ export async function getUserVoteCreatorStatus(voteId: number, emailHash: string
   return Boolean(result.length);
 }
 
-// when user enters vote lobby
-export async function connectUser(voteId: number, userId: string) {
-  const user: typeof userVotes.$inferInsert = {
-    userId,
-    voteId,
-  };
-
-  await db.insert(userVotes).values(user).onConflictDoNothing();
-}
-
 // get connected userIds
 export async function getConnectedUsers(voteId: number) {
   const result = await db
@@ -199,16 +105,6 @@ export async function getConnectedUsers(voteId: number) {
     .from(userVotes)
     .where(eq(userVotes.voteId, voteId));
   return result;
-}
-
-// block/unblock a user from a vote
-export async function setEntitlementStatus(voteId: number, userId: string, newEntitlementStatus: boolean) {
-  const result = await db
-    .update(userVotes)
-    .set({ isEntitled: newEntitlementStatus })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)))
-    .returning({ isEntitled: userVotes.isEntitled });
-  return Boolean(result.at(0)?.isEntitled);
 }
 
 // whether a user is allowed to participate in a vote
@@ -219,14 +115,6 @@ export async function getUserEntitlementStatus(voteId: number, emailHash: string
     .innerJoin(users, eq(userVotes.userId, users.id))
     .where(and(eq(users.emailHash, emailHash), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return Boolean(result.length);
-}
-
-// set hasVoted property for user
-export async function setUserVoteStatus(voteId: number, userId: string) {
-  await db
-    .update(userVotes)
-    .set({ hasVoted: true })
-    .where(and(eq(userVotes.voteId, voteId), eq(userVotes.userId, userId)));
 }
 
 // vote states (has voted/not voted) for all users in a vote (anonymously)
@@ -314,30 +202,6 @@ export async function getCandidates(voteId: number) {
   return result;
 }
 
-// add vote rows for the people who have not voted
-export async function enterPersonAutoAbstain(voteId: number, userId: string | null) {
-  const vote: typeof personVotes.$inferInsert = {
-    userId,
-    voteId,
-    vote0: null,
-    vote1: null,
-    vote2: null,
-  };
-
-  await db.insert(personVotes).values(vote);
-}
-
-// add vote rows for the people who have not voted
-export async function enterNormalAutoAbstain(voteId: number, userId: string | null) {
-  const vote: typeof normalVotes.$inferInsert = {
-    userId,
-    voteId,
-    abstain: true,
-  };
-
-  await db.insert(normalVotes).values(vote);
-}
-
 // get all people who are allowed to vote in the given vote
 export async function getEntitledPeople(voteId: number) {
   const result = await db
@@ -402,34 +266,4 @@ export async function getVoteJoinStatus(voteId: number) {
     .from(voteData)
     .where(eq(voteData.id, voteId));
   return result.at(0)?.isJoinEnabled;
-}
-
-export async function toggleVoteJoin(voteId: number, newIsJoinEnabled: boolean) {
-  const result = await db
-    .update(voteData)
-    .set({ isJoinEnabled: newIsJoinEnabled })
-    .where(eq(voteData.id, voteId))
-    .returning({ isJoinEnabled: voteData.isJoinEnabled });
-  return result.at(0)?.isJoinEnabled;
-}
-
-export async function changeUserName(newName: string | null, emailHash: string) {
-  const result = await db
-    .update(users)
-    .set({ customName: newName, changedAt: Math.floor(Date.now() / 1000) })
-    .where(eq(users.emailHash, emailHash))
-    .returning({ customName: users.customName, userName: users.userName, changedAt: users.changedAt });
-  return result.at(0);
-}
-
-export async function ignoreVote(userId: string, voteId: number) {
-  await db.insert(ignoredVotes).values({ userId, voteId }).onConflictDoNothing();
-}
-
-export async function markVoteAsDeleted(voteId: number) {
-  await db.update(voteData).set({ isDeleted: true }).where(eq(voteData.id, voteId));
-}
-
-export async function publishVote(voteId: number) {
-  await db.update(voteData).set({ isPublished: true }).where(eq(voteData.id, voteId));
 }

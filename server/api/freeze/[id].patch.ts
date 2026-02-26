@@ -1,5 +1,6 @@
-import { getUserVoteCreatorStatus, getVoteMeta, toggleVoteJoin } from '#server/db/queries';
+import { getUserVoteCreatorStatus, getVoteMeta } from '#server/db/queries';
 import { errors } from '#server/variables/errors';
+import { toggleVoteJoin } from '#server/db/updates';
 import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {

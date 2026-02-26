@@ -1,5 +1,6 @@
-import { changeUserName, getUserNameData } from '../db/queries';
+import { changeUserName } from '../db/updates';
 import { errors } from '../variables/errors';
+import { getUserNameData } from '../db/queries';
 import { getUserNameReturnObj } from '../utils/userName';
 import { z } from 'zod';
 

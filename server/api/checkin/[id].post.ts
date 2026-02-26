@@ -1,12 +1,8 @@
-import {
-  connectUser,
-  getUserExistsForVote,
-  getUserIdFromEmailHash,
-  getVoteMeta,
-  setEntitlementStatus,
-} from '#server/db/queries';
+import { getUserExistsForVote, getUserIdFromEmailHash, getVoteMeta } from '#server/db/queries';
+import { connectUser } from '#server/db/inserts';
 import { entitledPeoplePerBoard } from '#server/variables/entitledToVote';
 import { errors } from '#server/variables/errors';
+import { setEntitlementStatus } from '#server/db/updates';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
