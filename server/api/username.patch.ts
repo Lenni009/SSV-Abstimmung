@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const bodySchema = z.object({ newName: z.string() });
   const [{ newName }, nameData] = await Promise.all([
@@ -14,11 +14,11 @@ export default defineEventHandler(async (event) => {
     getUserNameData(emailHash),
   ]);
 
-  if (!nameData) throw errors['Not Found'];
+  if (!nameData) throw errors.notFound;
 
   const nameToEnterInDb = nameData.userName === newName || !newName ? null : newName;
   const newNameData = await changeUserName(nameToEnterInDb, emailHash);
-  if (!newNameData) throw errors['Not Found'];
+  if (!newNameData) throw errors.notFound;
 
   const userObj = getUserNameReturnObj(newNameData, emailHash);
   return userObj;

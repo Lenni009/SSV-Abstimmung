@@ -4,7 +4,7 @@ import { markVoteAsDeleted } from '#server/db/updates';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
@@ -13,9 +13,9 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
   ]);
 
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
   const voteInProcess = voteMeta.hasStarted && !voteMeta.isClosed;
-  if (!isVoteCreator || voteInProcess) throw errors.Forbidden;
+  if (!isVoteCreator || voteInProcess) throw errors.forbidden;
 
   await markVoteAsDeleted(voteId);
 });

@@ -5,10 +5,10 @@ export default defineEventHandler(async (event) => {
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
   const [userVoteStates, voteMeta] = await Promise.all([getUserVoteStates(voteId), getVoteMeta(voteId)]);
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
 
   const voteInProgress = voteMeta.hasStarted && !voteMeta.isClosed;
-  if (!voteInProgress) throw errors.Forbidden;
+  if (!voteInProgress) throw errors.forbidden;
 
   const totalAmount = userVoteStates.length;
   const usersWhoVoted = userVoteStates.filter(({ hasVoted }) => hasVoted).length;

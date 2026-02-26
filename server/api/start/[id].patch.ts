@@ -4,7 +4,7 @@ import { errors } from '#server/variables/errors';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const { id: voteId } = await getValidatedRouterParams(event, Id.parse);
 
@@ -13,8 +13,8 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
   ]);
 
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
-  if (!isVoteCreator) throw errors.Forbidden;
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
+  if (!isVoteCreator) throw errors.forbidden;
 
   await Promise.all([
     toggleVoteJoin(voteId, false), // ensure joining is disabled, even though that should technically not be necessary

@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
-  if (!emailHash || typeof emailHash !== 'string') throw errors.Unauthorized;
+  if (!emailHash || typeof emailHash !== 'string') throw errors.unauthorized;
 
   const bodySchema = z.object({ newJoinStatus: z.boolean() });
   const [{ id: voteId }, { newJoinStatus }] = await Promise.all([
@@ -18,8 +18,8 @@ export default defineEventHandler(async (event) => {
     getVoteMeta(voteId),
   ]);
 
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
-  if (!isVoteCreator || voteMeta.hasStarted) throw errors.Forbidden;
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
+  if (!isVoteCreator || voteMeta.hasStarted) throw errors.forbidden;
 
   const isJoinEnabled = await toggleVoteJoin(voteId, newJoinStatus);
   return { isJoinEnabled };

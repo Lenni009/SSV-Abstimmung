@@ -7,11 +7,11 @@ export default defineEventHandler(async (event) => {
   const { emailHash } = event.context;
 
   const { voteMeta, autoAbstainVoters, presentPeople, isVoteCreator } = await queryResultData(voteId, emailHash);
-  if (!voteMeta || voteMeta.isDeleted) throw errors['Not Found'];
+  if (!voteMeta || voteMeta.isDeleted) throw errors.notFound;
 
   const { isSecret, isPersonVote, isClosed, isPublished } = voteMeta;
 
-  if (!isClosed || (!isPublished && !isVoteCreator)) throw errors.Forbidden;
+  if (!isClosed || (!isPublished && !isVoteCreator)) throw errors.forbidden;
 
   const { voteResults, optionNames } = await getVoteResultData(voteId, isPersonVote);
   const resultData = generateVoteResult(voteResults, optionNames, isSecret, autoAbstainVoters, presentPeople);
