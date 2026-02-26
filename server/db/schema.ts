@@ -13,7 +13,7 @@ export const users = sqliteTable('users', {
   changedAt: integer().notNull().default(0),
 });
 
-export const voteData = sqliteTable('vote_data', {
+export const votes = sqliteTable('votes', {
   id: integer().primaryKey({ autoIncrement: true }),
   title: text().notNull(),
   description: text().notNull().default(''),
@@ -34,15 +34,15 @@ export const voteData = sqliteTable('vote_data', {
 });
 
 // which users are allowed for which vote
-export const userVotes = sqliteTable(
-  'user_votes',
+export const voteParticipants = sqliteTable(
+  'vote_participants',
   {
     userId: text()
       .notNull()
       .references(() => users.id),
     voteId: integer()
       .notNull()
-      .references(() => voteData.id),
+      .references(() => votes.id),
     isEntitled: integer({ mode: 'boolean' }).notNull().default(false), // is entitled to vote
     hasVoted: integer({ mode: 'boolean' }).notNull().default(false), // not necessarily true if the person participated in the vote but did not send their ballot (auto-abstain)
   },
@@ -56,21 +56,21 @@ export const voteCandidates = sqliteTable(
     id: integer().primaryKey({ autoIncrement: true }),
     voteId: integer()
       .notNull()
-      .references(() => voteData.id),
+      .references(() => votes.id),
     candidate: text().notNull(),
   },
   (t) => [unique().on(t.voteId, t.candidate)],
 );
 
 // ballots for normal votes
-export const normalVotes = sqliteTable(
-  'normal_votes',
+export const voteNormalBallots = sqliteTable(
+  'vote_normal_ballots',
   {
     id: integer().primaryKey({ autoIncrement: true }),
     userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
-      .references(() => voteData.id),
+      .references(() => votes.id),
     agree: integer({ mode: 'boolean' }).notNull().default(false),
     disagree: integer({ mode: 'boolean' }).notNull().default(false),
     abstain: integer({ mode: 'boolean' }).notNull().default(false),
@@ -79,14 +79,14 @@ export const normalVotes = sqliteTable(
 );
 
 // ballots for person votes
-export const personVotes = sqliteTable(
-  'person_votes',
+export const votePersonBallots = sqliteTable(
+  'vote_person_ballots',
   {
     id: integer().primaryKey({ autoIncrement: true }),
     userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
-      .references(() => voteData.id),
+      .references(() => votes.id),
     vote0: integer().references(() => voteCandidates.id),
     vote1: integer().references(() => voteCandidates.id),
     vote2: integer().references(() => voteCandidates.id),
@@ -95,13 +95,13 @@ export const personVotes = sqliteTable(
 );
 
 // who has ignored which votes
-export const ignoredVotes = sqliteTable(
-  'ignored_votes',
+export const voteIgnores = sqliteTable(
+  'vote_ignores',
   {
     userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
-      .references(() => voteData.id),
+      .references(() => votes.id),
   },
   (t) => [primaryKey({ columns: [t.userId, t.voteId] })],
 );

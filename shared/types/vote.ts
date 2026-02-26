@@ -1,13 +1,13 @@
 import { PublicUserObj, type UserPublicId } from './user';
-import { voteDataInsertSchema, voteDataSelectSchema } from './dbSchema';
+import { votesInsertSchema, votesSelectSchema } from './dbSchema';
 import { amountOfValidVotes } from '../variables/vote';
-import type { normalVotes } from '@@/server/db/schema';
+import type { voteNormalBallots } from '@@/server/db/schema';
 import { voteOptions } from '#shared/variables/voteOptions';
 import { z } from 'zod';
 
-type NormalVoteRaw = Omit<typeof normalVotes.$inferSelect, 'id' | 'voteId'>;
+type NormalVoteRaw = Omit<typeof voteNormalBallots.$inferSelect, 'id' | 'voteId'>;
 
-const VoteMeta = voteDataSelectSchema.extend({
+const VoteMeta = votesSelectSchema.extend({
   createdBy: PublicUserObj,
 });
 export type VoteMeta = z.infer<typeof VoteMeta>;
@@ -51,7 +51,7 @@ export const VoteSubmission = z.discriminatedUnion('voteType', [NormalVoteSubmis
 export type VoteSubmission = z.infer<typeof VoteSubmission>;
 
 // data to create a new vote on the server
-export const VoteCreationRequest = voteDataInsertSchema
+export const VoteCreationRequest = votesInsertSchema
   .safeExtend({
     title: z.string().trim().nonempty(),
     description: z.string().trim(),
