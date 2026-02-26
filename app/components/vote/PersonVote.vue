@@ -1,19 +1,18 @@
 <script setup lang="ts">
+import type { Candidate } from '@/types/candidate';
 import Explanation from '../shared/Explanation.vue';
 import ExplanationHeader from '../shared/ExplanationHeader.vue';
 import type { PersonVoteSubmission } from '#shared/types/vote';
 import SubmitButton from './SubmitButton.vue';
 import VoteHeader from './VoteHeader.vue';
-import type { VoteProps } from '~/types/voteMeta';
+import type { VoteProps } from '@/types/voteMeta';
 import { amountOfValidVotes } from '#shared/variables/vote';
-import { getCandidates } from '~/utils/api';
+import { getCandidates } from '@/utils/api';
 import { randomiseArray } from '@/utils/randomiseArray';
 
 const props = defineProps<VoteProps>();
 
-interface VoteBox {
-  id: number;
-  name: string;
+interface VoteBox extends Candidate {
   index: number;
   isChecked: boolean;
 }
