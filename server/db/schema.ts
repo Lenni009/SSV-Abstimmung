@@ -1,9 +1,12 @@
-import { integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
+import { v7 as uuidv7 } from 'uuid';
 
 // usernames and their unique id (hashed email)
 export const users = sqliteTable('users', {
-  id: text().primaryKey(),
+  id: text()
+    .primaryKey()
+    .$defaultFn(() => uuidv7()),
   emailHash: text().notNull().unique(),
   userName: text().notNull(),
   customName: text(),
@@ -34,7 +37,6 @@ export const voteData = sqliteTable('vote_data', {
 export const userVotes = sqliteTable(
   'user_votes',
   {
-    id: integer().primaryKey({ autoIncrement: true }),
     userId: text()
       .notNull()
       .references(() => users.id),
@@ -44,7 +46,7 @@ export const userVotes = sqliteTable(
     isEntitled: integer({ mode: 'boolean' }).notNull().default(false), // is entitled to vote
     hasVoted: integer({ mode: 'boolean' }).notNull().default(false), // not necessarily true if the person participated in the vote but did not send their ballot (auto-abstain)
   },
-  (t) => [unique().on(t.userId, t.voteId)],
+  (t) => [primaryKey({ columns: [t.userId, t.voteId] })],
 );
 
 // people that can be voted for
@@ -96,11 +98,10 @@ export const personVotes = sqliteTable(
 export const ignoredVotes = sqliteTable(
   'ignored_votes',
   {
-    id: integer().primaryKey({ autoIncrement: true }),
     userId: text().references(() => users.id),
     voteId: integer()
       .notNull()
       .references(() => voteData.id),
   },
-  (t) => [unique().on(t.userId, t.voteId)],
+  (t) => [primaryKey({ columns: [t.userId, t.voteId] })],
 );
