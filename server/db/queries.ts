@@ -216,7 +216,8 @@ export async function getUserEntitlementStatus(voteId: number, emailHash: string
   const result = await db
     .select()
     .from(userVotes)
-    .where(and(eq(userVotes.userId, emailHash), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
+    .innerJoin(users, eq(userVotes.userId, users.id))
+    .where(and(eq(users.emailHash, emailHash), eq(userVotes.voteId, voteId), eq(userVotes.isEntitled, true)));
   return Boolean(result.length);
 }
 
