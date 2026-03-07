@@ -7,9 +7,6 @@ metadata:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: "{{- printf "%s-%s@kubernetescrd" .Release.Namespace .Values.middlewares.basicAuth.name }},traefik-https-redirect@kubernetescrd"
-  annotations:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
 spec:
   ingressClassName: "PLACEHOLDER"
   tls:
