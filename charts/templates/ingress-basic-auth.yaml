@@ -5,7 +5,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
-  {{- with .Values.ingresses.basicAuth.annotations }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: "{{- printf "%s-%s@kubernetescrd" .Release.Namespace .Values.middlewares.basicAuth.name }},traefik-https-redirect@kubernetescrd"
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}

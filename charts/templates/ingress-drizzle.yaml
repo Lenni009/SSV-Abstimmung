@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
   annotations:
-   traefik.ingress.kubernetes.io/router.middlewares: "{{- printf "%s-%s@kubernetescrd" .Release.Namespace .Values.middlewares.httpsIPWhitelist.name }},traefik-https-redirect@kubernetescrd"
+    traefik.ingress.kubernetes.io/router.middlewares: "{{- printf "%s-%s@kubernetescrd" .Release.Namespace .Values.middlewares.httpsIPWhitelist.name }},traefik-https-redirect@kubernetescrd"
 spec:
   ingressClassName: "PLACEHOLDER"
   tls:
