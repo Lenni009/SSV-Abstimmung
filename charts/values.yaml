@@ -60,8 +60,6 @@ readinessProbe:
 middlewares:
   httpsIPWhitelist:
     name: abstimmung-whitelist
-  basicAuth:
-    name: test-auth
 
 ingresses:
   app:
@@ -74,25 +72,6 @@ ingresses:
               backend:
                 service:
                   name: *app_name
-                  port:
-                    number: *app_port
-  basicAuth:
-    hosts:
-      - host: *frontend_host
-        http:
-          paths:
-            - path: /admin
-              pathType: ImplementationSpecific
-              backend:
-                service:
-                  name: app-admin
-                  port:
-                    number: *app_port
-            - path: /api/public/admin
-              pathType: ImplementationSpecific
-              backend:
-                service:
-                  name: app-admin
                   port:
                     number: *app_port
   drizzle:
