@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ .Chart.Name }}-app
+  name: {{ .Chart.Name }}-app-admin
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ssv-abstimmung.labels" . | nindent 4 }}
