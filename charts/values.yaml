@@ -85,14 +85,14 @@ ingresses:
               pathType: ImplementationSpecific
               backend:
                 service:
-                  name: *app_name
+                  name: app-admin
                   port:
                     number: *app_port
             - path: /api/public/admin
               pathType: ImplementationSpecific
               backend:
                 service:
-                  name: *app_name
+                  name: app-admin
                   port:
                     number: *app_port
   drizzle:
