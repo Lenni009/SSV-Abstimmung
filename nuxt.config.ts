@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     '@nuxt/test-utils/module',
     '@formkit/auto-animate/nuxt',
   ],
+  css: ['@picocss/pico', '@/styles/styles.css'],
 
   complexTypes: {
     tsconfigPath: '.nuxt/tsconfig.app.json',
