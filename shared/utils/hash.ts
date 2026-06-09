@@ -47,11 +47,7 @@ function toHex(bytes: Uint8Array): string {
  * @returns base64 string made from the Uint8Array
  */
 function toBase64(bytes: Uint8Array): string {
-  let binary = '';
-  const len = bytes.length;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCodePoint(bytes[i] ?? 0);
-  }
+  const binary = [...bytes].map((byte) => String.fromCodePoint(byte)).join('');
 
   return btoa(binary);
 }

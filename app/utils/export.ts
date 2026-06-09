@@ -74,10 +74,9 @@ function createGeneralResultList({ voteNumbers, isPersonVote, autoAbstainAmount,
 function createDetailedResultsList({ isPersonVote, voteDetails }: VoteResults) {
   if (!voteDetails) return [];
 
-  const tableHeader = ['Name'];
-  for (let i = 0; i < (isPersonVote ? amountOfValidVotes : 1); i++) {
-    tableHeader.push('Stimme');
-  }
+  const amountOfVoteHeaders = isPersonVote ? amountOfValidVotes : 1;
+  const voteHeaders = Array.from({ length: amountOfVoteHeaders }, () => 'Stimme');
+  const tableHeader = ['Name', ...voteHeaders];
 
   const voteDetailsTable = voteDetails
     .map(({ userName, isNameChanged, vote, hasVoted }) => [
