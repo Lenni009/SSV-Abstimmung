@@ -87,11 +87,12 @@ run-tests:
       junit: gitlab-vitest-report.xml
 
 test-build:
-  image: oven/bun:alpine
+  image: node:lts-alpine
   stage: test
   tags:
     - fdit
   script:
+    - npm i -g bun # this is kinda fucked up, but it complains about an import when using just Bun
     - bun ci
     - bun run build
   only:
