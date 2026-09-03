@@ -71,6 +71,8 @@ sonarqube:
 run-tests:
   image: node:lts-alpine
   stage: test
+  tags:
+    - fdit
   script:
     - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
     - bun ci
