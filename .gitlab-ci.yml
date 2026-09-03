@@ -87,10 +87,10 @@ run-tests:
       junit: gitlab-vitest-report.xml
 
 test-build:
-  image: node:lts-alpine
+  image: oven/bun:alpine
   stage: test
   script:
-    - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
+    # - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
     - bun ci
     - bun run build
   only:
