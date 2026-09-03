@@ -69,12 +69,10 @@ sonarqube:
     - generate-types
 
 run-tests:
-  image: oven/bun:alpine
+  image: node:lts-alpine
   stage: test
-  tags:
-    - fdit
   script:
-    # - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
+    - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
     - bun ci
     - bun run test:ci
   only:
