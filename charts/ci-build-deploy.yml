@@ -5,6 +5,7 @@ build-image:
     - docker:dind
   tags:
     - image
+    - fdit
   variables:
     BUILD_TARGET: 'prod'
     BUILD_PATH: './'

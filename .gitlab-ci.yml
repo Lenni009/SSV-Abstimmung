@@ -71,6 +71,8 @@ sonarqube:
 run-tests:
   image: node:lts-alpine
   stage: test
+  tags:
+    - fdit
   script:
     - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
     - bun ci
@@ -89,8 +91,10 @@ run-tests:
 test-build:
   image: node:lts-alpine
   stage: test
+  tags:
+    - fdit
   script:
-    - npm i -g bun # this is kinda fucked up, but it runs forever with just bun, see https://github.com/oven-sh/bun/issues/11822
+    - npm i -g bun # this is kinda fucked up, but it complains about module not found when using just Bun: "test/nuxt/components/boardInput.test.ts(2,33): error TS2307: Cannot find module '@@/app/components/dashboard/BoardInput.vue' or its corresponding type declarations" https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung/-/jobs/382689
     - bun ci
     - bun run build
   only:
