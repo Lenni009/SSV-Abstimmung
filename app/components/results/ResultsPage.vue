@@ -108,6 +108,9 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
 <template>
   <main>
+    <!-- this is just an empty container so we can teleport things here -->
+    <div id="publish-card-anchor"></div>
+
     <article v-if="sortedResults">
       <div class="results-header">
         <h2 class="m-0">Ergebnisse</h2>

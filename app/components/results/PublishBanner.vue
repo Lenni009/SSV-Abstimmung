@@ -36,18 +36,16 @@ async function publish() {
 <template>
   <ClientOnly>
     <!-- non `#teleports` teleports are only possible with <ClientOnly> https://nuxt.com/docs/4.x/api/components/teleports -->
-    <Teleport to="#banner-area">
-      <div class="publish-banner">
-        <p class="container banner-text">
-          Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und nur für dich sichtbar.
-          <button
-            class="publish-button"
-            @click="openModal"
-          >
-            Veröffentlichen
-          </button>
-        </p>
-      </div>
+    <Teleport to="#publish-card-anchor">
+      <article class="publish-card">
+        <header class="publish-header text-bold">Veröffentlichen</header>
+        <div class="publish-body">
+          <p class="publish-body-text">
+            Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und sind nur für dich sichtbar.
+          </p>
+          <button @click="openModal">Veröffentlichen</button>
+        </div>
+      </article>
     </Teleport>
   </ClientOnly>
 
@@ -88,25 +86,27 @@ async function publish() {
 </template>
 
 <style scoped>
-.publish-banner {
-  display: flex;
-  justify-content: center;
-  background-color: red;
-  padding-block-end: 0.25rem;
+.publish-card {
+  background-color: alpha(from red / 25%);
 
-  .banner-text {
+  .publish-header {
+    background-color: red;
+    border-bottom-color: transparent;
     color: white; /* white only has a 4.00 contrast to red whereas black would have 5.25, but white looks better IMO */
-    text-align: center;
-    text-wrap: balance;
-    margin: 0;
+  }
 
-    .publish-button {
-      all: unset;
-      text-decoration: underline;
+  .publish-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 0.5rem;
 
-      &:hover {
-        cursor: pointer;
-      }
+    .publish-body-text {
+      margin: 0;
+      text-align: center;
+      text-wrap: balanced;
     }
   }
 }

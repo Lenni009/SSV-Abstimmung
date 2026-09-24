@@ -7,12 +7,6 @@ const isLegalPage = computed(() => route.meta.isInfoPage);
 </script>
 
 <template>
-  <div
-    class="sticky-top"
-    id="banner-area"
-  >
-    <!-- this is just an empty container so we can teleport things here -->
-  </div>
   <div class="container">
     <PageHeader />
     <NuxtPage />
