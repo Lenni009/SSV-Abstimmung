@@ -34,20 +34,15 @@ async function publish() {
 </script>
 
 <template>
-  <ClientOnly>
-    <!-- non `#teleports` teleports are only possible with <ClientOnly> https://nuxt.com/docs/4.x/api/components/teleports -->
-    <Teleport to="#publish-card-anchor">
-      <article class="publish-card">
-        <header class="publish-header text-bold">Veröffentlichen</header>
-        <div class="publish-body">
-          <p class="publish-body-text">
-            Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und sind nur für dich sichtbar.
-          </p>
-          <button @click="openModal">Veröffentlichen</button>
-        </div>
-      </article>
-    </Teleport>
-  </ClientOnly>
+  <article class="publish-card">
+    <header class="publish-header text-bold">Veröffentlichen</header>
+    <div class="publish-body">
+      <p class="publish-body-text">
+        Die Ergebnisse dieser Abstimmung sind noch nicht veröffentlicht und sind nur für dich sichtbar.
+      </p>
+      <button @click="openModal">Veröffentlichen</button>
+    </div>
+  </article>
 
   <dialog
     ref="vote-publish-modal"

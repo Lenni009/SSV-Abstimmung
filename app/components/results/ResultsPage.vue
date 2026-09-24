@@ -108,8 +108,12 @@ const sortedResults = computed<VoteResults | undefined>(() => {
 
 <template>
   <main>
-    <!-- this is just an empty container so we can teleport things here -->
-    <div id="publish-card-anchor"></div>
+    <CreatorButtonWrapper>
+      <PublishBanner
+        v-if="!isPublished"
+        @refresh-publish-status="emit('refresh-publish-status')"
+      />
+    </CreatorButtonWrapper>
 
     <article v-if="sortedResults">
       <div class="results-header">
@@ -120,10 +124,6 @@ const sortedResults = computed<VoteResults | undefined>(() => {
             :vote-data="sortedResults"
           />
           <CreatorButtonWrapper>
-            <PublishBanner
-              v-if="!isPublished"
-              @refresh-publish-status="emit('refresh-publish-status')"
-            />
             <DeleteButton />
           </CreatorButtonWrapper>
         </ActionButtonWrapper>
