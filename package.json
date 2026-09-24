@@ -36,7 +36,7 @@
     "nuxt": "^4.3.0",
     "nuxt-auth-utils": "^0.5.30",
     "qrcode.vue": "^3.11.0",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "uuid": "^14.0.2",
     "vite": "^8.3.0",
     "vitest": "^4.1.0",
