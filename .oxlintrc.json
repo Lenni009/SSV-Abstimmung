@@ -2,6 +2,11 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["unicorn", "typescript", "oxc", "vue", "import", "eslint", "vitest", "promise", "jsdoc"],
   "categories": {},
+  "options": {
+    "reportUnusedDisableDirectives": "warn",
+    "typeAware": true,
+    // "typeCheck": true, // still has some issues with Vue (module not found: App.vue)
+  },
   "rules": {
     // eslint
     "curly": ["warn", "multi-line", "consistent"],
@@ -206,6 +211,10 @@
     "vitest/warn-todo": "warn",
     "vitest/prefer-import-in-mock": "warn",
     "vitest/prefer-expect-type-of": "warn",
+    "vitest/require-awaited-expect-poll": "warn",
+    "vitest/require-mock-type-parameters": "warn",
+    "vitest/prefer-called-exactly-once-with": "warn",
+    "vitest/require-test-timeout": "off",
 
     // jest
     "jest/valid-title": ["warn", { "ignoreTypeOfDescribeName": true }],
@@ -265,7 +274,7 @@
     "typescript/await-thenable": "warn",
     "typescript/ban-ts-comment": [
       "warn",
-      { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true, "ts-check": true }
+      { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true, "ts-check": true },
     ],
     "typescript/ban-types": "warn",
     "typescript/consistent-generic-constructors": "warn",
@@ -345,8 +354,8 @@
         "allowBoolean": false,
         "allowNullish": false,
         "allowNumberAndString": false,
-        "allowRegExp": false
-      }
+        "allowRegExp": false,
+      },
     ],
     "typescript/restrict-template-expressions": "warn",
     "typescript/return-await": ["warn", "in-try-catch"],
@@ -362,7 +371,7 @@
     "typescript/prefer-readonly": "warn",
     "typescript/no-unnecessary-qualifier": "warn",
     "typescript/prefer-find": "warn",
-    "typescript/prefer-readonly-parameter-types": "warn",
+    "typescript/prefer-readonly-parameter-types": ["warn", { "ignoreInferredTypes": true }],
     "typescript/strict-void-return": "warn",
     "typescript/consistent-type-exports": "warn",
     "typescript/unified-signatures": "warn",
@@ -510,36 +519,36 @@
     "vue/prefer-import-from-vue": "warn",
     "vue/require-typed-ref": "warn",
     "vue/valid-define-emits": "warn",
-    "vue/valid-define-props": "warn"
+    "vue/valid-define-props": "warn",
   },
   "overrides": [
     {
-      "files": ["*.vue"],
+      "files": ["*.vue", "*.d.ts"],
       "rules": {
-        "import/unambiguous": "off" // reports some Vue components erroneously if they don't have imports/exports
-      }
+        "import/unambiguous": "off", // reports some Vue components erroneously if they don't have imports/exports
+      },
     },
     {
       "files": ["**/*.test.ts"],
       "rules": {
         "vitest/require-hook": "warn",
-        "jest/require-hook": "warn"
-      }
-    }
+        "jest/require-hook": "warn",
+      },
+    },
   ],
   "settings": {
     "jsx-a11y": {
       "polymorphicPropName": null,
       "components": {},
-      "attributes": {}
+      "attributes": {},
     },
     "next": {
-      "rootDir": []
+      "rootDir": [],
     },
     "react": {
       "formComponents": [],
       "linkComponents": [],
-      "version": null
+      "version": null,
     },
     "jsdoc": {
       "ignorePrivate": false,
@@ -549,15 +558,15 @@
       "augmentsExtendsReplacesDocs": false,
       "implementsReplacesDocs": false,
       "exemptDestructuredRootsFromChecks": false,
-      "tagNamePreference": {}
+      "tagNamePreference": {},
     },
     "vitest": {
-      "typecheck": false
-    }
+      "typecheck": false,
+    },
   },
   "env": {
-    "builtin": true
+    "builtin": true,
   },
   "globals": {},
-  "ignorePatterns": []
+  "ignorePatterns": [],
 }
