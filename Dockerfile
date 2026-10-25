@@ -1,4 +1,3 @@
-# using a node container because bun is broken (see .gitlab-ci.yml and https://github.com/oven-sh/bun/issues/18661)
 FROM docker.io/node:lts-alpine AS build
 WORKDIR /app
 
@@ -6,20 +5,20 @@ WORKDIR /app
 ARG PROJECT_DRIZZLE_URL_PROD
 ENV PROJECT_DRIZZLE_URL_PROD=${PROJECT_DRIZZLE_URL_PROD}
 
-RUN npm i -g bun
 COPY . ./
-RUN bun ci
-RUN bun run build
+RUN npm ci
+RUN npm run build
+
+WORKDIR /app/.output/server
+RUN npm install
 
 # production stage
-FROM docker.io/oven/bun:alpine AS prod
+FROM docker.io/bitnami/node-min:latest AS prod
 
 # copy build files from build container
 COPY --from=build /app/.output /
 COPY --from=build /app/drizzle /drizzle
-RUN cd /server && bun install
 
-USER bun
 EXPOSE 3000
 
-ENTRYPOINT [ "bun", "run", "/server/index.mjs" ]
+ENTRYPOINT [ "node", "/server/index.mjs" ]

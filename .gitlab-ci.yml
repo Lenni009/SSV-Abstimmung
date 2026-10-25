@@ -10,9 +10,9 @@ generate-types:
   stage: generate-types
   tags:
     - fdit
-  image: oven/bun:alpine
+  image: node:lts-alpine
   script:
-    - bun ci
+    - npm ci
   artifacts:
     paths:
       - .nuxt/
@@ -25,10 +25,10 @@ oxlint:
   stage: lint
   tags:
     - fdit
-  image: oven/bun:alpine
+  image: node:lts-alpine
   script:
-    - bun ci
-    - bun run lint:ci
+    - npm ci
+    - npm run lint:ci
   only:
     - merge_requests
     - main
@@ -74,9 +74,8 @@ run-tests:
   tags:
     - fdit
   script:
-    - npm i -g bun # this is fucked up because vitest throws some weird error if only bun is installed
-    - bun ci
-    - bun run test:ci
+    - npm ci
+    - npm run test:ci
   only:
     - merge_requests
     - main
@@ -94,9 +93,8 @@ test-build:
   tags:
     - fdit
   script:
-    - npm i -g bun # this is kinda fucked up, but it complains about module not found when using just Bun: "test/nuxt/components/boardInput.test.ts(2,33): error TS2307: Cannot find module '@@/app/components/dashboard/BoardInput.vue' or its corresponding type declarations" https://gitlab.dit.htwk-leipzig.de/htwk-software/ssv-abstimmung/-/jobs/382689
-    - bun ci
-    - bun run build
+    - npm ci
+    - npm run build
   only:
     - merge_requests
     - main
