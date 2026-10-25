@@ -4,7 +4,7 @@ import SubmitButton from './SubmitButton.vue';
 import type { ValueOf } from '#shared/types/utility';
 import VoteHeader from './VoteHeader.vue';
 import type { VoteProps } from '~/types/voteMeta';
-// oxlint-disable-next-line typescript/consistent-type-imports used in template, oxlint doesn't parse templates yet
+// oxlint-disable-next-line typescript/consistent-type-imports used in template -- oxlint doesn't parse templates yet
 import { voteOptions } from '#shared/variables/voteOptions';
 
 defineProps<VoteProps>();
