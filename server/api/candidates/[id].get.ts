@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   // not started yet (why would the candidates be needed?)
   // already closed (why would the candidates be needed?)
   // started and person is not entitled (you can't see them anyway, why would you need access)
-  if (!voteMeta.hasStarted || voteMeta.isClosed || !isEntitled) throw errors.forbidden;
+  if (!voteMeta.hasStarted || voteMeta.isClosed || (voteMeta.hasStarted && !isEntitled)) throw errors.forbidden;
 
   return candidates;
 });

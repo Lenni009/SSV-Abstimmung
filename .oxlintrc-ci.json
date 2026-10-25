@@ -4,8 +4,5 @@
   "rules": {
     "no-warning-comments": "off", // general TODOs and FIXME annotations are allowed
     "vitest/warn-todo": "off" // testing TODOs are allowed
-  },
-  "ignorePatterns": [
-    "test/nuxt/components/**/*" // oxlint cannot resolve the vue imports used there
-  ]
+  }
 }

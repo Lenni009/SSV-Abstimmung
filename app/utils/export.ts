@@ -20,7 +20,6 @@ const createVoteMeta = ({
   ['Erstellt am', timestampToDate(createdAt).toLocaleDateString()],
   ['Geheim', booleanToLanguage(isSecret)],
   ['Vorzeitig beendet', booleanToLanguage(Boolean(autoAbstainAmount))],
-  // oxlint-disable-next-line typescript/no-unnecessary-condition -- needed during SSR
   ['URL', globalThis?.location?.href],
 ];
 
@@ -32,7 +31,6 @@ function createVoterList({ presentPeople }: VoteResults) {
 
 // 0123456789abcdef
 const createResultsHash = (resultsHash: string | null) => [
-  // oxlint-disable-next-line typescript/no-unnecessary-condition -- needed during SSR
   [`Die Abstimmung kann hier verifiziert werden: ${globalThis?.location?.href}`],
   ['Verifikationscode:', resultsHash ?? ''],
 ];
@@ -114,7 +112,6 @@ function buildResultExportText(voteData: VoteResults, resultsHash: string | null
   }
 
   const sanitisedCsvArray = csvArray.map((row) =>
-    // oxlint-disable-next-line typescript/no-unnecessary-condition -- needed during SSR
     row.filter((item) => item !== undefined).map((cell) => `"${escapeDoubleQuotes(cell.toString().trim())}"`),
   );
 
