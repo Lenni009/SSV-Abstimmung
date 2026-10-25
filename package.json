@@ -33,7 +33,7 @@
     "drizzle-orm": "^0.45.2",
     "drizzle-zod": "^0.8.3",
     "happy-dom": "^20.8.4",
-    "nuxt": "^4.3.0",
+    "nuxt": "^4.6.2",
     "nuxt-auth-utils": "^0.5.30",
     "qrcode.vue": "^3.11.0",
     "typescript": "^6.0.3",
