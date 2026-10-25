@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
   if (
     !userExistsInDb &&
     isJoinEnabled &&
-    (!entitledPeoplePerBoard[board]?.length || entitledPeoplePerBoard[board]?.includes(emailHash))
+    (!entitledPeoplePerBoard[board]?.length || entitledPeoplePerBoard[board].includes(emailHash))
   ) {
     await setEntitlementStatus(voteId, userId, true);
   }
