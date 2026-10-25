@@ -574,5 +574,7 @@
     "builtin": true
   },
   "globals": {},
-  "ignorePatterns": []
+  "ignorePatterns": [
+    "test/nuxt/components/**/*" // oxlint cannot resolve the vue imports used there
+  ]
 }
