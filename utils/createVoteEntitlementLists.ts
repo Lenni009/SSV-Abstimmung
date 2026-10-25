@@ -1,15 +1,16 @@
-import { readFile, writeFile } from 'node:fs/promises';
 import { hashStringToBase64 } from '../shared/utils/hash.ts';
 
-const fileContent = await readFile('./utils/entitled.txt', 'utf8');
-const boards = fileContent.replaceAll('\r', '').split('\n\n');
+const file = Bun.file('./utils/entitled.txt');
+const fileContent = await file.text();
+const fileContentWithCleanEndings = fileContent.replaceAll('\r', '');
+const boards = fileContentWithCleanEndings.split('\n\n');
+const boardsWithEmails = boards.filter(Boolean).map((item) => item.split('\n').filter(Boolean));
 const structuredContent = await Promise.all(
-  boards.filter(Boolean).map(async (board) => {
-    // oxlint-disable-next-line unicorn/prefer-array-find
-    const [name, ...emails] = board.split('\n').filter(Boolean);
-    return [name, await Promise.all(emails.map(async (email) => btoa(await hashStringToBase64(email))))];
-  }),
+  boardsWithEmails.map(async (item) => [
+    item[0],
+    await Promise.all(item.slice(1).map(async (email) => btoa(await hashStringToBase64(email)))),
+  ]),
 );
-const mappingObj: unknown = Object.fromEntries(structuredContent); // unknown is hacky, but I don't care
+const mappingObj = Object.fromEntries(structuredContent);
 
-await writeFile('./utils/entitled.json', JSON.stringify(mappingObj, null, 2), 'utf8');
+await Bun.write('./utils/entitled.json', JSON.stringify(mappingObj, null, 2));

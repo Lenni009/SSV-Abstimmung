@@ -20,7 +20,6 @@ export default defineOAuthKeycloakEventHandler({
 
     await Promise.all([userSession, userStorePromise]);
 
-    // oxlint-disable-next-line typescript/prefer-nullish-coalescing -- empty string should also go to "/"
     const route = getCookie(event, cookies.route) || '/';
 
     return sendRedirect(event, route);

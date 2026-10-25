@@ -29,8 +29,9 @@ const shuffledCandidates = computed(() => randomiseArray([...candidates.value]))
 const voteBoxes = useArrayMap(shuffledCandidates, (candidate) => ({
   name: candidate.name,
   // using "reactive" here is kinda fucked up, but it works
-  boxes: Array.from({ length: amountOfValidVotes }, (_v, i): VoteBox =>
-    reactive({ ...candidate, index: i, isChecked: false }),
+  boxes: Array.from(
+    { length: amountOfValidVotes },
+    (_v, i): VoteBox => reactive({ ...candidate, index: i, isChecked: false }),
   ),
 }));
 
