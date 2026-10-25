@@ -1,3 +1,4 @@
+// oxlint-disable typescript/no-useless-default-assignment
 import { getClosedVotes } from '#server/db/queries';
 import { getEmailHash } from '#server/utils/validateEmailHash';
 import { pageSize } from '#shared/variables/pagination';
