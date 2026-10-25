@@ -7,7 +7,7 @@
     "dev": "nuxt dev --dotenv .env.development --dotenv .env.local",
     "build": "nuxt build",
     "preview": "nuxt preview",
-    "generate": "bun drizzle-kit generate",
+    "generate": "drizzle-kit generate",
     "view-db": "bun --env-file=.env.development drizzle-kit studio",
     "typecheck": "nuxt prepare && nuxt typecheck",
     "format": "oxfmt",
@@ -33,12 +33,10 @@
     "drizzle-orm": "^0.45.2",
     "drizzle-zod": "^0.8.3",
     "happy-dom": "^20.8.4",
-    "nuxt": "^4.3.0",
-    "nuxt-auth-utils": "^0.5.30",
+    "nuxt": "^4.6.1",
+    "nuxt-auth-utils": "^0.5.31",
     "qrcode.vue": "^3.11.0",
-    "typescript": "^6.0.3",
     "uuid": "^14.0.2",
-    "vite": "^8.3.0",
     "vitest": "^4.1.0",
     "vue": "^3.5.43",
     "vue-chartjs": "^5.3.4",
@@ -48,8 +46,9 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
+    "@types/node": "^26.6.5",
     "oxfmt": "^0.68.0",
-    "oxlint": "1.58.0"
+    "oxlint": "1.58.0",
+    "oxlint-tsgolint": "^7.0.2004"
   }
 }

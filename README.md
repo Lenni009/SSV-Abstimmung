@@ -48,32 +48,30 @@ The data is stored in a SQLite database managed by Drizzle-ORM. The web server i
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/)
-
 ```sh
-bun install
+npm install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-bun run dev
+npm run dev
 ```
 
 ### Graphically View Database
 
 ```sh
-bun run view-db
+npm run view-db
 ```
 
 ### Create DB Migration Files
 
 ```sh
-bun run generate
+npm run generate
 ```
 
 ### Type-Check, Compile and Minify for Production
 
 ```sh
-bun run build
+npm run build
 ```

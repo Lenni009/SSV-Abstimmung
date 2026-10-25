@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "oven.bun-vscode",
     "editorconfig.editorconfig",
     "oxc.oxc-vscode",
     "sonarsource.sonarlint-vscode",

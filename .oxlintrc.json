@@ -2,6 +2,11 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["unicorn", "typescript", "oxc", "vue", "import", "eslint", "vitest", "promise", "jsdoc"],
   "categories": {},
+  "options": {
+    "reportUnusedDisableDirectives": "warn",
+    "typeAware": true,
+    "typeCheck": true
+  },
   "rules": {
     // eslint
     "curly": ["warn", "multi-line", "consistent"],
@@ -206,6 +211,10 @@
     "vitest/warn-todo": "warn",
     "vitest/prefer-import-in-mock": "warn",
     "vitest/prefer-expect-type-of": "warn",
+    "vitest/require-awaited-expect-poll": "warn",
+    "vitest/require-mock-type-parameters": "warn",
+    "vitest/prefer-called-exactly-once-with": "warn",
+    "vitest/require-test-timeout": "off",
 
     // jest
     "jest/valid-title": ["warn", { "ignoreTypeOfDescribeName": true }],
@@ -362,7 +371,7 @@
     "typescript/prefer-readonly": "warn",
     "typescript/no-unnecessary-qualifier": "warn",
     "typescript/prefer-find": "warn",
-    "typescript/prefer-readonly-parameter-types": "warn",
+    "typescript/prefer-readonly-parameter-types": "off",
     "typescript/strict-void-return": "warn",
     "typescript/consistent-type-exports": "warn",
     "typescript/unified-signatures": "warn",
@@ -514,7 +523,7 @@
   },
   "overrides": [
     {
-      "files": ["*.vue"],
+      "files": ["*.vue", "*.d.ts"],
       "rules": {
         "import/unambiguous": "off" // reports some Vue components erroneously if they don't have imports/exports
       }
@@ -524,6 +533,12 @@
       "rules": {
         "vitest/require-hook": "warn",
         "jest/require-hook": "warn"
+      }
+    },
+    {
+      "files": ["server/api/**/*.ts"],
+      "rules": {
+        "typescript/unbound-method": "off"
       }
     }
   ],
@@ -559,5 +574,7 @@
     "builtin": true
   },
   "globals": {},
-  "ignorePatterns": []
+  "ignorePatterns": [
+    "test/nuxt/components/**/*" // oxlint cannot resolve the vue imports used there
+  ]
 }

@@ -17,13 +17,13 @@ export default defineEventHandler(async (event) => {
   if (!isVoteCreator || !voteMeta.hasStarted) throw errors.forbidden;
 
   const { isPersonVote, isSecret } = voteMeta;
-  const autoAbstainEntries = peopleNotVoted.map(({ userId }) => {
+  const autoAbstainEntries = peopleNotVoted.map(async ({ userId }) => {
     const userIdToEnterInDB = getUserIdForDb(isSecret, userId);
     // oxlint-disable-next-line unicorn/prefer-ternary ternary is not very readable here
     if (isPersonVote) {
-      return enterPersonAutoAbstain(voteId, userIdToEnterInDB);
+      await enterPersonAutoAbstain(voteId, userIdToEnterInDB);
     } else {
-      return enterNormalAutoAbstain(voteId, userIdToEnterInDB);
+      await enterNormalAutoAbstain(voteId, userIdToEnterInDB);
     }
   });
 
