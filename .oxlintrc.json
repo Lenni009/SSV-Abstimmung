@@ -534,6 +534,12 @@
         "vitest/require-hook": "warn",
         "jest/require-hook": "warn"
       }
+    },
+    {
+      "files": ["server/api/**/*.ts"],
+      "rules": {
+        "typescript/unbound-method": "off"
+      }
     }
   ],
   "settings": {
