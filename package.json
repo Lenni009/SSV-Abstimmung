@@ -19,7 +19,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@formkit/auto-animate": "^0.10.0",
+    "@formkit/auto-animate": "^0.10.2",
     "@libsql/client": "^0.18.0",
     "@nuxt/icon": "^2.2.1",
     "@nuxt/test-utils": "^4.0.0",
@@ -33,22 +33,22 @@
     "drizzle-orm": "^0.45.2",
     "drizzle-zod": "^0.8.3",
     "happy-dom": "^20.8.4",
-    "nuxt": "^4.6.2",
+    "nuxt": "^4.6.4",
     "nuxt-auth-utils": "^0.5.30",
     "qrcode.vue": "^3.11.0",
     "typescript": "^6.0.3",
-    "uuid": "^14.0.2",
-    "vite": "^8.3.0",
+    "uuid": "^14.0.3",
+    "vite": "^8.3.6",
     "vitest": "^4.1.0",
-    "vue": "^3.5.43",
+    "vue": "^3.5.45",
     "vue-chartjs": "^5.3.4",
     "vue-router": "^5.3.1",
     "vue-toastification": "^2.0.0-rc.5",
-    "vue-tsc": "^3.3.11",
-    "zod": "^4.6.5"
+    "vue-tsc": "^3.3.14",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.4",
     "oxfmt": "^0.68.0",
     "oxlint": "1.58.0"
   }
