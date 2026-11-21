@@ -12,5 +12,5 @@ spec:
   resources:
     requests:
       storage: {{ .Values.drizzle.persistence.size }}
-  storageClassName: {{ .Values.app.persistence.storageClassName }}
+  storageClassName: {{ .Values.drizzle.persistence.storageClassName }}
 {{- end }}
